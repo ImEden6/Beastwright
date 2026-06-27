@@ -1,0 +1,136 @@
+package com.mervyn.beastwright.platform;
+
+import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.platform.services.IRegistryHelper;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
+
+public class FabricRegistryHelper implements IRegistryHelper {
+
+    @Override
+    public <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
+        T registered = Registry.register(
+                BuiltInRegistries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                block.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <T extends BlockEntity> Supplier<BlockEntityType<T>> registerBlockEntity(String name, BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block) {
+        BlockEntityType<T> registered = Registry.register(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                FabricBlockEntityTypeBuilder.create(factory::apply, block.get()).build()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item) {
+        T registered = Registry.register(
+                BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                item.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public Supplier<CreativeModeTab> registerCreativeTab(
+            String name,
+            Component title,
+            Supplier<ItemStack> icon,
+            CreativeModeTab.DisplayItemsGenerator items
+    ) {
+        CreativeModeTab tab = FabricItemGroup.builder()
+                .title(title)
+                .icon(icon)
+                .displayItems(items)
+                .build();
+        CreativeModeTab registered = Registry.register(
+                BuiltInRegistries.CREATIVE_MODE_TAB,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                tab
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <P extends StructureProcessor> Supplier<StructureProcessorType<P>> registerStructureProcessor(
+            String name,
+            Supplier<StructureProcessorType<P>> type
+    ) {
+        StructureProcessorType<P> registered = Registry.register(
+                BuiltInRegistries.STRUCTURE_PROCESSOR,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <S extends Structure> Supplier<StructureType<S>> registerStructureType(String name, Supplier<StructureType<S>> type) {
+        StructureType<S> registered = Registry.register(
+                BuiltInRegistries.STRUCTURE_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <P extends StructurePlacement> Supplier<StructurePlacementType<P>> registerStructurePlacement(String name, Supplier<StructurePlacementType<P>> type) {
+        StructurePlacementType<P> registered = Registry.register(
+                BuiltInRegistries.STRUCTURE_PLACEMENT,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public Supplier<StructurePieceType> registerStructurePiece(String name, Supplier<StructurePieceType> type) {
+        StructurePieceType registered = Registry.register(
+                BuiltInRegistries.STRUCTURE_PIECE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, Supplier<EntityType<T>> type) {
+        EntityType<T> registered = Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+}
