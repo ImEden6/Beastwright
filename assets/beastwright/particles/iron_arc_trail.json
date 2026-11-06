@@ -1,0 +1,80 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "beastwright:iron_arc_trail",
+			"basic_render_parameters": {
+				"material": "particles_blend",
+				"texture": "textures/particle/glow_orb"
+			}
+		},
+		"components": {
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "math.random(0.25, 0.45)"
+			},
+			"minecraft:particle_initial_speed": "math.random(1.5, 3.5)",
+			"minecraft:particle_motion_dynamic": {
+				"linear_acceleration": [
+					0,
+					0.4,
+					0
+				],
+				"linear_drag_coefficient": 2.6
+			},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					"(math.lerp(0.28, 0.08, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.3)",
+					"(math.lerp(0.28, 0.08, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.3)"
+				],
+				"facing_camera_mode": "lookat_xyz",
+				"uv": {
+					"texture_width": 32,
+					"texture_height": 32,
+					"uv": [
+						0,
+						0
+					],
+					"uv_size": [
+						32,
+						32
+					]
+				}
+			},
+			"minecraft:emitter_rate_instant": {
+				"num_particles": 10
+			},
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 1
+			},
+			"minecraft:emitter_shape_sphere": {
+				"radius": 0.35,
+				"direction": "outwards"
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"gradient": {
+						"0.00": [
+							0.902,
+							0.957,
+							1,
+							1
+						],
+						"0.50": [
+							0.533,
+							0.733,
+							1,
+							0.8
+						],
+						"1.00": [
+							0.267,
+							0.4,
+							0.667,
+							0
+						]
+					},
+					"interpolant": "variable.particle_age / variable.particle_lifetime"
+				}
+			}
+		}
+	}
+}
