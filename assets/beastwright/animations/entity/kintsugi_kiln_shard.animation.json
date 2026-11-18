@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "spin": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "shard_body": {
+          "rotation": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.8": [
+              0.0,
+              0.0,
+              360.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
