@@ -1,0 +1,81 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "beastwright:moonlight_aria_burst",
+			"basic_render_parameters": {
+				"material": "particles_blend",
+				"texture": "textures/particle/glow_orb"
+			}
+		},
+		"components": {
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "math.random(0.5, 0.9)"
+			},
+			"minecraft:particle_initial_speed": "math.random(3.5, 7.5)",
+			"minecraft:particle_motion_dynamic": {
+				"linear_acceleration": [
+					0,
+					0.5,
+					0
+				],
+				"linear_drag_coefficient": 1.8
+			},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					"math.lerp(0.35, 0.75, variable.particle_age / variable.particle_lifetime)",
+					"math.lerp(0.35, 0.75, variable.particle_age / variable.particle_lifetime)"
+				],
+				"facing_camera_mode": "lookat_xyz",
+				"uv": {
+					"texture_width": 32,
+					"texture_height": 32,
+					"uv": [
+						0,
+						0
+					],
+					"uv_size": [
+						32,
+						32
+					]
+				}
+			},
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 1
+			},
+			"minecraft:emitter_shape_sphere": {
+				"radius": 0.55,
+				"surface_only": true,
+				"direction": "outwards"
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"gradient": {
+						"0.00": [
+							0.973,
+							0.988,
+							1,
+							0.8
+						],
+						"0.50": [
+							0.733,
+							0.847,
+							1,
+							0.667
+						],
+						"1.00": [
+							0.4,
+							0.533,
+							0.8,
+							0
+						]
+					},
+					"interpolant": "variable.particle_age / variable.particle_lifetime"
+				}
+			},
+			"minecraft:emitter_rate_instant": {
+				"num_particles": 16
+			}
+		}
+	}
+}
