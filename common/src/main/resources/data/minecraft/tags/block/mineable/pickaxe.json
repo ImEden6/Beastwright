@@ -1,0 +1,23 @@
+{
+  "values": [
+    "beastwright:placeholder_wall",
+    "beastwright:placeholder_wall_alt",
+    "beastwright:placeholder_floor",
+    "beastwright:placeholder_trim",
+    "beastwright:placeholder_pillar",
+    "beastwright:placeholder_stairs",
+    "beastwright:placeholder_slab",
+    "beastwright:placeholder_parapet",
+    "beastwright:placeholder_light",
+    "beastwright:placeholder_roof",
+    "beastwright:placeholder_roof_stairs",
+    "beastwright:placeholder_roof_slab",
+    "beastwright:placeholder_trim_stairs",
+    "beastwright:placeholder_trim_slab",
+    "beastwright:placeholder_lantern",
+    "beastwright:placeholder_metal",
+    "beastwright:placeholder_metal_trim",
+    "beastwright:placeholder_grate",
+    "beastwright:reward_vault"
+  ]
+}

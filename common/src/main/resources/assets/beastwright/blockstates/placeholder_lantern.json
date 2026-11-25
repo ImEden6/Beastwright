@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "beastwright:block/placeholder_lantern"
+    },
+    "hanging=true": {
+      "model": "beastwright:block/placeholder_lantern_hanging"
+    }
+  }
+}

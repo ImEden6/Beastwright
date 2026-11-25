@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "beastwright:block/placeholder_pillar_top",
+    "side": "beastwright:block/placeholder_pillar"
+  }
+}
