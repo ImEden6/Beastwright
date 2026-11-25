@@ -1,0 +1,198 @@
+{
+  "priority": 0,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_wall",
+      "to": [
+        {
+          "block": "minecraft:tuff_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_wall_alt",
+      "to": [
+        {
+          "block": "minecraft:chiseled_tuff_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_floor",
+      "to": [
+        {
+          "block": "minecraft:smooth_stone",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim",
+      "to": [
+        {
+          "block": "minecraft:polished_andesite",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "minecraft:polished_basalt",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_stairs",
+      "to": [
+        {
+          "block": "minecraft:tuff_brick_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_slab",
+      "to": [
+        {
+          "block": "minecraft:tuff_brick_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_parapet",
+      "to": [
+        {
+          "block": "minecraft:tuff_brick_wall",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "minecraft:glowstone",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof",
+      "to": [
+        {
+          "block": "minecraft:deepslate_tiles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "minecraft:deepslate_tile_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_slab",
+      "to": [
+        {
+          "block": "minecraft:deepslate_tile_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_stairs",
+      "to": [
+        {
+          "block": "minecraft:polished_andesite_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_slab",
+      "to": [
+        {
+          "block": "minecraft:polished_andesite_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_lantern",
+      "to": [
+        {
+          "block": "minecraft:lantern",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "minecraft:light_gray_stained_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "minecraft:light_gray_stained_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "minecraft:waxed_copper_block",
+          "weight": 2
+        },
+        {
+          "block": "minecraft:waxed_exposed_copper",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "minecraft:waxed_cut_copper",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_grate",
+      "to": [
+        {
+          "block": "minecraft:iron_bars",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_tint",
+      "to": [
+        {
+          "block": "minecraft:gray_stained_glass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
