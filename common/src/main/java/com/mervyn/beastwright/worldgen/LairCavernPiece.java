@@ -1,0 +1,186 @@
+package com.mervyn.beastwright.worldgen;
+
+import com.mervyn.beastwright.registry.BWStructures;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+
+public class LairCavernPiece extends StructurePiece {
+
+    private static final int SPILL = 16;
+    private static final BlockState STONE = Blocks.STONE.defaultBlockState();
+    private static final BlockState DEEPSLATE = Blocks.DEEPSLATE.defaultBlockState();
+
+    private final int centerX;
+    private final int centerZ;
+    private final int floorY;
+    private final LairCavern cavern;
+    private final Fluid fluid;
+    private final boolean seabed;
+
+    public LairCavernPiece(int centerX, int floorY, int centerZ, LairCavern cavern, Fluid fluid, boolean seabed) {
+        super(BWStructures.LAIR_CAVERN.get(), 0, box(centerX, floorY, centerZ, cavern));
+        this.centerX = centerX;
+        this.centerZ = centerZ;
+        this.floorY = floorY;
+        this.cavern = cavern;
+        this.fluid = fluid;
+        this.seabed = seabed;
+    }
+
+    public LairCavernPiece(CompoundTag tag) {
+        super(BWStructures.LAIR_CAVERN.get(), tag);
+        this.centerX = tag.getInt("CX");
+        this.centerZ = tag.getInt("CZ");
+        this.floorY = tag.getInt("FY");
+        this.cavern = new LairCavern(tag.getInt("RX"), tag.getInt("RZ"), tag.getInt("H"), tag.getLong("Seed"));
+        this.fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(tag.getString("Fluid")));
+        this.seabed = tag.getBoolean("Seabed");
+    }
+
+    private static BoundingBox box(int cx, int fy, int cz, LairCavern cavern) {
+        int e = cavern.extent();
+        return new BoundingBox(cx - e, fy - LairCavern.FOUNDATION, cz - e, cx + e, fy + cavern.top() + LairCavern.SHELL, cz + e);
+    }
+
+    public LairCavern cavern() {
+        return cavern;
+    }
+
+    public int floorY() {
+        return floorY;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putInt("CX", centerX);
+        tag.putInt("CZ", centerZ);
+        tag.putInt("FY", floorY);
+        tag.putInt("RX", cavern.radiusX());
+        tag.putInt("RZ", cavern.radiusZ());
+        tag.putInt("H", cavern.height());
+        tag.putLong("Seed", cavern.seed());
+        tag.putString("Fluid", BuiltInRegistries.FLUID.getKey(fluid).toString());
+        tag.putBoolean("Seabed", seabed);
+    }
+
+    @Override
+    public void postProcess(
+            WorldGenLevel level,
+            StructureManager structureManager,
+            ChunkGenerator generator,
+            RandomSource random,
+            BoundingBox box,
+            ChunkPos chunkPos,
+            BlockPos pivot
+    ) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int x0 = Math.max(box.minX(), boundingBox.minX());
+        int x1 = Math.min(box.maxX(), boundingBox.maxX());
+        int z0 = Math.max(box.minZ(), boundingBox.minZ());
+        int z1 = Math.min(box.maxZ(), boundingBox.maxZ());
+        int bottom = floorY - LairCavern.FOUNDATION;
+        BlockState open = open();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                int dx = x - centerX;
+                int dz = z - centerZ;
+                int roof = roof(level, x, z);
+                if (cavern.inside(dx, dz)) {
+                    int ground = floorY + cavern.floor(dx, dz);
+                    int top = floorY + cavern.ceiling(dx, dz);
+                    for (int y = bottom; y < ground; y++) {
+                        BlockState state = level.getBlockState(pos.set(x, y, z));
+                        if (y == ground - 1 || !state.isSolidRender(level, pos) || state.getBlock() instanceof FallingBlock) {
+                            level.setBlock(pos, rock(y), 2);
+                        }
+                    }
+                    for (int y = ground; y < top; y++) {
+                        if (!level.getBlockState(pos.set(x, y, z)).equals(open)) {
+                            level.setBlock(pos, open, 2);
+                        }
+                    }
+                    for (int y = top; y <= Math.min(top + LairCavern.SHELL, roof); y++) {
+                        plug(level, pos.set(x, y, z));
+                    }
+                } else if (cavern.outsideDistance(dx, dz) <= LairCavern.SHELL) {
+                    int top = Math.min(floorY + cavern.top(), roof);
+                    for (int y = bottom; y <= top; y++) {
+                        plug(level, pos.set(x, y, z));
+                    }
+                }
+            }
+        }
+        sweepSpill(level, pos, chunkPos, bottom, open);
+    }
+
+    private int roof(WorldGenLevel level, int x, int z) {
+        return seabed ? level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1 : Integer.MAX_VALUE;
+    }
+
+    private BlockState open() {
+        return fluid == Fluids.EMPTY ? Blocks.CAVE_AIR.defaultBlockState() : fluid.defaultFluidState().createLegacyBlock();
+    }
+
+    private void sweepSpill(WorldGenLevel level, BlockPos.MutableBlockPos pos, ChunkPos chunk, int bottom, BlockState open) {
+        int x0 = Math.max(chunk.getMinBlockX() - SPILL, boundingBox.minX());
+        int x1 = Math.min(chunk.getMaxBlockX() + SPILL, boundingBox.maxX());
+        int z0 = Math.max(chunk.getMinBlockZ() - SPILL, boundingBox.minZ());
+        int z1 = Math.min(chunk.getMaxBlockZ() + SPILL, boundingBox.maxZ());
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (chunk.x == SectionPos.blockToSectionCoord(x) && chunk.z == SectionPos.blockToSectionCoord(z)) {
+                    continue;
+                }
+                int dx = x - centerX;
+                int dz = z - centerZ;
+                int roof = roof(level, x, z);
+                if (cavern.inside(dx, dz)) {
+                    int ground = floorY + cavern.floor(dx, dz);
+                    int top = floorY + cavern.ceiling(dx, dz);
+                    for (int y = bottom; y <= Math.min(top + LairCavern.SHELL, roof); y++) {
+                        BlockState state = level.getBlockState(pos.set(x, y, z));
+                        if (state.getBlock() instanceof LiquidBlock && !state.equals(open)) {
+                            level.setBlock(pos, y >= ground && y < top ? open : rock(y), 2);
+                        }
+                    }
+                } else if (cavern.outsideDistance(dx, dz) <= LairCavern.SHELL) {
+                    int top = Math.min(floorY + cavern.top(), roof);
+                    for (int y = bottom; y <= top; y++) {
+                        if (level.getBlockState(pos.set(x, y, z)).getBlock() instanceof LiquidBlock) {
+                            level.setBlock(pos, rock(y), 2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void plug(WorldGenLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.isSolidRender(level, pos) || state.getBlock() instanceof FallingBlock) {
+            level.setBlock(pos, rock(pos.getY()), 2);
+        }
+    }
+
+    private static BlockState rock(int y) {
+        return y < 0 ? DEEPSLATE : STONE;
+    }
+}
