@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/iron_bars_post_ends",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "beastwright:block/placeholder_grate",
+    "bars": "beastwright:block/placeholder_grate",
+    "edge": "beastwright:block/placeholder_grate"
+  }
+}

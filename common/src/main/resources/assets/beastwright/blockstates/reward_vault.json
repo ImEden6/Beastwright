@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,sealed=true": {
+      "model": "beastwright:block/reward_vault"
+    },
+    "facing=north,sealed=false": {
+      "model": "beastwright:block/reward_vault_open"
+    },
+    "facing=east,sealed=true": {
+      "model": "beastwright:block/reward_vault",
+      "y": 90
+    },
+    "facing=east,sealed=false": {
+      "model": "beastwright:block/reward_vault_open",
+      "y": 90
+    },
+    "facing=south,sealed=true": {
+      "model": "beastwright:block/reward_vault",
+      "y": 180
+    },
+    "facing=south,sealed=false": {
+      "model": "beastwright:block/reward_vault_open",
+      "y": 180
+    },
+    "facing=west,sealed=true": {
+      "model": "beastwright:block/reward_vault",
+      "y": 270
+    },
+    "facing=west,sealed=false": {
+      "model": "beastwright:block/reward_vault_open",
+      "y": 270
+    }
+  }
+}
