@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.block.LairBarsBlock;
+import com.mervyn.beastwright.block.LairHeartBlock;
 import com.mervyn.beastwright.block.LairStairBlock;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.platform.Services;
@@ -81,6 +82,11 @@ public class BWBlocks {
             () -> new StainedGlassBlock(DyeColor.MAGENTA, glassProps())
     );
 
+    public static final Supplier<Block> LAIR_HEART = register("lair_heart", () -> new LairHeartBlock(BlockBehaviour.Properties.of()
+            .strength(-1.0f, 3600000.0f)
+            .sound(SoundType.METAL)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)));
     public static final Supplier<Block> REWARD_VAULT = register("reward_vault", () -> new RewardVaultBlock(BlockBehaviour.Properties.of()
             .requiresCorrectToolForDrops()
             .strength(3.5f, 1200.0f)

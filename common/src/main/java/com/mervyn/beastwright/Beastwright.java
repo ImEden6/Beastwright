@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.platform.Services;
+import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWProcessors;
@@ -11,6 +12,7 @@ public class Beastwright {
     public static void init() {
         Constants.LOG.info("Initializing {} on {}", Constants.MOD_NAME, Services.PLATFORM.getPlatformName());
         BWBlocks.init();
+        BWBlockEntities.init();
         BWEntities.init();
         BWProcessors.init();
         BWStructures.init();
