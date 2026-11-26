@@ -2,6 +2,7 @@ package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.block.LairBarsBlock;
 import com.mervyn.beastwright.block.LairStairBlock;
+import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.platform.Services;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -79,6 +80,14 @@ public class BWBlocks {
             "placeholder_glass_tint",
             () -> new StainedGlassBlock(DyeColor.MAGENTA, glassProps())
     );
+
+    public static final Supplier<Block> REWARD_VAULT = register("reward_vault", () -> new RewardVaultBlock(BlockBehaviour.Properties.of()
+            .requiresCorrectToolForDrops()
+            .strength(3.5f, 1200.0f)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .pushReaction(PushReaction.BLOCK)
+            .lightLevel(state -> state.getValue(RewardVaultBlock.SEALED) ? 0 : 7)));
 
     private static BlockBehaviour.Properties glassProps() {
         return BlockBehaviour.Properties.of()
