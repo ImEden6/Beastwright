@@ -1,0 +1,97 @@
+package com.mervyn.beastwright.worldgen;
+
+import com.google.gson.JsonParser;
+import com.mervyn.beastwright.worldgen.PaletteFragments.Entry;
+import com.mervyn.beastwright.worldgen.PaletteFragments.Fragment;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+class PaletteFragmentsTest {
+
+    private static final ResourceLocation METAL = ResourceLocation.parse("beastwright:placeholder_metal");
+    private static final ResourceLocation WALL = ResourceLocation.parse("beastwright:placeholder_wall");
+    private static final Set<ResourceLocation> BLOCKS = Set.of(
+            ResourceLocation.parse("minecraft:iron_block"),
+            ResourceLocation.parse("minecraft:stone_bricks"),
+            ResourceLocation.parse("vaelith:ancient_stone_bricks"),
+            ResourceLocation.parse("create:brass_block"),
+            ResourceLocation.parse("create:brass_casing")
+    );
+
+    private static Fragment fragment(String id, String json) {
+        return PaletteFragments.parse(ResourceLocation.parse(id), JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    private static final Fragment DEFAULT = fragment("beastwright:foundry/default", """
+            { "priority": 0, "rules": [
+              { "from": "beastwright:placeholder_metal", "to": [{ "block": "minecraft:iron_block" }] },
+              { "from": "beastwright:placeholder_wall", "to": [{ "block": "minecraft:stone_bricks" }] }
+            ] }""");
+    private static final Fragment VAELITH = fragment("beastwright:foundry/vaelith", """
+            { "required_mods": ["vaelith"], "priority": 10, "rules": [
+              { "from": "beastwright:placeholder_wall", "to": [{ "block": "vaelith:ancient_stone_bricks" }] }
+            ] }""");
+    private static final Fragment CREATE = fragment("beastwright:foundry/create", """
+            { "required_mods": ["create"], "priority": 20, "rules": [
+              { "from": "beastwright:placeholder_metal", "to": [
+                { "block": "create:brass_block", "weight": 3 }, { "block": "create:brass_casing", "weight": 1 } ] }
+            ] }""");
+
+    @Test
+    void parsesWeightsModsAndPriority() {
+        assertEquals(List.of("create"), CREATE.requiredMods());
+        assertEquals(20, CREATE.priority());
+        assertEquals(List.of(new Entry(ResourceLocation.parse("create:brass_block"), 3), new Entry(ResourceLocation.parse("create:brass_casing"), 1)),
+                CREATE.rules().get(METAL));
+        assertEquals(0, fragment("x:foundry/bare", "{ \"rules\": [] }").priority());
+    }
+
+    @Test
+    void highestPriorityWinsPerPlaceholder() {
+        Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, BLOCKS::contains);
+        assertEquals(ResourceLocation.parse("create:brass_block"), merged.get(METAL).getFirst().block());
+        assertEquals(2, merged.get(METAL).size());
+        assertEquals(ResourceLocation.parse("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().block());
+    }
+
+    @Test
+    void orderOfLoadingDoesNotMatter() {
+        assertEquals(
+                PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, BLOCKS::contains),
+                PaletteFragments.merge(List.of(VAELITH, DEFAULT, CREATE), mod -> true, BLOCKS::contains)
+        );
+    }
+
+    @Test
+    void missingModSkipsItsFragment() {
+        Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), "vaelith"::equals, BLOCKS::contains);
+        assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:iron_block"), 1)), merged.get(METAL));
+        assertEquals(ResourceLocation.parse("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().block());
+    }
+
+    @Test
+    void missingBlockFallsThroughToNextFragment() {
+        Set<ResourceLocation> noCasing = Set.of(ResourceLocation.parse("minecraft:iron_block"), ResourceLocation.parse("minecraft:stone_bricks"),
+                ResourceLocation.parse("create:brass_block"));
+        Map<ResourceLocation, List<Entry>> partial = PaletteFragments.merge(List.of(DEFAULT, CREATE), mod -> true, noCasing::contains);
+        assertEquals(List.of(new Entry(ResourceLocation.parse("create:brass_block"), 3)), partial.get(METAL));
+
+        Set<ResourceLocation> noCreate = Set.of(ResourceLocation.parse("minecraft:iron_block"), ResourceLocation.parse("minecraft:stone_bricks"));
+        Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, noCreate::contains);
+        assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:iron_block"), 1)), merged.get(METAL));
+        assertEquals(ResourceLocation.parse("minecraft:stone_bricks"), merged.get(WALL).getFirst().block());
+    }
+
+    @Test
+    void placeholderNobodyCanFillIsLeftOut() {
+        Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(CREATE), mod -> true, id -> false);
+        assertFalse(merged.containsKey(METAL));
+    }
+}
