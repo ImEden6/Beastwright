@@ -1,0 +1,31 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "${mod_author}"
+    ],
+    "license": "${license}",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "com.mervyn.beastwright.BeastwrightFabric"
+        ],
+        "client": [
+            "com.mervyn.beastwright.BeastwrightFabricClient"
+        ],
+        "fabric-gametest": [
+            "com.mervyn.beastwright.gametest.LairGameTests",
+            "com.mervyn.beastwright.gametest.PaletteGameTests"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=${fabric_loader_version}",
+        "fabric-api": "*",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}",
+        "geckolib": ">=${geckolib_version}"
+    }
+}

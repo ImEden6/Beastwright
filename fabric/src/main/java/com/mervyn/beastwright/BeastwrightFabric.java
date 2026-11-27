@@ -1,0 +1,36 @@
+package com.mervyn.beastwright;
+
+import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.registry.BWEntities;
+import com.mervyn.beastwright.worldgen.PaletteFragments;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
+public class BeastwrightFabric implements ModInitializer {
+
+    @Override
+    public void onInitialize() {
+        Beastwright.init();
+        BWEntities.BOSSES.values().forEach(type -> FabricDefaultAttributeRegistry.register(type.get(), LairBossStub.createAttributes()));
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "palette");
+            }
+
+            @Override
+            public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller applyProfiler, Executor bgExecutor, Executor gameExecutor) {
+                return PaletteFragments.INSTANCE.reload(barrier, manager, prepProfiler, applyProfiler, bgExecutor, gameExecutor);
+            }
+        });
+    }
+}
