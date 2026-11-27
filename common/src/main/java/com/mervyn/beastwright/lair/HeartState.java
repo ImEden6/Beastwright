@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,6 +70,16 @@ public class HeartState {
 
     public BlockPos spawn() {
         return spawn;
+    }
+
+    public BoundingBox arena(Rotation rotation) {
+        BlockPos min = new BlockPos(arena.minX(), arena.minY(), arena.minZ()).rotate(rotation);
+        BlockPos max = new BlockPos(arena.maxX(), arena.maxY(), arena.maxZ()).rotate(rotation);
+        return BoundingBox.fromCorners(min, max);
+    }
+
+    public BlockPos spawn(Rotation rotation) {
+        return spawn.rotate(rotation);
     }
 
     public void configure(List<ResourceLocation> types, BoundingBox arena, BlockPos spawn) {

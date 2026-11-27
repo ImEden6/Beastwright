@@ -1,6 +1,15 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
+      "model": "beastwright:block/lair_heart"
+    },
+    "facing=east": {
+      "model": "beastwright:block/lair_heart"
+    },
+    "facing=south": {
+      "model": "beastwright:block/lair_heart"
+    },
+    "facing=west": {
       "model": "beastwright:block/lair_heart"
     }
   }

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -53,13 +54,25 @@ public class LairHeartBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    private Rotation rotation() {
+        return switch (getBlockState().getValue(LairHeartBlock.FACING)) {
+            case EAST -> Rotation.CLOCKWISE_90;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    private BoundingBox arenaBox() {
+        return state.arena(rotation()).moved(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+    }
+
     public AABB arena() {
-        BoundingBox a = state.arena().moved(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
-        return AABB.of(a);
+        return AABB.of(arenaBox());
     }
 
     public Vec3 home() {
-        return Vec3.atBottomCenterOf(worldPosition.offset(state.spawn()));
+        return Vec3.atBottomCenterOf(worldPosition.offset(state.spawn(rotation())));
     }
 
     public static void tick(Level level, BlockPos pos, BlockState blockState, LairHeartBlockEntity heart) {
@@ -251,7 +264,7 @@ public class LairHeartBlockEntity extends BlockEntity {
         state.setReturning(-1);
         tracked.clear();
         setChanged();
-        BoundingBox arena = state.arena().moved(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+        BoundingBox arena = arenaBox();
         for (BlockPos pos : BlockPos.betweenClosed(arena.minX(), arena.minY(), arena.minZ(), arena.maxX(), arena.maxY(), arena.maxZ())) {
             if (!level.isLoaded(pos)) {
                 continue;
