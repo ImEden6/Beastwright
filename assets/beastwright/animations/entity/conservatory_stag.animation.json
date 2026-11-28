@@ -13413,26 +13413,22 @@
         }
       },
       "particle_effects": {
-        "0.18": [
-          {
-            "effect": "steam_puff",
-            "locator": "fetlock_fl"
-          },
-          {
-            "effect": "steam_puff",
-            "locator": "fetlock_rr"
-          }
-        ],
-        "0.88": [
-          {
-            "effect": "steam_puff",
-            "locator": "fetlock_fr"
-          },
-          {
-            "effect": "steam_puff",
-            "locator": "fetlock_rl"
-          }
-        ]
+        "0.18": {
+          "effect": "steam_puff",
+          "locator": "fetlock_fl"
+        },
+        "0.1801": {
+          "effect": "steam_puff",
+          "locator": "fetlock_rr"
+        },
+        "0.88": {
+          "effect": "steam_puff",
+          "locator": "fetlock_fr"
+        },
+        "0.8801": {
+          "effect": "steam_puff",
+          "locator": "fetlock_rl"
+        }
       }
     },
     "antler_charge": {
@@ -17861,26 +17857,22 @@
         }
       },
       "particle_effects": {
-        "0.05": [
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fl"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fr"
-          }
-        ],
-        "0.48": [
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_rl"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_rr"
-          }
-        ]
+        "0.05": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fl"
+        },
+        "0.0501": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fr"
+        },
+        "0.48": {
+          "effect": "steam_burst",
+          "locator": "fetlock_rl"
+        },
+        "0.4801": {
+          "effect": "steam_burst",
+          "locator": "fetlock_rr"
+        }
       }
     },
     "hoof_rearing_slam": {
@@ -27671,32 +27663,26 @@
         }
       },
       "particle_effects": {
-        "1.18": [
-          {
-            "effect": "steam_vent",
-            "locator": "fetlock_fl"
-          }
-        ],
-        "1.42": [
-          {
-            "effect": "steam_vent",
-            "locator": "fetlock_fr"
-          }
-        ],
-        "2.0": [
-          {
-            "effect": "ground_slam_shockwave",
-            "locator": "stomp_center"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fl"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fr"
-          }
-        ]
+        "1.18": {
+          "effect": "steam_vent",
+          "locator": "fetlock_fl"
+        },
+        "1.42": {
+          "effect": "steam_vent",
+          "locator": "fetlock_fr"
+        },
+        "2.0": {
+          "effect": "ground_slam_shockwave",
+          "locator": "stomp_center"
+        },
+        "2.0001": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fl"
+        },
+        "2.0002": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fr"
+        }
       }
     },
     "antler_sweep_cleave": {
@@ -41862,42 +41848,38 @@
         }
       },
       "particle_effects": {
-        "0.85": [
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_l_outer"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_l_inner"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_r_outer"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_r_inner"
-          }
-        ],
-        "1.05": [
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_l_outer"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_l_inner"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_r_outer"
-          },
-          {
-            "effect": "lantern_spark",
-            "locator": "lantern_r_inner"
-          }
-        ]
+        "0.85": {
+          "effect": "lantern_spark",
+          "locator": "lantern_l_outer"
+        },
+        "0.8501": {
+          "effect": "lantern_spark",
+          "locator": "lantern_l_inner"
+        },
+        "0.8502": {
+          "effect": "lantern_spark",
+          "locator": "lantern_r_outer"
+        },
+        "0.8503": {
+          "effect": "lantern_spark",
+          "locator": "lantern_r_inner"
+        },
+        "1.05": {
+          "effect": "lantern_spark",
+          "locator": "lantern_l_outer"
+        },
+        "1.0501": {
+          "effect": "lantern_spark",
+          "locator": "lantern_l_inner"
+        },
+        "1.0502": {
+          "effect": "lantern_spark",
+          "locator": "lantern_r_outer"
+        },
+        "1.0503": {
+          "effect": "lantern_spark",
+          "locator": "lantern_r_inner"
+        }
       }
     },
     "solarium_bloom_beam": {
@@ -56004,50 +55986,42 @@
         }
       },
       "particle_effects": {
-        "0.6": [
-          {
-            "effect": "solar_charge_spores",
-            "locator": "heart_core_focus"
-          }
-        ],
-        "1.0": [
-          {
-            "effect": "solar_bloom_beam",
-            "locator": "jaw_vent"
-          },
-          {
-            "effect": "solar_core_flare",
-            "locator": "heart_core_focus"
-          },
-          {
-            "effect": "steam_vent",
-            "locator": "fetlock_fl"
-          },
-          {
-            "effect": "steam_vent",
-            "locator": "fetlock_fr"
-          }
-        ],
-        "1.6": [
-          {
-            "effect": "solar_bloom_beam",
-            "locator": "jaw_vent"
-          },
-          {
-            "effect": "solar_spore_wave",
-            "locator": "heart_core_focus"
-          }
-        ],
-        "2.2": [
-          {
-            "effect": "solar_bloom_beam",
-            "locator": "jaw_vent"
-          },
-          {
-            "effect": "solar_spore_wave",
-            "locator": "heart_core_focus"
-          }
-        ]
+        "0.6": {
+          "effect": "solar_charge_spores",
+          "locator": "heart_core_focus"
+        },
+        "1.0": {
+          "effect": "solar_bloom_beam",
+          "locator": "jaw_vent"
+        },
+        "1.0001": {
+          "effect": "solar_core_flare",
+          "locator": "heart_core_focus"
+        },
+        "1.0002": {
+          "effect": "steam_vent",
+          "locator": "fetlock_fl"
+        },
+        "1.0003": {
+          "effect": "steam_vent",
+          "locator": "fetlock_fr"
+        },
+        "1.6": {
+          "effect": "solar_bloom_beam",
+          "locator": "jaw_vent"
+        },
+        "1.6001": {
+          "effect": "solar_spore_wave",
+          "locator": "heart_core_focus"
+        },
+        "2.2": {
+          "effect": "solar_bloom_beam",
+          "locator": "jaw_vent"
+        },
+        "2.2001": {
+          "effect": "solar_spore_wave",
+          "locator": "heart_core_focus"
+        }
       }
     },
     "greenhouse_shatter_death": {
@@ -83482,52 +83456,46 @@
         }
       },
       "particle_effects": {
-        "1.0": [
-          {
-            "effect": "glass_shatter_burst",
-            "locator": "heart_core_focus"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fl"
-          },
-          {
-            "effect": "steam_burst",
-            "locator": "fetlock_fr"
-          }
-        ],
-        "1.2": [
-          {
-            "effect": "lantern_snap_sparks",
-            "locator": "lantern_l_outer"
-          },
-          {
-            "effect": "lantern_snap_sparks",
-            "locator": "lantern_l_inner"
-          },
-          {
-            "effect": "lantern_snap_sparks",
-            "locator": "lantern_r_outer"
-          },
-          {
-            "effect": "lantern_snap_sparks",
-            "locator": "lantern_r_inner"
-          }
-        ],
-        "2.35": [
-          {
-            "effect": "ground_impact_dust",
-            "locator": "stomp_center"
-          },
-          {
-            "effect": "amber_ember_release",
-            "locator": "heart_core_focus"
-          },
-          {
-            "effect": "steam_vent",
-            "locator": "jaw_vent"
-          }
-        ]
+        "1.0": {
+          "effect": "glass_shatter_burst",
+          "locator": "heart_core_focus"
+        },
+        "1.0001": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fl"
+        },
+        "1.0002": {
+          "effect": "steam_burst",
+          "locator": "fetlock_fr"
+        },
+        "1.2": {
+          "effect": "lantern_snap_sparks",
+          "locator": "lantern_l_outer"
+        },
+        "1.2001": {
+          "effect": "lantern_snap_sparks",
+          "locator": "lantern_l_inner"
+        },
+        "1.2002": {
+          "effect": "lantern_snap_sparks",
+          "locator": "lantern_r_outer"
+        },
+        "1.2003": {
+          "effect": "lantern_snap_sparks",
+          "locator": "lantern_r_inner"
+        },
+        "2.35": {
+          "effect": "ground_impact_dust",
+          "locator": "stomp_center"
+        },
+        "2.3501": {
+          "effect": "amber_ember_release",
+          "locator": "heart_core_focus"
+        },
+        "2.3502": {
+          "effect": "steam_vent",
+          "locator": "jaw_vent"
+        }
       }
     }
   }

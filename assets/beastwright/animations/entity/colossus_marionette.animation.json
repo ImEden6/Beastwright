@@ -33431,26 +33431,22 @@
         }
       },
       "particle_effects": {
-        "1.48": [
-          {
-            "effect": "colossus_slam_shockwave",
-            "locator": "cross_hub"
-          },
-          {
-            "effect": "colossus_slam_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_slam_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "1.56": [
-          {
-            "effect": "colossus_slam_dust",
-            "locator": "cross_hub"
-          }
-        ]
+        "1.48": {
+          "effect": "colossus_slam_shockwave",
+          "locator": "cross_hub"
+        },
+        "1.4801": {
+          "effect": "colossus_slam_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.4802": {
+          "effect": "colossus_slam_sparks",
+          "locator": "cross_tip_r"
+        },
+        "1.56": {
+          "effect": "colossus_slam_dust",
+          "locator": "cross_hub"
+        }
       }
     },
     "curtain_call_cleave": {
@@ -54303,56 +54299,46 @@
         }
       },
       "particle_effects": {
-        "1.04": [
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "1.12": [
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "1.20": [
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "1.28": [
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "1.36": [
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_cleave_sparks",
-            "locator": "cross_tip_r"
-          }
-        ]
+        "1.04": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.0401": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_r"
+        },
+        "1.12": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.1201": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_r"
+        },
+        "1.2": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.2001": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_r"
+        },
+        "1.28": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.2801": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_r"
+        },
+        "1.36": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.3601": {
+          "effect": "colossus_cleave_sparks",
+          "locator": "cross_tip_r"
+        }
       }
     },
     "crux_ground_drive": {
@@ -72405,28 +72391,22 @@
         }
       },
       "particle_effects": {
-        "0.72": [
-          {
-            "effect": "colossus_pommel_shockwave",
-            "locator": "cross_pommel"
-          }
-        ],
-        "0.80": [
-          {
-            "effect": "colossus_pommel_dust",
-            "locator": "cross_pommel"
-          }
-        ],
-        "1.42": [
-          {
-            "effect": "colossus_uppercut_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_uppercut_sparks",
-            "locator": "cross_tip_r"
-          }
-        ]
+        "0.72": {
+          "effect": "colossus_pommel_shockwave",
+          "locator": "cross_pommel"
+        },
+        "0.8": {
+          "effect": "colossus_pommel_dust",
+          "locator": "cross_pommel"
+        },
+        "1.42": {
+          "effect": "colossus_uppercut_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.4201": {
+          "effect": "colossus_uppercut_sparks",
+          "locator": "cross_tip_r"
+        }
       }
     },
     "juggernaut_leap_slam": {
@@ -89499,28 +89479,22 @@
         }
       },
       "particle_effects": {
-        "0.64": [
-          {
-            "effect": "colossus_leap_takeoff_dust",
-            "locator": "cross_pommel"
-          }
-        ],
-        "1.48": [
-          {
-            "effect": "colossus_leap_crater",
-            "locator": "cross_hub"
-          },
-          {
-            "effect": "colossus_leap_shockwave",
-            "locator": "cross_pommel"
-          }
-        ],
-        "1.56": [
-          {
-            "effect": "colossus_slam_dust",
-            "locator": "cross_hub"
-          }
-        ]
+        "0.64": {
+          "effect": "colossus_leap_takeoff_dust",
+          "locator": "cross_pommel"
+        },
+        "1.48": {
+          "effect": "colossus_leap_crater",
+          "locator": "cross_hub"
+        },
+        "1.4801": {
+          "effect": "colossus_leap_shockwave",
+          "locator": "cross_pommel"
+        },
+        "1.56": {
+          "effect": "colossus_slam_dust",
+          "locator": "cross_hub"
+        }
       }
     },
     "unstrung_colossus_death": {
@@ -112899,38 +112873,30 @@
         }
       },
       "particle_effects": {
-        "0.82": [
-          {
-            "effect": "colossus_death_ember_flare",
-            "locator": "cross_hub"
-          }
-        ],
-        "1.02": [
-          {
-            "effect": "colossus_death_ember_flare",
-            "locator": "cross_hub"
-          }
-        ],
-        "1.75": [
-          {
-            "effect": "colossus_crossbar_drop_dust",
-            "locator": "cross_hub"
-          },
-          {
-            "effect": "colossus_slam_sparks",
-            "locator": "cross_tip_l"
-          },
-          {
-            "effect": "colossus_slam_sparks",
-            "locator": "cross_tip_r"
-          }
-        ],
-        "2.02": [
-          {
-            "effect": "colossus_body_fall_dust",
-            "locator": "cross_pommel"
-          }
-        ]
+        "0.82": {
+          "effect": "colossus_death_ember_flare",
+          "locator": "cross_hub"
+        },
+        "1.02": {
+          "effect": "colossus_death_ember_flare",
+          "locator": "cross_hub"
+        },
+        "1.75": {
+          "effect": "colossus_crossbar_drop_dust",
+          "locator": "cross_hub"
+        },
+        "1.7501": {
+          "effect": "colossus_slam_sparks",
+          "locator": "cross_tip_l"
+        },
+        "1.7502": {
+          "effect": "colossus_slam_sparks",
+          "locator": "cross_tip_r"
+        },
+        "2.02": {
+          "effect": "colossus_body_fall_dust",
+          "locator": "cross_pommel"
+        }
       }
     }
   }

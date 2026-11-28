@@ -13013,26 +13013,22 @@
         }
       },
       "particle_effects": {
-        "0.6": [
-          {
-            "effect": "orrery_wingtip_wake",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_wingtip_wake",
-            "locator": "wingtip_r"
-          }
-        ],
-        "1.8": [
-          {
-            "effect": "orrery_wingtip_wake",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_wingtip_wake",
-            "locator": "wingtip_r"
-          }
-        ]
+        "0.6": {
+          "effect": "orrery_wingtip_wake",
+          "locator": "wingtip_l"
+        },
+        "0.6001": {
+          "effect": "orrery_wingtip_wake",
+          "locator": "wingtip_r"
+        },
+        "1.8": {
+          "effect": "orrery_wingtip_wake",
+          "locator": "wingtip_l"
+        },
+        "1.8001": {
+          "effect": "orrery_wingtip_wake",
+          "locator": "wingtip_r"
+        }
       }
     },
     "celestial_dive": {
@@ -16841,54 +16837,46 @@
         }
       },
       "particle_effects": {
-        "0.0": [
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_r"
-          },
-          {
-            "effect": "orrery_comet_trail",
-            "locator": "tail_tip"
-          }
-        ],
-        "0.4": [
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_r"
-          }
-        ],
-        "0.8": [
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_r"
-          },
-          {
-            "effect": "orrery_comet_trail",
-            "locator": "tail_tip"
-          }
-        ],
-        "1.2": [
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_dive_stream",
-            "locator": "wingtip_r"
-          }
-        ]
+        "0.0": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_l"
+        },
+        "0.0001": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_r"
+        },
+        "0.0002": {
+          "effect": "orrery_comet_trail",
+          "locator": "tail_tip"
+        },
+        "0.4": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_l"
+        },
+        "0.4001": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_r"
+        },
+        "0.8": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_l"
+        },
+        "0.8001": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_r"
+        },
+        "0.8002": {
+          "effect": "orrery_comet_trail",
+          "locator": "tail_tip"
+        },
+        "1.2": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_l"
+        },
+        "1.2001": {
+          "effect": "orrery_dive_stream",
+          "locator": "wingtip_r"
+        }
       }
     },
     "wing_nova_pulse": {
@@ -24616,36 +24604,30 @@
         }
       },
       "particle_effects": {
-        "0.75": [
-          {
-            "effect": "orrery_core_charge",
-            "locator": "core_focus"
-          }
-        ],
-        "1.08": [
-          {
-            "effect": "orrery_nova_burst",
-            "locator": "core_focus"
-          },
-          {
-            "effect": "orrery_maw_beam",
-            "locator": "maw_beam"
-          },
-          {
-            "effect": "orrery_wing_flare",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_wing_flare",
-            "locator": "wingtip_r"
-          }
-        ],
-        "1.22": [
-          {
-            "effect": "orrery_maw_beam",
-            "locator": "maw_beam"
-          }
-        ]
+        "0.75": {
+          "effect": "orrery_core_charge",
+          "locator": "core_focus"
+        },
+        "1.08": {
+          "effect": "orrery_nova_burst",
+          "locator": "core_focus"
+        },
+        "1.0801": {
+          "effect": "orrery_maw_beam",
+          "locator": "maw_beam"
+        },
+        "1.0802": {
+          "effect": "orrery_wing_flare",
+          "locator": "wingtip_l"
+        },
+        "1.0803": {
+          "effect": "orrery_wing_flare",
+          "locator": "wingtip_r"
+        },
+        "1.22": {
+          "effect": "orrery_maw_beam",
+          "locator": "maw_beam"
+        }
       }
     },
     "comet_tail_lash": {
@@ -29984,30 +29966,22 @@
         }
       },
       "particle_effects": {
-        "0.78": [
-          {
-            "effect": "orrery_tail_spark",
-            "locator": "tail_tip"
-          }
-        ],
-        "0.85": [
-          {
-            "effect": "orrery_core_flare",
-            "locator": "core_focus"
-          }
-        ],
-        "0.88": [
-          {
-            "effect": "orrery_tail_spark",
-            "locator": "tail_tip"
-          }
-        ],
-        "0.95": [
-          {
-            "effect": "orrery_tail_spark",
-            "locator": "tail_tip"
-          }
-        ]
+        "0.78": {
+          "effect": "orrery_tail_spark",
+          "locator": "tail_tip"
+        },
+        "0.85": {
+          "effect": "orrery_core_flare",
+          "locator": "core_focus"
+        },
+        "0.88": {
+          "effect": "orrery_tail_spark",
+          "locator": "tail_tip"
+        },
+        "0.95": {
+          "effect": "orrery_tail_spark",
+          "locator": "tail_tip"
+        }
       }
     },
     "orrery_collapse_death": {
@@ -41718,38 +41692,30 @@
         }
       },
       "particle_effects": {
-        "0.55": [
-          {
-            "effect": "orrery_core_overload",
-            "locator": "core_focus"
-          }
-        ],
-        "1.35": [
-          {
-            "effect": "orrery_core_implosion",
-            "locator": "core_focus"
-          }
-        ],
-        "1.95": [
-          {
-            "effect": "orrery_ground_impact",
-            "locator": "core_focus"
-          },
-          {
-            "effect": "orrery_wing_dust",
-            "locator": "wingtip_l"
-          },
-          {
-            "effect": "orrery_wing_dust",
-            "locator": "wingtip_r"
-          }
-        ],
-        "2.05": [
-          {
-            "effect": "orrery_tail_spark",
-            "locator": "tail_tip"
-          }
-        ]
+        "0.55": {
+          "effect": "orrery_core_overload",
+          "locator": "core_focus"
+        },
+        "1.35": {
+          "effect": "orrery_core_implosion",
+          "locator": "core_focus"
+        },
+        "1.95": {
+          "effect": "orrery_ground_impact",
+          "locator": "core_focus"
+        },
+        "1.9501": {
+          "effect": "orrery_wing_dust",
+          "locator": "wingtip_l"
+        },
+        "1.9502": {
+          "effect": "orrery_wing_dust",
+          "locator": "wingtip_r"
+        },
+        "2.05": {
+          "effect": "orrery_tail_spark",
+          "locator": "tail_tip"
+        }
       }
     }
   },

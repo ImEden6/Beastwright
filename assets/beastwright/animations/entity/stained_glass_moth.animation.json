@@ -13274,40 +13274,34 @@
         }
       },
       "particle_effects": {
-        "0.72": [
-          {
-            "effect": "cathedral_pollen_gather",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_pollen_gather",
-            "locator": "wing_tip_r"
-          }
-        ],
-        "1.0": [
-          {
-            "effect": "cathedral_gale_burst",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_gale_burst",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_pollen_shockwave",
-            "locator": "head_focus"
-          }
-        ],
-        "1.12": [
-          {
-            "effect": "cathedral_pollen_wake",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_pollen_wake",
-            "locator": "wing_tip_r"
-          }
-        ]
+        "0.72": {
+          "effect": "cathedral_pollen_gather",
+          "locator": "wing_tip_l"
+        },
+        "0.7201": {
+          "effect": "cathedral_pollen_gather",
+          "locator": "wing_tip_r"
+        },
+        "1.0": {
+          "effect": "cathedral_gale_burst",
+          "locator": "wing_tip_l"
+        },
+        "1.0001": {
+          "effect": "cathedral_gale_burst",
+          "locator": "wing_tip_r"
+        },
+        "1.0002": {
+          "effect": "cathedral_pollen_shockwave",
+          "locator": "head_focus"
+        },
+        "1.12": {
+          "effect": "cathedral_pollen_wake",
+          "locator": "wing_tip_l"
+        },
+        "1.1201": {
+          "effect": "cathedral_pollen_wake",
+          "locator": "wing_tip_r"
+        }
       }
     },
     "rose_prism_flare": {
@@ -18701,62 +18695,54 @@
         }
       },
       "particle_effects": {
-        "0.60": [
-          {
-            "effect": "cathedral_halo_ignite",
-            "locator": "halo_focus"
-          }
-        ],
-        "0.95": [
-          {
-            "effect": "cathedral_prism_beam",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "cathedral_prism_beam",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_prism_beam",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_prism_beam",
-            "locator": "hind_tip_l"
-          },
-          {
-            "effect": "cathedral_prism_beam",
-            "locator": "hind_tip_r"
-          }
-        ],
-        "1.35": [
-          {
-            "effect": "cathedral_prism_pulse",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "cathedral_prism_pulse",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_prism_pulse",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_prism_pulse",
-            "locator": "hind_tip_l"
-          },
-          {
-            "effect": "cathedral_prism_pulse",
-            "locator": "hind_tip_r"
-          }
-        ],
-        "1.75": [
-          {
-            "effect": "cathedral_prism_dissipate",
-            "locator": "halo_focus"
-          }
-        ]
+        "0.6": {
+          "effect": "cathedral_halo_ignite",
+          "locator": "halo_focus"
+        },
+        "0.95": {
+          "effect": "cathedral_prism_beam",
+          "locator": "halo_focus"
+        },
+        "0.9501": {
+          "effect": "cathedral_prism_beam",
+          "locator": "wing_tip_l"
+        },
+        "0.9502": {
+          "effect": "cathedral_prism_beam",
+          "locator": "wing_tip_r"
+        },
+        "0.9503": {
+          "effect": "cathedral_prism_beam",
+          "locator": "hind_tip_l"
+        },
+        "0.9504": {
+          "effect": "cathedral_prism_beam",
+          "locator": "hind_tip_r"
+        },
+        "1.35": {
+          "effect": "cathedral_prism_pulse",
+          "locator": "halo_focus"
+        },
+        "1.3501": {
+          "effect": "cathedral_prism_pulse",
+          "locator": "wing_tip_l"
+        },
+        "1.3502": {
+          "effect": "cathedral_prism_pulse",
+          "locator": "wing_tip_r"
+        },
+        "1.3503": {
+          "effect": "cathedral_prism_pulse",
+          "locator": "hind_tip_l"
+        },
+        "1.3504": {
+          "effect": "cathedral_prism_pulse",
+          "locator": "hind_tip_r"
+        },
+        "1.75": {
+          "effect": "cathedral_prism_dissipate",
+          "locator": "halo_focus"
+        }
       }
     },
     "lantern_dive_sweep": {
@@ -23950,38 +23936,30 @@
         }
       },
       "particle_effects": {
-        "0.85": [
-          {
-            "effect": "cathedral_ember_trail",
-            "locator": "lantern_core"
-          }
-        ],
-        "1.18": [
-          {
-            "effect": "cathedral_ember_whip",
-            "locator": "lantern_core"
-          }
-        ],
-        "1.38": [
-          {
-            "effect": "cathedral_ember_arc",
-            "locator": "lantern_core"
-          },
-          {
-            "effect": "cathedral_gale_brake",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_gale_brake",
-            "locator": "wing_tip_r"
-          }
-        ],
-        "1.68": [
-          {
-            "effect": "cathedral_ember_fade",
-            "locator": "lantern_core"
-          }
-        ]
+        "0.85": {
+          "effect": "cathedral_ember_trail",
+          "locator": "lantern_core"
+        },
+        "1.18": {
+          "effect": "cathedral_ember_whip",
+          "locator": "lantern_core"
+        },
+        "1.38": {
+          "effect": "cathedral_ember_arc",
+          "locator": "lantern_core"
+        },
+        "1.3801": {
+          "effect": "cathedral_gale_brake",
+          "locator": "wing_tip_l"
+        },
+        "1.3802": {
+          "effect": "cathedral_gale_brake",
+          "locator": "wing_tip_r"
+        },
+        "1.68": {
+          "effect": "cathedral_ember_fade",
+          "locator": "lantern_core"
+        }
       }
     },
     "moth_dust_spiral": {
@@ -29375,62 +29353,54 @@
         }
       },
       "particle_effects": {
-        "0.65": [
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_ember_spiral",
-            "locator": "lantern_core"
-          }
-        ],
-        "1.05": [
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_ember_spiral",
-            "locator": "lantern_core"
-          }
-        ],
-        "1.45": [
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_moth_dust",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_ember_spiral",
-            "locator": "lantern_core"
-          }
-        ],
-        "1.95": [
-          {
-            "effect": "cathedral_dust_bloom",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_dust_bloom",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_ember_spiral",
-            "locator": "lantern_core"
-          }
-        ]
+        "0.65": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_l"
+        },
+        "0.6501": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_r"
+        },
+        "0.6502": {
+          "effect": "cathedral_ember_spiral",
+          "locator": "lantern_core"
+        },
+        "1.05": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_l"
+        },
+        "1.0501": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_r"
+        },
+        "1.0502": {
+          "effect": "cathedral_ember_spiral",
+          "locator": "lantern_core"
+        },
+        "1.45": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_l"
+        },
+        "1.4501": {
+          "effect": "cathedral_moth_dust",
+          "locator": "wing_tip_r"
+        },
+        "1.4502": {
+          "effect": "cathedral_ember_spiral",
+          "locator": "lantern_core"
+        },
+        "1.95": {
+          "effect": "cathedral_dust_bloom",
+          "locator": "wing_tip_l"
+        },
+        "1.9501": {
+          "effect": "cathedral_dust_bloom",
+          "locator": "wing_tip_r"
+        },
+        "1.9502": {
+          "effect": "cathedral_ember_spiral",
+          "locator": "lantern_core"
+        }
       }
     },
     "shattered_glass_death": {
@@ -36766,54 +36736,46 @@
         }
       },
       "particle_effects": {
-        "0.35": [
-          {
-            "effect": "cathedral_halo_shatter",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "cathedral_glass_shards",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_glass_shards",
-            "locator": "wing_tip_r"
-          }
-        ],
-        "0.75": [
-          {
-            "effect": "cathedral_glass_shards",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "cathedral_lantern_sparks",
-            "locator": "lantern_core"
-          }
-        ],
-        "2.0": [
-          {
-            "effect": "cathedral_glass_crash",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "cathedral_glass_crash",
-            "locator": "wing_tip_l"
-          },
-          {
-            "effect": "cathedral_glass_crash",
-            "locator": "wing_tip_r"
-          },
-          {
-            "effect": "cathedral_lantern_extinguish",
-            "locator": "lantern_core"
-          }
-        ],
-        "2.35": [
-          {
-            "effect": "cathedral_ember_smoke",
-            "locator": "lantern_core"
-          }
-        ]
+        "0.35": {
+          "effect": "cathedral_halo_shatter",
+          "locator": "halo_focus"
+        },
+        "0.3501": {
+          "effect": "cathedral_glass_shards",
+          "locator": "wing_tip_l"
+        },
+        "0.3502": {
+          "effect": "cathedral_glass_shards",
+          "locator": "wing_tip_r"
+        },
+        "0.75": {
+          "effect": "cathedral_glass_shards",
+          "locator": "halo_focus"
+        },
+        "0.7501": {
+          "effect": "cathedral_lantern_sparks",
+          "locator": "lantern_core"
+        },
+        "2.0": {
+          "effect": "cathedral_glass_crash",
+          "locator": "halo_focus"
+        },
+        "2.0001": {
+          "effect": "cathedral_glass_crash",
+          "locator": "wing_tip_l"
+        },
+        "2.0002": {
+          "effect": "cathedral_glass_crash",
+          "locator": "wing_tip_r"
+        },
+        "2.0003": {
+          "effect": "cathedral_lantern_extinguish",
+          "locator": "lantern_core"
+        },
+        "2.35": {
+          "effect": "cathedral_ember_smoke",
+          "locator": "lantern_core"
+        }
       }
     }
   }

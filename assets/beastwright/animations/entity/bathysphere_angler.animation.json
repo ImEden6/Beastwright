@@ -9448,18 +9448,14 @@
         }
       },
       "particle_effects": {
-        "0.68": [
-          {
-            "effect": "abyssal_cavitation",
-            "locator": "prop_exhaust"
-          }
-        ],
-        "1.12": [
-          {
-            "effect": "maw_snap_shockwave",
-            "locator": "maw_center"
-          }
-        ]
+        "0.68": {
+          "effect": "abyssal_cavitation",
+          "locator": "prop_exhaust"
+        },
+        "1.12": {
+          "effect": "maw_snap_shockwave",
+          "locator": "maw_center"
+        }
       }
     },
     "vortex_maul_inhale": {
@@ -13661,36 +13657,26 @@
         }
       },
       "particle_effects": {
-        "0.65": [
-          {
-            "effect": "abyssal_vortex_stream",
-            "locator": "maw_center"
-          }
-        ],
-        "0.7": [
-          {
-            "effect": "lure_beacon_flare",
-            "locator": "lure_core"
-          }
-        ],
-        "1.25": [
-          {
-            "effect": "abyssal_vortex_stream",
-            "locator": "maw_center"
-          }
-        ],
-        "1.85": [
-          {
-            "effect": "abyssal_vortex_stream",
-            "locator": "maw_center"
-          }
-        ],
-        "2.26": [
-          {
-            "effect": "maw_snap_shockwave",
-            "locator": "maw_center"
-          }
-        ]
+        "0.65": {
+          "effect": "abyssal_vortex_stream",
+          "locator": "maw_center"
+        },
+        "0.7": {
+          "effect": "lure_beacon_flare",
+          "locator": "lure_core"
+        },
+        "1.25": {
+          "effect": "abyssal_vortex_stream",
+          "locator": "maw_center"
+        },
+        "1.85": {
+          "effect": "abyssal_vortex_stream",
+          "locator": "maw_center"
+        },
+        "2.26": {
+          "effect": "maw_snap_shockwave",
+          "locator": "maw_center"
+        }
       }
     },
     "lure_hypno_flash": {
@@ -17192,22 +17178,18 @@
         }
       },
       "particle_effects": {
-        "1.45": [
-          {
-            "effect": "lure_hypno_flash",
-            "locator": "lure_core"
-          }
-        ],
-        "1.48": [
-          {
-            "effect": "abyssal_eye_pulse",
-            "locator": "eye_l"
-          },
-          {
-            "effect": "abyssal_eye_pulse",
-            "locator": "eye_r"
-          }
-        ]
+        "1.45": {
+          "effect": "lure_hypno_flash",
+          "locator": "lure_core"
+        },
+        "1.48": {
+          "effect": "abyssal_eye_pulse",
+          "locator": "eye_l"
+        },
+        "1.4801": {
+          "effect": "abyssal_eye_pulse",
+          "locator": "eye_r"
+        }
       }
     },
     "hull_ram_charge": {
@@ -20779,32 +20761,26 @@
         }
       },
       "particle_effects": {
-        "0.5": [
-          {
-            "effect": "abyssal_cavitation",
-            "locator": "prop_exhaust"
-          }
-        ],
-        "0.9": [
-          {
-            "effect": "abyssal_cavitation",
-            "locator": "prop_exhaust"
-          },
-          {
-            "effect": "abyssal_wake_trail",
-            "locator": "tail_tip"
-          }
-        ],
-        "1.3": [
-          {
-            "effect": "abyssal_cavitation",
-            "locator": "prop_exhaust"
-          },
-          {
-            "effect": "abyssal_wake_trail",
-            "locator": "tail_tip"
-          }
-        ]
+        "0.5": {
+          "effect": "abyssal_cavitation",
+          "locator": "prop_exhaust"
+        },
+        "0.9": {
+          "effect": "abyssal_cavitation",
+          "locator": "prop_exhaust"
+        },
+        "0.9001": {
+          "effect": "abyssal_wake_trail",
+          "locator": "tail_tip"
+        },
+        "1.3": {
+          "effect": "abyssal_cavitation",
+          "locator": "prop_exhaust"
+        },
+        "1.3001": {
+          "effect": "abyssal_wake_trail",
+          "locator": "tail_tip"
+        }
       }
     },
     "implosion_sink_death": {
@@ -26395,30 +26371,22 @@
         }
       },
       "particle_effects": {
-        "0.25": [
-          {
-            "effect": "hull_implosion_burst",
-            "locator": "maw_center"
-          }
-        ],
-        "0.35": [
-          {
-            "effect": "lure_short_circuit",
-            "locator": "lure_core"
-          }
-        ],
-        "0.55": [
-          {
-            "effect": "turbine_stall_vent",
-            "locator": "prop_exhaust"
-          }
-        ],
-        "2.25": [
-          {
-            "effect": "seafloor_silt_impact",
-            "locator": "maw_center"
-          }
-        ]
+        "0.25": {
+          "effect": "hull_implosion_burst",
+          "locator": "maw_center"
+        },
+        "0.35": {
+          "effect": "lure_short_circuit",
+          "locator": "lure_core"
+        },
+        "0.55": {
+          "effect": "turbine_stall_vent",
+          "locator": "prop_exhaust"
+        },
+        "2.25": {
+          "effect": "seafloor_silt_impact",
+          "locator": "maw_center"
+        }
       }
     }
   },

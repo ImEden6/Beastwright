@@ -22697,18 +22697,14 @@
         }
       },
       "particle_effects": {
-        "0.9": [
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_3"
-          }
-        ],
-        "1.25": [
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_5"
-          }
-        ]
+        "0.9": {
+          "effect": "seafoam_spark",
+          "locator": "tip_3"
+        },
+        "1.25": {
+          "effect": "seafoam_spark",
+          "locator": "tip_5"
+        }
       }
     },
     "prism_cage_descend": {
@@ -30163,38 +30159,34 @@
         }
       },
       "particle_effects": {
-        "1.2": [
-          {
-            "effect": "seafoam_arc",
-            "locator": "finial_core"
-          }
-        ],
-        "1.45": [
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_1"
-          },
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_2"
-          },
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_3"
-          },
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_4"
-          },
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_5"
-          },
-          {
-            "effect": "seafoam_spark",
-            "locator": "tip_6"
-          }
-        ]
+        "1.2": {
+          "effect": "seafoam_arc",
+          "locator": "finial_core"
+        },
+        "1.45": {
+          "effect": "seafoam_spark",
+          "locator": "tip_1"
+        },
+        "1.4501": {
+          "effect": "seafoam_spark",
+          "locator": "tip_2"
+        },
+        "1.4502": {
+          "effect": "seafoam_spark",
+          "locator": "tip_3"
+        },
+        "1.4503": {
+          "effect": "seafoam_spark",
+          "locator": "tip_4"
+        },
+        "1.4504": {
+          "effect": "seafoam_spark",
+          "locator": "tip_5"
+        },
+        "1.4505": {
+          "effect": "seafoam_spark",
+          "locator": "tip_6"
+        }
       }
     },
     "chandelier_nova_flare": {
@@ -37989,30 +37981,22 @@
         }
       },
       "particle_effects": {
-        "0.45": [
-          {
-            "effect": "seafoam_charge",
-            "locator": "core_center"
-          }
-        ],
-        "0.85": [
-          {
-            "effect": "seafoam_charge",
-            "locator": "crown_tip"
-          }
-        ],
-        "1.18": [
-          {
-            "effect": "seafoam_nova",
-            "locator": "core_center"
-          }
-        ],
-        "1.22": [
-          {
-            "effect": "seafoam_nova",
-            "locator": "crown_tip"
-          }
-        ]
+        "0.45": {
+          "effect": "seafoam_charge",
+          "locator": "core_center"
+        },
+        "0.85": {
+          "effect": "seafoam_charge",
+          "locator": "crown_tip"
+        },
+        "1.18": {
+          "effect": "seafoam_nova",
+          "locator": "core_center"
+        },
+        "1.22": {
+          "effect": "seafoam_nova",
+          "locator": "crown_tip"
+        }
       }
     },
     "vortex_reel_pull": {
@@ -54455,24 +54439,18 @@
         }
       },
       "particle_effects": {
-        "0.6": [
-          {
-            "effect": "seafoam_shatter",
-            "locator": "core_center"
-          }
-        ],
-        "0.64": [
-          {
-            "effect": "seafoam_shatter",
-            "locator": "crown_tip"
-          }
-        ],
-        "0.68": [
-          {
-            "effect": "seafoam_shatter",
-            "locator": "finial_core"
-          }
-        ]
+        "0.6": {
+          "effect": "seafoam_shatter",
+          "locator": "core_center"
+        },
+        "0.64": {
+          "effect": "seafoam_shatter",
+          "locator": "crown_tip"
+        },
+        "0.68": {
+          "effect": "seafoam_shatter",
+          "locator": "finial_core"
+        }
       }
     }
   },

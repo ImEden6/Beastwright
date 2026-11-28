@@ -14463,16 +14463,14 @@
           "effect": "moonlight_glint",
           "locator": "tip_r1"
         },
-        "1.60": [
-          {
-            "effect": "moonlight_glint",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "moonlight_glint",
-            "locator": "tip_r1"
-          }
-        ]
+        "1.6": {
+          "effect": "moonlight_glint",
+          "locator": "tip_l1"
+        },
+        "1.6001": {
+          "effect": "moonlight_glint",
+          "locator": "tip_r1"
+        }
       }
     },
     "balustrade_sweep": {
@@ -22283,46 +22281,38 @@
         }
       },
       "particle_effects": {
-        "0.68": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l2"
-          }
-        ],
-        "0.78": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l2"
-          }
-        ],
-        "0.88": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l2"
-          }
-        ],
-        "0.98": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_l2"
-          }
-        ]
+        "0.68": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l1"
+        },
+        "0.6801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l2"
+        },
+        "0.78": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l1"
+        },
+        "0.7801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l2"
+        },
+        "0.88": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l1"
+        },
+        "0.8801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l2"
+        },
+        "0.98": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l1"
+        },
+        "0.9801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_l2"
+        }
       }
     },
     "balustrade_sweep_right": {
@@ -30133,46 +30123,38 @@
         }
       },
       "particle_effects": {
-        "0.68": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r2"
-          }
-        ],
-        "0.78": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r2"
-          }
-        ],
-        "0.88": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r2"
-          }
-        ],
-        "0.98": [
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r1"
-          },
-          {
-            "effect": "iron_arc_trail",
-            "locator": "tip_r2"
-          }
-        ]
+        "0.68": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r1"
+        },
+        "0.6801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r2"
+        },
+        "0.78": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r1"
+        },
+        "0.7801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r2"
+        },
+        "0.88": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r1"
+        },
+        "0.8801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r2"
+        },
+        "0.98": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r1"
+        },
+        "0.9801": {
+          "effect": "iron_arc_trail",
+          "locator": "tip_r2"
+        }
       }
     },
     "refracted_moonbeam": {
@@ -37119,31 +37101,27 @@
           "effect": "moonbeam_charge",
           "locator": "plumb_core"
         },
-        "0.85": [
-          {
-            "effect": "moonbeam_charge",
-            "locator": "plumb_core"
-          },
-          {
-            "effect": "moonbeam_focus",
-            "locator": "dome_focus"
-          }
-        ],
-        "1.00": [
-          {
-            "effect": "moonbeam_fire",
-            "locator": "plumb_core"
-          },
-          {
-            "effect": "moonbeam_beam",
-            "locator": "dome_focus"
-          }
-        ],
-        "1.50": {
+        "0.85": {
+          "effect": "moonbeam_charge",
+          "locator": "plumb_core"
+        },
+        "0.8501": {
+          "effect": "moonbeam_focus",
+          "locator": "dome_focus"
+        },
+        "1.0": {
+          "effect": "moonbeam_fire",
+          "locator": "plumb_core"
+        },
+        "1.0001": {
           "effect": "moonbeam_beam",
           "locator": "dome_focus"
         },
-        "2.00": {
+        "1.5": {
+          "effect": "moonbeam_beam",
+          "locator": "dome_focus"
+        },
+        "2.0": {
           "effect": "moonbeam_beam",
           "locator": "dome_focus"
         }
@@ -43973,20 +43951,18 @@
           "effect": "cage_launch_dust",
           "locator": "dome_focus"
         },
-        "1.65": [
-          {
-            "effect": "cage_slam_shockwave",
-            "locator": "tip_l1"
-          },
-          {
-            "effect": "cage_slam_shockwave",
-            "locator": "tip_r1"
-          },
-          {
-            "effect": "cage_slam_shockwave",
-            "locator": "dome_focus"
-          }
-        ]
+        "1.65": {
+          "effect": "cage_slam_shockwave",
+          "locator": "tip_l1"
+        },
+        "1.6501": {
+          "effect": "cage_slam_shockwave",
+          "locator": "tip_r1"
+        },
+        "1.6502": {
+          "effect": "cage_slam_shockwave",
+          "locator": "dome_focus"
+        }
       }
     },
     "shattered_cupola_death": {
@@ -52613,36 +52589,30 @@
           "effect": "crystal_fracture",
           "locator": "plumb_core"
         },
-        "0.55": [
-          {
-            "effect": "crystal_shatter",
-            "locator": "plumb_core"
-          },
-          {
-            "effect": "moonlight_burst",
-            "locator": "dome_focus"
-          }
-        ],
-        "1.05": [
-          {
-            "effect": "crystal_shatter",
-            "locator": "plumb_core"
-          },
-          {
-            "effect": "moonlight_burst",
-            "locator": "dome_focus"
-          }
-        ],
-        "1.75": [
-          {
-            "effect": "moonlight_burst",
-            "locator": "plumb_core"
-          },
-          {
-            "effect": "cupola_shatter_dust",
-            "locator": "dome_focus"
-          }
-        ]
+        "0.55": {
+          "effect": "crystal_shatter",
+          "locator": "plumb_core"
+        },
+        "0.5501": {
+          "effect": "moonlight_burst",
+          "locator": "dome_focus"
+        },
+        "1.05": {
+          "effect": "crystal_shatter",
+          "locator": "plumb_core"
+        },
+        "1.0501": {
+          "effect": "moonlight_burst",
+          "locator": "dome_focus"
+        },
+        "1.75": {
+          "effect": "moonlight_burst",
+          "locator": "plumb_core"
+        },
+        "1.7501": {
+          "effect": "cupola_shatter_dust",
+          "locator": "dome_focus"
+        }
       }
     }
   }

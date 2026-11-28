@@ -13194,31 +13194,6 @@
               0,
               0
             ],
-            "0.75": [
-              3.2,
-              -2.9944,
-              -0.3685
-            ],
-            "1.15": [
-              -10,
-              -18,
-              16
-            ],
-            "1.75": [
-              -12,
-              -20,
-              18
-            ],
-            "2.65": [
-              -6,
-              0,
-              0
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ],
             "0.15": [
               0.0,
               0.0,
@@ -13279,6 +13254,11 @@
               1.9726,
               -1.5195
             ],
+            "0.75": [
+              3.2,
+              -2.9944,
+              -0.3685
+            ],
             "0.8": [
               3.4667,
               3.7817,
@@ -13293,6 +13273,26 @@
               4.0,
               4.0785,
               2.5535
+            ],
+            "1.15": [
+              -10,
+              -18,
+              16
+            ],
+            "1.75": [
+              -12,
+              -20,
+              18
+            ],
+            "2.65": [
+              -6,
+              0,
+              0
+            ],
+            "3.2": [
+              0,
+              0,
+              0
             ]
           }
         },
@@ -13467,31 +13467,6 @@
               0,
               0
             ],
-            "0.75": [
-              -3.2,
-              2.9444,
-              -3.0538
-            ],
-            "1.15": [
-              -22,
-              10,
-              -14
-            ],
-            "1.75": [
-              -24,
-              12,
-              -16
-            ],
-            "2.65": [
-              -12,
-              0,
-              0
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ],
             "0.15": [
               0.0,
               0.0,
@@ -13552,6 +13527,11 @@
               -2.5407,
               2.9549
             ],
+            "0.75": [
+              -3.2,
+              2.9444,
+              -3.0538
+            ],
             "0.8": [
               -3.4667,
               -3.3712,
@@ -13566,6 +13546,26 @@
               -4.0,
               -4.2882,
               -0.3829
+            ],
+            "1.15": [
+              -22,
+              10,
+              -14
+            ],
+            "1.75": [
+              -24,
+              12,
+              -16
+            ],
+            "2.65": [
+              -12,
+              0,
+              0
+            ],
+            "3.2": [
+              0,
+              0,
+              0
             ]
           }
         },
@@ -14299,56 +14299,50 @@
           "effect": "kiln_core_overheat",
           "locator": "core_kiln"
         },
-        "0.60": {
+        "0.6": {
           "effect": "porcelain_fracture_burst",
           "locator": "core_kiln"
         },
-        "0.90": [
-          {
-            "effect": "porcelain_fracture_burst",
-            "locator": "core_kiln"
-          },
-          {
-            "effect": "halo_shatter",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "kiln_death_flare",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "kiln_shard_volley",
-            "locator": "core_kiln"
-          },
-          {
-            "effect": "coil_slam_shockwave",
-            "locator": "coil_slam_center"
-          }
-        ],
-        "2.10": [
-          {
-            "effect": "kiln_core_surge",
-            "locator": "core_kiln"
-          },
-          {
-            "effect": "halo_spin_charge",
-            "locator": "halo_focus"
-          }
-        ],
-        "2.65": [
-          {
-            "effect": "halo_flare",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "roar_shockwave",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "rattle_bell_ring",
-            "locator": "tail_rattle_tip"
-          }
-        ]
+        "0.9": {
+          "effect": "porcelain_fracture_burst",
+          "locator": "core_kiln"
+        },
+        "0.9001": {
+          "effect": "halo_shatter",
+          "locator": "halo_focus"
+        },
+        "0.9002": {
+          "effect": "kiln_death_flare",
+          "locator": "mouth_kiln"
+        },
+        "0.9003": {
+          "effect": "kiln_shard_volley",
+          "locator": "core_kiln"
+        },
+        "0.9004": {
+          "effect": "coil_slam_shockwave",
+          "locator": "coil_slam_center"
+        },
+        "2.1": {
+          "effect": "kiln_core_surge",
+          "locator": "core_kiln"
+        },
+        "2.1001": {
+          "effect": "halo_spin_charge",
+          "locator": "halo_focus"
+        },
+        "2.65": {
+          "effect": "halo_flare",
+          "locator": "halo_focus"
+        },
+        "2.6501": {
+          "effect": "roar_shockwave",
+          "locator": "mouth_kiln"
+        },
+        "2.6502": {
+          "effect": "rattle_bell_ring",
+          "locator": "tail_rattle_tip"
+        }
       }
     },
     "kintsugi_nova_eruption": {
@@ -16024,44 +16018,42 @@
         }
       },
       "particle_effects": {
-        "0.30": {
+        "0.3": {
           "effect": "kiln_core_overheat",
           "locator": "core_kiln"
         },
-        "0.60": {
+        "0.6": {
           "effect": "halo_spin_charge",
           "locator": "halo_focus"
         },
-        "0.95": [
-          {
-            "effect": "kiln_core_surge",
-            "locator": "core_kiln"
-          },
-          {
-            "effect": "kiln_death_flare",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "halo_flare",
-            "locator": "halo_focus"
-          },
-          {
-            "effect": "roar_shockwave",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "coil_slam_shockwave",
-            "locator": "coil_slam_center"
-          },
-          {
-            "effect": "kiln_shard_volley",
-            "locator": "core_kiln"
-          },
-          {
-            "effect": "kiln_shard_volley",
-            "locator": "halo_focus"
-          }
-        ],
+        "0.95": {
+          "effect": "kiln_core_surge",
+          "locator": "core_kiln"
+        },
+        "0.9501": {
+          "effect": "kiln_death_flare",
+          "locator": "mouth_kiln"
+        },
+        "0.9502": {
+          "effect": "halo_flare",
+          "locator": "halo_focus"
+        },
+        "0.9503": {
+          "effect": "roar_shockwave",
+          "locator": "mouth_kiln"
+        },
+        "0.9504": {
+          "effect": "coil_slam_shockwave",
+          "locator": "coil_slam_center"
+        },
+        "0.9505": {
+          "effect": "kiln_shard_volley",
+          "locator": "core_kiln"
+        },
+        "0.9506": {
+          "effect": "kiln_shard_volley",
+          "locator": "halo_focus"
+        },
         "1.25": {
           "effect": "rattle_bell_ring",
           "locator": "tail_rattle_tip"
@@ -21097,30 +21089,26 @@
           "effect": "molten_fang_slash",
           "locator": "mouth_kiln"
         },
-        "0.92": [
-          {
-            "effect": "molten_fang_slash",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "incense_burst",
-            "locator": "censer_vent_upper"
-          }
-        ],
-        "1.42": [
-          {
-            "effect": "molten_fang_slash",
-            "locator": "mouth_kiln"
-          },
-          {
-            "effect": "coil_slam_shockwave",
-            "locator": "coil_slam_center"
-          },
-          {
-            "effect": "rattle_bell_ring",
-            "locator": "tail_rattle_tip"
-          }
-        ]
+        "0.92": {
+          "effect": "molten_fang_slash",
+          "locator": "mouth_kiln"
+        },
+        "0.9201": {
+          "effect": "incense_burst",
+          "locator": "censer_vent_upper"
+        },
+        "1.42": {
+          "effect": "molten_fang_slash",
+          "locator": "mouth_kiln"
+        },
+        "1.4201": {
+          "effect": "coil_slam_shockwave",
+          "locator": "coil_slam_center"
+        },
+        "1.4202": {
+          "effect": "rattle_bell_ring",
+          "locator": "tail_rattle_tip"
+        }
       }
     }
   }

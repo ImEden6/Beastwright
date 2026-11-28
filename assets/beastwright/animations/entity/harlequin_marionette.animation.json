@@ -11935,16 +11935,14 @@
         }
       },
       "particle_effects": {
-        "0.92": [
-          {
-            "effect": "shear_clap_spark",
-            "locator": "shear_tip_l"
-          },
-          {
-            "effect": "shear_clap_spark",
-            "locator": "shear_tip_r"
-          }
-        ]
+        "0.92": {
+          "effect": "shear_clap_spark",
+          "locator": "shear_tip_l"
+        },
+        "0.9201": {
+          "effect": "shear_clap_spark",
+          "locator": "shear_tip_r"
+        }
       }
     },
     "flurry_snip_combo": {
@@ -24423,16 +24421,14 @@
         }
       },
       "particle_effects": {
-        "1.68": [
-          {
-            "effect": "shear_slam_impact",
-            "locator": "shear_tip_l"
-          },
-          {
-            "effect": "shear_slam_impact",
-            "locator": "shear_tip_r"
-          }
-        ]
+        "1.68": {
+          "effect": "shear_slam_impact",
+          "locator": "shear_tip_l"
+        },
+        "1.6801": {
+          "effect": "shear_slam_impact",
+          "locator": "shear_tip_r"
+        }
       }
     },
     "tethered_shear_toss": {
@@ -45186,28 +45182,26 @@
         }
       },
       "particle_effects": {
-        "0.9": [
-          {
-            "effect": "wire_snap_spark",
-            "locator": "eye_head"
-          },
-          {
-            "effect": "wire_snap_spark",
-            "locator": "eye_shoulder_l"
-          },
-          {
-            "effect": "wire_snap_spark",
-            "locator": "eye_shoulder_r"
-          },
-          {
-            "effect": "wire_snap_spark",
-            "locator": "eye_wrist_l"
-          },
-          {
-            "effect": "wire_snap_spark",
-            "locator": "eye_wrist_r"
-          }
-        ]
+        "0.9": {
+          "effect": "wire_snap_spark",
+          "locator": "eye_head"
+        },
+        "0.9001": {
+          "effect": "wire_snap_spark",
+          "locator": "eye_shoulder_l"
+        },
+        "0.9002": {
+          "effect": "wire_snap_spark",
+          "locator": "eye_shoulder_r"
+        },
+        "0.9003": {
+          "effect": "wire_snap_spark",
+          "locator": "eye_wrist_l"
+        },
+        "0.9004": {
+          "effect": "wire_snap_spark",
+          "locator": "eye_wrist_r"
+        }
       }
     }
   }

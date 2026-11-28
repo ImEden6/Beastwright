@@ -31511,20 +31511,18 @@
         }
       },
       "particle_effects": {
-        "1.05": [
-          {
-            "effect": "spire_slam_crater",
-            "locator": "crusher_impact"
-          },
-          {
-            "effect": "belfry_rubble_burst",
-            "locator": "spire_rafter_top"
-          },
-          {
-            "effect": "bell_recoil_sparks",
-            "locator": "bell_mouth"
-          }
-        ]
+        "1.05": {
+          "effect": "spire_slam_crater",
+          "locator": "crusher_impact"
+        },
+        "1.0501": {
+          "effect": "belfry_rubble_burst",
+          "locator": "spire_rafter_top"
+        },
+        "1.0502": {
+          "effect": "bell_recoil_sparks",
+          "locator": "bell_mouth"
+        }
       }
     },
     "grapple_sweep": {
@@ -61427,16 +61425,14 @@
         }
       },
       "particle_effects": {
-        "0.95": [
-          {
-            "effect": "bell_sonic_shockwave",
-            "locator": "bell_mouth"
-          },
-          {
-            "effect": "belfry_dust_plume",
-            "locator": "spire_rafter_top"
-          }
-        ],
+        "0.95": {
+          "effect": "bell_sonic_shockwave",
+          "locator": "bell_mouth"
+        },
+        "0.9501": {
+          "effect": "belfry_dust_plume",
+          "locator": "spire_rafter_top"
+        },
         "1.75": {
           "effect": "bell_sonic_shockwave",
           "locator": "bell_mouth"
@@ -71654,30 +71650,26 @@
         }
       },
       "particle_effects": {
-        "0.65": [
-          {
-            "effect": "shell_ground_seal",
-            "locator": "shell_slam_center"
-          },
-          {
-            "effect": "amber_window_flare",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_window_flare",
-            "locator": "window_beam_side"
-          }
-        ],
-        "1.5": [
-          {
-            "effect": "amber_window_flare",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_window_flare",
-            "locator": "window_beam_side"
-          }
-        ]
+        "0.65": {
+          "effect": "shell_ground_seal",
+          "locator": "shell_slam_center"
+        },
+        "0.6501": {
+          "effect": "amber_window_flare",
+          "locator": "window_beam_front"
+        },
+        "0.6502": {
+          "effect": "amber_window_flare",
+          "locator": "window_beam_side"
+        },
+        "1.5": {
+          "effect": "amber_window_flare",
+          "locator": "window_beam_front"
+        },
+        "1.5001": {
+          "effect": "amber_window_flare",
+          "locator": "window_beam_side"
+        }
       }
     },
     "rubble_quake_stomp": {
@@ -79923,20 +79915,18 @@
         }
       },
       "particle_effects": {
-        "1.15": [
-          {
-            "effect": "rubble_quake_ring",
-            "locator": "shell_slam_center"
-          },
-          {
-            "effect": "spire_debris_fall",
-            "locator": "spire_rafter_top"
-          },
-          {
-            "effect": "bell_impact_sparks",
-            "locator": "bell_mouth"
-          }
-        ]
+        "1.15": {
+          "effect": "rubble_quake_ring",
+          "locator": "shell_slam_center"
+        },
+        "1.1501": {
+          "effect": "spire_debris_fall",
+          "locator": "spire_rafter_top"
+        },
+        "1.1502": {
+          "effect": "bell_impact_sparks",
+          "locator": "bell_mouth"
+        }
       }
     },
     "crumble_death": {
@@ -109923,16 +109913,14 @@
           "effect": "belfry_fracture_burst",
           "locator": "spire_rafter_top"
         },
-        "1.15": [
-          {
-            "effect": "spire_slam_crater",
-            "locator": "crusher_impact"
-          },
-          {
-            "effect": "shell_collapse_dust",
-            "locator": "shell_slam_center"
-          }
-        ],
+        "1.15": {
+          "effect": "spire_slam_crater",
+          "locator": "crusher_impact"
+        },
+        "1.1501": {
+          "effect": "shell_collapse_dust",
+          "locator": "shell_slam_center"
+        },
         "1.5": {
           "effect": "bell_crash_dust",
           "locator": "bell_mouth"
@@ -126143,58 +126131,50 @@
         }
       },
       "particle_effects": {
-        "0.5": [
-          {
-            "effect": "amber_beam_charge",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_beam_charge",
-            "locator": "window_beam_side"
-          }
-        ],
-        "0.8": [
-          {
-            "effect": "amber_beam_fire",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_beam_fire_side",
-            "locator": "window_beam_side"
-          },
-          {
-            "effect": "bell_sonic_pulse",
-            "locator": "bell_mouth"
-          }
-        ],
-        "1.4": [
-          {
-            "effect": "amber_beam_fire",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_beam_fire_side",
-            "locator": "window_beam_side"
-          },
-          {
-            "effect": "bell_sonic_pulse",
-            "locator": "bell_mouth"
-          }
-        ],
-        "2.0": [
-          {
-            "effect": "amber_beam_fire",
-            "locator": "window_beam_front"
-          },
-          {
-            "effect": "amber_beam_fire_side",
-            "locator": "window_beam_side"
-          },
-          {
-            "effect": "bell_sonic_pulse",
-            "locator": "bell_mouth"
-          }
-        ]
+        "0.5": {
+          "effect": "amber_beam_charge",
+          "locator": "window_beam_front"
+        },
+        "0.5001": {
+          "effect": "amber_beam_charge",
+          "locator": "window_beam_side"
+        },
+        "0.8": {
+          "effect": "amber_beam_fire",
+          "locator": "window_beam_front"
+        },
+        "0.8001": {
+          "effect": "amber_beam_fire_side",
+          "locator": "window_beam_side"
+        },
+        "0.8002": {
+          "effect": "bell_sonic_pulse",
+          "locator": "bell_mouth"
+        },
+        "1.4": {
+          "effect": "amber_beam_fire",
+          "locator": "window_beam_front"
+        },
+        "1.4001": {
+          "effect": "amber_beam_fire_side",
+          "locator": "window_beam_side"
+        },
+        "1.4002": {
+          "effect": "bell_sonic_pulse",
+          "locator": "bell_mouth"
+        },
+        "2.0": {
+          "effect": "amber_beam_fire",
+          "locator": "window_beam_front"
+        },
+        "2.0001": {
+          "effect": "amber_beam_fire_side",
+          "locator": "window_beam_side"
+        },
+        "2.0002": {
+          "effect": "bell_sonic_pulse",
+          "locator": "bell_mouth"
+        }
       }
     }
   }

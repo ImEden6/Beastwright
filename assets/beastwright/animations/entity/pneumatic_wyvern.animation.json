@@ -6815,16 +6815,14 @@
           "effect": "pneumatic_core_glow",
           "locator": "core_vent"
         },
-        "2.6": [
-          {
-            "effect": "pneumatic_steam_puff",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_puff",
-            "locator": "valve_vent_right"
-          }
-        ]
+        "2.6": {
+          "effect": "pneumatic_steam_puff",
+          "locator": "valve_vent_left"
+        },
+        "2.6001": {
+          "effect": "pneumatic_steam_puff",
+          "locator": "valve_vent_right"
+        }
       }
     },
     "prowl": {
@@ -11423,26 +11421,22 @@
         }
       },
       "particle_effects": {
-        "0.45": [
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "foot_impact_left"
-          },
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_right"
-          }
-        ],
-        "1.25": [
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "foot_impact_right"
-          },
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_left"
-          }
-        ]
+        "0.45": {
+          "effect": "pneumatic_step_dust",
+          "locator": "foot_impact_left"
+        },
+        "0.4501": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_right"
+        },
+        "1.25": {
+          "effect": "pneumatic_step_dust",
+          "locator": "foot_impact_right"
+        },
+        "1.2501": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_left"
+        }
       }
     },
     "takeoff": {
@@ -15974,60 +15968,54 @@
         }
       },
       "particle_effects": {
-        "0.38": [
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          }
-        ],
-        "0.45": [
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "foot_impact_left"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "foot_impact_right"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "knuckle_impact_left"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "knuckle_impact_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          }
-        ],
-        "0.9": [
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_left"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_right"
-          }
-        ]
+        "0.38": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "0.3801": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "0.45": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "foot_impact_left"
+        },
+        "0.4501": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "foot_impact_right"
+        },
+        "0.4502": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "knuckle_impact_left"
+        },
+        "0.4503": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "knuckle_impact_right"
+        },
+        "0.4504": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.4505": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "0.4506": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "0.4507": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        },
+        "0.9": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_left"
+        },
+        "0.9001": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_right"
+        }
       }
     },
     "soaring_flight": {
@@ -19268,44 +19256,38 @@
         }
       },
       "particle_effects": {
-        "0.22": [
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_left"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ],
-        "0.42": [
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          }
-        ],
-        "0.85": [
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ]
+        "0.22": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_left"
+        },
+        "0.2201": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_right"
+        },
+        "0.2202": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.2203": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "0.42": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "0.4201": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        },
+        "0.85": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.8501": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        }
       }
     },
     "glide": {
@@ -22677,42 +22659,38 @@
         }
       },
       "particle_effects": {
-        "0.0": [
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_left"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ],
-        "1.2": [
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_left"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ]
+        "0.0": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_left"
+        },
+        "0.0001": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_right"
+        },
+        "0.0002": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.0003": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "1.2": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_left"
+        },
+        "1.2001": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_right"
+        },
+        "1.2002": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "1.2003": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        }
       }
     },
     "landing": {
@@ -27391,48 +27369,42 @@
         }
       },
       "particle_effects": {
-        "0.4": [
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ],
-        "0.72": [
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "foot_impact_left"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "foot_impact_right"
-          }
-        ],
-        "0.92": [
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "knuckle_impact_left"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "knuckle_impact_right"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_tail"
-          }
-        ]
+        "0.4": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.4001": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "0.72": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "foot_impact_left"
+        },
+        "0.7201": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "foot_impact_right"
+        },
+        "0.92": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "knuckle_impact_left"
+        },
+        "0.9201": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "knuckle_impact_right"
+        },
+        "0.9202": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "0.9203": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "0.9204": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_tail"
+        }
       }
     },
     "overpressure_roar": {
@@ -34899,60 +34871,54 @@
           "effect": "pneumatic_core_charge",
           "locator": "core_vent"
         },
-        "0.95": [
-          {
-            "effect": "pneumatic_roar_wave",
-            "locator": "mouth_blast"
-          },
-          {
-            "effect": "pneumatic_core_surge",
-            "locator": "core_vent"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_tail"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          }
-        ],
-        "1.45": [
-          {
-            "effect": "pneumatic_roar_wave",
-            "locator": "mouth_blast"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          }
-        ],
-        "2.35": [
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_left"
-          },
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_right"
-          }
-        ]
+        "0.95": {
+          "effect": "pneumatic_roar_wave",
+          "locator": "mouth_blast"
+        },
+        "0.9501": {
+          "effect": "pneumatic_core_surge",
+          "locator": "core_vent"
+        },
+        "0.9502": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "0.9503": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "0.9504": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_tail"
+        },
+        "0.9505": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "0.9506": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        },
+        "1.45": {
+          "effect": "pneumatic_roar_wave",
+          "locator": "mouth_blast"
+        },
+        "1.4501": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "1.4502": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "2.35": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_left"
+        },
+        "2.3501": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_right"
+        }
       }
     },
     "bolt_strike": {
@@ -38583,26 +38549,22 @@
           "effect": "pneumatic_core_charge",
           "locator": "core_vent"
         },
-        "0.48": [
-          {
-            "effect": "pneumatic_bolt_impact",
-            "locator": "striker_tip"
-          },
-          {
-            "effect": "pneumatic_steam_puff",
-            "locator": "mouth_blast"
-          }
-        ],
-        "0.62": [
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          }
-        ]
+        "0.48": {
+          "effect": "pneumatic_bolt_impact",
+          "locator": "striker_tip"
+        },
+        "0.4801": {
+          "effect": "pneumatic_steam_puff",
+          "locator": "mouth_blast"
+        },
+        "0.62": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "0.6201": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        }
       }
     },
     "tail_piledriver": {
@@ -43721,20 +43683,18 @@
           "effect": "pneumatic_steam_puff",
           "locator": "valve_vent_tail"
         },
-        "0.9": [
-          {
-            "effect": "pneumatic_ram_shockwave",
-            "locator": "tail_ram_tip"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          }
-        ],
+        "0.9": {
+          "effect": "pneumatic_ram_shockwave",
+          "locator": "tail_ram_tip"
+        },
+        "0.9001": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "0.9002": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        },
         "1.02": {
           "effect": "pneumatic_steam_burst",
           "locator": "valve_vent_tail"
@@ -47657,48 +47617,42 @@
         }
       },
       "particle_effects": {
-        "0.48": [
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ],
-        "0.78": [
-          {
-            "effect": "pneumatic_gust_cone",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_gust_cone",
-            "locator": "thruster_elbow_right"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_left"
-          },
-          {
-            "effect": "pneumatic_wing_vortex",
-            "locator": "wingtip_right"
-          },
-          {
-            "effect": "pneumatic_core_surge",
-            "locator": "core_vent"
-          }
-        ],
-        "1.45": [
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_left"
-          },
-          {
-            "effect": "pneumatic_step_dust",
-            "locator": "knuckle_impact_right"
-          }
-        ]
+        "0.48": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.4801": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "0.78": {
+          "effect": "pneumatic_gust_cone",
+          "locator": "thruster_elbow_left"
+        },
+        "0.7801": {
+          "effect": "pneumatic_gust_cone",
+          "locator": "thruster_elbow_right"
+        },
+        "0.7802": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_left"
+        },
+        "0.7803": {
+          "effect": "pneumatic_wing_vortex",
+          "locator": "wingtip_right"
+        },
+        "0.7804": {
+          "effect": "pneumatic_core_surge",
+          "locator": "core_vent"
+        },
+        "1.45": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_left"
+        },
+        "1.4501": {
+          "effect": "pneumatic_step_dust",
+          "locator": "knuckle_impact_right"
+        }
       }
     },
     "air_lance": {
@@ -53258,16 +53212,14 @@
           "effect": "pneumatic_core_charge",
           "locator": "core_vent"
         },
-        "0.55": [
-          {
-            "effect": "pneumatic_air_lance",
-            "locator": "mouth_blast"
-          },
-          {
-            "effect": "pneumatic_core_surge",
-            "locator": "core_vent"
-          }
-        ],
+        "0.55": {
+          "effect": "pneumatic_air_lance",
+          "locator": "mouth_blast"
+        },
+        "0.5501": {
+          "effect": "pneumatic_core_surge",
+          "locator": "core_vent"
+        },
         "0.85": {
           "effect": "pneumatic_air_lance",
           "locator": "mouth_blast"
@@ -53276,24 +53228,22 @@
           "effect": "pneumatic_air_lance",
           "locator": "mouth_blast"
         },
-        "1.38": [
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          }
-        ]
+        "1.38": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "1.3801": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "1.3802": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "1.3803": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        }
       }
     },
     "death": {
@@ -65301,70 +65251,62 @@
         }
       },
       "particle_effects": {
-        "0.25": [
-          {
-            "effect": "pneumatic_core_surge",
-            "locator": "core_vent"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_right"
-          },
-          {
-            "effect": "pneumatic_steam_burst",
-            "locator": "valve_vent_tail"
-          }
-        ],
-        "0.55": [
-          {
-            "effect": "pneumatic_roar_wave",
-            "locator": "mouth_blast"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "exhaust_torso_right"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_left"
-          },
-          {
-            "effect": "pneumatic_thruster_jet",
-            "locator": "thruster_elbow_right"
-          }
-        ],
-        "1.55": [
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "foot_impact_left"
-          },
-          {
-            "effect": "pneumatic_shock_dust",
-            "locator": "knuckle_impact_right"
-          },
-          {
-            "effect": "pneumatic_core_surge",
-            "locator": "core_vent"
-          }
-        ],
-        "2.1": [
-          {
-            "effect": "pneumatic_steam_puff",
-            "locator": "valve_vent_left"
-          },
-          {
-            "effect": "pneumatic_steam_puff",
-            "locator": "valve_vent_right"
-          }
-        ]
+        "0.25": {
+          "effect": "pneumatic_core_surge",
+          "locator": "core_vent"
+        },
+        "0.2501": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_left"
+        },
+        "0.2502": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_right"
+        },
+        "0.2503": {
+          "effect": "pneumatic_steam_burst",
+          "locator": "valve_vent_tail"
+        },
+        "0.55": {
+          "effect": "pneumatic_roar_wave",
+          "locator": "mouth_blast"
+        },
+        "0.5501": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_left"
+        },
+        "0.5502": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "exhaust_torso_right"
+        },
+        "0.5503": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_left"
+        },
+        "0.5504": {
+          "effect": "pneumatic_thruster_jet",
+          "locator": "thruster_elbow_right"
+        },
+        "1.55": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "foot_impact_left"
+        },
+        "1.5501": {
+          "effect": "pneumatic_shock_dust",
+          "locator": "knuckle_impact_right"
+        },
+        "1.5502": {
+          "effect": "pneumatic_core_surge",
+          "locator": "core_vent"
+        },
+        "2.1": {
+          "effect": "pneumatic_steam_puff",
+          "locator": "valve_vent_left"
+        },
+        "2.1001": {
+          "effect": "pneumatic_steam_puff",
+          "locator": "valve_vent_right"
+        }
       }
     }
   }
