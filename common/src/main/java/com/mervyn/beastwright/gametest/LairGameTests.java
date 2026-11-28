@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -31,6 +32,7 @@ import java.util.function.Consumer;
 public class LairGameTests {
 
     private static final String FLOOR = "beastwright:gametest/floor";
+    private static final String LAIR = "beastwright:gametest/lair";
     private static final BlockPos HEART = new BlockPos(4, 1, 4);
     private static final BlockPos VAULT = new BlockPos(1, 2, 6);
     private static final BoundingBox ARENA = new BoundingBox(-4, 1, -4, 3, 4, 3);
@@ -45,6 +47,7 @@ public class LairGameTests {
         tests.add(test("binding_tame_defeats", 100, LairGameTests::bindingTameDefeats));
         tests.add(test("opera_needs_both_marionettes", 100, LairGameTests::operaNeedsBothMarionettes));
         tests.add(test("untameable_ignores_binding", 100, LairGameTests::untameableIgnoresBinding));
+        tests.add(new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".rotated_lair_turns_the_arena", LAIR, Rotation.CLOCKWISE_90, 100, 0, true, LairGameTests::rotatedLairTurnsTheArena));
         return tests;
     }
 
@@ -207,6 +210,32 @@ public class LairGameTests {
                     leave(helper, player);
                     helper.assertFalse(heart.state().defeated(), "untameable boss defeated by the locket");
                     helper.assertTrue(alive(helper, "belfry_colossus").size() == 1, "boss should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void rotatedLairTurnsTheArena(GameTestHelper helper) {
+        BlockPos heartPos = new BlockPos(6, 1, 6);
+        BlockPos vault = new BlockPos(3, 2, 2);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 at = helper.absoluteVec(new Vec3(8.5, 2.0, 2.5));
+        player.moveTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertBlockPresent(BWBlocks.LAIR_HEART.get(), heartPos);
+                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    helper.assertTrue(heart.state().spawned(), "heart didn't see a player in the turned arena");
+                    LairBossStub boss = alive(helper, "victorian_dragon").getFirst();
+                    Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 3)));
+                    helper.assertTrue(boss.position().distanceTo(home) < 2.0, "boss spawned at " + boss.position() + ", not the turned spawn " + home);
+                    helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, true);
+                    boss.kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
+                    helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, false);
                 })
                 .thenSucceed();
     }
