@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.victorian_dragon.grounded_idle": {
+    "grounded_idle": {
       "loop": true,
       "animation_length": 36.0,
       "bones": {
@@ -30013,7 +30013,7 @@
         }
       }
     },
-    "animation.victorian_dragon.walk": {
+    "walk": {
       "loop": true,
       "animation_length": 1.6,
       "bones": {
@@ -38078,7 +38078,7 @@
         }
       }
     },
-    "animation.victorian_dragon.takeoff": {
+    "takeoff": {
       "loop": false,
       "animation_length": 2.0,
       "bones": {
@@ -49264,7 +49264,7 @@
         }
       }
     },
-    "animation.victorian_dragon.soaring_flight": {
+    "soaring_flight": {
       "loop": true,
       "animation_length": 1.8,
       "bones": {
@@ -59215,7 +59215,7 @@
         }
       }
     },
-    "animation.victorian_dragon.glide": {
+    "glide": {
       "loop": true,
       "animation_length": 4.0,
       "bones": {
@@ -67925,7 +67925,7 @@
         }
       }
     },
-    "animation.victorian_dragon.landing": {
+    "landing": {
       "loop": false,
       "animation_length": 1.8,
       "bones": {
@@ -77434,7 +77434,7 @@
         }
       }
     },
-    "animation.victorian_dragon.roar": {
+    "roar": {
       "loop": false,
       "animation_length": 2.6,
       "bones": {
@@ -90975,7 +90975,7 @@
         }
       }
     },
-    "animation.victorian_dragon.bite": {
+    "bite": {
       "loop": false,
       "animation_length": 1.4,
       "bones": {
@@ -97364,7 +97364,7 @@
         }
       }
     },
-    "animation.victorian_dragon.tail_whip": {
+    "tail_whip": {
       "loop": false,
       "animation_length": 1.8,
       "bones": {
@@ -104981,7 +104981,7 @@
         }
       }
     },
-    "animation.victorian_dragon.wing_gust": {
+    "wing_gust": {
       "loop": false,
       "animation_length": 2.0,
       "bones": {
@@ -114972,7 +114972,7 @@
         }
       }
     },
-    "animation.victorian_dragon.steam_breath": {
+    "steam_breath": {
       "loop": false,
       "animation_length": 4.0,
       "bones": {
@@ -132026,7 +132026,7 @@
         }
       }
     },
-    "animation.victorian_dragon.death": {
+    "death": {
       "loop": "hold_on_last_frame",
       "animation_length": 4.5,
       "bones": {
