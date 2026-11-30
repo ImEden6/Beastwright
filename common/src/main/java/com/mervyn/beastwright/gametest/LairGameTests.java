@@ -4,6 +4,8 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.entity.MothPrismBeam;
+import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
@@ -14,8 +16,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -48,6 +54,10 @@ public class LairGameTests {
         tests.add(test("opera_needs_both_marionettes", 100, LairGameTests::operaNeedsBothMarionettes));
         tests.add(test("untameable_ignores_binding", 100, LairGameTests::untameableIgnoresBinding));
         tests.add(new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".rotated_lair_turns_the_arena", LAIR, Rotation.CLOCKWISE_90, 100, 0, true, LairGameTests::rotatedLairTurnsTheArena));
+        tests.add(test("moth_heart_spawns_moth", 100, LairGameTests::mothHeartSpawnsMoth));
+        tests.add(test("moth_untameable_ignores_locket", 100, LairGameTests::mothUntameableIgnoresLocket));
+        tests.add(test("moth_kill_defeats_and_opens_vault", 120, LairGameTests::mothKillDefeatsAndOpensVault));
+        tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
         return tests;
     }
 
@@ -75,6 +85,10 @@ public class LairGameTests {
 
     private static List<LairBossStub> alive(GameTestHelper helper, String boss) {
         return helper.getEntities(BWEntities.boss(boss)).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<StainedGlassMoth> aliveMoths(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.STAINED_GLASS_MOTH.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -236,6 +250,91 @@ public class LairGameTests {
                     LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
                     helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void mothHeartSpawnsMoth(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "moth heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveMoths(helper).isEmpty(), "moth showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(40, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(heart.state().spawned(), "moth heart should be spawned");
+                    List<StainedGlassMoth> moths = aliveMoths(helper);
+                    helper.assertTrue(moths.size() == 1, "expected one moth, got " + moths.size());
+                    helper.assertTrue(moths.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the moth uuid");
+                    helper.assertTrue(moths.getFirst().isPersistenceRequired(), "moth should be persistent");
+                    helper.assertTrue(moths.getFirst().hasRestriction(), "moth should be tethered to the arena");
+                })
+                .thenSucceed();
+    }
+
+    private static void mothUntameableIgnoresLocket(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    StainedGlassMoth moth = aliveMoths(helper).getFirst();
+                    moth.setHealth(moth.getMaxHealth() * 0.2f);
+                    helper.assertFalse(locket.interactLivingEntity(tamer, moth, InteractionHand.MAIN_HAND).consumesAction(), "moth took the locket");
+                    helper.assertFalse(moth.getTags().contains(BindingItem.TAMED), "moth got the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+                })
+                .thenExecuteAfter(10, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "moth heart defeated by the locket");
+                    helper.assertTrue(aliveMoths(helper).size() == 1, "moth should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void mothKillDefeatsAndOpensVault(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    aliveMoths(helper).getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the moth heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(75, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(aliveMoths(helper).isEmpty(), "dormant moth heart respawned the moth");
+                })
+                .thenSucceed();
+    }
+
+    private static void mothPrismBeamDamagesTarget(GameTestHelper helper) {
+        StainedGlassMoth moth = helper.spawnWithNoFreeWill(BWEntities.STAINED_GLASS_MOTH.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
+        target.setNoGravity(true);
+        MothPrismBeam beam = BWEntities.MOTH_PRISM_BEAM.get().create(helper.getLevel());
+        helper.assertTrue(beam != null, "failed to create prism beam");
+        Vec3 start = MothPrismBeam.anchorFor(moth);
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
+        float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
+        beam.moveTo(start.x, start.y, start.z);
+        beam.configure(moth, yaw, pitch, 25);
+        helper.getLevel().addFreshEntity(beam);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "prism beam should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "prism beam should apply glowing");
                 })
                 .thenSucceed();
     }

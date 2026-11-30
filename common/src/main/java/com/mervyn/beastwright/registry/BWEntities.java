@@ -2,6 +2,8 @@ package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.entity.MothPrismBeam;
+import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -24,10 +26,28 @@ public class BWEntities {
     public static final List<String> BOSS_NAMES = List.of(
             "victorian_dragon", "belfry_colossus", "orrery_leviathan", "colossus_marionette", "prima_marionette",
             "harlequin_marionette", "cathedral_colossus", "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
-            "stained_glass_moth", "conservatory_stag", "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
+            "conservatory_stag", "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
+
+    public static final Supplier<EntityType<StainedGlassMoth>> STAINED_GLASS_MOTH = Services.REGISTRY.registerEntity(
+            "stained_glass_moth",
+            () -> EntityType.Builder.of(StainedGlassMoth::new, MobCategory.MONSTER)
+                    .sized(2.6f, 2.4f)
+                    .clientTrackingRange(10)
+                    .build("stained_glass_moth")
+    );
+
+    public static final Supplier<EntityType<MothPrismBeam>> MOTH_PRISM_BEAM = Services.REGISTRY.registerEntity(
+            "moth_prism_beam",
+            () -> EntityType.Builder.of(MothPrismBeam::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("moth_prism_beam")
+    );
 
     static {
         for (String name : BOSS_NAMES) {

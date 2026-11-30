@@ -1,14 +1,34 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.MothPrismBeamRenderer;
+import com.mervyn.beastwright.client.StainedGlassMothRenderer;
+import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
+import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
+import com.mervyn.beastwright.entity.ClientFxBridge;
 import com.mervyn.beastwright.registry.BWEntities;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 public class BeastwrightNeoForgeClient {
 
     public static void register(IEventBus eventBus) {
-        eventBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
-                BWEntities.BOSSES.values().forEach(type -> e.registerEntityRenderer(type.get(), NoopRenderer::new)));
+        ClientFxBridge.setHandler(BedrockParticleEngine::onKeyframe);
+        eventBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            BWEntities.BOSSES.values().forEach(type -> e.registerEntityRenderer(type.get(), NoopRenderer::new));
+            e.registerEntityRenderer(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
+            e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
+        });
+        eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && !mc.isPaused()) {
+                BedrockParticleEngine.tick(mc.level);
+            }
+        });
     }
 }

@@ -1,20 +1,53 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.MothPrismBeamRenderer;
+import com.mervyn.beastwright.client.StainedGlassMothRenderer;
+import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
+import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
+import com.mervyn.beastwright.entity.ClientFxBridge;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 public class BeastwrightFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientFxBridge.setHandler(BedrockParticleEngine::onKeyframe);
         BWEntities.BOSSES.values().forEach(type -> EntityRendererRegistry.register(type.get(), NoopRenderer::new));
+        EntityRendererRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
+        EntityRendererRegistry.register(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bedrock_particles");
+            }
+
+            @Override
+            public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller applyProfiler, Executor bgExecutor, Executor gameExecutor) {
+                return BedrockParticleLoader.INSTANCE.reload(barrier, manager, prepProfiler, applyProfiler, bgExecutor, gameExecutor);
+            }
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.level != null && !mc.isPaused()) {
+                BedrockParticleEngine.tick(mc.level);
+            }
+        });
         for (var block : List.of(BWBlocks.PLACEHOLDER_LANTERN, BWBlocks.PLACEHOLDER_GRATE, BWBlocks.REWARD_VAULT)) {
             BlockRenderLayerMap.INSTANCE.putBlock(block.get(), RenderType.cutout());
         }
