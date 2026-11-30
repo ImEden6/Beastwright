@@ -35955,6 +35955,69 @@
               }
             }
           ]
+        },
+        {
+          "name": "shell_slam_center",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            1.5,
+            6.0
+          ]
+        },
+        {
+          "name": "crusher_impact",
+          "parent": "claw_crusher_palm",
+          "pivot": [
+            -37.8,
+            34.4,
+            -112.5
+          ]
+        },
+        {
+          "name": "grapple_tip",
+          "parent": "claw_grapple_palm",
+          "pivot": [
+            36.8,
+            35.8,
+            -91.6
+          ]
+        },
+        {
+          "name": "window_beam_front",
+          "parent": "shell_tower",
+          "pivot": [
+            0.0,
+            85.2494,
+            -3.7032
+          ]
+        },
+        {
+          "name": "window_beam_side",
+          "parent": "shell_tower",
+          "pivot": [
+            -27.6,
+            117.0954,
+            32.9704
+          ]
+        },
+        {
+          "name": "spire_rafter_top",
+          "parent": "shell_tower",
+          "pivot": [
+            -0.8,
+            181.7076,
+            54.1814
+          ]
+        },
+        {
+          "name": "bell_mouth",
+          "parent": "sanctuary_bell",
+          "pivot": [
+            0.0,
+            103.7093,
+            32.8825
+          ]
         }
       ]
     }

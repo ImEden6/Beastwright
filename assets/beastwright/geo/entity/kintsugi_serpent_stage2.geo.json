@@ -37230,6 +37230,69 @@
               }
             }
           ]
+        },
+        {
+          "name": "coil_slam_center",
+          "parent": "root",
+          "pivot": [
+            0.0,
+            0.7,
+            -3.0
+          ]
+        },
+        {
+          "name": "tail_rattle_tip",
+          "parent": "tail_rattle_core",
+          "pivot": [
+            37.7,
+            40.6,
+            23.2
+          ]
+        },
+        {
+          "name": "censer_vent_lower",
+          "parent": "censer_drum_lower",
+          "pivot": [
+            0.0,
+            32.0,
+            24.296
+          ]
+        },
+        {
+          "name": "core_kiln",
+          "parent": "torso_2",
+          "pivot": [
+            0.0,
+            50.0,
+            -11.3
+          ]
+        },
+        {
+          "name": "censer_vent_upper",
+          "parent": "censer_drum_upper",
+          "pivot": [
+            0.0,
+            50.0,
+            22.152
+          ]
+        },
+        {
+          "name": "halo_focus",
+          "parent": "halo_anchor",
+          "pivot": [
+            0.0,
+            95.0,
+            9.5
+          ]
+        },
+        {
+          "name": "mouth_kiln",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            89.0,
+            -39.9
+          ]
         }
       ]
     }

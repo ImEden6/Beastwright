@@ -10820,6 +10820,78 @@
               }
             }
           ]
+        },
+        {
+          "name": "eye_head",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            48.7,
+            -1.5
+          ]
+        },
+        {
+          "name": "eye_shoulder_l",
+          "parent": "arm_left_upper",
+          "pivot": [
+            7.0,
+            37.55,
+            -0.4
+          ]
+        },
+        {
+          "name": "eye_wrist_l",
+          "parent": "arm_left_lower",
+          "pivot": [
+            10.5,
+            22.3,
+            -4.3
+          ]
+        },
+        {
+          "name": "shear_tip_l",
+          "parent": "shear_left",
+          "pivot": [
+            10.75,
+            14.1,
+            -23.1
+          ]
+        },
+        {
+          "name": "eye_shoulder_r",
+          "parent": "arm_right_upper",
+          "pivot": [
+            -7.0,
+            37.55,
+            -0.4
+          ]
+        },
+        {
+          "name": "eye_wrist_r",
+          "parent": "arm_right_lower",
+          "pivot": [
+            -10.5,
+            22.3,
+            -4.3
+          ]
+        },
+        {
+          "name": "shear_tip_r",
+          "parent": "shear_right",
+          "pivot": [
+            -10.75,
+            14.1,
+            -23.1
+          ]
+        },
+        {
+          "name": "tether_tip_r",
+          "parent": "tether_wire_r",
+          "pivot": [
+            -9.75,
+            19.35,
+            -7.05
+          ]
         }
       ]
     }

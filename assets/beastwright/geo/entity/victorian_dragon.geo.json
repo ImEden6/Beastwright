@@ -52476,6 +52476,96 @@
               }
             }
           ]
+        },
+        {
+          "name": "smokestack_left_front",
+          "parent": "organ_pipes_left",
+          "pivot": [
+            9.8,
+            89.45,
+            -23.3
+          ]
+        },
+        {
+          "name": "smokestack_left_mid",
+          "parent": "organ_pipes_left",
+          "pivot": [
+            9.8,
+            95.45,
+            -17.5
+          ]
+        },
+        {
+          "name": "smokestack_left_rear",
+          "parent": "organ_pipes_left",
+          "pivot": [
+            9.8,
+            85.95,
+            -11.7
+          ]
+        },
+        {
+          "name": "smokestack_right_front",
+          "parent": "organ_pipes_right",
+          "pivot": [
+            -9.8,
+            89.45,
+            -23.3
+          ]
+        },
+        {
+          "name": "smokestack_right_mid",
+          "parent": "organ_pipes_right",
+          "pivot": [
+            -9.8,
+            95.45,
+            -17.5
+          ]
+        },
+        {
+          "name": "smokestack_right_rear",
+          "parent": "organ_pipes_right",
+          "pivot": [
+            -9.8,
+            85.95,
+            -11.7
+          ]
+        },
+        {
+          "name": "tail_thruster",
+          "parent": "tail_8",
+          "pivot": [
+            0.0,
+            32.4,
+            146.5
+          ]
+        },
+        {
+          "name": "breath_origin",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            92.0,
+            -120.2
+          ]
+        },
+        {
+          "name": "nostril_left",
+          "parent": "head",
+          "pivot": [
+            3.8,
+            97.4,
+            -120.5
+          ]
+        },
+        {
+          "name": "nostril_right",
+          "parent": "head",
+          "pivot": [
+            -3.8,
+            97.4,
+            -120.5
+          ]
         }
       ]
     }

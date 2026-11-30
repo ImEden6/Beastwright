@@ -44813,6 +44813,105 @@
               }
             }
           ]
+        },
+        {
+          "name": "stomp_center",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            1.5,
+            -17.25
+          ]
+        },
+        {
+          "name": "heart_core_focus",
+          "parent": "heart_tree_core",
+          "pivot": [
+            0.0,
+            54.5,
+            -3.2
+          ]
+        },
+        {
+          "name": "jaw_vent",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            86.2,
+            -45.9
+          ]
+        },
+        {
+          "name": "lantern_l_inner",
+          "parent": "lantern_left_inner",
+          "pivot": [
+            18.3,
+            90.326,
+            -30.3
+          ]
+        },
+        {
+          "name": "lantern_l_outer",
+          "parent": "lantern_left_outer",
+          "pivot": [
+            34.5,
+            99.1775,
+            -27.3
+          ]
+        },
+        {
+          "name": "lantern_r_inner",
+          "parent": "lantern_right_inner",
+          "pivot": [
+            -18.3,
+            90.326,
+            -30.3
+          ]
+        },
+        {
+          "name": "lantern_r_outer",
+          "parent": "lantern_right_outer",
+          "pivot": [
+            -34.5,
+            99.1775,
+            -27.3
+          ]
+        },
+        {
+          "name": "fetlock_fl",
+          "parent": "leg_fl_lower",
+          "pivot": [
+            14.2,
+            10.6,
+            -12.45
+          ]
+        },
+        {
+          "name": "fetlock_fr",
+          "parent": "leg_fr_lower",
+          "pivot": [
+            -14.2,
+            10.6,
+            -12.45
+          ]
+        },
+        {
+          "name": "fetlock_rl",
+          "parent": "leg_rl_hock",
+          "pivot": [
+            14.3,
+            10.8,
+            26.25
+          ]
+        },
+        {
+          "name": "fetlock_rr",
+          "parent": "leg_rr_hock",
+          "pivot": [
+            -14.3,
+            10.8,
+            26.25
+          ]
         }
       ]
     }

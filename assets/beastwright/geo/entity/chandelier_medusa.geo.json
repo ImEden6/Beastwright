@@ -24354,6 +24354,87 @@
               11.0
             ]
           }
+        },
+        {
+          "name": "crown_tip",
+          "parent": "bell",
+          "pivot": [
+            0.0,
+            188.0,
+            0.0
+          ]
+        },
+        {
+          "name": "core_center",
+          "parent": "core_mantle",
+          "pivot": [
+            0.0,
+            134.0,
+            0.0
+          ]
+        },
+        {
+          "name": "finial_core",
+          "parent": "manubrium_2",
+          "pivot": [
+            0.0,
+            56.0,
+            0.0
+          ]
+        },
+        {
+          "name": "tip_1",
+          "parent": "tentacle_1_4",
+          "pivot": [
+            0.0,
+            12.0,
+            22.0
+          ]
+        },
+        {
+          "name": "tip_2",
+          "parent": "tentacle_2_4",
+          "pivot": [
+            19.0526,
+            12.0,
+            11.0
+          ]
+        },
+        {
+          "name": "tip_3",
+          "parent": "tentacle_3_4",
+          "pivot": [
+            19.0526,
+            12.0,
+            -11.0
+          ]
+        },
+        {
+          "name": "tip_4",
+          "parent": "tentacle_4_4",
+          "pivot": [
+            0.0,
+            12.0,
+            -22.0
+          ]
+        },
+        {
+          "name": "tip_5",
+          "parent": "tentacle_5_4",
+          "pivot": [
+            -19.0526,
+            12.0,
+            -11.0
+          ]
+        },
+        {
+          "name": "tip_6",
+          "parent": "tentacle_6_4",
+          "pivot": [
+            -19.0526,
+            12.0,
+            11.0
+          ]
         }
       ]
     }

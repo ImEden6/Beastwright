@@ -85675,6 +85675,114 @@
               50.1568
             ]
           }
+        },
+        {
+          "name": "visor_focus",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            33.4,
+            -18.85
+          ]
+        },
+        {
+          "name": "dome_focus",
+          "parent": "abdomen",
+          "pivot": [
+            0.0,
+            49.25,
+            -10.65
+          ]
+        },
+        {
+          "name": "dome_spire",
+          "parent": "abdomen",
+          "pivot": [
+            0.0,
+            87.8,
+            2.0
+          ]
+        },
+        {
+          "name": "plumb_core",
+          "parent": "plumb_bob",
+          "pivot": [
+            0.0,
+            54.15,
+            2.0
+          ]
+        },
+        {
+          "name": "tip_l1",
+          "parent": "tibia_l1",
+          "pivot": [
+            33.272,
+            0.0,
+            -49.3277
+          ]
+        },
+        {
+          "name": "tip_l2",
+          "parent": "tibia_l2",
+          "pivot": [
+            59.0949,
+            0.0,
+            -20.348
+          ]
+        },
+        {
+          "name": "tip_l3",
+          "parent": "tibia_l3",
+          "pivot": [
+            58.6222,
+            0.0,
+            20.1852
+          ]
+        },
+        {
+          "name": "tip_l4",
+          "parent": "tibia_l4",
+          "pivot": [
+            33.8312,
+            0.0,
+            50.1568
+          ]
+        },
+        {
+          "name": "tip_r1",
+          "parent": "tibia_r1",
+          "pivot": [
+            -33.272,
+            0.0,
+            -49.3277
+          ]
+        },
+        {
+          "name": "tip_r2",
+          "parent": "tibia_r2",
+          "pivot": [
+            -59.0949,
+            0.0,
+            -20.348
+          ]
+        },
+        {
+          "name": "tip_r3",
+          "parent": "tibia_r3",
+          "pivot": [
+            -58.6222,
+            0.0,
+            20.1852
+          ]
+        },
+        {
+          "name": "tip_r4",
+          "parent": "tibia_r4",
+          "pivot": [
+            -33.8312,
+            0.0,
+            50.1568
+          ]
         }
       ]
     }

@@ -20089,6 +20089,51 @@
               }
             }
           ]
+        },
+        {
+          "name": "cross_pommel",
+          "parent": "iron_cross",
+          "pivot": [
+            -12.7,
+            9.3,
+            0.0
+          ]
+        },
+        {
+          "name": "grip_left",
+          "parent": "iron_cross",
+          "pivot": [
+            -12.7,
+            15.3,
+            0.0
+          ]
+        },
+        {
+          "name": "cross_hub",
+          "parent": "iron_cross",
+          "pivot": [
+            -12.7,
+            41.5,
+            0.0
+          ]
+        },
+        {
+          "name": "cross_tip_l",
+          "parent": "iron_cross",
+          "pivot": [
+            -12.7,
+            41.5,
+            -9.6
+          ]
+        },
+        {
+          "name": "cross_tip_r",
+          "parent": "iron_cross",
+          "pivot": [
+            -12.7,
+            41.5,
+            9.6
+          ]
         }
       ]
     }

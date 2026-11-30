@@ -51565,6 +51565,69 @@
               }
             }
           ]
+        },
+        {
+          "name": "nave_slam_center",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            1.5,
+            4.0
+          ]
+        },
+        {
+          "name": "claw_organ_blast",
+          "parent": "claw_organ_palm",
+          "pivot": [
+            -42.4,
+            49.4,
+            -98.5
+          ]
+        },
+        {
+          "name": "thurible_core",
+          "parent": "thurible_censer",
+          "pivot": [
+            44.2,
+            16.8,
+            -69.5
+          ]
+        },
+        {
+          "name": "rose_window_focus",
+          "parent": "rose_mount",
+          "pivot": [
+            0.0,
+            90.3057,
+            -3.8435
+          ]
+        },
+        {
+          "name": "organ_mouth_left",
+          "parent": "organ_mount",
+          "pivot": [
+            -13.0,
+            123.6576,
+            27.8835
+          ]
+        },
+        {
+          "name": "organ_mouth_center",
+          "parent": "organ_mount",
+          "pivot": [
+            0.0,
+            133.6576,
+            33.6835
+          ]
+        },
+        {
+          "name": "organ_mouth_right",
+          "parent": "organ_mount",
+          "pivot": [
+            13.0,
+            123.6576,
+            27.8835
+          ]
         }
       ]
     }

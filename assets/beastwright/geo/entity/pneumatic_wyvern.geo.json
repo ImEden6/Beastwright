@@ -47360,6 +47360,159 @@
               }
             }
           ]
+        },
+        {
+          "name": "core_vent",
+          "parent": "torso",
+          "pivot": [
+            0.0,
+            54.2,
+            -27.6
+          ]
+        },
+        {
+          "name": "valve_vent_left",
+          "parent": "torso",
+          "pivot": [
+            8.6,
+            74.8,
+            -9.0
+          ]
+        },
+        {
+          "name": "valve_vent_right",
+          "parent": "torso",
+          "pivot": [
+            -8.6,
+            74.8,
+            -9.0
+          ]
+        },
+        {
+          "name": "exhaust_torso_left",
+          "parent": "torso",
+          "pivot": [
+            10.2,
+            62.8,
+            7.6
+          ]
+        },
+        {
+          "name": "exhaust_torso_right",
+          "parent": "torso",
+          "pivot": [
+            -10.2,
+            62.8,
+            7.6
+          ]
+        },
+        {
+          "name": "mouth_blast",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            76.6,
+            -88.5
+          ]
+        },
+        {
+          "name": "striker_tip",
+          "parent": "head_striker",
+          "pivot": [
+            0.0,
+            87.6,
+            -89.2
+          ]
+        },
+        {
+          "name": "thruster_elbow_left",
+          "parent": "wing_forearm_left",
+          "pivot": [
+            36.75,
+            36.75,
+            0.8
+          ]
+        },
+        {
+          "name": "knuckle_impact_left",
+          "parent": "wing_knuckle_left",
+          "pivot": [
+            31.5,
+            0.2,
+            -42.0
+          ]
+        },
+        {
+          "name": "wingtip_left",
+          "parent": "wing_tip_left",
+          "pivot": [
+            119.0,
+            80.5,
+            10.5
+          ]
+        },
+        {
+          "name": "thruster_elbow_right",
+          "parent": "wing_forearm_right",
+          "pivot": [
+            -36.75,
+            36.75,
+            0.8
+          ]
+        },
+        {
+          "name": "knuckle_impact_right",
+          "parent": "wing_knuckle_right",
+          "pivot": [
+            -31.5,
+            0.2,
+            -42.0
+          ]
+        },
+        {
+          "name": "wingtip_right",
+          "parent": "wing_tip_right",
+          "pivot": [
+            -119.0,
+            80.5,
+            10.5
+          ]
+        },
+        {
+          "name": "foot_impact_left",
+          "parent": "foot_left",
+          "pivot": [
+            21.0,
+            0.2,
+            5.2
+          ]
+        },
+        {
+          "name": "foot_impact_right",
+          "parent": "foot_right",
+          "pivot": [
+            -21.0,
+            0.2,
+            5.2
+          ]
+        },
+        {
+          "name": "valve_vent_tail",
+          "parent": "tail_4",
+          "pivot": [
+            0.0,
+            43.4,
+            82.6
+          ]
+        },
+        {
+          "name": "tail_ram_tip",
+          "parent": "tail_ram_head",
+          "pivot": [
+            0.0,
+            37.6,
+            112.4
+          ]
         }
       ]
     }

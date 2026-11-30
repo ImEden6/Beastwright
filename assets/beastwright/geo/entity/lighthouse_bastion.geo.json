@@ -34377,6 +34377,51 @@
               37.1572
             ]
           }
+        },
+        {
+          "name": "lantern_front",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            98.5,
+            -4.0
+          ]
+        },
+        {
+          "name": "spire_tip",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            118.2,
+            4.0
+          ]
+        },
+        {
+          "name": "beacon_core",
+          "parent": "fresnel_lens",
+          "pivot": [
+            0.0,
+            98.5,
+            4.0
+          ]
+        },
+        {
+          "name": "anchor_fluke",
+          "parent": "anchor_chain",
+          "pivot": [
+            -31.5,
+            31.8,
+            -6.0
+          ]
+        },
+        {
+          "name": "jaw_bite",
+          "parent": "jaw",
+          "pivot": [
+            0.0,
+            20.0,
+            -49.3
+          ]
         }
       ]
     }

@@ -36039,6 +36039,51 @@
               146.0
             ]
           }
+        },
+        {
+          "name": "core_focus",
+          "parent": "solar_core",
+          "pivot": [
+            0.0,
+            112.5,
+            -5.0
+          ]
+        },
+        {
+          "name": "maw_beam",
+          "parent": "head_prow",
+          "pivot": [
+            0.0,
+            61.5,
+            -62.0
+          ]
+        },
+        {
+          "name": "wingtip_l",
+          "parent": "wing_left_3",
+          "pivot": [
+            135.0,
+            65.0,
+            14.0
+          ]
+        },
+        {
+          "name": "wingtip_r",
+          "parent": "wing_right_3",
+          "pivot": [
+            -135.0,
+            65.0,
+            14.0
+          ]
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail_4",
+          "pivot": [
+            0.0,
+            63.75,
+            146.0
+          ]
         }
       ]
     }

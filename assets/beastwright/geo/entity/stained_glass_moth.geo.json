@@ -13933,6 +13933,69 @@
               2.4
             ]
           }
+        },
+        {
+          "name": "halo_focus",
+          "parent": "halo_rose",
+          "pivot": [
+            0.0,
+            40.2,
+            8.2
+          ]
+        },
+        {
+          "name": "head_focus",
+          "parent": "head",
+          "pivot": [
+            0.0,
+            39.2,
+            -3.8
+          ]
+        },
+        {
+          "name": "lantern_core",
+          "parent": "lantern_tail",
+          "pivot": [
+            0.0,
+            9.2,
+            -0.3
+          ]
+        },
+        {
+          "name": "wing_tip_l",
+          "parent": "wing_f_tip_l",
+          "pivot": [
+            33.7,
+            40.5,
+            1.0
+          ]
+        },
+        {
+          "name": "hind_tip_l",
+          "parent": "wing_h_l",
+          "pivot": [
+            9.05,
+            10.05,
+            2.4
+          ]
+        },
+        {
+          "name": "wing_tip_r",
+          "parent": "wing_f_tip_r",
+          "pivot": [
+            -33.7,
+            40.5,
+            1.0
+          ]
+        },
+        {
+          "name": "hind_tip_r",
+          "parent": "wing_h_r",
+          "pivot": [
+            -9.05,
+            10.05,
+            2.4
+          ]
         }
       ]
     }
