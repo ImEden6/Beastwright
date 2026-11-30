@@ -1,0 +1,15 @@
+{
+  "name": "beastwright:lair/glass_chapel",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/glass_chapel",
+        "processors": "beastwright:lair/cathedral",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

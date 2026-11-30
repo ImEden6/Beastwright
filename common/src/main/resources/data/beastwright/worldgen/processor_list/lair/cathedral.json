@@ -1,0 +1,8 @@
+{
+  "processors": [
+    {
+      "processor_type": "beastwright:palette_swap",
+      "theme": "cathedral"
+    }
+  ]
+}
