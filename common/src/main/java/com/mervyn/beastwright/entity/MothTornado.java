@@ -104,7 +104,7 @@ public class MothTornado extends Entity implements GeoEntity {
             double dx = getX() - entity.getX();
             double dz = getZ() - entity.getZ();
             double horizDist = Math.sqrt(dx * dx + dz * dz);
-            if (horizDist <= PULL_RADIUS && entity.getY() >= getY() - 1.0 && entity.getY() <= getY() + 3.4) {
+            if (horizDist <= PULL_RADIUS && entity.getY() >= getY() - 1.0 && entity.getY() <= getY() + 4.4) {
                 double pull = horizDist > 0.25 ? 0.08 / horizDist : 0.0;
                 entity.push(dx * pull, 0.12, dz * pull);
                 entity.hurtMarked = true;
@@ -132,15 +132,15 @@ public class MothTornado extends Entity implements GeoEntity {
     private void spawnClientParticles() {
         double angle = tickCount * 0.65;
         if (tickCount % 2 == 0) {
-            double yOff = random.nextDouble() * 2.6;
-            double radius = 0.35 + (yOff / 2.6) * 0.75;
+            double yOff = random.nextDouble() * 3.6;
+            double radius = 0.35 + (yOff / 3.6) * 0.75;
             double px = getX() + Math.cos(angle) * radius;
             double pz = getZ() + Math.sin(angle) * radius;
             level().addParticle(ParticleTypes.CLOUD, px, getY() + yOff, pz, -Math.sin(angle) * 0.06, 0.05, Math.cos(angle) * 0.06);
         }
         if (tickCount % 4 == 0) {
-            double yOff = 0.6 + random.nextDouble() * 2.0;
-            double radius = 0.45 + (yOff / 2.6) * 0.65;
+            double yOff = 0.8 + random.nextDouble() * 2.8;
+            double radius = 0.45 + (yOff / 3.6) * 0.65;
             double px = getX() + Math.cos(-angle) * radius;
             double pz = getZ() + Math.sin(-angle) * radius;
             level().addParticle(ParticleTypes.END_ROD, px, getY() + yOff, pz, 0.0, 0.04, 0.0);

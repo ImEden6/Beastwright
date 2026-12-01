@@ -53,7 +53,7 @@ public class BWEntities {
     public static final Supplier<EntityType<MothTornado>> MOTH_TORNADO = Services.REGISTRY.registerEntity(
             "moth_tornado",
             () -> EntityType.Builder.of(MothTornado::new, MobCategory.MISC)
-                    .sized(1.4f, 2.8f)
+                    .sized(1.4f, 3.8f)
                     .clientTrackingRange(10)
                     .updateInterval(2)
                     .fireImmune()
