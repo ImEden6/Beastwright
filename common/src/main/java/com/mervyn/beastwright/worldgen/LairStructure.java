@@ -12,6 +12,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -141,7 +142,7 @@ public class LairStructure extends Structure {
                 for (int iz = -1; iz <= 1; iz++) {
                     var biome = context.biomeSource().getNoiseBiome(
                             QuartPos.fromBlock(cx + ix * sx), biomeY, QuartPos.fromBlock(cz + iz * sz), context.randomState().sampler());
-                    if (!context.validBiome().test(biome)) {
+                    if (biome.is(Biomes.DEEP_DARK) || !context.validBiome().test(biome)) {
                         return Optional.empty();
                     }
                 }

@@ -1,0 +1,22 @@
+{
+  "type": "beastwright:lair",
+  "biomes": "#beastwright:has_structure/lair/colossus_marionette",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "beastwright:lair/drill_hall",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 0
+    },
+    "max_inclusive": {
+      "absolute": 30
+    }
+  },
+  "cavern": [45, 34, 46],
+  "margin": 4,
+  "fluid": "minecraft:empty",
+  "surface": "buried"
+}

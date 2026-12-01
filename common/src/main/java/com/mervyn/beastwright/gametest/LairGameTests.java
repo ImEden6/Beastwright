@@ -11,10 +11,16 @@ import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
+import com.mervyn.beastwright.worldgen.LairCavern;
+import com.mervyn.beastwright.worldgen.LairCavernPiece;
+import com.mervyn.beastwright.worldgen.LairStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -25,9 +31,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -60,6 +73,8 @@ public class LairGameTests {
         tests.add(test("moth_kill_defeats_and_opens_vault", 120, LairGameTests::mothKillDefeatsAndOpensVault));
         tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
         tests.add(test("moth_tornado_lifts_and_damages_target", 100, LairGameTests::mothTornadoLiftsAndDamagesTarget));
+        tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
+        tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
 
@@ -367,5 +382,35 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "moth tornado should damage target");
                 })
                 .thenSucceed();
+    }
+
+    private static void drillHallStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/colossus_marionette"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "drill hall structure not registered");
+        helper.assertTrue(structure instanceof LairStructure, "drill hall should be a LairStructure");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "drill hall should allow plains");
+        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "drill hall should exclude deep dark");
+        helper.succeed();
+    }
+
+    private static void lairCavernCarvesAndSeals(GameTestHelper helper) {
+        BlockPos center = helper.absolutePos(new BlockPos(4, 4, 4));
+        helper.setBlock(new BlockPos(4, 3, 4), Blocks.SAND);
+        helper.setBlock(new BlockPos(4, 4, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 5, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 4, 5), Blocks.WATER);
+        LairCavern cavern = LairCavern.around(3, 3, 3, 42L);
+        LairCavernPiece piece = new LairCavernPiece(center.getX(), center.getY(), center.getZ(), cavern, Fluids.EMPTY, false);
+        BoundingBox clampBox = BoundingBox.fromCorners(helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(7, 15, 7)));
+        piece.postProcess(helper.getLevel(), helper.getLevel().structureManager(), helper.getLevel().getChunkSource().getGenerator(), helper.getLevel().getRandom(), clampBox, new ChunkPos(center), center);
+        helper.assertBlockPresent(Blocks.CAVE_AIR, new BlockPos(4, 4, 4));
+        helper.assertBlockPresent(Blocks.CAVE_AIR, new BlockPos(4, 5, 4));
+        helper.assertBlockPresent(Blocks.CAVE_AIR, new BlockPos(4, 4, 5));
+        BlockState floor = helper.getBlockState(new BlockPos(4, 3, 4));
+        helper.assertTrue(floor.is(Blocks.STONE) || floor.is(Blocks.DEEPSLATE), "cavern floor should seal sand to stone or deepslate, got " + floor);
+        helper.succeed();
     }
 }
