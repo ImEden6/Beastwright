@@ -45,7 +45,7 @@ public class MothPrismBeam extends Entity implements GeoEntity {
 
     public static Vec3 anchorFor(LivingEntity owner) {
         Vec3 forward = Vec3.directionFromRotation(0.0f, owner.getYRot());
-        return new Vec3(owner.getX() + forward.x * 0.5125, owner.getY() + 2.5125, owner.getZ() + forward.z * 0.5125);
+        return new Vec3(owner.getX() + forward.x * 0.25, owner.getY() + 2.85, owner.getZ() + forward.z * 0.25);
     }
 
     public void configure(LivingEntity owner, float yaw, float pitch, int durationTicks) {

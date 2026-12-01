@@ -5,6 +5,7 @@ import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
+import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWBlocks;
@@ -58,6 +59,7 @@ public class LairGameTests {
         tests.add(test("moth_untameable_ignores_locket", 100, LairGameTests::mothUntameableIgnoresLocket));
         tests.add(test("moth_kill_defeats_and_opens_vault", 120, LairGameTests::mothKillDefeatsAndOpensVault));
         tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
+        tests.add(test("moth_tornado_lifts_and_damages_target", 100, LairGameTests::mothTornadoLiftsAndDamagesTarget));
         return tests;
     }
 
@@ -335,6 +337,34 @@ public class LairGameTests {
                 .thenExecuteAfter(20, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "prism beam should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "prism beam should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void mothTornadoLiftsAndDamagesTarget(GameTestHelper helper) {
+        StainedGlassMoth moth = helper.spawnWithNoFreeWill(BWEntities.STAINED_GLASS_MOTH.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        MothTornado tornado = BWEntities.MOTH_TORNADO.get().create(helper.getLevel());
+        helper.assertTrue(tornado != null, "failed to create moth tornado");
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 2.0, 5.5));
+        tornado.moveTo(at.x, at.y, at.z);
+        tornado.configure(moth, Vec3.ZERO, 40);
+        helper.getLevel().addFreshEntity(tornado);
+        float initialHealth = target.getHealth();
+        double initialY = target.getY();
+        boolean[] lifted = new boolean[1];
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    if (target.getY() > initialY + 0.05 || target.getDeltaMovement().y > 0.05) {
+                        lifted[0] = true;
+                    }
+                })
+                .thenExecuteAfter(10, () -> {
+                    if (target.getY() > initialY + 0.05 || target.getDeltaMovement().y > 0.05) {
+                        lifted[0] = true;
+                    }
+                    helper.assertTrue(lifted[0], "moth tornado should lift target");
+                    helper.assertTrue(target.getHealth() < initialHealth, "moth tornado should damage target");
                 })
                 .thenSucceed();
     }

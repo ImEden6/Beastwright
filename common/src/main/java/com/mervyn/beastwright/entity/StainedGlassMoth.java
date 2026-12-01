@@ -57,6 +57,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
     public static final int ATK_PRISM_FLARE = 2;
     public static final int ATK_DIVE_SWEEP = 3;
     public static final int ATK_DUST_SPIRAL = 4;
+    public static final int ATK_TORNADO_FLURRY = 5;
 
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
@@ -68,6 +69,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide_prowl");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("shattered_glass_death");
     private static final RawAnimation GALE_CLAP = RawAnimation.begin().thenPlay("gale_wing_clap");
+    private static final RawAnimation GALE_CLAP_LOOP = RawAnimation.begin().thenLoop("gale_wing_clap");
     private static final RawAnimation PRISM_FLARE = RawAnimation.begin().thenPlay("rose_prism_flare");
     private static final RawAnimation DIVE_SWEEP = RawAnimation.begin().thenPlay("lantern_dive_sweep");
     private static final RawAnimation DUST_SPIRAL = RawAnimation.begin().thenPlay("moth_dust_spiral");
@@ -245,13 +247,17 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
 
         AnimationController<StainedGlassMoth> action = new AnimationController<>(this, "action", 2, state -> {
             if (isDeadOrDying()) {
+                state.setControllerSpeed(1.0f);
                 return PlayState.STOP;
             }
-            return switch (activeAttack()) {
+            int atk = activeAttack();
+            state.setControllerSpeed(atk == ATK_TORNADO_FLURRY ? 2.4f : 1.0f);
+            return switch (atk) {
                 case ATK_GALE_CLAP -> state.setAndContinue(GALE_CLAP);
                 case ATK_PRISM_FLARE -> state.setAndContinue(PRISM_FLARE);
                 case ATK_DIVE_SWEEP -> state.setAndContinue(DIVE_SWEEP);
                 case ATK_DUST_SPIRAL -> state.setAndContinue(DUST_SPIRAL);
+                case ATK_TORNADO_FLURRY -> state.setAndContinue(GALE_CLAP_LOOP);
                 default -> PlayState.STOP;
             };
         });
@@ -317,6 +323,9 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
             if (dist <= 8.5 && random.nextBoolean()) {
                 atk = ATK_GALE_CLAP;
                 duration = 44;
+            } else if (dist >= 6.0 && random.nextFloat() < 0.30f) {
+                atk = ATK_TORNADO_FLURRY;
+                duration = 50;
             } else if (dist >= 7.0 && random.nextFloat() < 0.45f) {
                 atk = ATK_PRISM_FLARE;
                 duration = 52;
@@ -416,6 +425,27 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
                             e.hurt(damageSources().magic(), 5.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
+                        }
+                    }
+                }
+                case ATK_TORNADO_FLURRY -> {
+                    if (tick == 14 || tick == 24 || tick == 34) {
+                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.3f, 0.95f);
+                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.1f, 1.25f);
+                        float fanDeg = tick == 14 ? -35.0f : (tick == 24 ? 0.0f : 35.0f);
+                        Vec3 baseDir = target != null
+                                ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
+                                : new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
+                        if (baseDir.lengthSqr() < 1e-4) {
+                            baseDir = new Vec3(0.0, 0.0, 1.0);
+                        }
+                        Vec3 dir = baseDir.normalize().yRot(fanDeg * Mth.DEG_TO_RAD);
+                        MothTornado tornado = BWEntities.MOTH_TORNADO.get().create(server);
+                        if (tornado != null) {
+                            double spawnY = target != null ? target.getY() : Math.max(getY() - 2.0, server.getMinBuildHeight());
+                            tornado.moveTo(getX() + dir.x * 2.0, spawnY, getZ() + dir.z * 2.0);
+                            tornado.configure(StainedGlassMoth.this, dir.scale(0.24), MothTornado.DEFAULT_DURATION);
+                            server.addFreshEntity(tornado);
                         }
                     }
                 }

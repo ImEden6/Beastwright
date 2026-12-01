@@ -3,6 +3,7 @@ package com.mervyn.beastwright.registry;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
+import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.registries.Registries;
@@ -47,6 +48,16 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("moth_prism_beam")
+    );
+
+    public static final Supplier<EntityType<MothTornado>> MOTH_TORNADO = Services.REGISTRY.registerEntity(
+            "moth_tornado",
+            () -> EntityType.Builder.of(MothTornado::new, MobCategory.MISC)
+                    .sized(1.4f, 2.8f)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("moth_tornado")
     );
 
     static {

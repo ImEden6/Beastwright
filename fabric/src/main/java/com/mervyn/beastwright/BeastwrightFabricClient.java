@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
+import com.mervyn.beastwright.client.MothTornadoRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
@@ -32,6 +33,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         BWEntities.BOSSES.values().forEach(type -> EntityRendererRegistry.register(type.get(), NoopRenderer::new));
         EntityRendererRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
         EntityRendererRegistry.register(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
+        EntityRendererRegistry.register(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

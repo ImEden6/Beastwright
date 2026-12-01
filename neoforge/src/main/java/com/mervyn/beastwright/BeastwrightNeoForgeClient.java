@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
+import com.mervyn.beastwright.client.MothTornadoRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
@@ -22,6 +23,7 @@ public class BeastwrightNeoForgeClient {
             BWEntities.BOSSES.values().forEach(type -> e.registerEntityRenderer(type.get(), NoopRenderer::new));
             e.registerEntityRenderer(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
+            e.registerEntityRenderer(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
