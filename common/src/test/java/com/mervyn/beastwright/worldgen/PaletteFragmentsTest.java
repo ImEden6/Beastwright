@@ -6,12 +6,17 @@ import com.mervyn.beastwright.worldgen.PaletteFragments.Fragment;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class PaletteFragmentsTest {
 
@@ -93,5 +98,45 @@ class PaletteFragmentsTest {
     void placeholderNobodyCanFillIsLeftOut() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(CREATE), mod -> true, id -> false);
         assertFalse(merged.containsKey(METAL));
+    }
+
+    private static Fragment loadResource(String theme, String name) throws IOException {
+        String path = "data/beastwright/beastwright/palette/" + theme + "/" + name + ".json";
+        try (InputStream in = PaletteFragmentsTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(in, "Missing resource: " + path);
+            return PaletteFragments.parse(
+                    ResourceLocation.parse("beastwright:" + theme + "/" + name),
+                    JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
+            );
+        }
+    }
+
+    @Test
+    void shippedVaelithFragmentsParseAndMerge() throws IOException {
+        List<String> themes = List.of(
+                "foundry", "cathedral", "theatre", "observatory", "kiln",
+                "ballroom", "glasshouse", "coastal", "pumpworks"
+        );
+        ResourceLocation grate = ResourceLocation.parse("beastwright:placeholder_grate");
+        for (String theme : themes) {
+            Fragment defaults = loadResource(theme, "default");
+            Fragment vaelith = loadResource(theme, "vaelith");
+            assertEquals(List.of("vaelith"), vaelith.requiredMods(), theme);
+            assertEquals(10, vaelith.priority(), theme);
+            assertFalse(vaelith.rules().isEmpty(), theme);
+            assertFalse(vaelith.rules().containsKey(grate), theme);
+            for (List<Entry> entries : vaelith.rules().values()) {
+                for (Entry entry : entries) {
+                    assertEquals("vaelith", entry.block().getNamespace(), theme + " " + entry.block());
+                }
+            }
+            Map<ResourceLocation, List<Entry>> withoutVaelith = PaletteFragments.merge(List.of(defaults, vaelith), mod -> false, id -> true);
+            assertEquals(21, withoutVaelith.size(), theme);
+            Map<ResourceLocation, List<Entry>> withVaelith = PaletteFragments.merge(List.of(defaults, vaelith), "vaelith"::equals, id -> true);
+            assertEquals(21, withVaelith.size(), theme);
+            for (Map.Entry<ResourceLocation, List<Entry>> rule : vaelith.rules().entrySet()) {
+                assertEquals(rule.getValue(), withVaelith.get(rule.getKey()), theme + " " + rule.getKey());
+            }
+        }
     }
 }

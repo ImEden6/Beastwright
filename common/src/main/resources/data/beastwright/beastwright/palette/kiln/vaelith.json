@@ -1,0 +1,98 @@
+{
+  "required_mods": [
+    "vaelith"
+  ],
+  "priority": 10,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_trim",
+      "to": [
+        {
+          "block": "vaelith:ancient_stone_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "vaelith:ancient_stone_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "vaelith:ancient_metal_lamp",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_stairs",
+      "to": [
+        {
+          "block": "vaelith:ancient_stone_brick_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_slab",
+      "to": [
+        {
+          "block": "vaelith:ancient_stone_brick_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_lantern",
+      "to": [
+        {
+          "block": "vaelith:ancient_metal_lantern",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "vaelith:amber_leaded_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "vaelith:amber_leaded_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "vaelith:tarnished_ancient_metal_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "vaelith:ancient_metal_bricks",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

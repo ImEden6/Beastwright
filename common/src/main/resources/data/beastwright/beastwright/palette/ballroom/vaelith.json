@@ -1,0 +1,188 @@
+{
+  "required_mods": [
+    "vaelith"
+  ],
+  "priority": 10,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_wall",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_wall_alt",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_tiles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_floor",
+      "to": [
+        {
+          "block": "vaelith:pale_stone",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_stairs",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_brick_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_slab",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_brick_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_parapet",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_brick_wall",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_lamp",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_brick_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_slab",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_brick_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_stairs",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_brick_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_slab",
+      "to": [
+        {
+          "block": "vaelith:dark_marble_brick_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_lantern",
+      "to": [
+        {
+          "block": "vaelith:pale_stone_lantern",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "vaelith:celestial_leaded_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "vaelith:celestial_leaded_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "vaelith:ancient_metal_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "vaelith:ancient_metal_tiles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_tint",
+      "to": [
+        {
+          "block": "vaelith:celestial_leaded_glass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
