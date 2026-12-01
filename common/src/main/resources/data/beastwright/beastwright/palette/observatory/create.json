@@ -1,0 +1,66 @@
+{
+  "required_mods": [
+    "create"
+  ],
+  "priority": 20,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_roof",
+      "to": [
+        {
+          "block": "create:waxed_weathered_copper_tiles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "create:waxed_weathered_copper_tile_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_slab",
+      "to": [
+        {
+          "block": "create:waxed_weathered_copper_tile_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "create:brass_block",
+          "weight": 3
+        },
+        {
+          "block": "create:brass_casing",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "create:brass_casing",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_grate",
+      "to": [
+        {
+          "block": "create:brass_bars",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

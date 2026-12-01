@@ -1,0 +1,17 @@
+{
+  "required_mods": [
+    "supplementaries"
+  ],
+  "priority": 25,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "supplementaries:stone_lamp",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

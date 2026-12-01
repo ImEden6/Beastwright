@@ -1,0 +1,66 @@
+{
+  "required_mods": [
+    "quark"
+  ],
+  "priority": 15,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "quark:iron_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "quark:blaze_lantern",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "quark:black_framed_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "quark:black_framed_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "quark:iron_plate",
+          "weight": 2
+        },
+        {
+          "block": "quark:rusty_iron_plate",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "quark:iron_plate",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

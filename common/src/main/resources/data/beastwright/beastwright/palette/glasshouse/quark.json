@@ -1,0 +1,44 @@
+{
+  "required_mods": [
+    "quark"
+  ],
+  "priority": 15,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "quark:limestone_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "quark:framed_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "quark:framed_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_tint",
+      "to": [
+        {
+          "block": "quark:green_framed_glass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

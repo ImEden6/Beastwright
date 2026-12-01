@@ -1,0 +1,17 @@
+{
+  "required_mods": [
+    "mcwroofs"
+  ],
+  "priority": 30,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "mcwroofs:red_nether_bricks_roof",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

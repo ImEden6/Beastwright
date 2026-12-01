@@ -1,0 +1,84 @@
+{
+  "required_mods": [
+    "create"
+  ],
+  "priority": 20,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_roof",
+      "to": [
+        {
+          "block": "create:waxed_oxidized_copper_shingles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "create:waxed_oxidized_copper_shingle_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_slab",
+      "to": [
+        {
+          "block": "create:waxed_oxidized_copper_shingle_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "create:ornate_iron_window",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "create:ornate_iron_window_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "create:weathered_iron_block",
+          "weight": 2
+        },
+        {
+          "block": "create:copper_casing",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "create:industrial_iron_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_grate",
+      "to": [
+        {
+          "block": "create:copper_bars",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

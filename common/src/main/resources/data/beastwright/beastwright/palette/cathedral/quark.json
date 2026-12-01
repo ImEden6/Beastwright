@@ -1,0 +1,86 @@
+{
+  "required_mods": [
+    "quark"
+  ],
+  "priority": 15,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_roof",
+      "to": [
+        {
+          "block": "quark:black_shingles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_stairs",
+      "to": [
+        {
+          "block": "quark:black_shingles_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_roof_slab",
+      "to": [
+        {
+          "block": "quark:black_shingles_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "quark:red_framed_glass",
+          "weight": 1
+        },
+        {
+          "block": "quark:blue_framed_glass",
+          "weight": 1
+        },
+        {
+          "block": "quark:yellow_framed_glass",
+          "weight": 1
+        },
+        {
+          "block": "quark:purple_framed_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "quark:red_framed_glass_pane",
+          "weight": 1
+        },
+        {
+          "block": "quark:blue_framed_glass_pane",
+          "weight": 1
+        },
+        {
+          "block": "quark:yellow_framed_glass_pane",
+          "weight": 1
+        },
+        {
+          "block": "quark:purple_framed_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_tint",
+      "to": [
+        {
+          "block": "quark:purple_framed_glass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

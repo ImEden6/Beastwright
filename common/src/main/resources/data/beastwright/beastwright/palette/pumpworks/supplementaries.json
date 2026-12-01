@@ -1,0 +1,26 @@
+{
+  "required_mods": [
+    "supplementaries"
+  ],
+  "priority": 25,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_floor",
+      "to": [
+        {
+          "block": "supplementaries:blackstone_tile",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "supplementaries:deepslate_lamp",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

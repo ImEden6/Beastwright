@@ -1,0 +1,39 @@
+{
+  "required_mods": [
+    "create"
+  ],
+  "priority": 20,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "create:weathered_iron_block",
+          "weight": 2
+        },
+        {
+          "block": "create:zinc_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "create:weathered_iron_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_grate",
+      "to": [
+        {
+          "block": "create:copper_bars",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

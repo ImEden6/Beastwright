@@ -1,0 +1,35 @@
+{
+  "required_mods": [
+    "supplementaries"
+  ],
+  "priority": 25,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_wall_alt",
+      "to": [
+        {
+          "block": "supplementaries:ash_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_floor",
+      "to": [
+        {
+          "block": "supplementaries:ash_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "supplementaries:deepslate_lamp",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

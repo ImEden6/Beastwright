@@ -1,0 +1,35 @@
+{
+  "required_mods": [
+    "mcwwindows"
+  ],
+  "priority": 30,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "mcwwindows:light_blue_mosaic_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "mcwwindows:light_blue_mosaic_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_tint",
+      "to": [
+        {
+          "block": "mcwwindows:cyan_mosaic_glass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "required_mods": [
+    "supplementaries"
+  ],
+  "priority": 25,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_trim",
+      "to": [
+        {
+          "block": "supplementaries:lapis_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_light",
+      "to": [
+        {
+          "block": "supplementaries:end_stone_lamp",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_stairs",
+      "to": [
+        {
+          "block": "supplementaries:lapis_bricks_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_trim_slab",
+      "to": [
+        {
+          "block": "supplementaries:lapis_bricks_slab",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

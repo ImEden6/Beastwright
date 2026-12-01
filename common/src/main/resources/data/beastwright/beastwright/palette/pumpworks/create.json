@@ -1,0 +1,61 @@
+{
+  "required_mods": [
+    "create"
+  ],
+  "priority": 20,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "create:industrial_iron_window",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "create:industrial_iron_window_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "create:industrial_iron_block",
+          "weight": 2
+        },
+        {
+          "block": "create:brass_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "create:brass_casing",
+          "weight": 2
+        },
+        {
+          "block": "create:copper_casing",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_grate",
+      "to": [
+        {
+          "block": "create:brass_bars",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

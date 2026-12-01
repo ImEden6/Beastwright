@@ -1,0 +1,97 @@
+{
+  "required_mods": [
+    "quark"
+  ],
+  "priority": 15,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_wall",
+      "to": [
+        {
+          "block": "quark:shale_bricks",
+          "weight": 2
+        },
+        {
+          "block": "quark:tuff_bricks",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_pillar",
+      "to": [
+        {
+          "block": "quark:iron_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_stairs",
+      "to": [
+        {
+          "block": "quark:shale_bricks_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_slab",
+      "to": [
+        {
+          "block": "quark:shale_bricks_slab",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_parapet",
+      "to": [
+        {
+          "block": "quark:shale_bricks_wall",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass",
+      "to": [
+        {
+          "block": "quark:light_gray_framed_glass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_glass_pane",
+      "to": [
+        {
+          "block": "quark:light_gray_framed_glass_pane",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal",
+      "to": [
+        {
+          "block": "quark:iron_plate",
+          "weight": 2
+        },
+        {
+          "block": "quark:rusty_iron_plate",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "beastwright:placeholder_metal_trim",
+      "to": [
+        {
+          "block": "quark:iron_plate",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

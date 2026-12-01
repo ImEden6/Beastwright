@@ -1,0 +1,17 @@
+{
+  "required_mods": [
+    "mcwlights"
+  ],
+  "priority": 30,
+  "rules": [
+    {
+      "from": "beastwright:placeholder_lantern",
+      "to": [
+        {
+          "block": "mcwlights:festive_lantern",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

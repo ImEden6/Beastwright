@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -136,6 +138,50 @@ class PaletteFragmentsTest {
             assertEquals(21, withVaelith.size(), theme);
             for (Map.Entry<ResourceLocation, List<Entry>> rule : vaelith.rules().entrySet()) {
                 assertEquals(rule.getValue(), withVaelith.get(rule.getKey()), theme + " " + rule.getKey());
+            }
+        }
+    }
+
+    @Test
+    void shippedCompatFragmentsParseAndMerge() throws IOException {
+        record Spec(String file, List<String> requiredMods, int priority, String namespace) {}
+        List<Spec> specs = List.of(
+                new Spec("default", List.of(), 0, "minecraft"),
+                new Spec("vaelith", List.of("vaelith"), 10, "vaelith"),
+                new Spec("quark", List.of("quark"), 15, "quark"),
+                new Spec("create", List.of("create"), 20, "create"),
+                new Spec("supplementaries", List.of("supplementaries"), 25, "supplementaries"),
+                new Spec("mcwroofs", List.of("mcwroofs"), 30, "mcwroofs"),
+                new Spec("mcwwindows", List.of("mcwwindows"), 30, "mcwwindows"),
+                new Spec("mcwlights", List.of("mcwlights"), 30, "mcwlights")
+        );
+        List<String> themes = List.of(
+                "foundry", "cathedral", "theatre", "observatory", "kiln",
+                "ballroom", "glasshouse", "coastal", "pumpworks"
+        );
+        for (String theme : themes) {
+            List<Fragment> fragments = new ArrayList<>();
+            for (Spec spec : specs) {
+                Fragment fragment = loadResource(theme, spec.file());
+                assertEquals(spec.requiredMods(), fragment.requiredMods(), theme + "/" + spec.file());
+                assertEquals(spec.priority(), fragment.priority(), theme + "/" + spec.file());
+                assertFalse(fragment.rules().isEmpty(), theme + "/" + spec.file());
+                for (List<Entry> entries : fragment.rules().values()) {
+                    for (Entry entry : entries) {
+                        assertEquals(spec.namespace(), entry.block().getNamespace(),
+                                theme + "/" + spec.file() + " " + entry.block());
+                    }
+                }
+                fragments.add(fragment);
+            }
+            Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(fragments, mod -> true, id -> true);
+            assertEquals(21, merged.size(), theme);
+            for (ResourceLocation placeholder : merged.keySet()) {
+                Fragment winner = fragments.stream()
+                        .filter(f -> f.rules().containsKey(placeholder))
+                        .max(Comparator.comparingInt(Fragment::priority))
+                        .orElseThrow();
+                assertEquals(winner.rules().get(placeholder), merged.get(placeholder), theme + " " + placeholder);
             }
         }
     }
