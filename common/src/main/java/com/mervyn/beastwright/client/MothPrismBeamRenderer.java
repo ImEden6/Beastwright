@@ -24,7 +24,7 @@ public class MothPrismBeamRenderer extends GeoEntityRenderer<MothPrismBeam> {
 
     @Override
     public RenderType getRenderType(MothPrismBeam animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+        return RenderType.entityTranslucentEmissive(texture);
     }
 
     @Override
@@ -68,6 +68,9 @@ public class MothPrismBeamRenderer extends GeoEntityRenderer<MothPrismBeam> {
             int packedOverlay,
             int colour
     ) {
+        if (isReRender && bone.getName().equals("beam_sheath")) {
+            return;
+        }
         int renderColour = bone.getName().equals("beam_sheath") ? 0x66FFFFFF : colour;
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColour);
     }
