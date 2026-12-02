@@ -4,6 +4,7 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
@@ -79,6 +80,8 @@ public class LairGameTests {
         tests.add(test("colossus_heart_spawns_colossus", 100, LairGameTests::colossusHeartSpawnsColossus));
         tests.add(test("colossus_untameable_ignores_locket", 100, LairGameTests::colossusUntameableIgnoresLocket));
         tests.add(test("colossus_kill_defeats_and_opens_vault", 120, LairGameTests::colossusKillDefeatsAndOpensVault));
+        tests.add(test("conservatory_stag_heart_spawns_and_defeats", 120, LairGameTests::conservatoryStagHeartSpawnsAndDefeats));
+        tests.add(test("conservatory_stag_untameable_ignores_locket", 100, LairGameTests::conservatoryStagUntameableIgnoresLocket));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -126,6 +129,10 @@ public class LairGameTests {
 
     private static List<HarlequinMarionette> aliveHarlequins(GameTestHelper helper) {
         return helper.getEntities(BWEntities.HARLEQUIN_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<ConservatoryStag> aliveStags(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.CONSERVATORY_STAG.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -513,6 +520,59 @@ public class LairGameTests {
                 .thenExecuteAfter(80, () -> {
                     leave(helper, player);
                     helper.assertTrue(aliveColossi(helper).isEmpty(), "dormant colossus heart respawned the colossus");
+                })
+                .thenSucceed();
+    }
+
+    private static void conservatoryStagHeartSpawnsAndDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "conservatory_stag");
+        placeVault(helper);
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "stag heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveStags(helper).isEmpty(), "stag showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(heart.state().spawned(), "stag heart should be spawned");
+                    List<ConservatoryStag> stags = aliveStags(helper);
+                    helper.assertTrue(stags.size() == 1, "expected one stag, got " + stags.size());
+                    helper.assertTrue(stags.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the stag uuid");
+                    helper.assertTrue(stags.getFirst().isPersistenceRequired(), "stag should be persistent");
+                    helper.assertTrue(stags.getFirst().hasRestriction(), "stag should be tethered to the arena");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    stags.getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the stag heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(aliveStags(helper).isEmpty(), "dormant stag heart respawned the stag");
+                })
+                .thenSucceed();
+    }
+
+    private static void conservatoryStagUntameableIgnoresLocket(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "conservatory_stag");
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    ConservatoryStag stag = aliveStags(helper).getFirst();
+                    stag.setHealth(stag.getMaxHealth() * 0.2f);
+                    helper.assertFalse(locket.interactLivingEntity(tamer, stag, InteractionHand.MAIN_HAND).consumesAction(), "stag took the locket");
+                    helper.assertFalse(stag.getTags().contains(BindingItem.TAMED), "stag got the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+                })
+                .thenExecuteAfter(10, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "stag heart defeated by the locket");
+                    helper.assertTrue(aliveStags(helper).size() == 1, "stag should still be up");
                 })
                 .thenSucceed();
     }

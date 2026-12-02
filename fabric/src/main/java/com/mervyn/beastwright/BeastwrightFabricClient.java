@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
+import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -37,6 +38,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionetteRenderer::new);
         EntityRendererRegistry.register(BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionetteRenderer::new);
         EntityRendererRegistry.register(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionetteRenderer::new);
+        EntityRendererRegistry.register(BWEntities.CONSERVATORY_STAG.get(), ConservatoryStagRenderer::new);
         EntityRendererRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
         EntityRendererRegistry.register(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
         EntityRendererRegistry.register(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);

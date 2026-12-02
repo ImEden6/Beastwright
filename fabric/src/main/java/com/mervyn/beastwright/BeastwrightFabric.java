@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.PrimaMarionette;
@@ -32,6 +33,7 @@ public class BeastwrightFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionette.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionette.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionette.createAttributes());
+        FabricDefaultAttributeRegistry.register(BWEntities.CONSERVATORY_STAG.get(), ConservatoryStag.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth.createAttributes());
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {

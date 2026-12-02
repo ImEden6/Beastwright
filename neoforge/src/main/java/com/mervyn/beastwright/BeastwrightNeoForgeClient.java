@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
+import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -27,6 +28,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionetteRenderer::new);
             e.registerEntityRenderer(BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionetteRenderer::new);
             e.registerEntityRenderer(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionetteRenderer::new);
+            e.registerEntityRenderer(BWEntities.CONSERVATORY_STAG.get(), ConservatoryStagRenderer::new);
             e.registerEntityRenderer(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);

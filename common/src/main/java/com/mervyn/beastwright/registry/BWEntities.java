@@ -2,6 +2,7 @@ package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
@@ -28,8 +29,8 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "cathedral_colossus",
-            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver", "conservatory_stag",
+            "victorian_dragon", "belfry_colossus", "orrery_leviathan",
+            "cathedral_colossus", "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
             "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
     );
 
@@ -57,6 +58,14 @@ public class BWEntities {
                     .sized(1.5f, 3.2f)
                     .clientTrackingRange(10)
                     .build("harlequin_marionette")
+    );
+
+    public static final Supplier<EntityType<ConservatoryStag>> CONSERVATORY_STAG = Services.REGISTRY.registerEntity(
+            "conservatory_stag",
+            () -> EntityType.Builder.of(ConservatoryStag::new, MobCategory.MONSTER)
+                    .sized(2.6f, 4.2f)
+                    .clientTrackingRange(10)
+                    .build("conservatory_stag")
     );
 
     public static final Supplier<EntityType<StainedGlassMoth>> STAINED_GLASS_MOTH = Services.REGISTRY.registerEntity(
