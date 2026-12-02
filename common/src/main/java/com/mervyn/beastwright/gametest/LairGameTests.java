@@ -3,6 +3,7 @@ package com.mervyn.beastwright.gametest;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
+import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
@@ -73,6 +74,9 @@ public class LairGameTests {
         tests.add(test("moth_kill_defeats_and_opens_vault", 120, LairGameTests::mothKillDefeatsAndOpensVault));
         tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
         tests.add(test("moth_tornado_lifts_and_damages_target", 100, LairGameTests::mothTornadoLiftsAndDamagesTarget));
+        tests.add(test("colossus_heart_spawns_colossus", 100, LairGameTests::colossusHeartSpawnsColossus));
+        tests.add(test("colossus_untameable_ignores_locket", 100, LairGameTests::colossusUntameableIgnoresLocket));
+        tests.add(test("colossus_kill_defeats_and_opens_vault", 120, LairGameTests::colossusKillDefeatsAndOpensVault));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
@@ -107,6 +111,10 @@ public class LairGameTests {
 
     private static List<StainedGlassMoth> aliveMoths(GameTestHelper helper) {
         return helper.getEntities(BWEntities.STAINED_GLASS_MOTH.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<ColossusMarionette> aliveColossi(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.COLOSSUS_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -423,5 +431,68 @@ public class LairGameTests {
         BlockState floor = helper.getBlockState(new BlockPos(4, 3, 4));
         helper.assertTrue(floor.is(Blocks.STONE) || floor.is(Blocks.DEEPSLATE), "cavern floor should seal sand to stone or deepslate, got " + floor);
         helper.succeed();
+    }
+
+    private static void colossusHeartSpawnsColossus(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "colossus heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveColossi(helper).isEmpty(), "colossus showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(40, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(heart.state().spawned(), "colossus heart should be spawned");
+                    List<ColossusMarionette> colossi = aliveColossi(helper);
+                    helper.assertTrue(colossi.size() == 1, "expected one colossus, got " + colossi.size());
+                    helper.assertTrue(colossi.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the colossus uuid");
+                    helper.assertTrue(colossi.getFirst().isPersistenceRequired(), "colossus should be persistent");
+                    helper.assertTrue(colossi.getFirst().hasRestriction(), "colossus should be tethered to the arena");
+                })
+                .thenSucceed();
+    }
+
+    private static void colossusUntameableIgnoresLocket(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    ColossusMarionette colossus = aliveColossi(helper).getFirst();
+                    colossus.setHealth(colossus.getMaxHealth() * 0.2f);
+                    helper.assertFalse(locket.interactLivingEntity(tamer, colossus, InteractionHand.MAIN_HAND).consumesAction(), "colossus took the locket");
+                    helper.assertFalse(colossus.getTags().contains(BindingItem.TAMED), "colossus got the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+                })
+                .thenExecuteAfter(10, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "colossus heart defeated by the locket");
+                    helper.assertTrue(aliveColossi(helper).size() == 1, "colossus should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void colossusKillDefeatsAndOpensVault(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    aliveColossi(helper).getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the colossus heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(aliveColossi(helper).isEmpty(), "dormant colossus heart respawned the colossus");
+                })
+                .thenSucceed();
     }
 }

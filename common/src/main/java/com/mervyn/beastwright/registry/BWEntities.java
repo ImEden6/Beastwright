@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
@@ -25,12 +26,20 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "colossus_marionette", "prima_marionette",
+            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "prima_marionette",
             "harlequin_marionette", "cathedral_colossus", "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
             "conservatory_stag", "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
+
+    public static final Supplier<EntityType<ColossusMarionette>> COLOSSUS_MARIONETTE = Services.REGISTRY.registerEntity(
+            "colossus_marionette",
+            () -> EntityType.Builder.of(ColossusMarionette::new, MobCategory.MONSTER)
+                    .sized(2.4f, 5.0f)
+                    .clientTrackingRange(10)
+                    .build("colossus_marionette")
+    );
 
     public static final Supplier<EntityType<StainedGlassMoth>> STAINED_GLASS_MOTH = Services.REGISTRY.registerEntity(
             "stained_glass_moth",

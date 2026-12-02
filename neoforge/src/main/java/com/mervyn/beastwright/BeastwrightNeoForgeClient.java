@@ -1,5 +1,6 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
@@ -21,6 +22,7 @@ public class BeastwrightNeoForgeClient {
         ClientFxBridge.setHandler(BedrockParticleEngine::onKeyframe);
         eventBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             BWEntities.BOSSES.values().forEach(type -> e.registerEntityRenderer(type.get(), NoopRenderer::new));
+            e.registerEntityRenderer(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionetteRenderer::new);
             e.registerEntityRenderer(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
