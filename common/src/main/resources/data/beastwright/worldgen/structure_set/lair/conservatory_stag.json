@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "beastwright:lair/conservatory_stag",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "beastwright:spread",
+    "spacing": 40,
+    "separation": 20,
+    "salt": 40209173,
+    "exclude": [
+      {
+        "set": "vaelith:dominion_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "vaelith:celestial_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "#beastwright:lairs",
+        "chunks": 8
+      }
+    ]
+  }
+}
