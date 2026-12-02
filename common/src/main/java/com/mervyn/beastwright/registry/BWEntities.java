@@ -2,9 +2,11 @@ package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.registries.Registries;
@@ -26,9 +28,9 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "prima_marionette",
-            "harlequin_marionette", "cathedral_colossus", "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
-            "conservatory_stag", "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
+            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "cathedral_colossus",
+            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver", "conservatory_stag",
+            "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -39,6 +41,22 @@ public class BWEntities {
                     .sized(2.4f, 5.0f)
                     .clientTrackingRange(10)
                     .build("colossus_marionette")
+    );
+
+    public static final Supplier<EntityType<PrimaMarionette>> PRIMA_MARIONETTE = Services.REGISTRY.registerEntity(
+            "prima_marionette",
+            () -> EntityType.Builder.of(PrimaMarionette::new, MobCategory.MONSTER)
+                    .sized(1.6f, 3.6f)
+                    .clientTrackingRange(10)
+                    .build("prima_marionette")
+    );
+
+    public static final Supplier<EntityType<HarlequinMarionette>> HARLEQUIN_MARIONETTE = Services.REGISTRY.registerEntity(
+            "harlequin_marionette",
+            () -> EntityType.Builder.of(HarlequinMarionette::new, MobCategory.MONSTER)
+                    .sized(1.5f, 3.2f)
+                    .clientTrackingRange(10)
+                    .build("harlequin_marionette")
     );
 
     public static final Supplier<EntityType<StainedGlassMoth>> STAINED_GLASS_MOTH = Services.REGISTRY.registerEntity(

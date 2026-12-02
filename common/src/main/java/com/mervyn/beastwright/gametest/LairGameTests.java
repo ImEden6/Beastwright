@@ -4,9 +4,11 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWBlocks;
@@ -118,6 +120,14 @@ public class LairGameTests {
         return helper.getEntities(BWEntities.COLOSSUS_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
+    private static List<PrimaMarionette> alivePrimas(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.PRIMA_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<HarlequinMarionette> aliveHarlequins(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.HARLEQUIN_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
     private static void placeVault(GameTestHelper helper) {
         helper.setBlock(VAULT, BWBlocks.REWARD_VAULT.get());
         helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
@@ -216,14 +226,14 @@ public class LairGameTests {
         ServerPlayer player = enter(helper);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(alive(helper, "prima_marionette").size() == 1, "prima should spawn");
-                    helper.assertTrue(alive(helper, "harlequin_marionette").size() == 1, "harlequin should spawn with prima");
-                    alive(helper, "prima_marionette").getFirst().kill();
+                    helper.assertTrue(alivePrimas(helper).size() == 1, "prima should spawn");
+                    helper.assertTrue(aliveHarlequins(helper).size() == 1, "harlequin should spawn with prima");
+                    alivePrimas(helper).getFirst().kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     helper.assertFalse(heart.state().defeated(), "opera defeated with harlequin still up");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    alive(helper, "harlequin_marionette").getFirst().kill();
+                    aliveHarlequins(helper).getFirst().kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     leave(helper, player);

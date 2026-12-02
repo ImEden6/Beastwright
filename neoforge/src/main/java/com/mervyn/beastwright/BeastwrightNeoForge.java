@@ -1,7 +1,9 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.entity.ColossusMarionette;
+import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.gametest.LairGameTests;
 import com.mervyn.beastwright.gametest.PaletteGameTests;
@@ -34,6 +36,8 @@ public class BeastwrightNeoForge {
         eventBus.addListener((EntityAttributeCreationEvent e) -> {
             BWEntities.BOSSES.values().forEach(type -> e.put(type.get(), LairBossStub.createAttributes().build()));
             e.put(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionette.createAttributes().build());
+            e.put(BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionette.createAttributes().build());
+            e.put(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionette.createAttributes().build());
             e.put(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {

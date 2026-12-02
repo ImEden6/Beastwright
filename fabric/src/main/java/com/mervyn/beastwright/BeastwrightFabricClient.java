@@ -1,8 +1,10 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
+import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
+import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
@@ -33,6 +35,8 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         ClientFxBridge.setHandler(BedrockParticleEngine::onKeyframe);
         BWEntities.BOSSES.values().forEach(type -> EntityRendererRegistry.register(type.get(), NoopRenderer::new));
         EntityRendererRegistry.register(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionetteRenderer::new);
+        EntityRendererRegistry.register(BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionetteRenderer::new);
+        EntityRendererRegistry.register(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionetteRenderer::new);
         EntityRendererRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
         EntityRendererRegistry.register(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
         EntityRendererRegistry.register(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
