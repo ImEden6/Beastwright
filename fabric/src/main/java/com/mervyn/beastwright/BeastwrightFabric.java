@@ -5,8 +5,10 @@ import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
+import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
@@ -26,6 +28,11 @@ public class BeastwrightFabric implements ModInitializer {
         BWEntities.BOSSES.values().forEach(type -> FabricDefaultAttributeRegistry.register(type.get(), LairBossStub.createAttributes()));
         FabricDefaultAttributeRegistry.register(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth.createAttributes());
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+            if (VaelithLoot.isVaelithVault(key.location())) {
+                tableBuilder.withPool(VaelithLoot.bindingLocketPool());
+            }
+        });
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

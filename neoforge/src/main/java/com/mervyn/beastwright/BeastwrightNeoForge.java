@@ -8,12 +8,14 @@ import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
+import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -36,6 +38,11 @@ public class BeastwrightNeoForge {
             BeastwrightNeoForgeClient.register(eventBus);
         }
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
+        NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
+            if (VaelithLoot.isVaelithVault(e.getName())) {
+                e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
+            }
+        });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel server) {
                 MothNightSpawner.tick(server);

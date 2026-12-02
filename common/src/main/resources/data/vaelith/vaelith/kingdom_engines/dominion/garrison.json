@@ -1,0 +1,15 @@
+{
+  "district": "garrison",
+  "theme": "dominion",
+  "focus_item_tag": "vaelith:quarter_focus/garrison",
+  "engines": [
+    {
+      "id": "garrison_guardian",
+      "entity_type": "beastwright:colossus_marionette",
+      "display_name": "entity.vaelith.engine.garrison_guardian",
+      "site_structure_tag": "beastwright:lair/colossus_marionette",
+      "relic_item": "vaelith:sentinel_core_relic",
+      "tameable": false
+    }
+  ]
+}

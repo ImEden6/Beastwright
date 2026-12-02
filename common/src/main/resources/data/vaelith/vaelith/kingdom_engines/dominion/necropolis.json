@@ -1,0 +1,15 @@
+{
+  "district": "necropolis",
+  "theme": "dominion",
+  "focus_item_tag": "vaelith:quarter_focus/necropolis",
+  "engines": [
+    {
+      "id": "necropolis_guardian",
+      "entity_type": "beastwright:belfry_colossus",
+      "display_name": "entity.vaelith.engine.necropolis_guardian",
+      "site_structure_tag": "beastwright:lair/belfry_colossus",
+      "relic_item": "vaelith:bell_clapper_relic",
+      "tameable": false
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "district": "scholars",
+  "theme": "dominion",
+  "focus_item_tag": "vaelith:quarter_focus/scholars",
+  "engines": [
+    {
+      "id": "scholars_guardian",
+      "entity_type": "beastwright:orrery_leviathan",
+      "display_name": "entity.vaelith.engine.scholars_guardian",
+      "site_structure_tag": "beastwright:lair/orrery_leviathan",
+      "relic_item": "vaelith:orrery_heart_relic",
+      "tameable": false
+    }
+  ]
+}

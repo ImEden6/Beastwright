@@ -1,0 +1,23 @@
+{
+  "district": "residential",
+  "theme": "dominion",
+  "focus_item_tag": "vaelith:quarter_focus/residential",
+  "engines": [
+    {
+      "id": "prima_marionette",
+      "entity_type": "beastwright:prima_marionette",
+      "display_name": "entity.beastwright.prima_marionette",
+      "site_structure_tag": "beastwright:lair/opera_house",
+      "relic_item": "vaelith:hearth_ember_relic",
+      "tameable": false
+    },
+    {
+      "id": "harlequin_marionette",
+      "entity_type": "beastwright:harlequin_marionette",
+      "display_name": "entity.beastwright.harlequin_marionette",
+      "site_structure_tag": "beastwright:lair/opera_house",
+      "relic_item": "vaelith:hearth_ember_relic",
+      "tameable": false
+    }
+  ]
+}

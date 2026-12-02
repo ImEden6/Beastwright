@@ -1,0 +1,15 @@
+{
+  "district": "palace",
+  "theme": "dominion",
+  "focus_item_tag": "vaelith:quarter_focus/palace",
+  "engines": [
+    {
+      "id": "palace_guardian",
+      "entity_type": "beastwright:victorian_dragon",
+      "display_name": "entity.vaelith.engine.palace_guardian",
+      "site_structure_tag": "beastwright:lair/victorian_dragon",
+      "relic_item": "vaelith:forge_heart_relic",
+      "tameable": true
+    }
+  ]
+}

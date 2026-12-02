@@ -1,0 +1,15 @@
+{
+  "district": "residential",
+  "theme": "celestial",
+  "focus_item_tag": "vaelith:quarter_focus/residential",
+  "engines": [
+    {
+      "id": "celestial_residential_guardian",
+      "entity_type": "beastwright:chandelier_medusa",
+      "display_name": "entity.vaelith.engine.residential_guardian",
+      "site_structure_tag": "beastwright:lair/chandelier_medusa",
+      "relic_item": "vaelith:hearth_ember_relic",
+      "tameable": true
+    }
+  ]
+}

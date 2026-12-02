@@ -1,0 +1,15 @@
+{
+  "district": "palace",
+  "theme": "celestial",
+  "focus_item_tag": "vaelith:quarter_focus/palace",
+  "engines": [
+    {
+      "id": "celestial_palace_guardian",
+      "entity_type": "beastwright:cupola_orbweaver",
+      "display_name": "entity.vaelith.engine.palace_guardian",
+      "site_structure_tag": "beastwright:lair/cupola_orbweaver",
+      "relic_item": "vaelith:forge_heart_relic",
+      "tameable": true
+    }
+  ]
+}
