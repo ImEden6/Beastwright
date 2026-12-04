@@ -85,6 +85,7 @@ public class LairGameTests {
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
+        tests.add(test("lighthouse_structure_registered", 20, LairGameTests::lighthouseStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
@@ -440,6 +441,16 @@ public class LairGameTests {
         helper.assertTrue(structure != null, "conservatory structure not registered");
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.FOREST)), "conservatory should allow forest");
+        helper.succeed();
+    }
+
+    private static void lighthouseStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/lighthouse_bastion"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "lighthouse structure not registered");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.STONY_SHORE)), "lighthouse should allow stony shore");
         helper.succeed();
     }
 
