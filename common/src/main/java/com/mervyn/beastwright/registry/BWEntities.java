@@ -5,6 +5,7 @@ import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.PrimaMarionette;
@@ -29,9 +30,9 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "belfry_colossus", "orrery_leviathan",
-            "cathedral_colossus", "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
-            "lighthouse_bastion", "pneumatic_wyvern", "bathysphere_angler"
+            "victorian_dragon", "belfry_colossus", "orrery_leviathan", "cathedral_colossus",
+            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver", "pneumatic_wyvern",
+            "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -94,6 +95,14 @@ public class BWEntities {
                     .updateInterval(2)
                     .fireImmune()
                     .build("moth_tornado")
+    );
+
+    public static final Supplier<EntityType<LighthouseBastion>> LIGHTHOUSE_BASTION = Services.REGISTRY.registerEntity(
+            "lighthouse_bastion",
+            () -> EntityType.Builder.of(LighthouseBastion::new, MobCategory.MONSTER)
+                    .sized(3.2f, 4.6f)
+                    .clientTrackingRange(10)
+                    .build("lighthouse_bastion")
     );
 
     static {

@@ -7,6 +7,7 @@ import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.LairBossStub;
+import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.PrimaMarionette;
@@ -82,6 +83,7 @@ public class LairGameTests {
         tests.add(test("colossus_kill_defeats_and_opens_vault", 120, LairGameTests::colossusKillDefeatsAndOpensVault));
         tests.add(test("conservatory_stag_heart_spawns_and_defeats", 120, LairGameTests::conservatoryStagHeartSpawnsAndDefeats));
         tests.add(test("conservatory_stag_untameable_ignores_locket", 100, LairGameTests::conservatoryStagUntameableIgnoresLocket));
+        tests.add(test("lighthouse_bastion_tameable_defeats", 100, LairGameTests::lighthouseBastionTameableDefeats));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -134,6 +136,10 @@ public class LairGameTests {
 
     private static List<ConservatoryStag> aliveStags(GameTestHelper helper) {
         return helper.getEntities(BWEntities.CONSERVATORY_STAG.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<LighthouseBastion> aliveLighthouseBastions(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.LIGHTHOUSE_BASTION.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -584,6 +590,31 @@ public class LairGameTests {
                     leave(helper, player);
                     helper.assertFalse(heart.state().defeated(), "stag heart defeated by the locket");
                     helper.assertTrue(aliveStags(helper).size() == 1, "stag should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void lighthouseBastionTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "lighthouse_bastion");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    LighthouseBastion boss = aliveLighthouseBastions(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health bastion took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened bastion refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "bastion should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the bastion heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(aliveLighthouseBastions(helper).size() == 1, "tamed bastion should stay alive");
                 })
                 .thenSucceed();
     }
