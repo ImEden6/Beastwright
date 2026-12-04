@@ -3,6 +3,7 @@ package com.mervyn.beastwright.gametest;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
+import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -142,6 +143,10 @@ public class LairGameTests {
         return helper.getEntities(BWEntities.LIGHTHOUSE_BASTION.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
+    private static List<BelfryColossus> aliveBelfryColossi(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.BELFRY_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
     private static void placeVault(GameTestHelper helper) {
         helper.setBlock(VAULT, BWBlocks.REWARD_VAULT.get());
         helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
@@ -265,7 +270,7 @@ public class LairGameTests {
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    LairBossStub boss = alive(helper, "belfry_colossus").getFirst();
+                    BelfryColossus boss = aliveBelfryColossi(helper).getFirst();
                     boss.setHealth(boss.getMaxHealth() * 0.2f);
                     helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "untameable boss took the locket");
                     helper.assertFalse(boss.getTags().contains(BindingItem.TAMED), "untameable boss got the tame marker");
@@ -274,7 +279,7 @@ public class LairGameTests {
                 .thenExecuteAfter(10, () -> {
                     leave(helper, player);
                     helper.assertFalse(heart.state().defeated(), "untameable boss defeated by the locket");
-                    helper.assertTrue(alive(helper, "belfry_colossus").size() == 1, "boss should still be up");
+                    helper.assertTrue(aliveBelfryColossi(helper).size() == 1, "boss should still be up");
                 })
                 .thenSucceed();
     }

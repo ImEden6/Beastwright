@@ -1,5 +1,6 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
@@ -34,6 +35,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), MothPrismBeamRenderer::new);
             e.registerEntityRenderer(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
             e.registerEntityRenderer(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastionRenderer::new);
+            e.registerEntityRenderer(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossusRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

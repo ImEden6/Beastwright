@@ -1,5 +1,6 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -43,6 +44,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.CONSERVATORY_STAG.get(), ConservatoryStag.createAttributes().build());
             e.put(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth.createAttributes().build());
             e.put(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastion.createAttributes().build());
+            e.put(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossus.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);
