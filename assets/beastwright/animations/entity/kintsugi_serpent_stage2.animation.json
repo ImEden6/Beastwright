@@ -449,14 +449,14 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 90",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -180",
             "0"
           ]
         },
@@ -471,21 +471,21 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 90"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -180"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "0 + math.cos(query.anim_time * 90 + 0) * 0.725",
+            "math.sin(query.anim_time * 90 + 0) * 1.45",
+            "math.cos(query.anim_time * 90 + 0) * 0.58"
           ],
           "rotation": [
             "math.sin(query.anim_time * 90 + 0) * 6",
@@ -495,9 +495,9 @@
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "0 + math.cos(query.anim_time * 90 + 180) * 0.725",
+            "math.sin(query.anim_time * 90 + 180) * 1.45",
+            "math.cos(query.anim_time * 90 + 180) * 0.58"
           ],
           "rotation": [
             "math.sin(query.anim_time * 90 + 180) * 6",
@@ -507,9 +507,9 @@
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.725)",
+            "math.sin(query.anim_time * 90 + 0) * 1.45",
+            "math.cos(query.anim_time * 90 + 0) * 0.58"
           ],
           "rotation": [
             "math.sin(query.anim_time * 90 + 0) * 6",
@@ -519,9 +519,9 @@
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.725)",
+            "math.sin(query.anim_time * 90 + 180) * 1.45",
+            "math.cos(query.anim_time * 90 + 180) * 0.58"
           ],
           "rotation": [
             "math.sin(query.anim_time * 90 + 180) * 6",
@@ -904,21 +904,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 225",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -450",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 225",
             "0"
           ]
         },
@@ -926,62 +926,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 225"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -450"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "0 + math.cos(query.anim_time * 225 + 0) * 0.6525",
+            "math.sin(query.anim_time * 225 + 0) * 1.305",
+            "math.cos(query.anim_time * 225 + 0) * 0.522"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 225 + 0) * 6",
+            "math.cos(query.anim_time * 225 + 0) * 10",
+            "math.sin(query.anim_time * 225 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "0 + math.cos(query.anim_time * 225 + 180) * 0.6525",
+            "math.sin(query.anim_time * 225 + 180) * 1.305",
+            "math.cos(query.anim_time * 225 + 180) * 0.522"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 225 + 180) * 6",
+            "math.cos(query.anim_time * 225 + 180) * 10",
+            "math.sin(query.anim_time * 225 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(0 + math.cos(query.anim_time * 225 + 0) * 0.6525)",
+            "math.sin(query.anim_time * 225 + 0) * 1.305",
+            "math.cos(query.anim_time * 225 + 0) * 0.522"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 225 + 0) * 6",
+            "-(math.cos(query.anim_time * 225 + 0) * 10)",
+            "-(math.sin(query.anim_time * 225 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(0 + math.cos(query.anim_time * 225 + 180) * 0.6525)",
+            "math.sin(query.anim_time * 225 + 180) * 1.305",
+            "math.cos(query.anim_time * 225 + 180) * 0.522"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 225 + 180) * 6",
+            "-(math.cos(query.anim_time * 225 + 180) * 10)",
+            "-(math.sin(query.anim_time * 225 + 180) * 8)"
           ]
         }
       },
@@ -1259,21 +1259,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 240",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -276",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 300",
             "0"
           ]
         },
@@ -1281,62 +1281,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 120"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -78"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "1.45 + math.cos(query.anim_time * 240 + 0) * 0.7975",
+            "math.sin(query.anim_time * 240 + 0) * 1.595",
+            "math.cos(query.anim_time * 240 + 0) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 240 + 0) * 6",
+            "math.cos(query.anim_time * 240 + 0) * 10",
+            "math.sin(query.anim_time * 240 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "1.45 + math.cos(query.anim_time * 240 + 180) * 0.7975",
+            "math.sin(query.anim_time * 240 + 180) * 1.595",
+            "math.cos(query.anim_time * 240 + 180) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 240 + 180) * 6",
+            "math.cos(query.anim_time * 240 + 180) * 10",
+            "math.sin(query.anim_time * 240 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(1.45 + math.cos(query.anim_time * 240 + 0) * 0.7975)",
+            "math.sin(query.anim_time * 240 + 0) * 1.595",
+            "math.cos(query.anim_time * 240 + 0) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 240 + 0) * 6",
+            "-(math.cos(query.anim_time * 240 + 0) * 10)",
+            "-(math.sin(query.anim_time * 240 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(1.45 + math.cos(query.anim_time * 240 + 180) * 0.7975)",
+            "math.sin(query.anim_time * 240 + 180) * 1.595",
+            "math.cos(query.anim_time * 240 + 180) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 240 + 180) * 6",
+            "-(math.cos(query.anim_time * 240 + 180) * 10)",
+            "-(math.sin(query.anim_time * 240 + 180) * 8)"
           ]
         },
         "coil_base": {
@@ -4947,21 +4947,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 280",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -322",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 360",
             "0"
           ]
         },
@@ -4969,62 +4969,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 150"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -97.5"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "5.075 + math.cos(query.anim_time * 270 + 0) * 0.7975",
+            "math.sin(query.anim_time * 270 + 0) * 1.595",
+            "math.cos(query.anim_time * 270 + 0) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 270 + 0) * 6",
+            "math.cos(query.anim_time * 270 + 0) * 10",
+            "math.sin(query.anim_time * 270 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "5.075 + math.cos(query.anim_time * 270 + 180) * 0.7975",
+            "math.sin(query.anim_time * 270 + 180) * 1.595",
+            "math.cos(query.anim_time * 270 + 180) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 270 + 180) * 6",
+            "math.cos(query.anim_time * 270 + 180) * 10",
+            "math.sin(query.anim_time * 270 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(5.075 + math.cos(query.anim_time * 270 + 0) * 0.7975)",
+            "math.sin(query.anim_time * 270 + 0) * 1.595",
+            "math.cos(query.anim_time * 270 + 0) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 270 + 0) * 6",
+            "-(math.cos(query.anim_time * 270 + 0) * 10)",
+            "-(math.sin(query.anim_time * 270 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(5.075 + math.cos(query.anim_time * 270 + 180) * 0.7975)",
+            "math.sin(query.anim_time * 270 + 180) * 1.595",
+            "math.cos(query.anim_time * 270 + 180) * 0.638"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 270 + 180) * 6",
+            "-(math.cos(query.anim_time * 270 + 180) * 10)",
+            "-(math.sin(query.anim_time * 270 + 180) * 8)"
           ]
         },
         "censer_mount_lower": {
@@ -5702,21 +5702,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 360",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -540",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 360",
             "0"
           ]
         },
@@ -5724,62 +5724,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 180"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -360"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "3.19 + math.cos(query.anim_time * 360 + 0) * 0.725",
+            "math.sin(query.anim_time * 360 + 0) * 1.45",
+            "math.cos(query.anim_time * 360 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 360 + 0) * 6",
+            "math.cos(query.anim_time * 360 + 0) * 10",
+            "math.sin(query.anim_time * 360 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "3.19 + math.cos(query.anim_time * 360 + 180) * 0.725",
+            "math.sin(query.anim_time * 360 + 180) * 1.45",
+            "math.cos(query.anim_time * 360 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 360 + 180) * 6",
+            "math.cos(query.anim_time * 360 + 180) * 10",
+            "math.sin(query.anim_time * 360 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(3.19 + math.cos(query.anim_time * 360 + 0) * 0.725)",
+            "math.sin(query.anim_time * 360 + 0) * 1.45",
+            "math.cos(query.anim_time * 360 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 360 + 0) * 6",
+            "-(math.cos(query.anim_time * 360 + 0) * 10)",
+            "-(math.sin(query.anim_time * 360 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(3.19 + math.cos(query.anim_time * 360 + 180) * 0.725)",
+            "math.sin(query.anim_time * 360 + 180) * 1.45",
+            "math.cos(query.anim_time * 360 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 360 + 180) * 6",
+            "-(math.cos(query.anim_time * 360 + 180) * 10)",
+            "-(math.sin(query.anim_time * 360 + 180) * 8)"
           ]
         }
       },
@@ -6864,21 +6864,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 200",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -230",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 540",
             "0"
           ]
         },
@@ -6886,62 +6886,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 95"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -61.75"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "2.03 + math.cos(query.anim_time * 220 + 0) * 0.725",
+            "math.sin(query.anim_time * 220 + 0) * 1.45",
+            "math.cos(query.anim_time * 220 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 220 + 0) * 6",
+            "math.cos(query.anim_time * 220 + 0) * 10",
+            "math.sin(query.anim_time * 220 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "2.03 + math.cos(query.anim_time * 220 + 180) * 0.725",
+            "math.sin(query.anim_time * 220 + 180) * 1.45",
+            "math.cos(query.anim_time * 220 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 220 + 180) * 6",
+            "math.cos(query.anim_time * 220 + 180) * 10",
+            "math.sin(query.anim_time * 220 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(2.03 + math.cos(query.anim_time * 220 + 0) * 0.725)",
+            "math.sin(query.anim_time * 220 + 0) * 1.45",
+            "math.cos(query.anim_time * 220 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 220 + 0) * 6",
+            "-(math.cos(query.anim_time * 220 + 0) * 10)",
+            "-(math.sin(query.anim_time * 220 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(2.03 + math.cos(query.anim_time * 220 + 180) * 0.725)",
+            "math.sin(query.anim_time * 220 + 180) * 1.45",
+            "math.cos(query.anim_time * 220 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 220 + 180) * 6",
+            "-(math.cos(query.anim_time * 220 + 180) * 10)",
+            "-(math.sin(query.anim_time * 220 + 180) * 8)"
           ]
         },
         "censer_mount_lower": {
@@ -7706,37 +7706,71 @@
           }
         },
         "halo_ring_inner": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * 45"
-          ]
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              90
+            ],
+            "1.75": [
+              0,
+              0,
+              810
+            ],
+            "2.4": [
+              0,
+              0,
+              900
+            ]
+          }
         },
         "halo_ring_outer": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * -29.25"
-          ]
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              -60
+            ],
+            "1.75": [
+              0,
+              0,
+              -540
+            ],
+            "2.4": [
+              0,
+              0,
+              -600
+            ]
+          }
         },
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 320",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "-query.anim_time * 360",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 280",
             "0"
           ]
         },
@@ -7933,52 +7967,248 @@
           }
         },
         "kiln_shard_1": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.55": [
+              12.325,
+              -2.9,
+              -3.625
+            ],
+            "0.85": [
+              16.675,
+              -1.45,
+              -13.05
+            ],
+            "1.15": [
+              13.775,
+              -3.625,
+              -2.9
+            ],
+            "1.75": [
+              11.6,
+              -2.175,
+              -5.075
+            ],
+            "2.4": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              14,
+              -26,
+              -24
+            ],
+            "0.85": [
+              28,
+              -14,
+              -36
+            ],
+            "1.75": [
+              12,
+              -22,
+              -20
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
         },
         "kiln_shard_3": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.55": [
+              -12.325,
+              -2.9,
+              -3.625
+            ],
+            "0.85": [
+              -16.675,
+              -1.45,
+              -13.05
+            ],
+            "1.15": [
+              -13.775,
+              -3.625,
+              -2.9
+            ],
+            "1.75": [
+              -11.6,
+              -2.175,
+              -5.075
+            ],
+            "2.4": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              14,
+              26,
+              24
+            ],
+            "0.85": [
+              28,
+              14,
+              36
+            ],
+            "1.75": [
+              12,
+              22,
+              20
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
         },
         "kiln_shard_2": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.55": [
+              13.775,
+              5.8,
+              -2.9
+            ],
+            "1.15": [
+              18.125,
+              7.25,
+              -13.775
+            ],
+            "1.45": [
+              14.5,
+              5.075,
+              -3.625
+            ],
+            "1.75": [
+              13.05,
+              4.35,
+              -4.35
+            ],
+            "2.4": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              -14,
+              -28,
+              -18
+            ],
+            "1.15": [
+              -26,
+              -12,
+              -32
+            ],
+            "1.75": [
+              -12,
+              -24,
+              -16
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
         },
         "kiln_shard_4": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.55": [
+              -13.775,
+              5.8,
+              -2.9
+            ],
+            "1.15": [
+              -18.125,
+              7.25,
+              -13.775
+            ],
+            "1.45": [
+              -14.5,
+              5.075,
+              -3.625
+            ],
+            "1.75": [
+              -13.05,
+              4.35,
+              -4.35
+            ],
+            "2.4": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              -14,
+              28,
+              18
+            ],
+            "1.15": [
+              -26,
+              12,
+              32
+            ],
+            "1.75": [
+              -12,
+              24,
+              16
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
         },
         "censer_mount_lower": {
           "rotation": {
@@ -8903,21 +9133,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 180",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -207",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 260",
             "0"
           ]
         },
@@ -8925,62 +9155,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 140"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -91"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-1.74 + math.cos(query.anim_time * 180 + 0) * 0.435",
+            "math.sin(query.anim_time * 180 + 0) * 0.87",
+            "math.cos(query.anim_time * 180 + 0) * 0.348"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 180 + 0) * 6",
+            "math.cos(query.anim_time * 180 + 0) * 10",
+            "math.sin(query.anim_time * 180 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-1.74 + math.cos(query.anim_time * 180 + 180) * 0.435",
+            "math.sin(query.anim_time * 180 + 180) * 0.87",
+            "math.cos(query.anim_time * 180 + 180) * 0.348"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 180 + 180) * 6",
+            "math.cos(query.anim_time * 180 + 180) * 10",
+            "math.sin(query.anim_time * 180 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(-1.74 + math.cos(query.anim_time * 180 + 0) * 0.435)",
+            "math.sin(query.anim_time * 180 + 0) * 0.87",
+            "math.cos(query.anim_time * 180 + 0) * 0.348"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 180 + 0) * 6",
+            "-(math.cos(query.anim_time * 180 + 0) * 10)",
+            "-(math.sin(query.anim_time * 180 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(-1.74 + math.cos(query.anim_time * 180 + 180) * 0.435)",
+            "math.sin(query.anim_time * 180 + 180) * 0.87",
+            "math.cos(query.anim_time * 180 + 180) * 0.348"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 180 + 180) * 6",
+            "-(math.cos(query.anim_time * 180 + 180) * 10)",
+            "-(math.sin(query.anim_time * 180 + 180) * 8)"
           ]
         }
       },
@@ -9563,21 +9793,21 @@
         "censer_drum_lower": {
           "rotation": [
             "0",
-            "query.anim_time * 110",
+            "query.anim_time * 217.4",
             "0"
           ]
         },
         "censer_drum_upper": {
           "rotation": [
             "0",
-            "query.anim_time * -126.5",
+            "query.anim_time * -250.01",
             "0"
           ]
         },
         "tail_rattle_core": {
           "rotation": [
             "0",
-            "query.anim_time * 90",
+            "query.anim_time * 320",
             "0"
           ]
         },
@@ -9585,62 +9815,62 @@
           "rotation": [
             "0",
             "0",
-            "query.anim_time * 45"
+            "query.anim_time * 140"
           ]
         },
         "halo_ring_outer": {
           "rotation": [
             "0",
             "0",
-            "query.anim_time * -29.25"
+            "query.anim_time * -91"
           ]
         },
         "kiln_shard_1": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "2.9 + math.cos(query.anim_time * 220 + 0) * 0.725",
+            "math.sin(query.anim_time * 220 + 0) * 1.45",
+            "math.cos(query.anim_time * 220 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
+            "math.sin(query.anim_time * 220 + 0) * 6",
+            "math.cos(query.anim_time * 220 + 0) * 10",
+            "math.sin(query.anim_time * 220 + 0) * 8"
           ]
         },
         "kiln_shard_2": {
           "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "2.9 + math.cos(query.anim_time * 220 + 180) * 0.725",
+            "math.sin(query.anim_time * 220 + 180) * 1.45",
+            "math.cos(query.anim_time * 220 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
+            "math.sin(query.anim_time * 220 + 180) * 6",
+            "math.cos(query.anim_time * 220 + 180) * 10",
+            "math.sin(query.anim_time * 220 + 180) * 8"
           ]
         },
         "kiln_shard_3": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
+            "-(2.9 + math.cos(query.anim_time * 220 + 0) * 0.725)",
+            "math.sin(query.anim_time * 220 + 0) * 1.45",
+            "math.cos(query.anim_time * 220 + 0) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
+            "math.sin(query.anim_time * 220 + 0) * 6",
+            "-(math.cos(query.anim_time * 220 + 0) * 10)",
+            "-(math.sin(query.anim_time * 220 + 0) * 8)"
           ]
         },
         "kiln_shard_4": {
           "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
+            "-(2.9 + math.cos(query.anim_time * 220 + 180) * 0.725)",
+            "math.sin(query.anim_time * 220 + 180) * 1.45",
+            "math.cos(query.anim_time * 220 + 180) * 0.58"
           ],
           "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
+            "math.sin(query.anim_time * 220 + 180) * 6",
+            "-(math.cos(query.anim_time * 220 + 180) * 10)",
+            "-(math.sin(query.anim_time * 220 + 180) * 8)"
           ]
         }
       },
@@ -10879,11 +11109,33 @@
           }
         },
         "tail_rattle_core": {
-          "rotation": [
-            "0",
-            "query.anim_time * 90",
-            "0"
-          ]
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              240,
+              0
+            ],
+            "1.45": [
+              0,
+              410,
+              0
+            ],
+            "2.05": [
+              0,
+              435,
+              0
+            ],
+            "3.2": [
+              0,
+              435,
+              0
+            ]
+          }
         },
         "torso_0": {
           "position": {
@@ -11084,11 +11336,33 @@
           }
         },
         "censer_drum_lower": {
-          "rotation": [
-            "0",
-            "query.anim_time * 110",
-            "0"
-          ]
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.60": [
+              0,
+              250,
+              0
+            ],
+            "1.50": [
+              0,
+              400,
+              0
+            ],
+            "2.10": [
+              0,
+              420,
+              0
+            ],
+            "3.2": [
+              0,
+              420,
+              0
+            ]
+          }
         },
         "torso_2": {
           "position": {
@@ -11228,59 +11502,302 @@
           }
         },
         "censer_drum_upper": {
-          "rotation": [
-            "0",
-            "query.anim_time * -126.5",
-            "0"
-          ]
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.10": [
+              0,
+              -8,
+              0
+            ],
+            "0.60": [
+              0,
+              -280,
+              0
+            ],
+            "1.50": [
+              0,
+              -440,
+              0
+            ],
+            "2.10": [
+              0,
+              -460,
+              0
+            ],
+            "3.2": [
+              0,
+              -460,
+              0
+            ]
+          }
         },
         "kiln_shard_1": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              2.9,
+              2.175,
+              1.45
+            ],
+            "0.85": [
+              12.325,
+              5.8,
+              8.7
+            ],
+            "1.45": [
+              17.4,
+              4.35,
+              2.9
+            ],
+            "1.65": [
+              17.4,
+              5.22,
+              4.06
+            ],
+            "1.95": [
+              17.4,
+              4.35,
+              2.9
+            ],
+            "3.2": [
+              17.4,
+              4.35,
+              2.9
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.50": [
+              14,
+              -18,
+              -16
+            ],
+            "0.85": [
+              56,
+              -34,
+              -52
+            ],
+            "1.45": [
+              84,
+              -44,
+              -76
+            ],
+            "3.2": [
+              84,
+              -44,
+              -76
+            ]
+          }
         },
         "kiln_shard_3": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              -2.9,
+              2.175,
+              1.45
+            ],
+            "0.85": [
+              -12.325,
+              5.8,
+              8.7
+            ],
+            "1.45": [
+              -17.4,
+              4.35,
+              2.9
+            ],
+            "1.65": [
+              -17.4,
+              5.22,
+              4.06
+            ],
+            "1.95": [
+              -17.4,
+              4.35,
+              2.9
+            ],
+            "3.2": [
+              -17.4,
+              4.35,
+              2.9
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.50": [
+              14,
+              18,
+              16
+            ],
+            "0.85": [
+              56,
+              34,
+              52
+            ],
+            "1.45": [
+              84,
+              44,
+              76
+            ],
+            "3.2": [
+              84,
+              44,
+              76
+            ]
+          }
         },
         "kiln_shard_2": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              3.625,
+              2.9,
+              1.45
+            ],
+            "0.85": [
+              15.225,
+              8.7,
+              6.525
+            ],
+            "1.45": [
+              21.025,
+              7.975,
+              -2.175
+            ],
+            "1.65": [
+              21.025,
+              8.845,
+              -0.725
+            ],
+            "1.95": [
+              21.025,
+              7.975,
+              -2.175
+            ],
+            "3.2": [
+              21.025,
+              7.975,
+              -2.175
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.50": [
+              -16,
+              -14,
+              -18
+            ],
+            "0.85": [
+              62,
+              -26,
+              -42
+            ],
+            "1.45": [
+              92,
+              -34,
+              -64
+            ],
+            "3.2": [
+              92,
+              -34,
+              -64
+            ]
+          }
         },
         "kiln_shard_4": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              -3.625,
+              2.9,
+              1.45
+            ],
+            "0.85": [
+              -15.225,
+              8.7,
+              6.525
+            ],
+            "1.45": [
+              -21.025,
+              7.975,
+              -2.175
+            ],
+            "1.65": [
+              -21.025,
+              8.845,
+              -0.725
+            ],
+            "1.95": [
+              -21.025,
+              7.975,
+              -2.175
+            ],
+            "3.2": [
+              -21.025,
+              7.975,
+              -2.175
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.50": [
+              -16,
+              14,
+              18
+            ],
+            "0.85": [
+              62,
+              26,
+              42
+            ],
+            "1.45": [
+              92,
+              34,
+              64
+            ],
+            "3.2": [
+              92,
+              34,
+              64
+            ]
+          }
         },
         "torso_3": {
           "position": {
@@ -11919,18 +12436,146 @@
           }
         },
         "halo_ring_inner": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * 45"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.85": [
+              58.0,
+              23.2,
+              8.7
+            ],
+            "1.18": [
+              81.2,
+              20.3,
+              -11.6
+            ],
+            "1.45": [
+              84.1,
+              20.3,
+              -46.4
+            ],
+            "1.68": [
+              84.1,
+              20.3,
+              -44.225
+            ],
+            "1.95": [
+              84.1,
+              20.3,
+              -46.4
+            ],
+            "3.2": [
+              84.1,
+              20.3,
+              -46.4
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              180
+            ],
+            "0.85": [
+              8,
+              6,
+              240
+            ],
+            "1.45": [
+              0,
+              12,
+              260
+            ],
+            "3.2": [
+              0,
+              12,
+              260
+            ]
+          }
         },
         "halo_ring_outer": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * -29.25"
-          ]
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.50": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.85": [
+              -58.0,
+              -23.2,
+              8.7
+            ],
+            "1.18": [
+              -81.2,
+              -34.8,
+              -11.6
+            ],
+            "1.45": [
+              -84.1,
+              -37.7,
+              -47.85
+            ],
+            "1.70": [
+              -84.1,
+              -37.7,
+              -45.675
+            ],
+            "1.95": [
+              -84.1,
+              -37.7,
+              -47.85
+            ],
+            "3.2": [
+              -84.1,
+              -37.7,
+              -47.85
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              -135
+            ],
+            "0.85": [
+              -6,
+              -6,
+              -180
+            ],
+            "1.45": [
+              0,
+              -10,
+              -195
+            ],
+            "3.2": [
+              0,
+              -10,
+              -195
+            ]
+          }
         },
         "head": {
           "position": {
@@ -12168,466 +12813,6 @@
       "loop": false,
       "animation_length": 3.2,
       "bones": {
-        "hood_wing_left": {
-          "position": {
-            "0.0": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "0.85": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "1.15": [
-              14.5,
-              2.9,
-              4.35
-            ],
-            "1.75": [
-              16.675,
-              2.175,
-              5.075
-            ],
-            "2.65": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "3.2": [
-              0.0,
-              0.0,
-              0.0
-            ]
-          },
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              -4,
-              0
-            ],
-            "1.15": [
-              12,
-              -18,
-              -22
-            ],
-            "1.75": [
-              14,
-              -20,
-              -24
-            ],
-            "2.65": [
-              0,
-              -6,
-              -6
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_left_1": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              1,
-              0
-            ],
-            "1.15": [
-              8,
-              8,
-              -16
-            ],
-            "1.75": [
-              10,
-              10,
-              -18
-            ],
-            "2.65": [
-              0,
-              1,
-              -8
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_left_2": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              1,
-              0
-            ],
-            "1.15": [
-              -10,
-              6,
-              -14
-            ],
-            "1.75": [
-              -12,
-              8,
-              -16
-            ],
-            "2.65": [
-              0,
-              1,
-              -5
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_left_3": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              0,
-              -2
-            ],
-            "1.15": [
-              14,
-              4,
-              -12
-            ],
-            "1.75": [
-              16,
-              4,
-              -14
-            ],
-            "2.65": [
-              0,
-              0,
-              -2
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_wing_right": {
-          "position": {
-            "0.0": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "0.85": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "1.15": [
-              -14.5,
-              2.9,
-              4.35
-            ],
-            "1.75": [
-              -16.675,
-              2.175,
-              5.075
-            ],
-            "2.65": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "3.2": [
-              0.0,
-              0.0,
-              0.0
-            ]
-          },
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              4,
-              0
-            ],
-            "1.15": [
-              12,
-              18,
-              22
-            ],
-            "1.75": [
-              14,
-              20,
-              24
-            ],
-            "2.65": [
-              0,
-              6,
-              6
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_right_1": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              -1,
-              0
-            ],
-            "1.15": [
-              8,
-              -8,
-              16
-            ],
-            "1.75": [
-              10,
-              -10,
-              18
-            ],
-            "2.65": [
-              0,
-              -1,
-              8
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_right_2": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              -1,
-              0
-            ],
-            "1.15": [
-              -10,
-              -6,
-              14
-            ],
-            "1.75": [
-              -12,
-              -8,
-              16
-            ],
-            "2.65": [
-              0,
-              -1,
-              5
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "hood_rib_right_3": {
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              0,
-              0,
-              2
-            ],
-            "1.15": [
-              14,
-              -4,
-              12
-            ],
-            "1.75": [
-              16,
-              -4,
-              14
-            ],
-            "2.65": [
-              0,
-              0,
-              2
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "tongue": {
-          "position": {
-            "0.0": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "1.15": [
-              0.0,
-              -1.45,
-              -7.25
-            ],
-            "2.65": [
-              0.0,
-              0.0,
-              -5.075
-            ],
-            "3.2": [
-              0.0,
-              0.0,
-              0.0
-            ]
-          },
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "1.15": [
-              14,
-              0,
-              0
-            ],
-            "3.2": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "censer_drum_lower": {
-          "rotation": [
-            "0",
-            "query.anim_time * 110",
-            "0"
-          ]
-        },
-        "censer_drum_upper": {
-          "rotation": [
-            "0",
-            "query.anim_time * -126.5",
-            "0"
-          ]
-        },
-        "tail_rattle_core": {
-          "rotation": [
-            "0",
-            "query.anim_time * 90",
-            "0"
-          ]
-        },
-        "halo_ring_inner": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * 45"
-          ]
-        },
-        "halo_ring_outer": {
-          "rotation": [
-            "0",
-            "0",
-            "query.anim_time * -29.25"
-          ]
-        },
-        "kiln_shard_1": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 0) * 0.87",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "math.cos(query.anim_time * 90 + 0) * 10",
-            "math.sin(query.anim_time * 90 + 0) * 8"
-          ]
-        },
-        "kiln_shard_2": {
-          "position": [
-            "0 + math.cos(query.anim_time * 90 + 180) * 0.87",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "math.cos(query.anim_time * 90 + 180) * 10",
-            "math.sin(query.anim_time * 90 + 180) * 8"
-          ]
-        },
-        "kiln_shard_3": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 0) * 0.87)",
-            "math.sin(query.anim_time * 90 + 0) * 1.74",
-            "math.cos(query.anim_time * 90 + 0) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 0) * 6",
-            "-(math.cos(query.anim_time * 90 + 0) * 10)",
-            "-(math.sin(query.anim_time * 90 + 0) * 8)"
-          ]
-        },
-        "kiln_shard_4": {
-          "position": [
-            "-(0 + math.cos(query.anim_time * 90 + 180) * 0.87)",
-            "math.sin(query.anim_time * 90 + 180) * 1.74",
-            "math.cos(query.anim_time * 90 + 180) * 0.696"
-          ],
-          "rotation": [
-            "math.sin(query.anim_time * 90 + 180) * 6",
-            "-(math.cos(query.anim_time * 90 + 180) * 10)",
-            "-(math.sin(query.anim_time * 90 + 180) * 8)"
-          ]
-        },
         "coil_base": {
           "position": {
             "0.0": [
@@ -12954,72 +13139,6 @@
               0.0,
               0.05,
               0.0
-            ]
-          }
-        },
-        "halo_anchor": {
-          "position": {
-            "0.0": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "0.75": [
-              0.0,
-              5.8,
-              7.25
-            ],
-            "1.15": [
-              0.0,
-              17.4,
-              20.3
-            ],
-            "1.75": [
-              0.0,
-              18.85,
-              21.75
-            ],
-            "2.65": [
-              0.0,
-              7.25,
-              6.525
-            ],
-            "3.2": [
-              0.0,
-              0.0,
-              0.0
-            ]
-          },
-          "rotation": {
-            "0.0": [
-              0,
-              0,
-              0
-            ],
-            "0.75": [
-              6,
-              0,
-              0
-            ],
-            "1.15": [
-              18,
-              0,
-              0
-            ],
-            "1.75": [
-              20,
-              0,
-              0
-            ],
-            "2.65": [
-              8,
-              0,
-              0
-            ],
-            "3.2": [
-              0,
-              0,
-              0
             ]
           }
         },
@@ -13634,6 +13753,532 @@
               0
             ]
           }
+        },
+        "halo_anchor": {
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.75": [
+              0.0,
+              5.8,
+              7.25
+            ],
+            "1.15": [
+              0.0,
+              17.4,
+              20.3
+            ],
+            "1.75": [
+              0.0,
+              18.85,
+              21.75
+            ],
+            "2.65": [
+              0.0,
+              7.25,
+              6.525
+            ],
+            "3.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              6,
+              0,
+              0
+            ],
+            "1.15": [
+              18,
+              0,
+              0
+            ],
+            "1.75": [
+              20,
+              0,
+              0
+            ],
+            "2.65": [
+              8,
+              0,
+              0
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_wing_left": {
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.85": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "1.15": [
+              14.5,
+              2.9,
+              4.35
+            ],
+            "1.75": [
+              16.675,
+              2.175,
+              5.075
+            ],
+            "2.65": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "3.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              -4,
+              0
+            ],
+            "1.15": [
+              12,
+              -18,
+              -22
+            ],
+            "1.75": [
+              14,
+              -20,
+              -24
+            ],
+            "2.65": [
+              0,
+              -6,
+              -6
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_left_1": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              1,
+              0
+            ],
+            "1.15": [
+              8,
+              8,
+              -16
+            ],
+            "1.75": [
+              10,
+              10,
+              -18
+            ],
+            "2.65": [
+              0,
+              1,
+              -8
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_left_2": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              1,
+              0
+            ],
+            "1.15": [
+              -10,
+              6,
+              -14
+            ],
+            "1.75": [
+              -12,
+              8,
+              -16
+            ],
+            "2.65": [
+              0,
+              1,
+              -5
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_left_3": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              0,
+              -2
+            ],
+            "1.15": [
+              14,
+              4,
+              -12
+            ],
+            "1.75": [
+              16,
+              4,
+              -14
+            ],
+            "2.65": [
+              0,
+              0,
+              -2
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_wing_right": {
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.85": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "1.15": [
+              -14.5,
+              2.9,
+              4.35
+            ],
+            "1.75": [
+              -16.675,
+              2.175,
+              5.075
+            ],
+            "2.65": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "3.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              4,
+              0
+            ],
+            "1.15": [
+              12,
+              18,
+              22
+            ],
+            "1.75": [
+              14,
+              20,
+              24
+            ],
+            "2.65": [
+              0,
+              6,
+              6
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_right_1": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              -1,
+              0
+            ],
+            "1.15": [
+              8,
+              -8,
+              16
+            ],
+            "1.75": [
+              10,
+              -10,
+              18
+            ],
+            "2.65": [
+              0,
+              -1,
+              8
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_right_2": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              -1,
+              0
+            ],
+            "1.15": [
+              -10,
+              -6,
+              14
+            ],
+            "1.75": [
+              -12,
+              -8,
+              16
+            ],
+            "2.65": [
+              0,
+              -1,
+              5
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hood_rib_right_3": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.75": [
+              0,
+              0,
+              2
+            ],
+            "1.15": [
+              14,
+              -4,
+              12
+            ],
+            "1.75": [
+              16,
+              -4,
+              14
+            ],
+            "2.65": [
+              0,
+              0,
+              2
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tongue": {
+          "position": {
+            "0.0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "1.15": [
+              0.0,
+              -1.45,
+              -7.25
+            ],
+            "2.65": [
+              0.0,
+              0.0,
+              -5.075
+            ],
+            "3.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.15": [
+              14,
+              0,
+              0
+            ],
+            "3.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "censer_drum_lower": {
+          "rotation": [
+            "0",
+            "query.anim_time * 340",
+            "0"
+          ]
+        },
+        "censer_drum_upper": {
+          "rotation": [
+            "0",
+            "query.anim_time * -391",
+            "0"
+          ]
+        },
+        "tail_rattle_core": {
+          "rotation": [
+            "0",
+            "query.anim_time * 360",
+            "0"
+          ]
+        },
+        "halo_ring_inner": {
+          "rotation": [
+            "0",
+            "0",
+            "query.anim_time * 320"
+          ]
+        },
+        "halo_ring_outer": {
+          "rotation": [
+            "0",
+            "0",
+            "query.anim_time * -208"
+          ]
+        },
+        "kiln_shard_1": {
+          "position": [
+            "8.7 + math.cos(query.anim_time * 320 + 0) * 1.595",
+            "math.sin(query.anim_time * 320 + 0) * 3.19",
+            "math.cos(query.anim_time * 320 + 0) * 1.276"
+          ],
+          "rotation": [
+            "math.sin(query.anim_time * 320 + 0) * 6",
+            "math.cos(query.anim_time * 320 + 0) * 10",
+            "math.sin(query.anim_time * 320 + 0) * 8"
+          ]
+        },
+        "kiln_shard_2": {
+          "position": [
+            "8.7 + math.cos(query.anim_time * 320 + 180) * 1.595",
+            "math.sin(query.anim_time * 320 + 180) * 3.19",
+            "math.cos(query.anim_time * 320 + 180) * 1.276"
+          ],
+          "rotation": [
+            "math.sin(query.anim_time * 320 + 180) * 6",
+            "math.cos(query.anim_time * 320 + 180) * 10",
+            "math.sin(query.anim_time * 320 + 180) * 8"
+          ]
+        },
+        "kiln_shard_3": {
+          "position": [
+            "-(8.7 + math.cos(query.anim_time * 320 + 0) * 1.595)",
+            "math.sin(query.anim_time * 320 + 0) * 3.19",
+            "math.cos(query.anim_time * 320 + 0) * 1.276"
+          ],
+          "rotation": [
+            "math.sin(query.anim_time * 320 + 0) * 6",
+            "-(math.cos(query.anim_time * 320 + 0) * 10)",
+            "-(math.sin(query.anim_time * 320 + 0) * 8)"
+          ]
+        },
+        "kiln_shard_4": {
+          "position": [
+            "-(8.7 + math.cos(query.anim_time * 320 + 180) * 1.595)",
+            "math.sin(query.anim_time * 320 + 180) * 3.19",
+            "math.cos(query.anim_time * 320 + 180) * 1.276"
+          ],
+          "rotation": [
+            "math.sin(query.anim_time * 320 + 180) * 6",
+            "-(math.cos(query.anim_time * 320 + 180) * 10)",
+            "-(math.sin(query.anim_time * 320 + 180) * 8)"
+          ]
         },
         "censer_mount_lower": {
           "rotation": {
