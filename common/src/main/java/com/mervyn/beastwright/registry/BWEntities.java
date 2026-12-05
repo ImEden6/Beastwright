@@ -2,6 +2,7 @@ package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.BelfryColossus;
+import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -31,8 +32,9 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "orrery_leviathan", "cathedral_colossus", "kintsugi_serpent",
-            "chandelier_medusa", "cupola_orbweaver", "pneumatic_wyvern", "bathysphere_angler"
+            "victorian_dragon", "orrery_leviathan",
+            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
+            "pneumatic_wyvern", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -111,6 +113,14 @@ public class BWEntities {
                     .sized(4.2f, 6.0f)
                     .clientTrackingRange(10)
                     .build("belfry_colossus")
+    );
+
+    public static final Supplier<EntityType<CathedralColossus>> CATHEDRAL_COLOSSUS = Services.REGISTRY.registerEntity(
+            "cathedral_colossus",
+            () -> EntityType.Builder.of(CathedralColossus::new, MobCategory.MONSTER)
+                    .sized(4.2f, 6.0f)
+                    .clientTrackingRange(10)
+                    .build("cathedral_colossus")
     );
 
     static {

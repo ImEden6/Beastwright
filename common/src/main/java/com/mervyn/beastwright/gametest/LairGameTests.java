@@ -4,6 +4,7 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.BelfryColossus;
+import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -85,6 +86,7 @@ public class LairGameTests {
         tests.add(test("conservatory_stag_heart_spawns_and_defeats", 120, LairGameTests::conservatoryStagHeartSpawnsAndDefeats));
         tests.add(test("conservatory_stag_untameable_ignores_locket", 100, LairGameTests::conservatoryStagUntameableIgnoresLocket));
         tests.add(test("lighthouse_bastion_tameable_defeats", 100, LairGameTests::lighthouseBastionTameableDefeats));
+        tests.add(test("cathedral_colossus_heart_spawns_and_defeats", 120, LairGameTests::cathedralColossusHeartSpawnsAndDefeats));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -145,6 +147,10 @@ public class LairGameTests {
 
     private static List<BelfryColossus> aliveBelfryColossi(GameTestHelper helper) {
         return helper.getEntities(BWEntities.BELFRY_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<CathedralColossus> aliveCathedralColossi(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.CATHEDRAL_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -620,6 +626,37 @@ public class LairGameTests {
                     helper.assertTrue(heart.state().defeated(), "tame should defeat the bastion heart");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
                     helper.assertTrue(aliveLighthouseBastions(helper).size() == 1, "tamed bastion should stay alive");
+                })
+                .thenSucceed();
+    }
+
+    private static void cathedralColossusHeartSpawnsAndDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "cathedral_colossus");
+        placeVault(helper);
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "cathedral colossus heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveCathedralColossi(helper).isEmpty(), "cathedral colossus showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(heart.state().spawned(), "cathedral colossus heart should be spawned");
+                    List<CathedralColossus> bosses = aliveCathedralColossi(helper);
+                    helper.assertTrue(bosses.size() == 1, "expected one cathedral colossus, got " + bosses.size());
+                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the cathedral colossus uuid");
+                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "cathedral colossus should be persistent");
+                    helper.assertTrue(bosses.getFirst().hasRestriction(), "cathedral colossus should be tethered to the arena");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    bosses.getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the cathedral colossus heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(aliveCathedralColossi(helper).isEmpty(), "dormant cathedral colossus heart respawned the boss");
                 })
                 .thenSucceed();
     }

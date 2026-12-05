@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
+import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
@@ -46,6 +47,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
         EntityRendererRegistry.register(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastionRenderer::new);
         EntityRendererRegistry.register(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossusRenderer::new);
+        EntityRendererRegistry.register(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossusRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
