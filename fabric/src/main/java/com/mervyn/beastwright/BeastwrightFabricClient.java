@@ -8,6 +8,8 @@ import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
+import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
+import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
@@ -48,6 +50,8 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastionRenderer::new);
         EntityRendererRegistry.register(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossusRenderer::new);
         EntityRendererRegistry.register(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossusRenderer::new);
+        EntityRendererRegistry.register(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvernRenderer::new);
+        EntityRendererRegistry.register(BWEntities.PNEUMATIC_AIR_LANCE.get(), PneumaticAirLanceRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

@@ -12,6 +12,8 @@ import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.PneumaticAirLance;
+import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.item.BindingItem;
@@ -87,6 +89,8 @@ public class LairGameTests {
         tests.add(test("conservatory_stag_untameable_ignores_locket", 100, LairGameTests::conservatoryStagUntameableIgnoresLocket));
         tests.add(test("lighthouse_bastion_tameable_defeats", 100, LairGameTests::lighthouseBastionTameableDefeats));
         tests.add(test("cathedral_colossus_heart_spawns_and_defeats", 120, LairGameTests::cathedralColossusHeartSpawnsAndDefeats));
+        tests.add(test("pneumatic_wyvern_tameable_defeats", 100, LairGameTests::pneumaticWyvernTameableDefeats));
+        tests.add(test("pneumatic_air_lance_damages_target", 60, LairGameTests::pneumaticAirLanceDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -154,6 +158,10 @@ public class LairGameTests {
 
     private static List<CathedralColossus> aliveCathedralColossi(GameTestHelper helper) {
         return helper.getEntities(BWEntities.CATHEDRAL_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<PneumaticWyvern> alivePneumaticWyverns(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.PNEUMATIC_WYVERN.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -694,6 +702,52 @@ public class LairGameTests {
                 .thenExecuteAfter(80, () -> {
                     leave(helper, player[0]);
                     helper.assertTrue(aliveCathedralColossi(helper).isEmpty(), "dormant cathedral colossus heart respawned the boss");
+                })
+                .thenSucceed();
+    }
+
+    private static void pneumaticWyvernTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "pneumatic_wyvern");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    PneumaticWyvern boss = alivePneumaticWyverns(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health wyvern took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened wyvern refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "wyvern should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the wyvern heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(alivePneumaticWyverns(helper).size() == 1, "tamed wyvern should stay alive");
+                })
+                .thenSucceed();
+    }
+
+    private static void pneumaticAirLanceDamagesTarget(GameTestHelper helper) {
+        PneumaticWyvern wyvern = helper.spawnWithNoFreeWill(BWEntities.PNEUMATIC_WYVERN.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
+        target.setNoGravity(true);
+        PneumaticAirLance lance = BWEntities.PNEUMATIC_AIR_LANCE.get().create(helper.getLevel());
+        helper.assertTrue(lance != null, "failed to create pneumatic air lance");
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 4.5, 2.5));
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
+        float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
+        lance.moveTo(start.x, start.y, start.z);
+        lance.configure(wyvern, yaw, pitch, 12);
+        helper.getLevel().addFreshEntity(lance);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(6, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "pneumatic air lance should damage target");
                 })
                 .thenSucceed();
     }

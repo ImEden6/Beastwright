@@ -10,6 +10,8 @@ import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.PneumaticAirLance;
+import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.platform.Services;
@@ -33,8 +35,7 @@ public class BWEntities {
 
     public static final List<String> BOSS_NAMES = List.of(
             "victorian_dragon", "orrery_leviathan",
-            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver",
-            "pneumatic_wyvern", "bathysphere_angler"
+            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -121,6 +122,24 @@ public class BWEntities {
                     .sized(4.2f, 6.0f)
                     .clientTrackingRange(10)
                     .build("cathedral_colossus")
+    );
+
+    public static final Supplier<EntityType<PneumaticWyvern>> PNEUMATIC_WYVERN = Services.REGISTRY.registerEntity(
+            "pneumatic_wyvern",
+            () -> EntityType.Builder.of(PneumaticWyvern::new, MobCategory.MONSTER)
+                    .sized(3.8f, 4.0f)
+                    .clientTrackingRange(10)
+                    .build("pneumatic_wyvern")
+    );
+
+    public static final Supplier<EntityType<PneumaticAirLance>> PNEUMATIC_AIR_LANCE = Services.REGISTRY.registerEntity(
+            "pneumatic_air_lance",
+            () -> EntityType.Builder.of(PneumaticAirLance::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("pneumatic_air_lance")
     );
 
     static {

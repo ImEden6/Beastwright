@@ -8,6 +8,8 @@ import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
+import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
+import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
@@ -38,6 +40,8 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastionRenderer::new);
             e.registerEntityRenderer(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossusRenderer::new);
             e.registerEntityRenderer(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossusRenderer::new);
+            e.registerEntityRenderer(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvernRenderer::new);
+            e.registerEntityRenderer(BWEntities.PNEUMATIC_AIR_LANCE.get(), PneumaticAirLanceRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
