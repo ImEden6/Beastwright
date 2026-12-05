@@ -1,0 +1,22 @@
+{
+  "type": "beastwright:lair",
+  "biomes": "#beastwright:has_structure/lair/cathedral_colossus",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "beastwright:lair/sunken_cathedral",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 0
+    },
+    "max_inclusive": {
+      "absolute": 40
+    }
+  },
+  "cavern": [57, 70, 61],
+  "margin": 4,
+  "fluid": "minecraft:empty",
+  "surface": "buried"
+}

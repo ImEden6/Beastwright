@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "beastwright:lair/cathedral_colossus",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "beastwright:spread",
+    "spacing": 56,
+    "separation": 28,
+    "salt": 56289341,
+    "exclude": [
+      {
+        "set": "vaelith:dominion_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "vaelith:celestial_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "#beastwright:lairs",
+        "chunks": 8
+      }
+    ]
+  }
+}

@@ -93,6 +93,7 @@ public class LairGameTests {
         tests.add(test("lighthouse_structure_registered", 20, LairGameTests::lighthouseStructureRegistered));
         tests.add(test("pumpworks_structure_registered", 20, LairGameTests::pumpworksStructureRegistered));
         tests.add(test("ruined_belfry_structure_registered", 20, LairGameTests::ruinedBelfryStructureRegistered));
+        tests.add(test("sunken_cathedral_structure_registered", 20, LairGameTests::sunkenCathedralStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
@@ -492,6 +493,18 @@ public class LairGameTests {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "ruined belfry should allow plains");
         helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "ruined belfry should exclude deep dark");
+        helper.succeed();
+    }
+
+    private static void sunkenCathedralStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/cathedral_colossus"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "sunken cathedral structure not registered");
+        helper.assertTrue(structure instanceof LairStructure, "sunken cathedral should be a LairStructure");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "sunken cathedral should allow plains");
+        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "sunken cathedral should exclude deep dark");
         helper.succeed();
     }
 
