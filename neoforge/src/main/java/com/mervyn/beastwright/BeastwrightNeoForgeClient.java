@@ -5,6 +5,9 @@ import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
+import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
+import com.mervyn.beastwright.client.KintsugiMoltenBeamRenderer;
+import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -42,6 +45,9 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossusRenderer::new);
             e.registerEntityRenderer(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvernRenderer::new);
             e.registerEntityRenderer(BWEntities.PNEUMATIC_AIR_LANCE.get(), PneumaticAirLanceRenderer::new);
+            e.registerEntityRenderer(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpentRenderer::new);
+            e.registerEntityRenderer(BWEntities.KINTSUGI_KILN_SHARD.get(), KintsugiKilnShardRenderer::new);
+            e.registerEntityRenderer(BWEntities.KINTSUGI_MOLTEN_BEAM.get(), KintsugiMoltenBeamRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

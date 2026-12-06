@@ -8,6 +8,9 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
+import com.mervyn.beastwright.entity.KintsugiKilnShard;
+import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
+import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
@@ -91,6 +94,10 @@ public class LairGameTests {
         tests.add(test("cathedral_colossus_heart_spawns_and_defeats", 120, LairGameTests::cathedralColossusHeartSpawnsAndDefeats));
         tests.add(test("pneumatic_wyvern_tameable_defeats", 100, LairGameTests::pneumaticWyvernTameableDefeats));
         tests.add(test("pneumatic_air_lance_damages_target", 60, LairGameTests::pneumaticAirLanceDamagesTarget));
+        tests.add(test("kintsugi_serpent_heart_spawns_and_defeats", 120, LairGameTests::kintsugiSerpentHeartSpawnsAndDefeats));
+        tests.add(test("kintsugi_serpent_untameable_ignores_locket", 100, LairGameTests::kintsugiSerpentUntameableIgnoresLocket));
+        tests.add(test("kintsugi_kiln_shard_damages_target", 60, LairGameTests::kintsugiKilnShardDamagesTarget));
+        tests.add(test("kintsugi_molten_beam_damages_target", 80, LairGameTests::kintsugiMoltenBeamDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -162,6 +169,10 @@ public class LairGameTests {
 
     private static List<PneumaticWyvern> alivePneumaticWyverns(GameTestHelper helper) {
         return helper.getEntities(BWEntities.PNEUMATIC_WYVERN.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<KintsugiSerpent> aliveKintsugiSerpents(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.KINTSUGI_SERPENT.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -748,6 +759,99 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(6, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "pneumatic air lance should damage target");
+                })
+                .thenSucceed();
+    }
+
+    private static void kintsugiSerpentHeartSpawnsAndDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "kintsugi_serpent");
+        placeVault(helper);
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "kintsugi serpent heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveKintsugiSerpents(helper).isEmpty(), "kintsugi serpent showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(heart.state().spawned(), "kintsugi serpent heart should be spawned");
+                    List<KintsugiSerpent> bosses = aliveKintsugiSerpents(helper);
+                    helper.assertTrue(bosses.size() == 1, "expected one kintsugi serpent, got " + bosses.size());
+                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the kintsugi serpent uuid");
+                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "kintsugi serpent should be persistent");
+                    helper.assertTrue(bosses.getFirst().hasRestriction(), "kintsugi serpent should be tethered to the arena");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    bosses.getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the kintsugi serpent heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(aliveKintsugiSerpents(helper).isEmpty(), "dormant kintsugi serpent heart respawned the boss");
+                })
+                .thenSucceed();
+    }
+
+    private static void kintsugiSerpentUntameableIgnoresLocket(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "kintsugi_serpent");
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    KintsugiSerpent serpent = aliveKintsugiSerpents(helper).getFirst();
+                    serpent.setHealth(serpent.getMaxHealth() * 0.2f);
+                    helper.assertFalse(locket.interactLivingEntity(tamer, serpent, InteractionHand.MAIN_HAND).consumesAction(), "kintsugi serpent took the locket");
+                    helper.assertFalse(serpent.getTags().contains(BindingItem.TAMED), "kintsugi serpent got the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+                })
+                .thenExecuteAfter(10, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "kintsugi serpent heart defeated by the locket");
+                    helper.assertTrue(aliveKintsugiSerpents(helper).size() == 1, "kintsugi serpent should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void kintsugiKilnShardDamagesTarget(GameTestHelper helper) {
+        KintsugiSerpent serpent = helper.spawnWithNoFreeWill(BWEntities.KINTSUGI_SERPENT.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 3, 5));
+        target.setNoGravity(true);
+        KintsugiKilnShard shard = BWEntities.KINTSUGI_KILN_SHARD.get().create(helper.getLevel());
+        helper.assertTrue(shard != null, "failed to create kintsugi kiln shard");
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 3.5, 2.5));
+        Vec3 vel = target.getBoundingBox().getCenter().subtract(start).normalize().scale(0.8);
+        shard.moveTo(start.x, start.y, start.z);
+        shard.configure(serpent, vel, 40);
+        helper.getLevel().addFreshEntity(shard);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(12, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "kintsugi kiln shard should damage target");
+                })
+                .thenSucceed();
+    }
+
+    private static void kintsugiMoltenBeamDamagesTarget(GameTestHelper helper) {
+        KintsugiSerpent serpent = helper.spawnWithNoFreeWill(BWEntities.KINTSUGI_SERPENT.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 7, 6));
+        target.setNoGravity(true);
+        KintsugiMoltenBeam beam = BWEntities.KINTSUGI_MOLTEN_BEAM.get().create(helper.getLevel());
+        helper.assertTrue(beam != null, "failed to create kintsugi molten beam");
+        Vec3 start = KintsugiMoltenBeam.anchorFor(serpent);
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
+        float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
+        beam.moveTo(start.x, start.y, start.z);
+        beam.configure(serpent, yaw, pitch, 25);
+        helper.getLevel().addFreshEntity(beam);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(16, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "kintsugi molten beam should damage target");
                 })
                 .thenSucceed();
     }

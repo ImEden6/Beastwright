@@ -6,6 +6,9 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
+import com.mervyn.beastwright.entity.KintsugiKilnShard;
+import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
+import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MothPrismBeam;
@@ -35,7 +38,7 @@ public class BWEntities {
 
     public static final List<String> BOSS_NAMES = List.of(
             "victorian_dragon", "orrery_leviathan",
-            "kintsugi_serpent", "chandelier_medusa", "cupola_orbweaver", "bathysphere_angler"
+            "chandelier_medusa", "cupola_orbweaver", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -140,6 +143,34 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("pneumatic_air_lance")
+    );
+
+    public static final Supplier<EntityType<KintsugiSerpent>> KINTSUGI_SERPENT = Services.REGISTRY.registerEntity(
+            "kintsugi_serpent",
+            () -> EntityType.Builder.of(KintsugiSerpent::new, MobCategory.MONSTER)
+                    .sized(3.2f, 5.2f)
+                    .clientTrackingRange(10)
+                    .build("kintsugi_serpent")
+    );
+
+    public static final Supplier<EntityType<KintsugiKilnShard>> KINTSUGI_KILN_SHARD = Services.REGISTRY.registerEntity(
+            "kintsugi_kiln_shard",
+            () -> EntityType.Builder.of(KintsugiKilnShard::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("kintsugi_kiln_shard")
+    );
+
+    public static final Supplier<EntityType<KintsugiMoltenBeam>> KINTSUGI_MOLTEN_BEAM = Services.REGISTRY.registerEntity(
+            "kintsugi_molten_beam",
+            () -> EntityType.Builder.of(KintsugiMoltenBeam::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("kintsugi_molten_beam")
     );
 
     static {

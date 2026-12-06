@@ -5,6 +5,9 @@ import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
+import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
+import com.mervyn.beastwright.client.KintsugiMoltenBeamRenderer;
+import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -52,6 +55,9 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossusRenderer::new);
         EntityRendererRegistry.register(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvernRenderer::new);
         EntityRendererRegistry.register(BWEntities.PNEUMATIC_AIR_LANCE.get(), PneumaticAirLanceRenderer::new);
+        EntityRendererRegistry.register(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpentRenderer::new);
+        EntityRendererRegistry.register(BWEntities.KINTSUGI_KILN_SHARD.get(), KintsugiKilnShardRenderer::new);
+        EntityRendererRegistry.register(BWEntities.KINTSUGI_MOLTEN_BEAM.get(), KintsugiMoltenBeamRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

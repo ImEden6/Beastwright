@@ -5,6 +5,7 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
+import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
@@ -43,6 +44,7 @@ public class BeastwrightFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossus.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossus.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvern.createAttributes());
+        FabricDefaultAttributeRegistry.register(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpent.createAttributes());
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             if (VaelithLoot.isVaelithVault(key.location())) {
