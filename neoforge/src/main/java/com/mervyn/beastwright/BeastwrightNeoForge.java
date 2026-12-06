@@ -2,6 +2,7 @@ package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
+import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -51,6 +52,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossus.createAttributes().build());
             e.put(BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvern.createAttributes().build());
             e.put(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpent.createAttributes().build());
+            e.put(BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusa.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);

@@ -3,6 +3,7 @@ package com.mervyn.beastwright.registry;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
+import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -11,6 +12,7 @@ import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
+import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
@@ -38,7 +40,7 @@ public class BWEntities {
 
     public static final List<String> BOSS_NAMES = List.of(
             "victorian_dragon", "orrery_leviathan",
-            "chandelier_medusa", "cupola_orbweaver", "bathysphere_angler"
+            "cupola_orbweaver", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -171,6 +173,24 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("kintsugi_molten_beam")
+    );
+
+    public static final Supplier<EntityType<ChandelierMedusa>> CHANDELIER_MEDUSA = Services.REGISTRY.registerEntity(
+            "chandelier_medusa",
+            () -> EntityType.Builder.of(ChandelierMedusa::new, MobCategory.MONSTER)
+                    .sized(2.8f, 5.4f)
+                    .clientTrackingRange(10)
+                    .build("chandelier_medusa")
+    );
+
+    public static final Supplier<EntityType<MedusaNovaRing>> MEDUSA_NOVA_RING = Services.REGISTRY.registerEntity(
+            "medusa_nova_ring",
+            () -> EntityType.Builder.of(MedusaNovaRing::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("medusa_nova_ring")
     );
 
     static {

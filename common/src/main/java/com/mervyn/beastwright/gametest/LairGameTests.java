@@ -5,6 +5,7 @@ import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
+import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
@@ -13,6 +14,7 @@ import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
+import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
@@ -98,6 +100,8 @@ public class LairGameTests {
         tests.add(test("kintsugi_serpent_untameable_ignores_locket", 100, LairGameTests::kintsugiSerpentUntameableIgnoresLocket));
         tests.add(test("kintsugi_kiln_shard_damages_target", 60, LairGameTests::kintsugiKilnShardDamagesTarget));
         tests.add(test("kintsugi_molten_beam_damages_target", 80, LairGameTests::kintsugiMoltenBeamDamagesTarget));
+        tests.add(test("chandelier_medusa_tameable_defeats", 100, LairGameTests::chandelierMedusaTameableDefeats));
+        tests.add(test("medusa_nova_ring_damages_target", 60, LairGameTests::medusaNovaRingDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -173,6 +177,10 @@ public class LairGameTests {
 
     private static List<KintsugiSerpent> aliveKintsugiSerpents(GameTestHelper helper) {
         return helper.getEntities(BWEntities.KINTSUGI_SERPENT.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<ChandelierMedusa> aliveChandelierMedusas(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.CHANDELIER_MEDUSA.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -852,6 +860,49 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(16, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "kintsugi molten beam should damage target");
+                })
+                .thenSucceed();
+    }
+
+    private static void chandelierMedusaTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "chandelier_medusa");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    ChandelierMedusa boss = aliveChandelierMedusas(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health medusa took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened medusa refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "medusa should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the medusa heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(aliveChandelierMedusas(helper).size() == 1, "tamed medusa should stay alive");
+                })
+                .thenSucceed();
+    }
+
+    private static void medusaNovaRingDamagesTarget(GameTestHelper helper) {
+        ChandelierMedusa medusa = helper.spawnWithNoFreeWill(BWEntities.CHANDELIER_MEDUSA.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        MedusaNovaRing ring = BWEntities.MEDUSA_NOVA_RING.get().create(helper.getLevel());
+        helper.assertTrue(ring != null, "failed to create medusa nova ring");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
+        ring.moveTo(at.x, at.y, at.z);
+        ring.configure(medusa, 18);
+        helper.getLevel().addFreshEntity(ring);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(16, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "medusa nova ring should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should apply glowing");
                 })
                 .thenSucceed();
     }

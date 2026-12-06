@@ -2,6 +2,7 @@ package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
+import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
@@ -9,6 +10,7 @@ import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
 import com.mervyn.beastwright.client.KintsugiMoltenBeamRenderer;
 import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
+import com.mervyn.beastwright.client.MedusaNovaRingRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
 import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
@@ -48,6 +50,8 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpentRenderer::new);
             e.registerEntityRenderer(BWEntities.KINTSUGI_KILN_SHARD.get(), KintsugiKilnShardRenderer::new);
             e.registerEntityRenderer(BWEntities.KINTSUGI_MOLTEN_BEAM.get(), KintsugiMoltenBeamRenderer::new);
+            e.registerEntityRenderer(BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusaRenderer::new);
+            e.registerEntityRenderer(BWEntities.MEDUSA_NOVA_RING.get(), MedusaNovaRingRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
