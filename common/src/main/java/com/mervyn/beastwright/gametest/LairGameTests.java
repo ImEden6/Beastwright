@@ -109,6 +109,7 @@ public class LairGameTests {
         tests.add(test("pumpworks_structure_registered", 20, LairGameTests::pumpworksStructureRegistered));
         tests.add(test("ruined_belfry_structure_registered", 20, LairGameTests::ruinedBelfryStructureRegistered));
         tests.add(test("sunken_cathedral_structure_registered", 20, LairGameTests::sunkenCathedralStructureRegistered));
+        tests.add(test("kiln_works_structure_registered", 20, LairGameTests::kilnWorksStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
@@ -532,6 +533,18 @@ public class LairGameTests {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "sunken cathedral should allow plains");
         helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "sunken cathedral should exclude deep dark");
+        helper.succeed();
+    }
+
+    private static void kilnWorksStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/kintsugi_serpent"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "kiln works structure not registered");
+        helper.assertTrue(structure instanceof LairStructure, "kiln works should be a LairStructure");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "kiln works should allow plains");
+        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "kiln works should exclude deep dark");
         helper.succeed();
     }
 

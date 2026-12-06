@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "beastwright:lair/kintsugi_serpent",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "beastwright:spread",
+    "spacing": 56,
+    "separation": 28,
+    "salt": 56291473,
+    "exclude": [
+      {
+        "set": "vaelith:dominion_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "vaelith:celestial_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "#beastwright:lairs",
+        "chunks": 8
+      }
+    ]
+  }
+}
