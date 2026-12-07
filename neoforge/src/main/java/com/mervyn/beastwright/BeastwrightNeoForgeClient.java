@@ -1,5 +1,7 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.AnglerHypnoRingRenderer;
+import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
@@ -56,6 +58,8 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.MEDUSA_NOVA_RING.get(), MedusaNovaRingRenderer::new);
             e.registerEntityRenderer(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaverRenderer::new);
             e.registerEntityRenderer(BWEntities.CUPOLA_MOONBEAM.get(), CupolaMoonbeamRenderer::new);
+            e.registerEntityRenderer(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAnglerRenderer::new);
+            e.registerEntityRenderer(BWEntities.ANGLER_HYPNO_RING.get(), AnglerHypnoRingRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

@@ -1,5 +1,7 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.client.AnglerHypnoRingRenderer;
+import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
@@ -66,6 +68,8 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.MEDUSA_NOVA_RING.get(), MedusaNovaRingRenderer::new);
         EntityRendererRegistry.register(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaverRenderer::new);
         EntityRendererRegistry.register(BWEntities.CUPOLA_MOONBEAM.get(), CupolaMoonbeamRenderer::new);
+        EntityRendererRegistry.register(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAnglerRenderer::new);
+        EntityRendererRegistry.register(BWEntities.ANGLER_HYPNO_RING.get(), AnglerHypnoRingRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

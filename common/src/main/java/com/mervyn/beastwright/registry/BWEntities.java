@@ -1,6 +1,8 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.entity.AnglerHypnoRing;
+import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
@@ -41,7 +43,7 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "orrery_leviathan", "bathysphere_angler"
+            "victorian_dragon", "orrery_leviathan"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -210,6 +212,24 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("cupola_moonbeam")
+    );
+
+    public static final Supplier<EntityType<BathysphereAngler>> BATHYSPHERE_ANGLER = Services.REGISTRY.registerEntity(
+            "bathysphere_angler",
+            () -> EntityType.Builder.of(BathysphereAngler::new, MobCategory.MONSTER)
+                    .sized(3.8f, 3.6f)
+                    .clientTrackingRange(10)
+                    .build("bathysphere_angler")
+    );
+
+    public static final Supplier<EntityType<AnglerHypnoRing>> ANGLER_HYPNO_RING = Services.REGISTRY.registerEntity(
+            "angler_hypno_ring",
+            () -> EntityType.Builder.of(AnglerHypnoRing::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("angler_hypno_ring")
     );
 
     static {

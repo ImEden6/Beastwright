@@ -1,5 +1,6 @@
 package com.mervyn.beastwright;
 
+import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
@@ -55,6 +56,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpent.createAttributes().build());
             e.put(BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusa.createAttributes().build());
             e.put(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaver.createAttributes().build());
+            e.put(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAngler.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);

@@ -3,6 +3,8 @@ package com.mervyn.beastwright.gametest;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
+import com.mervyn.beastwright.entity.AnglerHypnoRing;
+import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
@@ -106,6 +108,8 @@ public class LairGameTests {
         tests.add(test("medusa_nova_ring_damages_target", 60, LairGameTests::medusaNovaRingDamagesTarget));
         tests.add(test("cupola_orbweaver_tameable_defeats", 100, LairGameTests::cupolaOrbweaverTameableDefeats));
         tests.add(test("cupola_moonbeam_damages_target", 80, LairGameTests::cupolaMoonbeamDamagesTarget));
+        tests.add(test("bathysphere_angler_tameable_defeats", 100, LairGameTests::bathysphereAnglerTameableDefeats));
+        tests.add(test("angler_hypno_ring_damages_target", 60, LairGameTests::anglerHypnoRingDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -191,6 +195,10 @@ public class LairGameTests {
 
     private static List<CupolaOrbweaver> aliveCupolaOrbweavers(GameTestHelper helper) {
         return helper.getEntities(BWEntities.CUPOLA_ORBWEAVER.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<BathysphereAngler> aliveBathysphereAnglers(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.BATHYSPHERE_ANGLER.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -984,6 +992,49 @@ public class LairGameTests {
                 .thenExecuteAfter(18, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "cupola moonbeam should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "cupola moonbeam should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void bathysphereAnglerTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "bathysphere_angler");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    BathysphereAngler boss = aliveBathysphereAnglers(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health angler took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened angler refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "angler should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the angler heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(aliveBathysphereAnglers(helper).size() == 1, "tamed angler should stay alive");
+                })
+                .thenSucceed();
+    }
+
+    private static void anglerHypnoRingDamagesTarget(GameTestHelper helper) {
+        BathysphereAngler angler = helper.spawnWithNoFreeWill(BWEntities.BATHYSPHERE_ANGLER.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        AnglerHypnoRing ring = BWEntities.ANGLER_HYPNO_RING.get().create(helper.getLevel());
+        helper.assertTrue(ring != null, "failed to create angler hypno ring");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
+        ring.moveTo(at.x, at.y, at.z);
+        ring.configure(angler, 14);
+        helper.getLevel().addFreshEntity(ring);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(12, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "angler hypno ring should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.CONFUSION), "angler hypno ring should apply confusion");
                 })
                 .thenSucceed();
     }
