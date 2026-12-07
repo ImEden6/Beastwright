@@ -6,6 +6,8 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
+import com.mervyn.beastwright.entity.CupolaMoonbeam;
+import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.KintsugiKilnShard;
 import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
@@ -39,8 +41,7 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "orrery_leviathan",
-            "cupola_orbweaver", "bathysphere_angler"
+            "victorian_dragon", "orrery_leviathan", "bathysphere_angler"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -191,6 +192,24 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("medusa_nova_ring")
+    );
+
+    public static final Supplier<EntityType<CupolaOrbweaver>> CUPOLA_ORBWEAVER = Services.REGISTRY.registerEntity(
+            "cupola_orbweaver",
+            () -> EntityType.Builder.of(CupolaOrbweaver::new, MobCategory.MONSTER)
+                    .sized(4.4f, 5.6f)
+                    .clientTrackingRange(10)
+                    .build("cupola_orbweaver")
+    );
+
+    public static final Supplier<EntityType<CupolaMoonbeam>> CUPOLA_MOONBEAM = Services.REGISTRY.registerEntity(
+            "cupola_moonbeam",
+            () -> EntityType.Builder.of(CupolaMoonbeam::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("cupola_moonbeam")
     );
 
     static {

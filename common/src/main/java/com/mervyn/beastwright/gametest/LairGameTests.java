@@ -8,6 +8,8 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
+import com.mervyn.beastwright.entity.CupolaMoonbeam;
+import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.KintsugiKilnShard;
 import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
@@ -102,6 +104,8 @@ public class LairGameTests {
         tests.add(test("kintsugi_molten_beam_damages_target", 80, LairGameTests::kintsugiMoltenBeamDamagesTarget));
         tests.add(test("chandelier_medusa_tameable_defeats", 100, LairGameTests::chandelierMedusaTameableDefeats));
         tests.add(test("medusa_nova_ring_damages_target", 60, LairGameTests::medusaNovaRingDamagesTarget));
+        tests.add(test("cupola_orbweaver_tameable_defeats", 100, LairGameTests::cupolaOrbweaverTameableDefeats));
+        tests.add(test("cupola_moonbeam_damages_target", 80, LairGameTests::cupolaMoonbeamDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -183,6 +187,10 @@ public class LairGameTests {
 
     private static List<ChandelierMedusa> aliveChandelierMedusas(GameTestHelper helper) {
         return helper.getEntities(BWEntities.CHANDELIER_MEDUSA.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<CupolaOrbweaver> aliveCupolaOrbweavers(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.CUPOLA_ORBWEAVER.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -929,6 +937,53 @@ public class LairGameTests {
                 .thenExecuteAfter(16, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "medusa nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void cupolaOrbweaverTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "cupola_orbweaver");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    CupolaOrbweaver boss = aliveCupolaOrbweavers(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health orbweaver took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened orbweaver refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "orbweaver should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the orbweaver heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(aliveCupolaOrbweavers(helper).size() == 1, "tamed orbweaver should stay alive");
+                })
+                .thenSucceed();
+    }
+
+    private static void cupolaMoonbeamDamagesTarget(GameTestHelper helper) {
+        CupolaOrbweaver orbweaver = helper.spawnWithNoFreeWill(BWEntities.CUPOLA_ORBWEAVER.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 7, 6));
+        target.setNoGravity(true);
+        CupolaMoonbeam beam = BWEntities.CUPOLA_MOONBEAM.get().create(helper.getLevel());
+        helper.assertTrue(beam != null, "failed to create cupola moonbeam");
+        Vec3 start = CupolaMoonbeam.anchorFor(orbweaver);
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
+        float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
+        beam.moveTo(start.x, start.y, start.z);
+        beam.configure(orbweaver, yaw, pitch, 25);
+        helper.getLevel().addFreshEntity(beam);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(18, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "cupola moonbeam should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "cupola moonbeam should apply glowing");
                 })
                 .thenSucceed();
     }
