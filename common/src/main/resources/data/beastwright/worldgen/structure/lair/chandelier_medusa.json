@@ -1,0 +1,22 @@
+{
+  "type": "beastwright:lair",
+  "biomes": "#beastwright:has_structure/lair/chandelier_medusa",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "beastwright:lair/flooded_ballroom",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 0
+    },
+    "max_inclusive": {
+      "absolute": 40
+    }
+  },
+  "cavern": [59, 62, 65],
+  "margin": 4,
+  "fluid": "minecraft:water",
+  "surface": "buried"
+}
