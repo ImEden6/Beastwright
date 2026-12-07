@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "beastwright:lair/orrery_leviathan",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "beastwright:spread",
+    "spacing": 64,
+    "separation": 32,
+    "salt": 64331857,
+    "exclude": [
+      {
+        "set": "vaelith:dominion_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "vaelith:celestial_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "#beastwright:lairs",
+        "chunks": 8
+      }
+    ]
+  }
+}

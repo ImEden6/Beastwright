@@ -1,0 +1,15 @@
+{
+  "name": "beastwright:lair/planetarium/wing_south",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/planetarium/wing_south",
+        "processors": "beastwright:lair/observatory",
+        "projection": "rigid"
+      }
+    }
+  ]
+}
