@@ -1,0 +1,15 @@
+{
+  "name": "beastwright:lair/glass_rotunda",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/glass_rotunda",
+        "processors": "beastwright:lair/observatory",
+        "projection": "rigid"
+      }
+    }
+  ]
+}
