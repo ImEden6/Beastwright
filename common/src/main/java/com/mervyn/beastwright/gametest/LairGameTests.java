@@ -127,6 +127,7 @@ public class LairGameTests {
         tests.add(test("kiln_works_structure_registered", 20, LairGameTests::kilnWorksStructureRegistered));
         tests.add(test("flooded_ballroom_structure_registered", 20, LairGameTests::floodedBallroomStructureRegistered));
         tests.add(test("glass_rotunda_structure_registered", 20, LairGameTests::glassRotundaStructureRegistered));
+        tests.add(test("bathysphere_station_structure_registered", 20, LairGameTests::bathysphereStationStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
@@ -598,6 +599,18 @@ public class LairGameTests {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "glass rotunda should allow plains");
         helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "glass rotunda should exclude deep dark");
+        helper.succeed();
+    }
+
+    private static void bathysphereStationStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/bathysphere_angler"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "bathysphere station structure not registered");
+        helper.assertTrue(structure instanceof LairStructure, "bathysphere station should be a LairStructure");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_OCEAN)), "bathysphere station should allow deep ocean");
+        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "bathysphere station should exclude plains");
         helper.succeed();
     }
 

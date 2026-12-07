@@ -1,0 +1,13 @@
+{
+  "type": "beastwright:lair",
+  "biomes": "#beastwright:has_structure/lair/bathysphere_angler",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "beastwright:lair/bathysphere_station",
+  "size": 1,
+  "cavern": [69, 54, 78],
+  "margin": 4,
+  "fluid": "minecraft:water",
+  "surface": "ocean_floor"
+}
