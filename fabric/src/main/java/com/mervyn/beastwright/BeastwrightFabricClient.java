@@ -17,6 +17,9 @@ import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MedusaNovaRingRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
+import com.mervyn.beastwright.client.OrreryLeviathanRenderer;
+import com.mervyn.beastwright.client.OrreryMawBeamRenderer;
+import com.mervyn.beastwright.client.OrreryNovaRingRenderer;
 import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
 import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
@@ -70,6 +73,9 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.CUPOLA_MOONBEAM.get(), CupolaMoonbeamRenderer::new);
         EntityRendererRegistry.register(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAnglerRenderer::new);
         EntityRendererRegistry.register(BWEntities.ANGLER_HYPNO_RING.get(), AnglerHypnoRingRenderer::new);
+        EntityRendererRegistry.register(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathanRenderer::new);
+        EntityRendererRegistry.register(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
+        EntityRendererRegistry.register(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

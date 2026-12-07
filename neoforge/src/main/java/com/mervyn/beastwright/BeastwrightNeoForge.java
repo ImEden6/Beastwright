@@ -11,6 +11,7 @@ import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mervyn.beastwright.entity.LairBossStub;
 import com.mervyn.beastwright.entity.LighthouseBastion;
+import com.mervyn.beastwright.entity.OrreryLeviathan;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
@@ -57,6 +58,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusa.createAttributes().build());
             e.put(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaver.createAttributes().build());
             e.put(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAngler.createAttributes().build());
+            e.put(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);

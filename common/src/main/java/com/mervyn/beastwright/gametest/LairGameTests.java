@@ -21,6 +21,9 @@ import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.OrreryLeviathan;
+import com.mervyn.beastwright.entity.OrreryMawBeam;
+import com.mervyn.beastwright.entity.OrreryNovaRing;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
@@ -110,6 +113,10 @@ public class LairGameTests {
         tests.add(test("cupola_moonbeam_damages_target", 80, LairGameTests::cupolaMoonbeamDamagesTarget));
         tests.add(test("bathysphere_angler_tameable_defeats", 100, LairGameTests::bathysphereAnglerTameableDefeats));
         tests.add(test("angler_hypno_ring_damages_target", 60, LairGameTests::anglerHypnoRingDamagesTarget));
+        tests.add(test("orrery_leviathan_heart_spawns_and_defeats", 130, LairGameTests::orreryLeviathanHeartSpawnsAndDefeats));
+        tests.add(test("orrery_leviathan_untameable_ignores_locket", 100, LairGameTests::orreryLeviathanUntameableIgnoresLocket));
+        tests.add(test("orrery_maw_beam_damages_target", 80, LairGameTests::orreryMawBeamDamagesTarget));
+        tests.add(test("orrery_nova_ring_damages_target", 60, LairGameTests::orreryNovaRingDamagesTarget));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -199,6 +206,10 @@ public class LairGameTests {
 
     private static List<BathysphereAngler> aliveBathysphereAnglers(GameTestHelper helper) {
         return helper.getEntities(BWEntities.BATHYSPHERE_ANGLER.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
+    private static List<OrreryLeviathan> aliveOrreryLeviathans(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.ORRERY_LEVIATHAN.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static void placeVault(GameTestHelper helper) {
@@ -1035,6 +1046,100 @@ public class LairGameTests {
                 .thenExecuteAfter(12, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "angler hypno ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.CONFUSION), "angler hypno ring should apply confusion");
+                })
+                .thenSucceed();
+    }
+
+    private static void orreryLeviathanHeartSpawnsAndDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "orrery_leviathan");
+        placeVault(helper);
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), "orrery leviathan heart spawned with nobody in the arena");
+                    helper.assertTrue(aliveOrreryLeviathans(helper).isEmpty(), "orrery leviathan showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(heart.state().spawned(), "orrery leviathan heart should be spawned");
+                    List<OrreryLeviathan> bosses = aliveOrreryLeviathans(helper);
+                    helper.assertTrue(bosses.size() == 1, "expected one orrery leviathan, got " + bosses.size());
+                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the orrery leviathan uuid");
+                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "orrery leviathan should be persistent");
+                    helper.assertTrue(bosses.getFirst().hasRestriction(), "orrery leviathan should be tethered to the arena");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    bosses.getFirst().kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the orrery leviathan heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(aliveOrreryLeviathans(helper).isEmpty(), "dormant orrery leviathan heart respawned the boss");
+                })
+                .thenSucceed();
+    }
+
+    private static void orreryLeviathanUntameableIgnoresLocket(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "orrery_leviathan");
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    OrreryLeviathan leviathan = aliveOrreryLeviathans(helper).getFirst();
+                    leviathan.setHealth(leviathan.getMaxHealth() * 0.2f);
+                    helper.assertFalse(locket.interactLivingEntity(tamer, leviathan, InteractionHand.MAIN_HAND).consumesAction(), "orrery leviathan took the locket");
+                    helper.assertFalse(leviathan.getTags().contains(BindingItem.TAMED), "orrery leviathan got the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+                })
+                .thenExecuteAfter(10, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "orrery leviathan heart defeated by the locket");
+                    helper.assertTrue(aliveOrreryLeviathans(helper).size() == 1, "orrery leviathan should still be up");
+                })
+                .thenSucceed();
+    }
+
+    private static void orreryMawBeamDamagesTarget(GameTestHelper helper) {
+        OrreryLeviathan leviathan = helper.spawnWithNoFreeWill(BWEntities.ORRERY_LEVIATHAN.get(), new BlockPos(1, 2, 1));
+        leviathan.setYRot(0.0f);
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 7, 6));
+        target.setNoGravity(true);
+        OrreryMawBeam beam = BWEntities.ORRERY_MAW_BEAM.get().create(helper.getLevel());
+        helper.assertTrue(beam != null, "failed to create orrery maw beam");
+        Vec3 start = OrreryMawBeam.anchorFor(leviathan);
+        Vec3 dir = target.getBoundingBox().getCenter().subtract(start);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
+        float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
+        beam.moveTo(start.x, start.y, start.z);
+        beam.configure(leviathan, yaw, pitch, 25);
+        helper.getLevel().addFreshEntity(beam);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(16, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "orrery maw beam should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery maw beam should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void orreryNovaRingDamagesTarget(GameTestHelper helper) {
+        OrreryLeviathan leviathan = helper.spawnWithNoFreeWill(BWEntities.ORRERY_LEVIATHAN.get(), new BlockPos(1, 2, 1));
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        OrreryNovaRing ring = BWEntities.ORRERY_NOVA_RING.get().create(helper.getLevel());
+        helper.assertTrue(ring != null, "failed to create orrery nova ring");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
+        ring.moveTo(at.x, at.y, at.z);
+        ring.configure(leviathan, 18);
+        helper.getLevel().addFreshEntity(ring);
+        float initialHealth = target.getHealth();
+        helper.startSequence()
+                .thenExecuteAfter(14, () -> {
+                    helper.assertTrue(target.getHealth() < initialHealth, "orrery nova ring should damage target");
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery nova ring should apply glowing");
                 })
                 .thenSucceed();
     }

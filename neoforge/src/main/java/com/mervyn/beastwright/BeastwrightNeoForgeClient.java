@@ -17,6 +17,9 @@ import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MedusaNovaRingRenderer;
 import com.mervyn.beastwright.client.MothPrismBeamRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
+import com.mervyn.beastwright.client.OrreryLeviathanRenderer;
+import com.mervyn.beastwright.client.OrreryMawBeamRenderer;
+import com.mervyn.beastwright.client.OrreryNovaRingRenderer;
 import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
 import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
@@ -60,6 +63,9 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.CUPOLA_MOONBEAM.get(), CupolaMoonbeamRenderer::new);
             e.registerEntityRenderer(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAnglerRenderer::new);
             e.registerEntityRenderer(BWEntities.ANGLER_HYPNO_RING.get(), AnglerHypnoRingRenderer::new);
+            e.registerEntityRenderer(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathanRenderer::new);
+            e.registerEntityRenderer(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
+            e.registerEntityRenderer(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

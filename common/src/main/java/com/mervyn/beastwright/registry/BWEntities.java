@@ -19,6 +19,9 @@ import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
+import com.mervyn.beastwright.entity.OrreryLeviathan;
+import com.mervyn.beastwright.entity.OrreryMawBeam;
+import com.mervyn.beastwright.entity.OrreryNovaRing;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
@@ -43,7 +46,7 @@ public class BWEntities {
     );
 
     public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon", "orrery_leviathan"
+            "victorian_dragon"
     );
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
@@ -230,6 +233,34 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("angler_hypno_ring")
+    );
+
+    public static final Supplier<EntityType<OrreryLeviathan>> ORRERY_LEVIATHAN = Services.REGISTRY.registerEntity(
+            "orrery_leviathan",
+            () -> EntityType.Builder.of(OrreryLeviathan::new, MobCategory.MONSTER)
+                    .sized(4.4f, 5.0f)
+                    .clientTrackingRange(10)
+                    .build("orrery_leviathan")
+    );
+
+    public static final Supplier<EntityType<OrreryMawBeam>> ORRERY_MAW_BEAM = Services.REGISTRY.registerEntity(
+            "orrery_maw_beam",
+            () -> EntityType.Builder.of(OrreryMawBeam::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("orrery_maw_beam")
+    );
+
+    public static final Supplier<EntityType<OrreryNovaRing>> ORRERY_NOVA_RING = Services.REGISTRY.registerEntity(
+            "orrery_nova_ring",
+            () -> EntityType.Builder.of(OrreryNovaRing::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("orrery_nova_ring")
     );
 
     static {
