@@ -59,6 +59,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaver.createAttributes().build());
             e.put(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAngler.createAttributes().build());
             e.put(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan.createAttributes().build());
+            e.put(BWEntities.VICTORIAN_DRAGON.get(), com.mervyn.beastwright.entity.VictorianDragon.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);

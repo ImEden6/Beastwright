@@ -24,6 +24,7 @@ import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
 import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
+import com.mervyn.beastwright.client.VictorianDragonRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
 import com.mervyn.beastwright.entity.ClientFxBridge;
@@ -76,6 +77,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathanRenderer::new);
         EntityRendererRegistry.register(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
         EntityRendererRegistry.register(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
+        EntityRendererRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

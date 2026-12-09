@@ -26,6 +26,7 @@ import com.mervyn.beastwright.entity.PneumaticAirLance;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
+import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -45,9 +46,7 @@ public class BWEntities {
             ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "tameable_bosses")
     );
 
-    public static final List<String> BOSS_NAMES = List.of(
-            "victorian_dragon"
-    );
+    public static final List<String> BOSS_NAMES = List.of();
 
     public static final Map<String, Supplier<EntityType<LairBossStub>>> BOSSES = new LinkedHashMap<>();
 
@@ -261,6 +260,14 @@ public class BWEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("orrery_nova_ring")
+    );
+
+    public static final Supplier<EntityType<VictorianDragon>> VICTORIAN_DRAGON = Services.REGISTRY.registerEntity(
+            "victorian_dragon",
+            () -> EntityType.Builder.of(VictorianDragon::new, MobCategory.MONSTER)
+                    .sized(4.6f, 5.0f)
+                    .clientTrackingRange(12)
+                    .build("victorian_dragon")
     );
 
     static {

@@ -53,6 +53,7 @@ public class BeastwrightFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaver.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAngler.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan.createAttributes());
+        FabricDefaultAttributeRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), com.mervyn.beastwright.entity.VictorianDragon.createAttributes());
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             if (VaelithLoot.isVaelithVault(key.location())) {

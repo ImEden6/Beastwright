@@ -24,6 +24,7 @@ import com.mervyn.beastwright.client.PneumaticAirLanceRenderer;
 import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
+import com.mervyn.beastwright.client.VictorianDragonRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
 import com.mervyn.beastwright.entity.ClientFxBridge;
@@ -66,6 +67,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathanRenderer::new);
             e.registerEntityRenderer(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
             e.registerEntityRenderer(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
+            e.registerEntityRenderer(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

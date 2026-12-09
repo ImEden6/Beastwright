@@ -28,6 +28,7 @@ import com.mervyn.beastwright.entity.PneumaticAirLance;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
+import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
@@ -117,6 +118,7 @@ public class LairGameTests {
         tests.add(test("orrery_leviathan_untameable_ignores_locket", 100, LairGameTests::orreryLeviathanUntameableIgnoresLocket));
         tests.add(test("orrery_maw_beam_damages_target", 80, LairGameTests::orreryMawBeamDamagesTarget));
         tests.add(test("orrery_nova_ring_damages_target", 60, LairGameTests::orreryNovaRingDamagesTarget));
+        tests.add(test("victorian_dragon_tameable_defeats", 100, LairGameTests::victorianDragonTameableDefeats));
         tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
         tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
         tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
@@ -215,6 +217,10 @@ public class LairGameTests {
         return helper.getEntities(BWEntities.ORRERY_LEVIATHAN.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
+    private static List<VictorianDragon> aliveVictorianDragons(GameTestHelper helper) {
+        return helper.getEntities(BWEntities.VICTORIAN_DRAGON.get()).stream().filter(LivingEntity::isAlive).toList();
+    }
+
     private static void placeVault(GameTestHelper helper) {
         helper.setBlock(VAULT, BWBlocks.REWARD_VAULT.get());
         helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
@@ -226,13 +232,13 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
                     helper.assertFalse(heart.state().spawned(), "heart spawned with nobody in the arena");
-                    helper.assertTrue(alive(helper, "victorian_dragon").isEmpty(), "boss showed up with nobody in the arena");
+                    helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "boss showed up with nobody in the arena");
                     player[0] = enter(helper);
                 })
                 .thenExecuteAfter(40, () -> {
                     leave(helper, player[0]);
                     helper.assertTrue(heart.state().spawned(), "heart should be spawned");
-                    List<LairBossStub> bosses = alive(helper, "victorian_dragon");
+                    List<VictorianDragon> bosses = aliveVictorianDragons(helper);
                     helper.assertTrue(bosses.size() == 1, "expected one boss, got " + bosses.size());
                     helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the boss uuid");
                     helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "boss should be persistent");
@@ -251,12 +257,12 @@ public class LairGameTests {
                 })
                 .thenExecuteAfter(LairHeartBlockEntity.RESET_TICKS - 60, () -> {
                     helper.assertTrue(heart.state().spawned(), "fight reset before 60 s");
-                    helper.assertTrue(alive(helper, "victorian_dragon").size() == 1, "boss left before 60 s");
+                    helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "boss left before 60 s");
                 })
                 .thenExecuteAfter(100, () -> {
                     helper.assertFalse(heart.state().spawned(), "fight should reset after 60 s");
                     helper.assertFalse(heart.state().defeated(), "a reset isn't a defeat");
-                    helper.assertTrue(alive(helper, "victorian_dragon").isEmpty(), "boss should despawn into the heart");
+                    helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "boss should despawn into the heart");
                     helper.assertTrue(heart.state().bosses().getFirst().uuid() == null, "heart kept the old boss uuid");
                 })
                 .thenSucceed();
@@ -269,7 +275,7 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    alive(helper, "victorian_dragon").getFirst().kill();
+                    aliveVictorianDragons(helper).getFirst().kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
@@ -277,7 +283,7 @@ public class LairGameTests {
                 })
                 .thenExecuteAfter(30, () -> {
                     leave(helper, player);
-                    helper.assertTrue(alive(helper, "victorian_dragon").isEmpty(), "dormant heart respawned the boss");
+                    helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "dormant heart respawned the boss");
                 })
                 .thenSucceed();
     }
@@ -291,7 +297,7 @@ public class LairGameTests {
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    LairBossStub boss = alive(helper, "victorian_dragon").getFirst();
+                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
                     helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health boss took the locket");
                     boss.setHealth(boss.getMaxHealth() * 0.2f);
                     helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened boss refused the locket");
@@ -302,7 +308,7 @@ public class LairGameTests {
                     leave(helper, player);
                     helper.assertTrue(heart.state().defeated(), "tame should defeat the heart");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(alive(helper, "victorian_dragon").size() == 1, "tamed boss should stay alive");
+                    helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "tamed boss should stay alive");
                 })
                 .thenSucceed();
     }
@@ -363,7 +369,7 @@ public class LairGameTests {
                     helper.assertBlockPresent(BWBlocks.LAIR_HEART.get(), heartPos);
                     LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
                     helper.assertTrue(heart.state().spawned(), "heart didn't see a player in the turned arena");
-                    LairBossStub boss = alive(helper, "victorian_dragon").getFirst();
+                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
                     Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 3)));
                     helper.assertTrue(boss.position().distanceTo(home) < 2.0, "boss spawned at " + boss.position() + ", not the turned spawn " + home);
                     helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, true);
@@ -1179,6 +1185,31 @@ public class LairGameTests {
                 .thenExecuteAfter(14, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "orrery nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery nova ring should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void victorianDragonTameableDefeats(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "victorian_dragon");
+        placeVault(helper);
+        ServerPlayer player = enter(helper);
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health dragon took the locket");
+                    boss.setHealth(boss.getMaxHealth() * 0.2f);
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened dragon refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "dragon should carry the tame marker");
+                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
+                })
+                .thenExecuteAfter(5, () -> {
+                    leave(helper, player);
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the dragon heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                    helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "tamed dragon should stay alive");
                 })
                 .thenSucceed();
     }
