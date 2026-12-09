@@ -4,6 +4,7 @@ public record LairCavern(int radiusX, int radiusZ, int height, long seed) {
 
     public static final int SHELL = 4;
     public static final int FOUNDATION = 3;
+    public static final int BURIED_LAYERS = 1;
     static final double WOBBLE = 0.06;
     static final double ARENA_EDGE = 0.9;
     static final double TALUS_START = 0.93;
@@ -21,6 +22,10 @@ public record LairCavern(int radiusX, int radiusZ, int height, long seed) {
         int rx = (int) Math.ceil(arenaX / 2.0 * pad) + 1;
         int rz = (int) Math.ceil(arenaZ / 2.0 * pad) + 1;
         return new LairCavern(rx, rz, arenaY, seed);
+    }
+
+    public static int floorFor(int templateMinY) {
+        return templateMinY + BURIED_LAYERS;
     }
 
     public double depth(int dx, int dz) {
@@ -53,6 +58,10 @@ public record LairCavern(int radiusX, int radiusZ, int height, long seed) {
         }
         double u = (t - ARENA_EDGE) / (1.0 - ARENA_EDGE);
         return (int) Math.floor((height + bumps) * Math.sqrt(Math.max(0.0, 1.0 - u * u)));
+    }
+
+    public int shellTop(int dx, int dz) {
+        return depth(dx, dz) <= ARENA_EDGE ? ceiling(dx, dz) + SHELL : top();
     }
 
     public int crown() {

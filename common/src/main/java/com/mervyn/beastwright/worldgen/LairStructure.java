@@ -33,7 +33,6 @@ import java.util.Optional;
 
 public class LairStructure extends Structure {
 
-    public static final int MIN_FLOOR = -8;
     public static final int SURFACE_MARGIN = 8;
 
     public enum Surface implements StringRepresentable {
@@ -118,7 +117,7 @@ public class LairStructure extends Structure {
         );
         int cx = (bounds.minX() + bounds.maxX() + 1) / 2;
         int cz = (bounds.minZ() + bounds.maxZ() + 1) / 2;
-        int floor = bounds.minY();
+        int floor = LairCavern.floorFor(bounds.minY());
         if (surface == Surface.BURIED) {
             int sx = (int) (shape.radiusX() * 0.8);
             int sz = (int) (shape.radiusZ() * 0.8);
@@ -134,7 +133,7 @@ public class LairStructure extends Structure {
                 pieces.forEach(p -> p.move(0, -drop, 0));
                 floor -= drop;
             }
-            if (floor < Math.max(MIN_FLOOR, context.heightAccessor().getMinBuildHeight() + 8)) {
+            if (floor < context.heightAccessor().getMinBuildHeight() + 8) {
                 return Optional.empty();
             }
             int biomeY = QuartPos.fromBlock(floor + 4);
@@ -142,7 +141,7 @@ public class LairStructure extends Structure {
                 for (int iz = -1; iz <= 1; iz++) {
                     var biome = context.biomeSource().getNoiseBiome(
                             QuartPos.fromBlock(cx + ix * sx), biomeY, QuartPos.fromBlock(cz + iz * sz), context.randomState().sampler());
-                    if (biome.is(Biomes.DEEP_DARK) || !context.validBiome().test(biome)) {
+                    if (biome.is(Biomes.DEEP_DARK)) {
                         return Optional.empty();
                     }
                 }

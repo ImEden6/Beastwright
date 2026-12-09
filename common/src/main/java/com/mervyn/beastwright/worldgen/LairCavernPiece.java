@@ -97,7 +97,7 @@ public class LairCavernPiece extends StructurePiece {
         int z0 = Math.max(box.minZ(), boundingBox.minZ());
         int z1 = Math.min(box.maxZ(), boundingBox.maxZ());
         int bottom = floorY - LairCavern.FOUNDATION;
-        BlockState open = open();
+        int surface = surface(generator);
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int dx = x - centerX;
@@ -113,11 +113,12 @@ public class LairCavernPiece extends StructurePiece {
                         }
                     }
                     for (int y = ground; y < top; y++) {
+                        BlockState open = open(y, surface);
                         if (!level.getBlockState(pos.set(x, y, z)).equals(open)) {
                             level.setBlock(pos, open, 2);
                         }
                     }
-                    for (int y = top; y <= Math.min(top + LairCavern.SHELL, roof); y++) {
+                    for (int y = top; y <= Math.min(floorY + cavern.shellTop(dx, dz), roof); y++) {
                         plug(level, pos.set(x, y, z));
                     }
                 } else if (cavern.outsideDistance(dx, dz) <= LairCavern.SHELL) {
@@ -128,18 +129,25 @@ public class LairCavernPiece extends StructurePiece {
                 }
             }
         }
-        sweepSpill(level, pos, chunkPos, bottom, open);
+        sweepSpill(level, pos, chunkPos, bottom, surface);
     }
 
     private int roof(WorldGenLevel level, int x, int z) {
         return seabed ? level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1 : Integer.MAX_VALUE;
     }
 
-    private BlockState open() {
+    private int surface(ChunkGenerator generator) {
+        return seabed ? generator.getSeaLevel() : Integer.MAX_VALUE;
+    }
+
+    private BlockState open(int y, int surface) {
+        if (y >= surface) {
+            return Blocks.AIR.defaultBlockState();
+        }
         return fluid == Fluids.EMPTY ? Blocks.CAVE_AIR.defaultBlockState() : fluid.defaultFluidState().createLegacyBlock();
     }
 
-    private void sweepSpill(WorldGenLevel level, BlockPos.MutableBlockPos pos, ChunkPos chunk, int bottom, BlockState open) {
+    private void sweepSpill(WorldGenLevel level, BlockPos.MutableBlockPos pos, ChunkPos chunk, int bottom, int surface) {
         int x0 = Math.max(chunk.getMinBlockX() - SPILL, boundingBox.minX());
         int x1 = Math.min(chunk.getMaxBlockX() + SPILL, boundingBox.maxX());
         int z0 = Math.max(chunk.getMinBlockZ() - SPILL, boundingBox.minZ());
@@ -155,8 +163,9 @@ public class LairCavernPiece extends StructurePiece {
                 if (cavern.inside(dx, dz)) {
                     int ground = floorY + cavern.floor(dx, dz);
                     int top = floorY + cavern.ceiling(dx, dz);
-                    for (int y = bottom; y <= Math.min(top + LairCavern.SHELL, roof); y++) {
+                    for (int y = bottom; y <= Math.min(floorY + cavern.shellTop(dx, dz), roof); y++) {
                         BlockState state = level.getBlockState(pos.set(x, y, z));
+                        BlockState open = open(y, surface);
                         if (state.getBlock() instanceof LiquidBlock && !state.equals(open)) {
                             level.setBlock(pos, y >= ground && y < top ? open : rock(y), 2);
                         }
