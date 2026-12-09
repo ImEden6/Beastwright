@@ -131,6 +131,7 @@ public class LairGameTests {
         tests.add(test("glass_rotunda_structure_registered", 20, LairGameTests::glassRotundaStructureRegistered));
         tests.add(test("bathysphere_station_structure_registered", 20, LairGameTests::bathysphereStationStructureRegistered));
         tests.add(test("planetarium_structure_registered", 20, LairGameTests::planetariumStructureRegistered));
+        tests.add(test("forge_cavern_structure_registered", 20, LairGameTests::forgeCavernStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         return tests;
     }
@@ -630,6 +631,18 @@ public class LairGameTests {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "planetarium should allow plains");
         helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "planetarium should exclude deep dark");
+        helper.succeed();
+    }
+
+    private static void forgeCavernStructureRegistered(GameTestHelper helper) {
+        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/victorian_dragon"));
+        Structure structure = structures.get(key);
+        helper.assertTrue(structure != null, "forge cavern structure not registered");
+        helper.assertTrue(structure instanceof LairStructure, "forge cavern should be a LairStructure");
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "forge cavern should allow plains");
+        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "forge cavern should exclude deep dark");
         helper.succeed();
     }
 

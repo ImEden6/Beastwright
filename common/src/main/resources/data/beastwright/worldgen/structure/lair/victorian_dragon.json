@@ -1,0 +1,22 @@
+{
+  "type": "beastwright:lair",
+  "biomes": "#beastwright:has_structure/lair/victorian_dragon",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "beastwright:lair/forge_cavern/center",
+  "size": 2,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": -8
+    },
+    "max_inclusive": {
+      "absolute": 40
+    }
+  },
+  "cavern": [117, 86, 117],
+  "margin": 4,
+  "fluid": "minecraft:empty",
+  "surface": "buried"
+}

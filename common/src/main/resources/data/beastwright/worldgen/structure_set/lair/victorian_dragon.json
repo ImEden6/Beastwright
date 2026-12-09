@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "beastwright:lair/victorian_dragon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "beastwright:spread",
+    "spacing": 96,
+    "separation": 48,
+    "salt": 64334129,
+    "exclude": [
+      {
+        "set": "vaelith:dominion_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "vaelith:celestial_kingdom",
+        "chunks": 16
+      },
+      {
+        "set": "#beastwright:lairs",
+        "chunks": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "beastwright:lair/forge_cavern/wing_east",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/forge_cavern/wing_east",
+        "processors": "beastwright:lair/foundry",
+        "projection": "rigid"
+      }
+    }
+  ]
+}
