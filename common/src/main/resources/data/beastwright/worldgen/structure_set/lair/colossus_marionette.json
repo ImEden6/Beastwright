@@ -20,6 +20,14 @@
         "chunks": 16
       },
       {
+        "set": "minecraft:strongholds",
+        "chunks": 12
+      },
+      {
+        "set": "minecraft:trial_chambers",
+        "chunks": 6
+      },
+      {
         "set": "#beastwright:lairs",
         "chunks": 8
       }
