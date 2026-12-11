@@ -121,8 +121,7 @@ public class AnglerHypnoRing extends Entity implements GeoEntity {
                 entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0));
                 entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                 if (horizDist > 0.1) {
-                    entity.push((dx / horizDist) * 0.9, 0.25, (dz / horizDist) * 0.9);
-                    entity.hurtMarked = true;
+                    Shove.push(entity, (dx / horizDist) * 0.9, 0.25, (dz / horizDist) * 0.9);
                 }
             }
         }

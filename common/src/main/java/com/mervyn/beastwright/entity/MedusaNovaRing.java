@@ -101,8 +101,7 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
                 entity.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 12.0f);
                 entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                 if (horizDist > 0.1) {
-                    entity.push((dx / horizDist) * 1.2, 0.35, (dz / horizDist) * 1.2);
-                    entity.hurtMarked = true;
+                    Shove.push(entity, (dx / horizDist) * 1.2, 0.35, (dz / horizDist) * 1.2);
                 }
             }
         }

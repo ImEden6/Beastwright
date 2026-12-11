@@ -412,8 +412,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                             if (diff.lengthSqr() <= 72.25 && diff.normalize().dot(look) > 0.25) {
                                 e.hurt(damageSources().mobAttack(BathysphereAngler.this), 14.0f);
                                 Vec3 push = diff.normalize();
-                                e.push(push.x * 1.1, 0.3, push.z * 1.1);
-                                e.hurtMarked = true;
+                                Shove.push(e, push.x * 1.1, 0.3, push.z * 1.1);
                             }
                         }
                     }
@@ -466,8 +465,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                                 if (ramHitIds.add(e.getId())) {
                                     server.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.4f, 0.75f);
                                     e.hurt(damageSources().mobAttack(BathysphereAngler.this), 13.0f);
-                                    e.push(chargeDir.x * 1.4, 0.45, chargeDir.z * 1.4);
-                                    e.hurtMarked = true;
+                                    Shove.push(e, chargeDir.x * 1.4, 0.45, chargeDir.z * 1.4);
                                 }
                             }
                         }

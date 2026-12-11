@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -148,6 +149,27 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
             case ATK_VORTEX_PULL -> VORTEX_PULL_TICKS;
             default -> 0;
         };
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    protected int decreaseAirSupply(int currentAir) {
+        return currentAir;
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (isEffectiveAi() && isInWater()) {
+            moveRelative(0.08f, travelVector);
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(0.9));
+        } else {
+            super.travel(travelVector);
+        }
     }
 
     @Override
@@ -372,8 +394,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
                             if (diff.lengthSqr() <= 81.0 && diff.normalize().dot(look) > 0.2) {
                                 e.hurt(damageSources().mobAttack(ChandelierMedusa.this), 11.0f);
                                 Vec3 push = diff.normalize();
-                                e.push(push.x * 1.1, 0.35, push.z * 1.1);
-                                e.hurtMarked = true;
+                                Shove.push(e, push.x * 1.1, 0.35, push.z * 1.1);
                             }
                         }
                     }

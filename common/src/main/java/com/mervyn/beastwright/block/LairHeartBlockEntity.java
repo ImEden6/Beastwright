@@ -6,11 +6,16 @@ import com.mervyn.beastwright.lair.HeartState;
 import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -35,6 +40,9 @@ public class LairHeartBlockEntity extends BlockEntity {
 
     public static final int RESET_TICKS = 1200;
     public static final int RETURN_TICKS = 200;
+    public static final int BUFF_INTERVAL = 40;
+    public static final int BUFF_TICKS = 300;
+    private static final int BUFF_REACH = 16;
     public static final String VAELITH_TAMED = "vaelith:tamed";
 
     private HeartState state = new HeartState();
@@ -82,6 +90,9 @@ public class LairHeartBlockEntity extends BlockEntity {
     }
 
     private void tick(ServerLevel level) {
+        if (level.getGameTime() % BUFF_INTERVAL == 0) {
+            buffSwimmers(level);
+        }
         if (state.defeated() || state.bosses().isEmpty()) {
             return;
         }
@@ -119,6 +130,26 @@ public class LairHeartBlockEntity extends BlockEntity {
             }
         }
         setChanged();
+    }
+
+    private void buffSwimmers(ServerLevel level) {
+        if (!level.getFluidState(BlockPos.containing(home())).is(FluidTags.WATER)) {
+            return;
+        }
+        AABB waters = arena().inflate(BUFF_REACH);
+        for (Player player : level.players()) {
+            if (!player.isSpectator() && player.isAlive() && player.isInWater() && waters.contains(player.position())) {
+                refresh(player, MobEffects.WATER_BREATHING);
+                refresh(player, MobEffects.DOLPHINS_GRACE);
+            }
+        }
+    }
+
+    private static void refresh(Player player, Holder<MobEffect> effect) {
+        MobEffectInstance current = player.getEffect(effect);
+        if (current == null || current.endsWithin(BUFF_TICKS)) {
+            player.addEffect(new MobEffectInstance(effect, BUFF_TICKS, 0, true, false, true));
+        }
     }
 
     private boolean anyoneInside(ServerLevel level) {
