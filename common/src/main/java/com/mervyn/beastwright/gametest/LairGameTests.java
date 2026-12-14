@@ -37,16 +37,21 @@ import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
 import com.mervyn.beastwright.worldgen.LairStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,13 +60,29 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,7 +90,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.IntBinaryOperator;
 
 public class LairGameTests {
 
@@ -79,6 +102,27 @@ public class LairGameTests {
     private static final BlockPos VAULT = new BlockPos(1, 2, 6);
     private static final BoundingBox ARENA = new BoundingBox(-4, 1, -4, 3, 4, 3);
     private static final BlockPos SPAWN = new BlockPos(0, 1, 0);
+    private static final int SEA_LEVEL = 20;
+
+    private record LairCase(String structure, String template, int pieces, boolean seabed) {
+    }
+
+    private static final List<LairCase> LAIRS = List.of(
+            new LairCase("bathysphere_angler", "bathysphere_station", 1, true),
+            new LairCase("belfry_colossus", "ruined_belfry", 1, false),
+            new LairCase("cathedral_colossus", "sunken_cathedral", 1, false),
+            new LairCase("chandelier_medusa", "flooded_ballroom", 1, false),
+            new LairCase("colossus_marionette", "drill_hall", 1, false),
+            new LairCase("conservatory_stag", "conservatory_ruin", 1, false),
+            new LairCase("cupola_orbweaver", "glass_rotunda", 1, false),
+            new LairCase("kintsugi_serpent", "kiln_works", 1, false),
+            new LairCase("lighthouse_bastion", "lighthouse_rock", 1, false),
+            new LairCase("opera_house", "opera_house", 1, false),
+            new LairCase("orrery_leviathan", "planetarium", 5, false),
+            new LairCase("pneumatic_wyvern", "pumpworks_mooring", 1, false),
+            new LairCase("stained_glass_moth", "glass_chapel", 1, false),
+            new LairCase("victorian_dragon", "forge_cavern", 5, false)
+    );
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
@@ -110,6 +154,12 @@ public class LairGameTests {
         tests.add(test("kintsugi_molten_beam_damages_target", 80, LairGameTests::kintsugiMoltenBeamDamagesTarget));
         tests.add(test("chandelier_medusa_tameable_defeats", 100, LairGameTests::chandelierMedusaTameableDefeats));
         tests.add(test("medusa_nova_ring_damages_target", 60, LairGameTests::medusaNovaRingDamagesTarget));
+        tests.add(test("medusa_swims_fast_in_water", 60, LairGameTests::medusaSwimsFastInWater));
+        tests.add(test("nova_ring_barely_shoves_graced_swimmer", 60, LairGameTests::novaRingBarelyShovesGracedSwimmer));
+        tests.add(alone("flooded_arena_buffs_swimmers", 100, LairGameTests::floodedArenaBuffsSwimmers));
+        tests.add(alone("dry_arena_leaves_swimmers_alone", 100, LairGameTests::dryArenaLeavesSwimmersAlone));
+        tests.add(alone("defeated_flooded_lair_still_buffs", 140, LairGameTests::defeatedFloodedLairStillBuffs));
+        tests.add(test("lair_buffs_keep_longer_effects", 100, LairGameTests::lairBuffsKeepLongerEffects));
         tests.add(test("cupola_orbweaver_tameable_defeats", 100, LairGameTests::cupolaOrbweaverTameableDefeats));
         tests.add(test("cupola_moonbeam_damages_target", 80, LairGameTests::cupolaMoonbeamDamagesTarget));
         tests.add(test("bathysphere_angler_tameable_defeats", 100, LairGameTests::bathysphereAnglerTameableDefeats));
@@ -133,11 +183,31 @@ public class LairGameTests {
         tests.add(test("planetarium_structure_registered", 20, LairGameTests::planetariumStructureRegistered));
         tests.add(test("forge_cavern_structure_registered", 20, LairGameTests::forgeCavernStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
+        tests.add(test("lair_template_base_is_buried_flush", 100, LairGameTests::lairTemplateBaseIsBuriedFlush));
+        tests.add(test("seabed_cavern_stops_at_sea_level", 100, LairGameTests::seabedCavernStopsAtSeaLevel));
+        tests.add(test("flooded_lairs_keep_their_water", 100, LairGameTests::floodedLairsKeepTheirWater));
+        for (String lair : List.of("orrery_leviathan", "cathedral_colossus", "cupola_orbweaver", "chandelier_medusa", "kintsugi_serpent")) {
+            tests.add(test("lair_" + lair + "_fits_under_plains", 100, helper -> lairFitsUnder(helper, lair, 67)));
+        }
+        tests.add(test("lair_belfry_colossus_fits_under_low_hills", 100, helper -> lairFitsUnder(helper, "belfry_colossus", 72)));
+        tests.add(test("lair_victorian_dragon_fits_under_low_hills", 100, helper -> lairFitsUnder(helper, "victorian_dragon", 72)));
+        tests.add(test("lair_rejects_low_ground", 100, LairGameTests::lairRejectsLowGround));
+        tests.add(test("surface_lair_gets_footings_on_a_slope", 100, LairGameTests::surfaceLairGetsFootingsOnASlope));
+        tests.add(test("surface_lair_steps_reach_the_ground", 100, LairGameTests::surfaceLairStepsReachTheGround));
+        tests.add(test("surface_lair_rejects_steep_ground", 100, LairGameTests::surfaceLairRejectsSteepGround));
+        tests.add(test("lighthouse_needs_a_shore", 100, LairGameTests::lighthouseNeedsAShore));
+        for (LairCase lair : LAIRS) {
+            tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
+        }
         return tests;
     }
 
     private static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {
         return new TestFunction(Constants.MOD_ID, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
+    }
+
+    private static TestFunction alone(String name, int ticks, Consumer<GameTestHelper> body) {
+        return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
     }
 
     private static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
@@ -664,6 +734,290 @@ public class LairGameTests {
         helper.succeed();
     }
 
+    private static ChunkGenerator flatGenerator(ResourceKey<Biome> biomeKey, ServerLevel level, FlatLayerInfo... layers) {
+        Holder<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(biomeKey);
+        FlatLevelGeneratorSettings terrain = new FlatLevelGeneratorSettings(Optional.empty(), biome, List.of())
+                .withBiomeAndLayers(List.of(layers), Optional.empty(), biome);
+        return new FlatLevelSource(terrain) {
+            @Override
+            public int getSeaLevel() {
+                return SEA_LEVEL;
+            }
+        };
+    }
+
+    private static ChunkGenerator landGenerator(ServerLevel level) {
+        return flatGenerator(Biomes.PLAINS, level, new FlatLayerInfo(190, Blocks.STONE));
+    }
+
+    private static ChunkGenerator groundGenerator(ServerLevel level, int ground) {
+        return flatGenerator(Biomes.PLAINS, level, new FlatLayerInfo(ground - level.getMinBuildHeight() + 1, Blocks.STONE));
+    }
+
+    private static ChunkGenerator seabedGenerator(ServerLevel level) {
+        return flatGenerator(Biomes.DEEP_OCEAN, level, new FlatLayerInfo(60, Blocks.STONE), new FlatLayerInfo(24, Blocks.WATER));
+    }
+
+    private static ChunkGenerator terrainGenerator(ServerLevel level, IntBinaryOperator ground) {
+        Holder<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
+        return new FlatLevelSource(new FlatLevelGeneratorSettings(Optional.empty(), biome, List.of())) {
+            @Override
+            public int getSeaLevel() {
+                return SEA_LEVEL;
+            }
+
+            @Override
+            public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor accessor, RandomState random) {
+                return ground.applyAsInt(x, z) + 1;
+            }
+        };
+    }
+
+    private static ChunkGenerator shoreGenerator(GameTestHelper helper, int depth) {
+        int coast = lairOrigin(helper).getMiddleBlockX();
+        return terrainGenerator(helper.getLevel(), (x, z) -> x < coast ? SEA_LEVEL : SEA_LEVEL - depth);
+    }
+
+    private static ChunkPos lairOrigin(GameTestHelper helper) {
+        return new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(1600, 0, 1600));
+    }
+
+    private static Structure lairStructure(ServerLevel level, String lair) {
+        return level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .get(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)));
+    }
+
+    private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator) {
+        ServerLevel level = helper.getLevel();
+        return lairStructure(level, lair).generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
+                level.getServer().getStructureManager(), level.getSeed(), lairOrigin(helper), 0, level, b -> true);
+    }
+
+    private static void lairGenerates(GameTestHelper helper, LairCase lair) {
+        ServerLevel level = helper.getLevel();
+        ChunkGenerator generator = lair.seabed() ? seabedGenerator(level)
+                : lair.structure().equals("lighthouse_bastion") ? shoreGenerator(helper, 12)
+                : landGenerator(level);
+        StructureStart start = generateLair(helper, lair.structure(), generator);
+        helper.assertTrue(start.isValid(), lair.structure() + " did not generate a start");
+        List<StructurePiece> pieces = start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).toList();
+        helper.assertTrue(pieces.size() == lair.pieces(), lair.structure() + " should have " + lair.pieces() + " template pieces, got " + pieces.size());
+        for (int i = 0; i < pieces.size(); i++) {
+            for (int j = i + 1; j < pieces.size(); j++) {
+                helper.assertFalse(pieces.get(i).getBoundingBox().intersects(pieces.get(j).getBoundingBox()), lair.structure() + " pieces " + i + " and " + j + " overlap");
+            }
+        }
+        BoundingBox template = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
+        Vec3i size = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.template())).orElseThrow().getSize();
+        helper.assertTrue(template.getYSpan() == size.getY()
+                        && Math.min(template.getXSpan(), template.getZSpan()) == Math.min(size.getX(), size.getZ())
+                        && Math.max(template.getXSpan(), template.getZSpan()) == Math.max(size.getX(), size.getZ()),
+                lair.structure() + " pieces span " + template.getXSpan() + "x" + template.getYSpan() + "x" + template.getZSpan() + ", template is " + size.toShortString());
+        List<StructurePiece> caverns = start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).toList();
+        if (lairStructure(level, lair.structure()) instanceof LairStructure) {
+            helper.assertTrue(caverns.size() == 1, lair.structure() + " should have one cavern piece, got " + caverns.size());
+            int floor = ((LairCavernPiece) caverns.getFirst()).floorY();
+            helper.assertTrue(floor == template.minY() + 1, lair.structure() + " cavern floor " + floor + " should be one above template base " + template.minY());
+        } else {
+            helper.assertTrue(caverns.isEmpty(), lair.structure() + " stands on the surface and shouldn't carve a cavern");
+        }
+        if (lair.seabed()) {
+            ChunkPos origin = lairOrigin(helper);
+            int seabed = generator.getFirstOccupiedHeight(origin.getMiddleBlockX(), origin.getMiddleBlockZ(), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+            helper.assertTrue(template.minY() == seabed - 1, lair.structure() + " template base " + template.minY() + " should be one below the seabed at " + seabed);
+        }
+        helper.succeed();
+    }
+
+    private static void lairFitsUnder(GameTestHelper helper, String lair, int ground) {
+        ServerLevel level = helper.getLevel();
+        StructureStart start = generateLair(helper, lair, groundGenerator(level, ground));
+        helper.assertTrue(start.isValid(), lair + " did not generate under ground at " + ground);
+        LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
+        int lowest = level.getMinBuildHeight() + 8;
+        helper.assertTrue(cavern.floorY() >= lowest, lair + " cavern floor " + cavern.floorY() + " should be at or above " + lowest);
+        int roof = cavern.getBoundingBox().maxY();
+        helper.assertTrue(roof + LairStructure.SURFACE_MARGIN <= ground, lair + " cavern roof " + roof + " is too close to ground at " + ground);
+        helper.succeed();
+    }
+
+    private static void lairRejectsLowGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertFalse(generateLair(helper, "victorian_dragon", groundGenerator(level, 67)).isValid(), "victorian_dragon should not fit under ground at 67");
+        helper.assertFalse(generateLair(helper, "kintsugi_serpent", groundGenerator(level, 30)).isValid(), "kintsugi_serpent should not fit under ground at 30");
+        helper.succeed();
+    }
+
+    private static void surfaceLairGetsFootingsOnASlope(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int middle = lairOrigin(helper).getMiddleBlockX();
+        IntBinaryOperator ground = (x, z) -> 100 + Math.floorDiv(x - middle, 6);
+        PoolElementStructurePiece piece = chapelOn(helper, ground);
+        BoundingBox box = piece.getBoundingBox();
+        int floor = box.minY();
+        BlockPos door = chapelDoor(piece);
+        helper.assertTrue(floor == ground.applyAsInt(door.getX(), door.getZ()), "floor " + floor + " should be level with the ground outside the door");
+        int z = box.getCenter().getZ();
+        BoundingBox slice = new BoundingBox(box.minX() - 4, floor - 30, z - 2, box.maxX() + 4, floor + 1, z + 2);
+        placeOnGround(helper, piece, slice, ground, floor - 4);
+        StructureTemplate template = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/glass_chapel")).orElseThrow();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(piece.getRotation()).setBoundingBox(slice);
+        int deepest = 0;
+        for (Block block : List.of(BWBlocks.PLACEHOLDER_WALL_ALT.get(), BWBlocks.PLACEHOLDER_FLOOR.get(), BWBlocks.PLACEHOLDER_LIGHT.get())) {
+            for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(piece.getPosition(), settings, block)) {
+                for (BlockPos pos = info.pos().below(); info.pos().getY() == floor && pos.getY() > ground.applyAsInt(pos.getX(), pos.getZ()); pos = pos.below()) {
+                    helper.assertTrue(level.getBlockState(pos).isSolidRender(level, pos), "gap under the chapel at " + pos + ": " + level.getBlockState(pos));
+                    deepest = Math.max(deepest, floor - pos.getY());
+                }
+            }
+        }
+        helper.assertTrue(deepest >= 3, "slope should leave part of the chapel off the ground, deepest footing is " + deepest);
+        for (int x : new int[]{box.minX() - 1, box.maxX() + 1}) {
+            BlockPos beside = new BlockPos(x, ground.applyAsInt(x, z) + 1, z);
+            helper.assertFalse(level.getBlockState(beside).blocksMotion(), "ground beside the chapel should be left alone at " + beside);
+        }
+        helper.succeed();
+    }
+
+    private static void surfaceLairStepsReachTheGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PoolElementStructurePiece piece = chapelOn(helper, (x, z) -> 150);
+        BlockPos door = chapelDoor(piece);
+        Direction out = piece.getRotation().rotate(Direction.SOUTH);
+        BoundingBox slice = BoundingBox.fromCorners(door.offset(-8, -10, -8), door.offset(8, 4, 8));
+        placeOnGround(helper, piece, slice, (x, z) -> 147, 0);
+        for (int i = 0; i < 3; i++) {
+            BlockPos step = door.relative(out, i).below(i);
+            BlockState state = level.getBlockState(step);
+            helper.assertTrue(state.getBlock() instanceof StairBlock && state.getValue(StairBlock.FACING) == out.getOpposite(), "step " + i + " at " + step + " is " + state);
+        }
+        BlockPos past = door.relative(out, 3).below(2);
+        helper.assertTrue(level.getBlockState(past).isAir(), "steps should stop at the ground, got " + level.getBlockState(past));
+        helper.succeed();
+    }
+
+    private static PoolElementStructurePiece chapelOn(GameTestHelper helper, IntBinaryOperator ground) {
+        StructureStart start = generateLair(helper, "stained_glass_moth", terrainGenerator(helper.getLevel(), ground));
+        helper.assertTrue(start.isValid(), "chapel did not generate a start");
+        return (PoolElementStructurePiece) start.getPieces().getFirst();
+    }
+
+    private static BlockPos chapelDoor(PoolElementStructurePiece piece) {
+        return StructureTemplate.transform(new BlockPos(19, 0, 44), Mirror.NONE, piece.getRotation(), BlockPos.ZERO).offset(piece.getPosition());
+    }
+
+    private static void placeOnGround(GameTestHelper helper, PoolElementStructurePiece piece, BoundingBox slice, IntBinaryOperator ground, int water) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos pos : BlockPos.betweenClosed(slice.minX(), slice.minY(), slice.minZ(), slice.maxX(), slice.maxY(), slice.maxZ())) {
+            Block block = pos.getY() <= ground.applyAsInt(pos.getX(), pos.getZ()) ? Blocks.STONE : pos.getY() <= water ? Blocks.WATER : Blocks.AIR;
+            level.setBlock(pos, block.defaultBlockState(), 2);
+        }
+        BlockPos center = slice.getCenter();
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), slice, new ChunkPos(center), center);
+    }
+
+    private static void surfaceLairRejectsSteepGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int middle = lairOrigin(helper).getMiddleBlockX();
+        for (String lair : List.of("stained_glass_moth", "conservatory_stag", "opera_house", "pneumatic_wyvern")) {
+            helper.assertTrue(generateLair(helper, lair, terrainGenerator(level, (x, z) -> 150)).isValid(), lair + " should stand on flat ground");
+            helper.assertFalse(generateLair(helper, lair, terrainGenerator(level, (x, z) -> 150 + x - middle)).isValid(), lair + " shouldn't stand on a 45 degree slope");
+        }
+        helper.succeed();
+    }
+
+    private static void lighthouseNeedsAShore(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(generateLair(helper, "lighthouse_bastion", shoreGenerator(helper, 12)).isValid(), "lighthouse should stand on a shore");
+        helper.assertFalse(generateLair(helper, "lighthouse_bastion", shoreGenerator(helper, 40)).isValid(), "lighthouse shouldn't stand over deep water");
+        helper.assertFalse(generateLair(helper, "lighthouse_bastion", terrainGenerator(level, (x, z) -> SEA_LEVEL)).isValid(), "lighthouse shouldn't stand inland");
+        helper.assertFalse(generateLair(helper, "lighthouse_bastion", terrainGenerator(level, (x, z) -> SEA_LEVEL - 12)).isValid(), "lighthouse shouldn't stand in open sea");
+        helper.succeed();
+    }
+
+    private static void lairTemplateBaseIsBuriedFlush(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkGenerator generator = landGenerator(level);
+        StructureStart start = generateLair(helper, "colossus_marionette", generator);
+        helper.assertTrue(start.isValid(), "lair did not generate a start");
+        LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
+        BoundingBox template = BoundingBox.encapsulatingBoxes(start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).map(StructurePiece::getBoundingBox).toList()).orElseThrow();
+        helper.assertTrue(cavern.floorY() == template.minY() + 1, "cavern floor " + cavern.floorY() + " should be one above template base " + template.minY());
+        int x = template.minX() - 2;
+        int z = (template.minZ() + template.maxZ()) / 2;
+        int dx = x - (template.minX() + template.maxX() + 1) / 2;
+        int dz = z - (template.minZ() + template.maxZ() + 1) / 2;
+        helper.assertTrue(cavern.cavern().inside(dx, dz) && cavern.cavern().floor(dx, dz) == 0, "test column should be flat cavern floor");
+        BlockPos base = new BlockPos(x, template.minY(), z);
+        BoundingBox column = new BoundingBox(x, template.minY() - 3, z, x, template.minY() + 4, z);
+        cavern.postProcess(level, level.structureManager(), generator, level.getRandom(), column, new ChunkPos(base), base);
+        BlockState below = level.getBlockState(base);
+        helper.assertTrue(below.is(Blocks.STONE) || below.is(Blocks.DEEPSLATE), "template y0 level outside the footprint should be solid, got " + below);
+        helper.assertTrue(level.getBlockState(base.above()).isAir(), "level above template y0 outside the footprint should be open, got " + level.getBlockState(base.above()));
+        helper.succeed();
+    }
+
+    private static void seabedCavernStopsAtSeaLevel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkGenerator generator = seabedGenerator(level);
+        StructureStart start = generateLair(helper, "bathysphere_angler", generator);
+        helper.assertTrue(start.isValid(), "lair did not generate a start");
+        LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
+        BlockPos center = cavern.getBoundingBox().getCenter();
+        BlockPos base = new BlockPos(center.getX(), cavern.floorY(), center.getZ());
+        int top = base.getY() + cavern.cavern().height();
+        helper.assertTrue(base.getY() < SEA_LEVEL && top > SEA_LEVEL, "cavern " + base.getY() + ".." + top + " should cross sea level " + SEA_LEVEL);
+        BlockPos iceberg = base.atY(SEA_LEVEL + 4);
+        BlockPos spillAbove = iceberg.east(16);
+        BlockPos spillBelow = spillAbove.atY(SEA_LEVEL - 4);
+        level.setBlock(iceberg, Blocks.PACKED_ICE.defaultBlockState(), 2);
+        level.setBlock(spillAbove.above(), Blocks.PACKED_ICE.defaultBlockState(), 2);
+        level.setBlock(spillAbove, Blocks.WATER.defaultBlockState(), 2);
+        level.setBlock(spillBelow, Blocks.LAVA.defaultBlockState(), 2);
+        cavern.postProcess(level, level.structureManager(), generator, level.getRandom(), new BoundingBox(base), new ChunkPos(base), base);
+        for (int y = base.getY(); y < top; y++) {
+            BlockState state = level.getBlockState(base.atY(y));
+            helper.assertTrue(y < SEA_LEVEL ? state.is(Blocks.WATER) : state.isAir(), "sea level is " + SEA_LEVEL + ", got " + state + " at y " + y);
+        }
+        helper.assertTrue(level.getBlockState(spillAbove).isAir(), "spill above sea level should be cleared, got " + level.getBlockState(spillAbove));
+        helper.assertTrue(level.getBlockState(spillBelow).is(Blocks.WATER), "spill below sea level should be water, got " + level.getBlockState(spillBelow));
+        helper.succeed();
+    }
+
+    private static void floodedLairsKeepTheirWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        lairAirBecomes(helper, "bathysphere_angler", seabedGenerator(level), Blocks.WATER);
+        lairAirBecomes(helper, "chandelier_medusa", landGenerator(level), Blocks.WATER);
+        lairAirBecomes(helper, "colossus_marionette", landGenerator(level), Blocks.AIR);
+        helper.succeed();
+    }
+
+    private static void lairAirBecomes(GameTestHelper helper, String lair, ChunkGenerator generator, Block expected) {
+        ServerLevel level = helper.getLevel();
+        StructureStart start = generateLair(helper, lair, generator);
+        helper.assertTrue(start.isValid(), lair + " did not generate a start");
+        LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
+        PoolElementStructurePiece piece = (PoolElementStructurePiece) start.getPieces().stream().filter(p -> p instanceof PoolElementStructurePiece).findFirst().orElseThrow();
+        BlockPos center = piece.getBoundingBox().getCenter().atY(cavern.floorY());
+        BoundingBox slice = BoundingBox.fromCorners(center.offset(-8, 0, -8), center.offset(8, 11, 8));
+        for (StructurePiece part : List.of(cavern, piece)) {
+            part.postProcess(level, level.structureManager(), generator, level.getRandom(), slice, new ChunkPos(center), center);
+        }
+        String template = LAIRS.stream().filter(l -> l.structure().equals(lair)).findFirst().orElseThrow().template();
+        List<StructureTemplate.StructureBlockInfo> air = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + template)).orElseThrow()
+                .filterBlocks(piece.getPosition(), new StructurePlaceSettings().setRotation(piece.getRotation()).setBoundingBox(slice), Blocks.AIR);
+        helper.assertFalse(air.isEmpty(), lair + " template has no air in the slice");
+        for (StructureTemplate.StructureBlockInfo info : air) {
+            BlockState state = level.getBlockState(info.pos());
+            helper.assertTrue(state.is(expected), lair + " should have " + expected + " at template air " + info.pos() + ", got " + state);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(slice.minX(), slice.minY(), slice.minZ(), slice.maxX(), slice.maxY(), slice.maxZ())) {
+            BlockState state = level.getBlockState(pos);
+            helper.assertTrue(!state.hasProperty(BlockStateProperties.WATERLOGGED) || state.getValue(BlockStateProperties.WATERLOGGED) == (expected == Blocks.WATER),
+                    lair + " has the wrong waterlogging at " + pos + ": " + state);
+        }
+    }
+
     private static void colossusHeartSpawnsColossus(GameTestHelper helper) {
         LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
         ServerPlayer[] player = new ServerPlayer[1];
@@ -1014,6 +1368,121 @@ public class LairGameTests {
                 .thenExecuteAfter(16, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "medusa nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should apply glowing");
+                })
+                .thenSucceed();
+    }
+
+    private static void pool(GameTestHelper helper, int top) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, top, 8)) {
+            boolean wall = pos.getX() == 0 || pos.getX() == 8 || pos.getZ() == 0 || pos.getZ() == 8;
+            if (!pos.equals(HEART)) {
+                helper.setBlock(pos, wall || pos.getY() == 1 ? Blocks.GLASS : Blocks.WATER);
+            }
+        }
+    }
+
+    private static ServerPlayer swim(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        player.doTick();
+        helper.assertTrue(player.isInWater(), "player should start in water");
+        return player;
+    }
+
+    private static void assertSwimBuffs(GameTestHelper helper, ServerPlayer player, boolean expected) {
+        helper.assertTrue(player.hasEffect(MobEffects.WATER_BREATHING) == expected, "water breathing should be " + expected);
+        helper.assertTrue(player.hasEffect(MobEffects.DOLPHINS_GRACE) == expected, "dolphin's grace should be " + expected);
+    }
+
+    private static void medusaSwimsFastInWater(GameTestHelper helper) {
+        pool(helper, 9);
+        ChandelierMedusa medusa = helper.spawn(BWEntities.CHANDELIER_MEDUSA.get(), new BlockPos(2, 2, 4));
+        Vec3 start = medusa.position();
+        Vec3 goal = helper.absoluteVec(new Vec3(40.0, 2.5, 4.5));
+        helper.onEachTick(() -> medusa.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, 1.0));
+        helper.startSequence()
+                .thenExecuteAfter(24, () -> {
+                    double swum = medusa.position().subtract(start).horizontalDistance();
+                    helper.assertTrue(swum > 2.5, "medusa only swam " + swum + " blocks in 24 ticks");
+                })
+                .thenSucceed();
+    }
+
+    private static void novaRingBarelyShovesGracedSwimmer(GameTestHelper helper) {
+        pool(helper, 4);
+        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        target.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 200));
+        MedusaNovaRing ring = BWEntities.MEDUSA_NOVA_RING.get().create(helper.getLevel());
+        helper.assertTrue(ring != null, "failed to create medusa nova ring");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
+        ring.moveTo(at.x, at.y, at.z);
+        ring.configure(null, 18);
+        helper.getLevel().addFreshEntity(ring);
+        double[] shove = new double[1];
+        helper.onEachTick(() -> shove[0] = Math.max(shove[0], target.getDeltaMovement().horizontalDistance()));
+        helper.startSequence()
+                .thenExecuteAfter(16, () -> {
+                    helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should hit the swimmer");
+                    helper.assertTrue(shove[0] > 0.0 && shove[0] < 0.8, "graced swimmer got shoved at " + shove[0]);
+                })
+                .thenSucceed();
+    }
+
+    private static void floodedArenaBuffsSwimmers(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "chandelier_medusa");
+        pool(helper, 4);
+        ServerPlayer player = swim(helper);
+        helper.startSequence()
+                .thenExecuteAfter(LairHeartBlockEntity.BUFF_INTERVAL + 5, () -> {
+                    leave(helper, player);
+                    helper.assertFalse(heart.state().defeated(), "lair shouldn't be defeated yet");
+                    assertSwimBuffs(helper, player, true);
+                })
+                .thenSucceed();
+    }
+
+    private static void dryArenaLeavesSwimmersAlone(GameTestHelper helper) {
+        heart(helper, "victorian_dragon");
+        for (BlockPos pos : List.of(new BlockPos(0, 2, 1), new BlockPos(2, 2, 1), new BlockPos(1, 2, 0), new BlockPos(1, 2, 2))) {
+            helper.setBlock(pos, Blocks.GLASS);
+        }
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.WATER);
+        ServerPlayer player = swim(helper);
+        helper.startSequence()
+                .thenExecuteAfter(LairHeartBlockEntity.BUFF_INTERVAL + 5, () -> {
+                    leave(helper, player);
+                    assertSwimBuffs(helper, player, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void defeatedFloodedLairStillBuffs(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "chandelier_medusa");
+        pool(helper, 4);
+        ServerPlayer player = swim(helper);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> aliveChandelierMedusas(helper).getFirst().kill())
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the medusa heart");
+                    player.removeAllEffects();
+                })
+                .thenExecuteAfter(LairHeartBlockEntity.BUFF_INTERVAL + 5, () -> {
+                    leave(helper, player);
+                    assertSwimBuffs(helper, player, true);
+                })
+                .thenSucceed();
+    }
+
+    private static void lairBuffsKeepLongerEffects(GameTestHelper helper) {
+        heart(helper, "chandelier_medusa");
+        pool(helper, 4);
+        ServerPlayer player = swim(helper);
+        player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 3600));
+        helper.startSequence()
+                .thenExecuteAfter(LairHeartBlockEntity.BUFF_INTERVAL + 5, () -> {
+                    leave(helper, player);
+                    MobEffectInstance breathing = player.getEffect(MobEffects.WATER_BREATHING);
+                    helper.assertTrue(breathing.getDuration() > LairHeartBlockEntity.BUFF_TICKS && breathing.isVisible(), "lair replaced a longer potion with " + breathing);
+                    helper.assertTrue(player.hasEffect(MobEffects.DOLPHINS_GRACE), "dolphin's grace should still be added");
                 })
                 .thenSucceed();
     }
