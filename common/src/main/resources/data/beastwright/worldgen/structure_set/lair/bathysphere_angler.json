@@ -20,6 +20,10 @@
         "chunks": 16
       },
       {
+        "set": "minecraft:ocean_monuments",
+        "chunks": 6
+      },
+      {
         "set": "#beastwright:lairs",
         "chunks": 8
       }
