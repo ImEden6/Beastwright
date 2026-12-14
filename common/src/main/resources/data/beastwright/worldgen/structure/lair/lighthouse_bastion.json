@@ -1,15 +1,12 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "beastwright:surface_lair",
   "biomes": "#beastwright:has_structure/lair/lighthouse_bastion",
   "step": "surface_structures",
-  "terrain_adaptation": "beard_thin",
+  "terrain_adaptation": "none",
   "spawn_overrides": {},
   "start_pool": "beastwright:lair/lighthouse_rock",
-  "size": 1,
-  "start_height": {
-    "absolute": 0
-  },
-  "project_start_to_heightmap": "WORLD_SURFACE_WG",
-  "max_distance_from_center": 80,
-  "use_expansion_hack": false
+  "door": [55, 0, 57],
+  "max_cut": 6,
+  "max_fill": 20,
+  "shore": true
 }

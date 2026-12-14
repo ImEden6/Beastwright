@@ -2,7 +2,8 @@
   "processors": [
     {
       "processor_type": "beastwright:palette_swap",
-      "theme": "theatre"
+      "theme": "theatre",
+      "footing": "beastwright:placeholder_wall"
     }
   ]
 }

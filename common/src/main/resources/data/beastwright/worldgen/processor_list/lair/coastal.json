@@ -2,7 +2,8 @@
   "processors": [
     {
       "processor_type": "beastwright:palette_swap",
-      "theme": "coastal"
+      "theme": "coastal",
+      "footing": "beastwright:placeholder_wall_alt"
     }
   ]
 }
