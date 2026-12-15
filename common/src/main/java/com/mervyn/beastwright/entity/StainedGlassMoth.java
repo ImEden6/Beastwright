@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -50,7 +49,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 
-public class StainedGlassMoth extends Monster implements GeoEntity {
+public class StainedGlassMoth extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_GALE_CLAP = 1;
@@ -134,6 +133,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
         return nightSpawn;
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
     }
@@ -357,7 +357,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null) {
+            if (target != null && (activeAttack() != ATK_GALE_CLAP || tick <= 15)) {
                 getLookControl().setLookAt(target, 30.0f, 30.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
@@ -368,7 +368,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
                     if (tick == 20) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.4f, 0.8f);
                         Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), e -> e != StainedGlassMoth.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), StainedGlassMoth.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 64.0 && diff.normalize().dot(look) > 0.25) {
                                 e.hurt(damageSources().mobAttack(StainedGlassMoth.this), 10.0f);
@@ -409,7 +409,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
                         setDeltaMovement(dash);
                         hurtMarked = true;
                         if (tick % 4 == 0) {
-                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.5), e -> e != StainedGlassMoth.this && e.isAlive())) {
+                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.5), StainedGlassMoth.this::strikes)) {
                                 e.hurt(damageSources().mobAttack(StainedGlassMoth.this), 12.0f);
                                 e.igniteForTicks(60);
                             }
@@ -421,7 +421,7 @@ public class StainedGlassMoth extends Monster implements GeoEntity {
                 case ATK_DUST_SPIRAL -> {
                     if (tick == 13 || tick == 21 || tick == 29 || tick == 39) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 0.9f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), e -> e != StainedGlassMoth.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), StainedGlassMoth.this::strikes)) {
                             e.hurt(damageSources().magic(), 5.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));

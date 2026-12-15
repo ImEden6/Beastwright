@@ -78,6 +78,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
         EntityRendererRegistry.register(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
         EntityRendererRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
+        EntityRendererRegistry.register(BWEntities.BOSS_PART.get(), NoopRenderer::new);
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

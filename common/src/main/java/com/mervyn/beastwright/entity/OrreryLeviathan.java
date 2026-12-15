@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -50,10 +49,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class OrreryLeviathan extends Monster implements GeoEntity {
+public class OrreryLeviathan extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_CELESTIAL_DIVE = 1;
@@ -82,6 +82,15 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
     private static final RawAnimation CELESTIAL_DIVE = RawAnimation.begin().thenLoop("celestial_dive");
     private static final RawAnimation WING_NOVA_PULSE = RawAnimation.begin().thenPlay("wing_nova_pulse");
     private static final RawAnimation COMET_TAIL_LASH = RawAnimation.begin().thenPlay("comet_tail_lash");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("body_left", 4.0f, 3.4f, 1.6, 3.8, 0.2),
+            new BossPart.Shape("body_right", 4.0f, 3.4f, -1.6, 3.8, 0.2),
+            new BossPart.Shape("chest", 3.0f, 3.0f, 0.0, 4.6, 2.4),
+            new BossPart.Shape("hips", 3.0f, 3.0f, 0.0, 4.2, -1.8),
+            new BossPart.Shape("head", 2.4f, 1.8f, 0.0, 4.6, 5.2),
+            new BossPart.Shape("tail", 1.2f, 1.2f, 0.0, 4.6, -4.4)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
@@ -135,8 +144,14 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public int attackTick() {
@@ -298,7 +313,10 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
         BuiltInRegistries.ENTITY_TYPE.getOptional(NOVA_RING_ID).ifPresent(type -> {
             Entity entity = type.create(server);
             if (entity instanceof OrreryNovaRing ring) {
-                ring.moveTo(getX(), getY() + 2.5, getZ());
+                LivingEntity target = getTarget();
+                double top = getY() + 2.5;
+                double y = target != null ? Mth.clamp(target.getY(0.5), getY() - 8.0, top) : top;
+                ring.moveTo(getX(), y, getZ());
                 ring.configure(this, OrreryNovaRing.DEFAULT_DURATION);
                 server.addFreshEntity(ring);
             }
@@ -386,7 +404,7 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
                 atk = ATK_COMET_TAIL_LASH;
             } else if (dist >= 11.0 && roll < 0.35f) {
                 atk = ATK_CELESTIAL_DIVE;
-            } else if (roll < 0.70f) {
+            } else if (roll < 0.70f || dist > 13.0) {
                 atk = ATK_MAW_BEAM;
             } else {
                 atk = ATK_WING_NOVA_PULSE;
@@ -442,7 +460,7 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
                         }
                         setDeltaMovement(diveDir.scale(0.85));
                         hurtMarked = true;
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.5), e -> e != OrreryLeviathan.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.5), OrreryLeviathan.this::strikes)) {
                             if (diveHits.add(e.getId())) {
                                 e.hurt(damageSources().mobAttack(OrreryLeviathan.this), 16.0f);
                                 e.push(diveDir.x * 1.4, 0.45, diveDir.z * 1.4);
@@ -486,7 +504,7 @@ public class OrreryLeviathan extends Monster implements GeoEntity {
                     if (tick == 17) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, 0.65f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.4f, 0.9f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), e -> e != OrreryLeviathan.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), OrreryLeviathan.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 100.0) {
                                 e.hurt(damageSources().mobAttack(OrreryLeviathan.this), 14.0f);

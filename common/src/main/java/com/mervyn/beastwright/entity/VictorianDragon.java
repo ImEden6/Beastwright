@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -43,8 +42,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class VictorianDragon extends Monster implements GeoEntity {
+public class VictorianDragon extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ROAR = 1;
@@ -85,6 +85,23 @@ public class VictorianDragon extends Monster implements GeoEntity {
     private static final RawAnimation TAIL_WHIP = RawAnimation.begin().thenPlay("tail_whip");
     private static final RawAnimation WING_GUST = RawAnimation.begin().thenPlay("wing_gust");
     private static final RawAnimation STEAM_BREATH = RawAnimation.begin().thenPlay("steam_breath");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("snout", 1.6f, 2.0f, 0.0, 5.2, 6.6),
+            new BossPart.Shape("head", 2.0f, 2.4f, 0.0, 5.6, 4.6),
+            new BossPart.Shape("neck", 1.6f, 2.4f, 0.0, 4.0, 3.1),
+            new BossPart.Shape("tail_base", 1.4f, 1.6f, 0.0, 1.8, -3.4),
+            new BossPart.Shape("tail", 1.2f, 0.8f, 0.0, 1.8, -4.8),
+            new BossPart.Shape("tail_blade", 2.6f, 1.7f, 0.0, 1.8, -8.9)
+    );
+    private static final List<BossPart.Shape> FLIGHT_PARTS = List.of(
+            new BossPart.Shape("snout", 1.6f, 2.0f, 0.0, 6.8, 6.6),
+            new BossPart.Shape("head", 2.0f, 2.4f, 0.0, 7.2, 4.6),
+            new BossPart.Shape("neck", 1.6f, 2.4f, 0.0, 5.6, 3.1),
+            new BossPart.Shape("chest", 2.4f, 2.6f, 0.0, 5.0, 1.0),
+            new BossPart.Shape("hips", 2.0f, 2.2f, 0.0, 5.0, -1.8),
+            new BossPart.Shape("tail_base", 1.6f, 1.8f, 0.0, 3.2, -3.8)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
@@ -129,8 +146,15 @@ public class VictorianDragon extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        int state = flightState();
+        return state == STATE_TAKING_OFF || state == STATE_AIRBORNE ? FLIGHT_PARTS : PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -410,7 +434,7 @@ public class VictorianDragon extends Monster implements GeoEntity {
                     && attackCooldown <= 0
                     && activeAttack() == ATK_NONE
                     && (state == STATE_GROUNDED || state == STATE_AIRBORNE)
-                    && distanceTo(target) <= 28.0;
+                    && distanceTo(target) <= 15.5;
         }
 
         @Override
@@ -433,7 +457,7 @@ public class VictorianDragon extends Monster implements GeoEntity {
                     duration = 40;
                 }
             } else if (dist > 12.0) {
-                if (random.nextFloat() < 0.65f) {
+                if (random.nextFloat() < 0.65f || dist > 13.5) {
                     atk = ATK_STEAM_BREATH;
                     duration = 80;
                 } else {
@@ -442,16 +466,16 @@ public class VictorianDragon extends Monster implements GeoEntity {
                 }
             } else {
                 float roll = random.nextFloat();
-                if (roll < 0.25f) {
+                if (roll < 0.25f && dist <= 9.0) {
                     atk = ATK_BITE;
                     duration = 28;
-                } else if (roll < 0.48f) {
+                } else if (roll < 0.48f && dist <= 7.0) {
                     atk = ATK_TAIL_WHIP;
                     duration = 36;
                 } else if (roll < 0.68f) {
                     atk = ATK_WING_GUST;
                     duration = 40;
-                } else if (roll < 0.85f) {
+                } else if (roll < 0.85f || dist > 9.0) {
                     atk = ATK_STEAM_BREATH;
                     duration = 80;
                 } else {
@@ -480,10 +504,26 @@ public class VictorianDragon extends Monster implements GeoEntity {
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
             if (target != null) {
-                getLookControl().setLookAt(target, 35.0f, 35.0f);
+                int lock = switch (activeAttack()) {
+                    case ATK_BITE -> 9;
+                    case ATK_TAIL_WHIP -> 10;
+                    case ATK_WING_GUST -> 16;
+                    default -> duration;
+                };
+                if (activeAttack() == ATK_TAIL_WHIP && tick <= lock) {
+                    getLookControl().setLookAt(2.0 * getX() - target.getX(), getEyeY(), 2.0 * getZ() - target.getZ(), 35.0f, 35.0f);
+                } else if (tick <= lock) {
+                    float turn = activeAttack() == ATK_STEAM_BREATH && tick >= 18 ? 0.25f : 35.0f;
+                    getLookControl().setLookAt(target, turn, 35.0f);
+                }
             }
             if (!(level() instanceof ServerLevel server)) {
                 return;
+            }
+            int windup = activeAttack() == ATK_WING_GUST ? 21 : activeAttack() == ATK_STEAM_BREATH ? 28 : 0;
+            if (tick < windup && flightState() == STATE_AIRBORNE && target != null && distanceTo(target) > 10.0) {
+                setDeltaMovement(target.position().add(0.0, 2.0, 0.0).subtract(position()).normalize().scale(0.35));
+                hurtMarked = true;
             }
             switch (activeAttack()) {
                 case ATK_BITE -> {
@@ -494,7 +534,7 @@ public class VictorianDragon extends Monster implements GeoEntity {
                         look = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(look.x * 5.5, 2.0, look.z * 5.5);
                         AABB box = new AABB(center, center).inflate(4.0, 3.5, 4.0);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != VictorianDragon.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, VictorianDragon.this::strikes)) {
                             e.hurt(damageSources().mobAttack(VictorianDragon.this), 20.0f);
                             e.push(look.x * 1.4, 0.4, look.z * 1.4);
                             e.hurtMarked = true;
@@ -505,9 +545,13 @@ public class VictorianDragon extends Monster implements GeoEntity {
                     if (tick == 17) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.65f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), e -> e != VictorianDragon.this && e.isAlive())) {
-                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 18.0f);
+                        Vec3 look = getLookAngle();
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
+                            if (diff.lengthSqr() > 64.0 || diff.x * look.x + diff.z * look.z >= 0.0) {
+                                continue;
+                            }
+                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 18.0f);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.8, 0.7, push.z * 1.8);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
@@ -520,7 +564,7 @@ public class VictorianDragon extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0f, 0.65f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.8f, 0.75f);
                         Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), e -> e != VictorianDragon.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 196.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.2) {
                                 e.hurt(damageSources().mobAttack(VictorianDragon.this), 14.0f);
@@ -535,9 +579,12 @@ public class VictorianDragon extends Monster implements GeoEntity {
                     if (tick == 17 || tick == 30) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.2f, 0.6f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.7f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(13.0), e -> e != VictorianDragon.this && e.isAlive())) {
-                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 12.0f);
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
+                            if (diff.lengthSqr() > 100.0) {
+                                continue;
+                            }
+                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 12.0f);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.6, 0.45, push.z * 1.6);
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
@@ -555,7 +602,7 @@ public class VictorianDragon extends Monster implements GeoEntity {
                     if (tick >= 28 && tick <= 60 && (tick - 28) % 4 == 0) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.6f, 0.65f);
                         Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16.0), e -> e != VictorianDragon.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.getEyePosition().subtract(getEyePosition());
                             if (diff.lengthSqr() <= 256.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.55) {
                                 e.hurt(damageSources().mobAttack(VictorianDragon.this), 8.0f);

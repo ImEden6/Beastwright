@@ -4,6 +4,7 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.AnglerHypnoRing;
 import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
+import com.mervyn.beastwright.entity.BossPart;
 import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
@@ -268,6 +269,18 @@ public class BWEntities {
                     .sized(4.6f, 5.0f)
                     .clientTrackingRange(12)
                     .build("victorian_dragon")
+    );
+
+    public static final Supplier<EntityType<BossPart>> BOSS_PART = Services.REGISTRY.registerEntity(
+            "boss_part",
+            () -> EntityType.Builder.<BossPart>of(BossPart::new, MobCategory.MISC)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(12)
+                    .updateInterval(Integer.MAX_VALUE)
+                    .noSave()
+                    .noSummon()
+                    .fireImmune()
+                    .build("boss_part")
     );
 
     static {

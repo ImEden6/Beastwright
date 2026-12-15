@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -50,9 +50,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-public class BathysphereAngler extends Monster implements GeoEntity {
+public class BathysphereAngler extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_SNAP_LUNGE = 1;
@@ -81,6 +82,17 @@ public class BathysphereAngler extends Monster implements GeoEntity {
     private static final RawAnimation VORTEX_MAUL = RawAnimation.begin().thenPlay("vortex_maul_inhale");
     private static final RawAnimation HYPNO_FLASH = RawAnimation.begin().thenPlay("lure_hypno_flash");
     private static final RawAnimation HULL_RAM = RawAnimation.begin().thenPlay("hull_ram_charge");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("hull_front_left", 4.0f, 4.0f, 2.2, 3.8, 1.9),
+            new BossPart.Shape("hull_front_right", 4.0f, 4.0f, -2.2, 3.8, 1.9),
+            new BossPart.Shape("hull_rear_left", 4.0f, 4.0f, 2.2, 3.8, -1.9),
+            new BossPart.Shape("hull_rear_right", 4.0f, 4.0f, -2.2, 3.8, -1.9),
+            new BossPart.Shape("top_left", 4.0f, 3.0f, 2.0, 7.8, 0.0),
+            new BossPart.Shape("top_right", 4.0f, 3.0f, -2.0, 7.8, 0.0),
+            new BossPart.Shape("tail", 3.0f, 3.2f, 0.0, 5.4, -6.2),
+            new BossPart.Shape("tail_end", 3.2f, 3.6f, 0.0, 5.2, -9.4)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -133,8 +145,14 @@ public class BathysphereAngler extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -295,9 +313,12 @@ public class BathysphereAngler extends Monster implements GeoEntity {
         BuiltInRegistries.ENTITY_TYPE.getOptional(HYPNO_RING_ID).ifPresent(type -> {
             Entity entity = type.create(server);
             if (entity instanceof AnglerHypnoRing ring) {
+                LivingEntity target = getTarget();
+                double top = getY() + 3.2;
+                double y = target != null ? Mth.clamp(target.getY(0.5), getY() - 8.0, top) : top;
                 Vec3 forward = Vec3.directionFromRotation(0.0f, getYRot());
-                ring.moveTo(getX() + forward.x * 4.5, getY() + 3.2, getZ() + forward.z * 4.5);
-                ring.configure(this, getYRot(), getXRot(), AnglerHypnoRing.DEFAULT_DURATION);
+                ring.moveTo(getX() + forward.x * 4.5, y, getZ() + forward.z * 4.5);
+                ring.configure(this, getYRot(), 90.0f, AnglerHypnoRing.DEFAULT_DURATION);
                 server.addFreshEntity(ring);
             }
         });
@@ -387,7 +408,13 @@ public class BathysphereAngler extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null && (activeAttack() != ATK_HULL_RAM || tick < 12)) {
+            int lock = switch (activeAttack()) {
+                case ATK_SNAP_LUNGE -> 17;
+                case ATK_VORTEX_MAUL -> 40;
+                case ATK_HULL_RAM -> 11;
+                default -> duration;
+            };
+            if (target != null && tick <= lock) {
                 getLookControl().setLookAt(target, 24.0f, 24.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
@@ -399,7 +426,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_FLOP, SoundSource.HOSTILE, 1.4f, 0.6f);
                         Vec3 dir = target != null ? target.position().subtract(position()) : getLookAngle();
                         if (dir.lengthSqr() > 0.01) {
-                            setDeltaMovement(dir.normalize().scale(0.75));
+                            setDeltaMovement(dir.normalize().scale(Mth.clamp((dir.length() - 1.5) * 0.17, 0.0, 0.75)));
                             hurtMarked = true;
                         }
                     }
@@ -407,7 +434,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.5f, 0.7f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.HOSTILE, 1.3f, 0.55f);
                         Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), e -> e != BathysphereAngler.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), BathysphereAngler.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 72.25 && diff.normalize().dot(look) > 0.25) {
                                 e.hurt(damageSources().mobAttack(BathysphereAngler.this), 14.0f);
@@ -423,7 +450,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                     }
                     Vec3 maw = position().add(getLookAngle().scale(3.0)).add(0.0, 2.0, 0.0);
                     if (tick >= 13 && tick <= 42 && tick % 2 == 0) {
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(15.0), e -> e != BathysphereAngler.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(15.0), BathysphereAngler.this::strikes)) {
                             Vec3 toMaw = maw.subtract(e.position());
                             double dist = toMaw.length();
                             if (dist > 1.8 && dist <= 15.0) {
@@ -435,7 +462,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                     }
                     if (tick == 45) {
                         server.playSound(null, maw.x, maw.y, maw.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.6f, 0.6f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(maw, maw).inflate(6.0), e -> e != BathysphereAngler.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(maw, maw).inflate(6.0), BathysphereAngler.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BathysphereAngler.this), 16.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
                         }
@@ -461,7 +488,7 @@ public class BathysphereAngler extends Monster implements GeoEntity {
                         setDeltaMovement(chargeDir.scale(0.62));
                         hurtMarked = true;
                         if (tick % 2 == 0) {
-                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0), e -> e != BathysphereAngler.this && e.isAlive())) {
+                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0), BathysphereAngler.this::strikes)) {
                                 if (ramHitIds.add(e.getId())) {
                                     server.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.4f, 0.75f);
                                     e.hurt(damageSources().mobAttack(BathysphereAngler.this), 13.0f);

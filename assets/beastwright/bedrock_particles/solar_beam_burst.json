@@ -93,7 +93,7 @@
 				"collision_drag": 0.4
 			},
 			"minecraft:emitter_lifetime_once": {
-				"active_time": 1.1
+				"active_time": 1.4
 			},
 			"minecraft:emitter_local_space": {
 				"position": true,

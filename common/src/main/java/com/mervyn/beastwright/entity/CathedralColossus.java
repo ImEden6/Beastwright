@@ -32,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -41,8 +40,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class CathedralColossus extends Monster implements GeoEntity {
+public class CathedralColossus extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ORGAN_CANNON = 1;
@@ -69,6 +69,15 @@ public class CathedralColossus extends Monster implements GeoEntity {
     private static final RawAnimation ROSE_BEAM = RawAnimation.begin().thenPlay("rose_window_beam");
     private static final RawAnimation SANCTUARY = RawAnimation.begin().thenLoop("sanctuary_fortress");
     private static final RawAnimation NAVE_STOMP = RawAnimation.begin().thenPlay("nave_quake_stomp");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("nave", 3.6f, 3.0f, 0.0, 5.6, -1.4),
+            new BossPart.Shape("organ", 2.4f, 2.8f, 0.0, 8.6, -3.0),
+            new BossPart.Shape("rear", 3.6f, 3.2f, 0.0, 2.4, -1.6),
+            new BossPart.Shape("organ_claw", 2.2f, 1.5f, -3.0, 1.8, 4.2),
+            new BossPart.Shape("organ_claw_tip", 1.8f, 1.5f, -2.9, 1.8, 5.6),
+            new BossPart.Shape("censer_claw", 1.6f, 1.6f, 2.8, 1.9, 4.8)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
@@ -108,8 +117,14 @@ public class CathedralColossus extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -340,7 +355,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
             int atk = activeAttack();
-            if (target != null && (tick < 18 || (atk == ATK_ROSE_BEAM && tick <= 54))) {
+            if (target != null && (tick < (atk == ATK_THURIBLE_SWEEP ? 9 : 18) || (atk == ATK_ROSE_BEAM && tick <= 54))) {
                 float speed = atk == ATK_ROSE_BEAM && tick >= 17 ? 12.0f : 30.0f;
                 getLookControl().setLookAt(target, speed, 30.0f);
             }
@@ -355,7 +370,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != CathedralColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, CathedralColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CathedralColossus.this), 16.0f);
                             Vec3 push = e.position().subtract(center);
                             Vec3 dir = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0.0, push.z).normalize() : look;
@@ -369,7 +384,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.6f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.2f, 0.75f);
                         Vec3 look = horizontalLook();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), e -> e != CathedralColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), CathedralColossus.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 49.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
@@ -382,11 +397,11 @@ public class CathedralColossus extends Monster implements GeoEntity {
                     }
                 }
                 case ATK_ORGAN_REQUIEM -> {
-                    if (tick == 16 || tick == 22 || tick == 29) {
+                    if (tick == 16 || tick == 22 || tick == 29 || tick == 54) {
                         double radius = tick == 16 ? 8.0 : (tick == 22 ? 10.0 : 12.0);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.4f, 0.65f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6f, 0.6f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), e -> e != CathedralColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), CathedralColossus.this::strikes)) {
                             double dist = e.distanceTo(CathedralColossus.this);
                             if (dist <= radius + 2.0) {
                                 e.hurt(damageSources().sonicBoom(CathedralColossus.this), 10.0f);
@@ -410,7 +425,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
                             Vec3 dir = getLookAngle().normalize();
                             double range = 22.0;
                             AABB beamBox = new AABB(origin, origin.add(dir.scale(range))).inflate(2.5);
-                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, e -> e != CathedralColossus.this && e.isAlive())) {
+                            for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, CathedralColossus.this::strikes)) {
                                 Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                                 double proj = toEntity.dot(dir);
                                 if (proj > 0.0 && proj <= range) {
@@ -430,7 +445,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
                     if (tick == 30) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.8f, 0.55f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.5f, 0.8f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), e -> e != CathedralColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), CathedralColossus.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -444,7 +459,7 @@ public class CathedralColossus extends Monster implements GeoEntity {
                     if (tick == 25) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.45f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.55f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), e -> e != CathedralColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), CathedralColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CathedralColossus.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;

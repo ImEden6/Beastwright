@@ -34,7 +34,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -43,8 +42,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class LighthouseBastion extends Monster implements GeoEntity {
+public class LighthouseBastion extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_QUAKE_STOMP = 1;
@@ -67,6 +67,15 @@ public class LighthouseBastion extends Monster implements GeoEntity {
     private static final RawAnimation SNAP_LUNGE = RawAnimation.begin().thenPlay("harbor_snap_lunge");
     private static final RawAnimation SOLAR_SWEEP = RawAnimation.begin().thenPlay("fresnel_solar_sweep");
     private static final RawAnimation FORTIFY = RawAnimation.begin().thenPlay("bastion_fortify_shell");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("lantern", 1.6f, 2.8f, 0.0, 4.6, -0.25),
+            new BossPart.Shape("head", 1.2f, 0.5f, 0.0, 1.0, 2.5),
+            new BossPart.Shape("leg_fl", 1.4f, 1.5f, 1.9, 0.0, 2.0),
+            new BossPart.Shape("leg_fr", 1.4f, 1.5f, -1.9, 0.0, 2.0),
+            new BossPart.Shape("leg_bl", 1.4f, 1.5f, 1.9, 0.0, -2.0),
+            new BossPart.Shape("leg_br", 1.4f, 1.5f, -1.9, 0.0, -2.0)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -106,8 +115,14 @@ public class LighthouseBastion extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -220,13 +235,25 @@ public class LighthouseBastion extends Monster implements GeoEntity {
                 default -> PlayState.STOP;
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(e -> {
+            String effect = e.getKeyframeData().getEffect();
+            float baseYaw = getYRot();
+            ClientFxBridge.onParticleKeyframe(this, effect, e.getKeyframeData().getLocator(), effect.equals("solar_beam_burst") ? () -> {
+                Vec3 dir = sweepDirection(baseYaw, Mth.clamp(entityData.get(DATA_ATTACK_TICK), 21, 48));
+                return new Vec3(dir.x, -0.35, dir.z).normalize();
+            } : () -> null);
+        });
         controllers.add(action);
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+
+    private static Vec3 sweepDirection(float baseYaw, int tick) {
+        float rad = (baseYaw + Mth.lerp((tick - 21) / 27.0f, -55.0f, 55.0f)) * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(rad), 0.0, Mth.cos(rad));
     }
 
     private class BastionChaseGoal extends Goal {
@@ -333,7 +360,7 @@ public class LighthouseBastion extends Monster implements GeoEntity {
                     if (tick == 25) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), e -> e != LighthouseBastion.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), LighthouseBastion.this::strikes)) {
                             e.hurt(damageSources().mobAttack(LighthouseBastion.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -365,7 +392,7 @@ public class LighthouseBastion extends Monster implements GeoEntity {
                         }
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(3.5, 3.0, 3.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != LighthouseBastion.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, LighthouseBastion.this::strikes)) {
                             e.hurt(damageSources().mobAttack(LighthouseBastion.this), 15.0f);
                             e.push(look.x * 1.2, 0.4, look.z * 1.2);
                             e.hurtMarked = true;
@@ -380,11 +407,8 @@ public class LighthouseBastion extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.8f, 0.85f);
                     }
                     if (tick >= 21 && tick <= 48 && (tick - 21) % 3 == 0) {
-                        float progress = (tick - 21) / 27.0f;
-                        float sweepYawDeg = sweepBaseYaw + Mth.lerp(progress, -55.0f, 55.0f);
-                        float rad = sweepYawDeg * Mth.DEG_TO_RAD;
-                        Vec3 beamDir = new Vec3(-Mth.sin(rad), 0.0, Mth.cos(rad));
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), e -> e != LighthouseBastion.this && e.isAlive())) {
+                        Vec3 beamDir = sweepDirection(sweepBaseYaw, tick);
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), LighthouseBastion.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 196.0 && (distSqr < 1e-4 || diff.normalize().dot(beamDir) > 0.92)) {
@@ -404,7 +428,7 @@ public class LighthouseBastion extends Monster implements GeoEntity {
                     if (tick == 19) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.8f, 0.7f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 0.75f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), e -> e != LighthouseBastion.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), LighthouseBastion.this::strikes)) {
                             e.hurt(damageSources().mobAttack(LighthouseBastion.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;

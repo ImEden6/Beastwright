@@ -112,6 +112,9 @@ public class OrreryNovaRing extends Entity implements GeoEntity {
         if (entity == owner || entity instanceof OrreryLeviathan || !entity.isAlive() || entity.isSpectator()) {
             return false;
         }
+        if (owner instanceof LairBoss boss && !boss.strikes(entity)) {
+            return false;
+        }
         return !(entity instanceof Player player && player.isCreative());
     }
 

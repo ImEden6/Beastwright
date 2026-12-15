@@ -33,7 +33,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -43,9 +42,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-public class ConservatoryStag extends Monster implements GeoEntity {
+public class ConservatoryStag extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ANTLER_CHARGE = 1;
@@ -68,6 +68,11 @@ public class ConservatoryStag extends Monster implements GeoEntity {
     private static final RawAnimation HOOF_SLAM = RawAnimation.begin().thenPlay("hoof_rearing_slam");
     private static final RawAnimation ANTLER_CLEAVE = RawAnimation.begin().thenPlay("antler_sweep_cleave");
     private static final RawAnimation SOLAR_BEAM = RawAnimation.begin().thenPlay("solarium_bloom_beam");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("head", 1.3f, 1.4f, 0.0, 5.0, 2.6),
+            new BossPart.Shape("neck", 1.0f, 1.2f, 0.0, 4.1, 1.9)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
@@ -107,8 +112,14 @@ public class ConservatoryStag extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -325,7 +336,7 @@ public class ConservatoryStag extends Monster implements GeoEntity {
                 if (atk == ATK_SOLAR_BEAM && tick <= 56) {
                     float turn = tick < 20 ? 30.0f : 8.0f;
                     getLookControl().setLookAt(target, turn, turn);
-                } else if (atk != ATK_ANTLER_CHARGE && tick < 20) {
+                } else if (atk != ATK_ANTLER_CHARGE && tick < (atk == ATK_ANTLER_CLEAVE ? 13 : 20)) {
                     getLookControl().setLookAt(target, 30.0f, 30.0f);
                 } else if (atk == ATK_ANTLER_CHARGE && tick <= 5) {
                     getLookControl().setLookAt(target, 30.0f, 30.0f);
@@ -350,10 +361,11 @@ public class ConservatoryStag extends Monster implements GeoEntity {
                         }
                         setYRot((float) (Mth.atan2(chargeDir.z, chargeDir.x) * (180.0 / Math.PI)) - 90.0f);
                         yBodyRot = getYRot();
+                        setYHeadRot(getYRot());
                         setDeltaMovement(chargeDir.x * 0.92, getDeltaMovement().y, chargeDir.z * 0.92);
                         hurtMarked = true;
                         AABB trampleBox = getBoundingBox().inflate(1.6, 0.8, 1.6).move(chargeDir.x * 1.2, 0.0, chargeDir.z * 1.2);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, trampleBox, e -> e != ConservatoryStag.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, trampleBox, ConservatoryStag.this::strikes)) {
                             if (chargeHits.add(e.getId())) {
                                 e.hurt(damageSources().mobAttack(ConservatoryStag.this), 15.0f);
                                 e.push(chargeDir.x * 1.6, 0.55, chargeDir.z * 1.6);
@@ -371,7 +383,7 @@ public class ConservatoryStag extends Monster implements GeoEntity {
                         Vec3 fwd = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(fwd.x * 2.0, 0.0, fwd.z * 2.0);
                         AABB box = new AABB(center, center).inflate(6.0, 3.5, 6.0);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != ConservatoryStag.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, ConservatoryStag.this::strikes)) {
                             e.hurt(damageSources().mobAttack(ConservatoryStag.this), 16.0f);
                             Vec3 diff = e.position().subtract(center);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : fwd;
@@ -391,7 +403,7 @@ public class ConservatoryStag extends Monster implements GeoEntity {
                         } else {
                             look = look.normalize();
                         }
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), e -> e != ConservatoryStag.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), ConservatoryStag.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 42.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
@@ -417,7 +429,7 @@ public class ConservatoryStag extends Monster implements GeoEntity {
                         double range = 18.0;
                         Vec3 end = origin.add(dir.scale(range));
                         AABB search = new AABB(origin, end).inflate(2.2);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, search, e -> e != ConservatoryStag.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, search, ConservatoryStag.this::strikes)) {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = Mth.clamp(toEntity.dot(dir), 0.0, range);
                             Vec3 closest = origin.add(dir.scale(proj));

@@ -38,7 +38,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -47,9 +46,10 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 
-public class KintsugiSerpent extends Monster implements GeoEntity {
+public class KintsugiSerpent extends LairBoss {
 
     public static final int STAGE_1 = 1;
     public static final int STAGE_2 = 2;
@@ -95,6 +95,13 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
     private static final RawAnimation KINTSUGI_NOVA = RawAnimation.begin().thenPlay("kintsugi_nova_eruption");
     private static final RawAnimation FRENZIED_FLURRY = RawAnimation.begin().thenPlay("frenzied_coil_flurry");
 
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("head", 2.4f, 1.9f, 0.0, 5.2, 1.3),
+            new BossPart.Shape("hood_left", 1.8f, 2.2f, 1.9, 4.2, 0.25),
+            new BossPart.Shape("hood_right", 1.8f, 2.2f, -1.9, 4.2, 0.25),
+            new BossPart.Shape("coils", 4.0f, 1.0f, 0.0, 0.0, 0.0)
+    );
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
@@ -137,8 +144,16 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        int atk = activeAttack();
+        boolean underground = atk == ATK_BURROW_SUBMERGE && attackTick() >= 20 || atk == ATK_BURROW_EMERGE && attackTick() < 12;
+        return underground ? List.of() : PARTS;
     }
 
     public int attackTick() {
@@ -283,7 +298,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 2.0f, 0.6f);
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.65f);
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.8f, 0.7f);
-                for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), e -> e != this && e.isAlive())) {
+                for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), this::strikes)) {
                     e.hurt(damageSources().mobAttack(this), 14.0f);
                     e.igniteForTicks(80);
                     Vec3 diff = e.position().subtract(position());
@@ -417,7 +432,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
         Vec3 origin = new Vec3(getX(), getY() + 3.8, getZ());
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2.0 * i) / count;
-            Vec3 dir = new Vec3(Math.cos(angle), -0.08, Math.sin(angle)).normalize();
+            Vec3 dir = new Vec3(Math.cos(angle), -0.3, Math.sin(angle)).normalize();
             spawnKilnShard(server, origin.add(dir.scale(1.5)), dir.scale(speed));
         }
     }
@@ -502,7 +517,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                     } else if (roll < 0.62f) {
                         atk = ATK_SHARD_BARRAGE;
                         duration = 48;
-                    } else if (roll < 0.82f) {
+                    } else if (roll < 0.82f || dist > 12.0) {
                         atk = ATK_BURROW_SUBMERGE;
                         duration = 40;
                     } else {
@@ -592,7 +607,13 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
             int atk = activeAttack();
-            if (target != null && (tick < 16 || atk == ATK_KILN_BREATH || atk == ATK_SHARD_BARRAGE || atk == ATK_FRENZIED_FLURRY)) {
+            boolean aiming = switch (atk) {
+                case ATK_STRIKE_LUNGE -> tick <= 7;
+                case ATK_FRENZIED_FLURRY -> tick <= 5 || tick >= 11 && tick <= 13;
+                case ATK_KILN_BREATH, ATK_SHARD_BARRAGE -> true;
+                default -> tick < 16;
+            };
+            if (target != null && aiming) {
                 float speed = atk == ATK_KILN_BREATH ? 10.0f : 30.0f;
                 getLookControl().setLookAt(target, speed, 30.0f);
             }
@@ -607,7 +628,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 3.5, 0.0, look.z * 3.5);
                         AABB box = new AABB(center, center).inflate(3.8, 3.0, 3.8);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 15.0f);
                             e.igniteForTicks(60);
                             e.push(look.x * 1.1, 0.3, look.z * 1.1);
@@ -619,7 +640,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                     if (tick == 13) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.6f, 0.85f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.5f, 0.75f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -644,7 +665,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                         Vec3 dir = target != null ? target.getEyePosition().subtract(origin).normalize() : getLookAngle().normalize();
                         double range = 22.0;
                         AABB beamBox = new AABB(origin, origin.add(dir.scale(range))).inflate(2.0);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, KintsugiSerpent.this::strikes)) {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = toEntity.dot(dir);
                             if (proj > 0.0 && proj <= range && origin.add(dir.scale(proj)).distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
@@ -661,7 +682,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                     if (tick == 15) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.65f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.4f, 0.7f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -712,7 +733,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                 case ATK_BURROW_EMERGE -> {
                     if (tick == 5) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 14.0f);
                             e.igniteForTicks(60);
                             Vec3 diff = e.position().subtract(position());
@@ -732,7 +753,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                     if (tick == 19) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.0f, 0.55f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 1.8f, 0.65f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.5), e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 18.0f);
                             e.igniteForTicks(100);
                             Vec3 diff = e.position().subtract(position());
@@ -752,7 +773,7 @@ public class KintsugiSerpent extends Monster implements GeoEntity {
                         }
                         Vec3 look = horizontalLook();
                         double radius = finisher ? 7.0 : 5.5;
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), e -> e != KintsugiSerpent.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), KintsugiSerpent.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= radius * radius && (finisher || distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {

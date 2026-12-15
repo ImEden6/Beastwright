@@ -2,6 +2,7 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -40,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -49,8 +50,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class ChandelierMedusa extends Monster implements GeoEntity {
+public class ChandelierMedusa extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_WHIP_LASH = 1;
@@ -79,6 +81,11 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
     private static final RawAnimation PRISM_CAGE = RawAnimation.begin().thenPlay("prism_cage_descend");
     private static final RawAnimation NOVA_FLARE = RawAnimation.begin().thenPlay("chandelier_nova_flare");
     private static final RawAnimation VORTEX_PULL = RawAnimation.begin().thenPlay("vortex_reel_pull");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("bell", 4.0f, 3.0f, 0.0, 5.7, 0.0),
+            new BossPart.Shape("dome", 2.2f, 3.0f, 0.0, 8.7, 0.0)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -131,8 +138,14 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -225,6 +238,23 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        int attackTick = entityData.get(DATA_ATTACK_TICK);
+        if (!level().isClientSide || !isAlive() || activeAttack() != ATK_VORTEX_PULL || attackTick < 12 || attackTick > 34) {
+            return;
+        }
+        for (int i = 0; i < 4; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double radius = 4.0 + random.nextDouble() * 7.0;
+            double x = getX() + Math.cos(angle) * radius;
+            double y = getY() - 4.0 + random.nextDouble() * 7.0;
+            double z = getZ() + Math.sin(angle) * radius;
+            level().addParticle(ParticleTypes.SCRAPE, x, y, z, (getX() - x) * 6.0, (getY() + 2.0 - y) * 6.0, (getZ() - z) * 6.0);
+        }
+    }
+
+    @Override
     protected void tickDeath() {
         deathTicks++;
         if (deathTicks == 1) {
@@ -291,7 +321,10 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
         BuiltInRegistries.ENTITY_TYPE.getOptional(NOVA_RING_ID).ifPresent(type -> {
             Entity entity = type.create(server);
             if (entity instanceof MedusaNovaRing ring) {
-                ring.moveTo(getX(), getY() + 3.0, getZ());
+                LivingEntity target = getTarget();
+                double top = getY() + 3.0;
+                double y = target != null ? Mth.clamp(target.getY(0.5), getY() - 8.0, top) : top;
+                ring.moveTo(getX(), y, getZ());
                 ring.configure(this, MedusaNovaRing.DEFAULT_DURATION);
                 server.addFreshEntity(ring);
             }
@@ -348,7 +381,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
             LivingEntity target = getTarget();
             double dist = target == null ? 10.0 : distanceTo(target);
             int atk;
-            if (dist <= 9.0 && random.nextFloat() < 0.40f) {
+            if (dist <= 10.0 && random.nextFloat() < 0.40f) {
                 atk = ATK_WHIP_LASH;
             } else if (dist <= 8.0 && random.nextBoolean()) {
                 atk = ATK_PRISM_CAGE;
@@ -378,7 +411,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null) {
+            if (target != null && (activeAttack() != ATK_WHIP_LASH || tick <= 13)) {
                 getLookControl().setLookAt(target, 25.0f, 25.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
@@ -386,12 +419,20 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
             }
             switch (activeAttack()) {
                 case ATK_WHIP_LASH -> {
+                    if (tick >= 4 && tick <= 17 && target != null) {
+                        Vec3 away = new Vec3(getX() - target.getX(), 0.0, getZ() - target.getZ()).normalize().scale(3.5);
+                        Vec3 move = target.position().add(away.x, 1.5, away.z).subtract(position());
+                        getNavigation().stop();
+                        setDeltaMovement(move.length() > 0.5 ? move.normalize().scale(0.5) : Vec3.ZERO);
+                        hurtMarked = true;
+                    }
                     if (tick == 18 || tick == 25) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 1.3f, 0.85f);
-                        Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), e -> e != ChandelierMedusa.this && e.isAlive())) {
-                            Vec3 diff = e.position().subtract(position());
-                            if (diff.lengthSqr() <= 81.0 && diff.normalize().dot(look) > 0.2) {
+                        Vec3 look = Vec3.directionFromRotation(0.0f, getYRot());
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), ChandelierMedusa.this::strikes)) {
+                            Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
+                            double dy = e.getY() - getY();
+                            if (diff.lengthSqr() <= 49.0 && dy >= -6.0 && dy <= 7.0 && (diff.lengthSqr() < 1e-4 || diff.normalize().dot(look) > 0.2)) {
                                 e.hurt(damageSources().mobAttack(ChandelierMedusa.this), 11.0f);
                                 Vec3 push = diff.normalize();
                                 Shove.push(e, push.x * 1.1, 0.35, push.z * 1.1);
@@ -410,7 +451,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
                     if (tick == 29) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4f, 0.8f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.1f, 1.1f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), e -> e != ChandelierMedusa.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), ChandelierMedusa.this::strikes)) {
                             e.hurt(damageSources().magic(), 13.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
@@ -434,7 +475,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.3f, 0.75f);
                     }
                     if (tick >= 12 && tick <= 34 && tick % 2 == 0) {
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), e -> e != ChandelierMedusa.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), ChandelierMedusa.this::strikes)) {
                             Vec3 toMedusa = position().add(0.0, 2.0, 0.0).subtract(e.position());
                             double dist = toMedusa.length();
                             if (dist > 2.0 && dist <= 14.0) {
@@ -446,7 +487,7 @@ public class ChandelierMedusa extends Monster implements GeoEntity {
                     }
                     if (tick == 36) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.3f, 1.2f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.5), e -> e != ChandelierMedusa.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.5), ChandelierMedusa.this::strikes)) {
                             e.hurt(damageSources().magic(), 10.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0));
                         }

@@ -111,6 +111,9 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
         if (entity == owner || entity instanceof ChandelierMedusa || !entity.isAlive() || entity.isSpectator()) {
             return false;
         }
+        if (owner instanceof LairBoss boss && !boss.strikes(entity)) {
+            return false;
+        }
         return !(entity instanceof Player player && player.isCreative());
     }
 
@@ -121,7 +124,7 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
             double angle = baseAngle + (Math.PI * 2.0 * i) / points;
             double px = getX() + Math.cos(angle) * radius;
             double pz = getZ() + Math.sin(angle) * radius;
-            level().addParticle(ParticleTypes.END_ROD, px, getY(), pz, Math.cos(angle) * 0.08, 0.02, Math.sin(angle) * 0.08);
+            level().addParticle(ParticleTypes.GLOW, px, getY(), pz, 0.0, 0.02, 0.0);
         }
         if (tickCount % 4 == 0) {
             ClientFxBridge.onParticleKeyframe(this, "seafoam_spark", "");

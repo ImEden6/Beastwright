@@ -119,7 +119,7 @@ public class MothPrismBeam extends Entity implements GeoEntity {
         if (tickCount >= 7 && tickCount % 4 == 0 && level() instanceof ServerLevel server) {
             Vec3 tip = start.add(dir.scale(len));
             AABB box = new AABB(start, tip).inflate(1.2);
-            for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && !(e instanceof StainedGlassMoth) && e.isAlive())) {
+            for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && !(e instanceof StainedGlassMoth) && e.isAlive() && (!(owner instanceof LairBoss boss) || boss.strikes(e)))) {
                 Vec3 center = target.getBoundingBox().getCenter();
                 if (distanceToSegment(center, start, tip) <= 0.85 + target.getBbWidth() * 0.4) {
                     target.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 6.0f);

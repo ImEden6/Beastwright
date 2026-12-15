@@ -68,6 +68,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.ORRERY_MAW_BEAM.get(), OrreryMawBeamRenderer::new);
             e.registerEntityRenderer(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
             e.registerEntityRenderer(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
+            e.registerEntityRenderer(BWEntities.BOSS_PART.get(), NoopRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {

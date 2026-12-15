@@ -33,7 +33,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -42,8 +41,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class HarlequinMarionette extends Monster implements GeoEntity {
+public class HarlequinMarionette extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_SHEAR_DASH = 1;
@@ -66,6 +66,11 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
     private static final RawAnimation FLURRY_SNIP = RawAnimation.begin().thenPlay("flurry_snip_combo");
     private static final RawAnimation VAULT_POUNCE = RawAnimation.begin().thenPlay("wire_vault_pounce");
     private static final RawAnimation SHEAR_TOSS = RawAnimation.begin().thenPlay("tethered_shear_toss");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("shoulders", 1.8f, 1.3f, 0.0, 3.1, 0.0),
+            new BossPart.Shape("head", 1.3f, 1.5f, 0.0, 4.3, 0.1)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
@@ -105,8 +110,14 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -281,12 +292,8 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
                     atk = ATK_SHEAR_DASH;
                     duration = 42;
                 }
-            } else if (dist > 5.0) {
-                float roll = random.nextFloat();
-                if (roll < 0.45f) {
-                    atk = ATK_SHEAR_TOSS;
-                    duration = 48;
-                } else if (roll < 0.8f) {
+            } else if (dist > 4.7) {
+                if (random.nextFloat() < 0.64f) {
                     atk = ATK_SHEAR_DASH;
                     duration = 42;
                 } else {
@@ -329,7 +336,13 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null && tick < 20) {
+            int lock = switch (activeAttack()) {
+                case ATK_FLURRY_SNIP -> 7;
+                case ATK_SHEAR_TOSS -> 12;
+                case ATK_SHEAR_DASH -> 13;
+                default -> 19;
+            };
+            if (target != null && tick <= lock) {
                 getLookControl().setLookAt(target, 30.0f, 30.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
@@ -354,7 +367,7 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
                         Vec3 look = flatLook();
                         Vec3 center = position().add(look.x * 1.8, 0.0, look.z * 1.8);
                         AABB box = new AABB(center, center).inflate(3.5, 2.5, 3.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != HarlequinMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, HarlequinMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 13.0f);
                             e.push(look.x * 0.9, 0.3, look.z * 0.9);
                             e.hurtMarked = true;
@@ -371,7 +384,7 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
                         Vec3 look = flatLook();
                         setDeltaMovement(look.x * 0.35, getDeltaMovement().y, look.z * 0.35);
                         hurtMarked = true;
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.2), e -> e != HarlequinMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.2), HarlequinMarionette.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 20.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > 0.0)) {
@@ -399,7 +412,7 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
                     if (tick == 34) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.4f, 0.85f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.5f, 0.7f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), e -> e != HarlequinMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), HarlequinMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 14.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -411,16 +424,13 @@ public class HarlequinMarionette extends Monster implements GeoEntity {
                 }
                 case ATK_SHEAR_TOSS -> {
                     if (tick == 17 || tick == 21 || tick == 25 || tick == 29) {
-                        if (target != null) {
-                            getLookControl().setLookAt(target, 30.0f, 30.0f);
-                        }
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.4f, 0.95f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.3f, 1.25f);
                         Vec3 look = flatLook();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5, 3.0, 8.5), e -> e != HarlequinMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0, 3.0, 5.0), HarlequinMarionette.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
-                            if (distSqr <= 72.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.1)) {
+                            if (distSqr <= 25.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.1)) {
                                 e.invulnerableTime = 0;
                                 e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 7.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;

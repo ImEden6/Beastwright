@@ -36,7 +36,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -45,8 +44,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class PneumaticWyvern extends Monster implements GeoEntity {
+public class PneumaticWyvern extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_BOLT_STRIKE = 1;
@@ -88,6 +88,22 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
     private static final RawAnimation WING_GUST = RawAnimation.begin().thenPlay("wing_gust");
     private static final RawAnimation AIR_LANCE = RawAnimation.begin().thenPlay("air_lance");
     private static final RawAnimation OVERPRESSURE_ROAR = RawAnimation.begin().thenPlay("overpressure_roar");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("head", 1.8f, 1.8f, 0.0, 4.2, 4.5),
+            new BossPart.Shape("neck", 1.6f, 1.8f, 0.0, 3.6, 2.8),
+            new BossPart.Shape("tail_base", 1.2f, 1.3f, 0.0, 1.8, -2.6),
+            new BossPart.Shape("tail", 1.0f, 0.8f, 0.0, 1.8, -4.4),
+            new BossPart.Shape("tail_ram", 1.1f, 1.0f, 0.0, 1.8, -6.2)
+    );
+    private static final List<BossPart.Shape> FLIGHT_PARTS = List.of(
+            new BossPart.Shape("head", 1.8f, 1.8f, 0.0, 5.9, 4.5),
+            new BossPart.Shape("neck", 1.6f, 1.8f, 0.0, 5.3, 2.8),
+            new BossPart.Shape("chest", 3.0f, 2.4f, 0.0, 4.0, 0.8),
+            new BossPart.Shape("hips", 2.4f, 1.8f, 0.0, 3.9, -1.0),
+            new BossPart.Shape("tail_base", 1.2f, 1.4f, 0.0, 3.4, -2.8),
+            new BossPart.Shape("tail_ram", 1.0f, 1.0f, 0.0, 3.5, -6.2)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
@@ -132,8 +148,15 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        int state = flightState();
+        return state == STATE_TAKING_OFF || state == STATE_AIRBORNE ? FLIGHT_PARTS : PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -442,7 +465,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
             double dist = target == null ? 10.0 : distanceTo(target);
             int atk;
             if (flightState() == STATE_AIRBORNE) {
-                if (random.nextFloat() < 0.65f) {
+                if (random.nextFloat() < 0.65f || dist > 15.0) {
                     atk = ATK_AIR_LANCE;
                     duration = 38;
                 } else {
@@ -450,7 +473,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                     duration = 32;
                 }
             } else if (dist > 11.0) {
-                if (random.nextFloat() < 0.65f) {
+                if (random.nextFloat() < 0.65f || dist > 11.5) {
                     atk = ATK_AIR_LANCE;
                     duration = 38;
                 } else {
@@ -459,10 +482,10 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                 }
             } else {
                 float roll = random.nextFloat();
-                if (roll < 0.26f) {
+                if (roll < 0.26f && dist <= 8.0) {
                     atk = ATK_BOLT_STRIKE;
                     duration = 24;
-                } else if (roll < 0.50f) {
+                } else if (roll < 0.50f && dist <= 9.0) {
                     atk = ATK_TAIL_PILEDRIVER;
                     duration = 36;
                 } else if (roll < 0.72f) {
@@ -496,11 +519,20 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null) {
+            int lock = switch (activeAttack()) {
+                case ATK_BOLT_STRIKE -> 5;
+                case ATK_WING_GUST -> 11;
+                default -> duration;
+            };
+            if (target != null && tick <= lock) {
                 getLookControl().setLookAt(target, 35.0f, 35.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
                 return;
+            }
+            if (activeAttack() == ATK_WING_GUST && tick < 16 && flightState() == STATE_AIRBORNE && target != null && distanceTo(target) > 9.0) {
+                setDeltaMovement(target.position().add(0.0, 2.0, 0.0).subtract(position()).normalize().scale(0.35));
+                hurtMarked = true;
             }
             switch (activeAttack()) {
                 case ATK_BOLT_STRIKE -> {
@@ -511,7 +543,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                         look = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(look.x * 4.5, 1.5, look.z * 4.5);
                         AABB box = new AABB(center, center).inflate(3.5, 3.0, 3.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != PneumaticWyvern.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, PneumaticWyvern.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 16.0f);
                             e.push(look.x * 1.3, 0.35, look.z * 1.3);
                             e.hurtMarked = true;
@@ -522,7 +554,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                     if (tick == 18) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.65f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), e -> e != PneumaticWyvern.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), PneumaticWyvern.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -537,7 +569,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.8f, 0.7f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.6f, 0.8f);
                         Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12.0), e -> e != PneumaticWyvern.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12.0), PneumaticWyvern.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 144.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.2) {
                                 e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 11.0f);
@@ -560,7 +592,7 @@ public class PneumaticWyvern extends Monster implements GeoEntity {
                     if (tick == 19 || tick == 29) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.0f, 0.65f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.3f, 0.75f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(11.0), e -> e != PneumaticWyvern.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(11.0), PneumaticWyvern.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;

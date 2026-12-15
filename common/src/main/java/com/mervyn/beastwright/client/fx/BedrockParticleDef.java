@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,28 @@ public record BedrockParticleDef(
         boolean localPosition,
         boolean localRotation
 ) {
+
+    private static final MolangExpr.Context MIDPOINT = new MolangExpr.Context() {
+        @Override
+        public float random(float min, float max) {
+            return (min + max) * 0.5f;
+        }
+
+        @Override
+        public float age() {
+            return 0.0f;
+        }
+
+        @Override
+        public float lifetime() {
+            return 1.0f;
+        }
+
+        @Override
+        public float random3() {
+            return 0.5f;
+        }
+    };
 
     public record ColorStop(float t, float r, float g, float b, float a) {
     }
@@ -244,6 +267,15 @@ public record BedrockParticleDef(
                 instantCount, steadyRate, steadyMax, activeTime,
                 shape, shapeRadius, shapeDir, localPos, localRot
         );
+    }
+
+    public Vector3f direction(MolangExpr.Context ctx) {
+        Vector3f dir = new Vector3f(-shapeDirection[0].eval(ctx), shapeDirection[1].eval(ctx), shapeDirection[2].eval(ctx));
+        return dir.length() > 0.0001f ? dir.normalize() : dir.set(0, 1, 0);
+    }
+
+    public Vector3f axis() {
+        return direction(MIDPOINT);
     }
 
     private static MolangExpr expr(JsonElement el) {

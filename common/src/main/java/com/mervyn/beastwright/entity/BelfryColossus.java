@@ -33,7 +33,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -42,8 +41,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class BelfryColossus extends Monster implements GeoEntity {
+public class BelfryColossus extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_SPIRE_SLAM = 1;
@@ -70,6 +70,15 @@ public class BelfryColossus extends Monster implements GeoEntity {
     private static final RawAnimation FORTRESS = RawAnimation.begin().thenPlay("fortress_retreat");
     private static final RawAnimation QUAKE_STOMP = RawAnimation.begin().thenPlay("rubble_quake_stomp");
     private static final RawAnimation BEAM_BARRAGE = RawAnimation.begin().thenPlay("belfry_beam_barrage");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("tower", 3.4f, 3.0f, 0.0, 5.6, -1.8),
+            new BossPart.Shape("spire", 2.6f, 2.9f, 0.0, 8.5, -2.7),
+            new BossPart.Shape("rear", 3.6f, 3.2f, 0.0, 2.4, -1.6),
+            new BossPart.Shape("crusher", 2.2f, 1.5f, -3.0, 1.8, 4.6),
+            new BossPart.Shape("crusher_tip", 1.8f, 1.4f, -2.9, 1.8, 6.2),
+            new BossPart.Shape("grapple", 1.4f, 1.1f, 2.8, 1.8, 4.8)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
@@ -109,13 +118,32 @@ public class BelfryColossus extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
         entityData.set(DATA_ATTACK_TICK, 0);
+    }
+
+    private Vec3 barrageAim() {
+        return Vec3.directionFromRotation(getXRot(), getYHeadRot());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (level().isClientSide && DATA_ATTACK_TICK.equals(key) && entityData.get(DATA_ATTACK_TICK) == 52 && activeAttack() == ATK_BEAM_BARRAGE) {
+            ClientFxBridge.onParticleKeyframe(this, "amber_beam_fire", "window_beam_front", this::barrageAim);
+            ClientFxBridge.onParticleKeyframe(this, "amber_beam_fire_side", "window_beam_front", this::barrageAim);
+        }
     }
 
     @Override
@@ -227,7 +255,11 @@ public class BelfryColossus extends Monster implements GeoEntity {
                 default -> PlayState.STOP;
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(e -> {
+            String effect = e.getKeyframeData().getEffect();
+            boolean beam = effect.startsWith("amber_beam_fire");
+            ClientFxBridge.onParticleKeyframe(this, effect, beam ? "window_beam_front" : e.getKeyframeData().getLocator(), beam ? this::barrageAim : () -> null);
+        });
         controllers.add(action);
     }
 
@@ -335,8 +367,10 @@ public class BelfryColossus extends Monster implements GeoEntity {
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
             int atk = activeAttack();
-            if (target != null && (tick < 18 || (atk == ATK_BEAM_BARRAGE && tick <= 52))) {
-                getLookControl().setLookAt(target, 30.0f, 30.0f);
+            int lock = atk == ATK_BEAM_BARRAGE ? 52 : atk == ATK_GRAPPLE_SWEEP ? 10 : 17;
+            if (target != null && tick <= lock) {
+                float turn = atk == ATK_BEAM_BARRAGE && tick > 11 ? 0.8f : 30.0f;
+                getLookControl().setLookAt(target, turn, 30.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
                 return;
@@ -349,7 +383,7 @@ public class BelfryColossus extends Monster implements GeoEntity {
                         Vec3 look = getLookAngle();
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 17.0f);
                             Vec3 push = e.position().subtract(center);
                             Vec3 dir = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0.0, push.z).normalize() : new Vec3(look.x, 0.0, look.z).normalize();
@@ -368,7 +402,7 @@ public class BelfryColossus extends Monster implements GeoEntity {
                         } else {
                             look = look.normalize();
                         }
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), BelfryColossus.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 49.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {
@@ -384,7 +418,7 @@ public class BelfryColossus extends Monster implements GeoEntity {
                     if (tick == 19 || tick == 35) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.0f, tick == 19 ? 0.6f : 0.48f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6f, 0.7f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 11.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -398,7 +432,7 @@ public class BelfryColossus extends Monster implements GeoEntity {
                     if (tick == 13) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5f, 0.5f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 10.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -411,7 +445,7 @@ public class BelfryColossus extends Monster implements GeoEntity {
                     if (tick == 23) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.8f, 0.5f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.DEEPSLATE_BRICKS_BREAK, SoundSource.HOSTILE, 1.8f, 0.55f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -428,17 +462,11 @@ public class BelfryColossus extends Monster implements GeoEntity {
                     if (tick >= 16 && tick <= 52 && (tick - 16) % 4 == 0) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.2f, 0.65f);
                         Vec3 origin = new Vec3(getX(), getY() + getBbHeight() * 0.65, getZ());
-                        Vec3 dir;
-                        if (target != null && target.isAlive()) {
-                            Vec3 toTarget = target.getEyePosition().subtract(origin);
-                            dir = toTarget.lengthSqr() > 1e-4 ? toTarget.normalize() : getLookAngle().normalize();
-                        } else {
-                            dir = getLookAngle().normalize();
-                        }
+                        Vec3 dir = getLookAngle().normalize();
                         double range = 20.0;
                         Vec3 end = origin.add(dir.scale(range));
                         AABB searchBox = new AABB(origin, end).inflate(2.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, searchBox, e -> e != BelfryColossus.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, searchBox, BelfryColossus.this::strikes)) {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = toEntity.dot(dir);
                             if (proj >= 0.0 && proj <= range) {

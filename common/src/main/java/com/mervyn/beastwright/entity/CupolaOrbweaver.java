@@ -35,7 +35,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -44,9 +43,10 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 
-public class CupolaOrbweaver extends Monster implements GeoEntity {
+public class CupolaOrbweaver extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ARCH_SKEWER = 1;
@@ -78,6 +78,11 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
     private static final RawAnimation BALUSTRADE_SWEEP_RIGHT = RawAnimation.begin().thenPlay("balustrade_sweep_right");
     private static final RawAnimation REFRACTED_MOONBEAM = RawAnimation.begin().thenPlay("refracted_moonbeam");
     private static final RawAnimation PAVILION_CAGE_DROP = RawAnimation.begin().thenPlay("pavilion_cage_drop");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("abdomen", 3.2f, 3.0f, 0.0, 5.4, -0.2),
+            new BossPart.Shape("crown", 2.4f, 1.6f, 0.0, 8.4, -0.2)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
@@ -118,8 +123,14 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public int attackTick() {
@@ -388,7 +399,13 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
             int atk = activeAttack();
-            if (target != null && (tick < 16 || atk == ATK_REFRACTED_MOONBEAM)) {
+            boolean aiming = switch (atk) {
+                case ATK_ARCH_SKEWER -> tick <= 6 || tick >= 12 && tick <= 14;
+                case ATK_BALUSTRADE_SWEEP, ATK_BALUSTRADE_SWEEP_RIGHT -> tick <= 9;
+                case ATK_REFRACTED_MOONBEAM -> true;
+                default -> tick < 16;
+            };
+            if (target != null && aiming) {
                 float speed = atk == ATK_REFRACTED_MOONBEAM && tick >= 20 ? 10.0f : 30.0f;
                 getLookControl().setLookAt(target, speed, 30.0f);
             }
@@ -404,7 +421,7 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 4.2, 0.0, look.z * 4.2);
                         AABB box = new AABB(center, center).inflate(finisher ? 4.5 : 3.5, 3.0, finisher ? 4.5 : 3.5);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != CupolaOrbweaver.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, CupolaOrbweaver.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), finisher ? 16.0f : 10.0f);
                             e.push(look.x * (finisher ? 1.4 : 0.7), finisher ? 0.45 : 0.2, look.z * (finisher ? 1.4 : 0.7));
                             e.hurtMarked = true;
@@ -416,7 +433,7 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.7f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 0.9f);
                         Vec3 look = horizontalLook();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), e -> e != CupolaOrbweaver.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), CupolaOrbweaver.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 64.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.25)) {
@@ -446,7 +463,7 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
                         Vec3 dir = target != null ? target.getEyePosition().subtract(origin).normalize() : getLookAngle().normalize();
                         double range = 26.0;
                         AABB beamBox = new AABB(origin, origin.add(dir.scale(range))).inflate(2.0);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, e -> e != CupolaOrbweaver.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, beamBox, CupolaOrbweaver.this::strikes)) {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = toEntity.dot(dir);
                             if (proj > 0.0 && proj <= range && origin.add(dir.scale(proj)).distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
@@ -475,7 +492,7 @@ public class CupolaOrbweaver extends Monster implements GeoEntity {
                     if (tick == 33) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.55f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.5f, 0.75f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), e -> e != CupolaOrbweaver.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), CupolaOrbweaver.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), 17.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;

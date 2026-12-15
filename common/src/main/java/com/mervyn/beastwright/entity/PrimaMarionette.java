@@ -31,7 +31,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -40,8 +39,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
+import java.util.List;
 
-public class PrimaMarionette extends Monster implements GeoEntity {
+public class PrimaMarionette extends LairBoss {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_RAPIER_LUNGE = 1;
@@ -62,6 +62,12 @@ public class PrimaMarionette extends Monster implements GeoEntity {
     private static final RawAnimation RAPIER_LUNGE = RawAnimation.begin().thenPlay("curtsy_rapier_lunge");
     private static final RawAnimation LACE_PARRY = RawAnimation.begin().thenPlay("lace_bloom_parry");
     private static final RawAnimation GAROTTE_SWEEP = RawAnimation.begin().thenPlay("pirouette_garotte_sweep");
+
+    private static final List<BossPart.Shape> PARTS = List.of(
+            new BossPart.Shape("shoulders", 2.0f, 1.4f, 0.0, 3.5, 0.0),
+            new BossPart.Shape("head", 1.2f, 1.8f, 0.0, 4.8, -0.2),
+            new BossPart.Shape("skirt", 2.6f, 2.4f, 0.0, 0.9, -0.1)
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
@@ -101,8 +107,14 @@ public class PrimaMarionette extends Monster implements GeoEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    @Override
     public int activeAttack() {
         return entityData.get(DATA_ATTACK);
+    }
+
+    @Override
+    protected List<BossPart.Shape> parts() {
+        return PARTS;
     }
 
     public void triggerAttack(int attack) {
@@ -310,7 +322,7 @@ public class PrimaMarionette extends Monster implements GeoEntity {
             tick++;
             entityData.set(DATA_ATTACK_TICK, tick);
             LivingEntity target = getTarget();
-            if (target != null && tick < 16) {
+            if (target != null && tick < (activeAttack() == ATK_RAPIER_LUNGE ? 13 : 16)) {
                 getLookControl().setLookAt(target, 30.0f, 30.0f);
             }
             if (!(level() instanceof ServerLevel server)) {
@@ -339,7 +351,7 @@ public class PrimaMarionette extends Monster implements GeoEntity {
                         }
                         Vec3 center = position().add(look.x * 2.2, 0.0, look.z * 2.2);
                         AABB box = new AABB(center, center).inflate(2.8, 2.2, 2.8);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != PrimaMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, PrimaMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PrimaMarionette.this), 12.0f);
                             e.push(look.x * 1.1, 0.25, look.z * 1.1);
                             e.hurtMarked = true;
@@ -353,7 +365,7 @@ public class PrimaMarionette extends Monster implements GeoEntity {
                     if (tick == 40) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, 0.9f);
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4f, 1.15f);
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), e -> e != PrimaMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), PrimaMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PrimaMarionette.this), 13.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -368,7 +380,7 @@ public class PrimaMarionette extends Monster implements GeoEntity {
                         boolean finalHit = tick == 29;
                         float dmg = finalHit ? 9.0f : 6.0f;
                         double knockback = finalHit ? 1.1 : 0.4;
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5), e -> e != PrimaMarionette.this && e.isAlive())) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5), PrimaMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PrimaMarionette.this), dmg);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
