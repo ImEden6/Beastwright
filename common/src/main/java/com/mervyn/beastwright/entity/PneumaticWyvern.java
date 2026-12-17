@@ -90,8 +90,8 @@ public class PneumaticWyvern extends LairKeeper {
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("head", 1.8f, 1.8f, 0.0, 4.2, 4.5),
             new BossPart.Shape("neck", 1.6f, 1.8f, 0.0, 3.6, 2.8),
-            new BossPart.Shape("tail_base", 1.2f, 1.3f, 0.0, 1.8, -2.6),
-            new BossPart.Shape("tail", 1.0f, 0.8f, 0.0, 1.8, -4.4),
+            new BossPart.Shape("tail_base", 1.5f, 1.6f, 0.0, 1.8, -2.4),
+            new BossPart.Shape("tail", 1.1f, 0.8f, 0.0, 1.8, -4.4),
             new BossPart.Shape("tail_ram", 1.1f, 1.0f, 0.0, 1.8, -6.2)
     );
     private static final List<BossPart.Shape> FLIGHT_PARTS = List.of(
@@ -99,7 +99,7 @@ public class PneumaticWyvern extends LairKeeper {
             new BossPart.Shape("neck", 1.6f, 1.8f, 0.0, 5.3, 2.8),
             new BossPart.Shape("chest", 3.0f, 2.4f, 0.0, 4.0, 0.8),
             new BossPart.Shape("hips", 2.4f, 1.8f, 0.0, 3.9, -1.0),
-            new BossPart.Shape("tail_base", 1.2f, 1.4f, 0.0, 3.4, -2.8),
+            new BossPart.Shape("tail_base", 1.5f, 1.6f, 0.0, 3.4, -2.8),
             new BossPart.Shape("tail_ram", 1.0f, 1.0f, 0.0, 3.5, -6.2)
     );
 
