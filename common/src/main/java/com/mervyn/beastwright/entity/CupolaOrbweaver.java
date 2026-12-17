@@ -27,8 +27,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -46,7 +44,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
-public class CupolaOrbweaver extends LairBoss {
+public class CupolaOrbweaver extends LairKeeper {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ARCH_SKEWER = 1;
@@ -119,8 +117,8 @@ public class CupolaOrbweaver extends LairBoss {
         goalSelector.addGoal(2, new OrbweaverChaseGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 20.0f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        registerTargets();
+        registerCompanionGoals(1.0);
     }
 
     @Override
@@ -190,6 +188,7 @@ public class CupolaOrbweaver extends LairBoss {
     protected void customServerAiStep() {
         super.customServerAiStep();
         bossBar.setProgress(getHealth() / getMaxHealth());
+        bossBar.setVisible(!tamed());
 
         if (activeAttack() == ATK_REFRACTED_MOONBEAM && attackTick() >= MOONBEAM_MAX_TICKS) {
             endActiveBeam();
@@ -339,7 +338,7 @@ public class CupolaOrbweaver extends LairBoss {
 
         @Override
         public boolean canContinueToUse() {
-            return tick < duration && activeAttack() != ATK_NONE;
+            return tick < duration && activeAttack() != ATK_NONE && !staying();
         }
 
         @Override

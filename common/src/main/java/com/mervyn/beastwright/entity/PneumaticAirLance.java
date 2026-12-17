@@ -115,7 +115,7 @@ public class PneumaticAirLance extends Entity implements GeoEntity {
             Vec3 tip = start.add(dir.scale(len));
             AABB box = new AABB(start, tip).inflate(1.4);
             for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && !(e instanceof PneumaticWyvern) && e.isAlive()
-                    && (!(owner instanceof LairBoss boss) || boss.strikes(e)))) {
+                    && (!(owner instanceof LairKeeper keeper) || keeper.strikes(e)))) {
                 Vec3 center = target.getBoundingBox().getCenter();
                 if (distanceToSegment(center, start, tip) <= 1.0 + target.getBbWidth() * 0.4) {
                     target.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 10.0f);

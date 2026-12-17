@@ -3,6 +3,7 @@ package com.mervyn.beastwright.platform;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.platform.services.IRegistryHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -32,6 +33,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, Constants.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Constants.MOD_ID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Constants.MOD_ID);
+    private static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, Constants.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Constants.MOD_ID);
     private static final DeferredRegister<StructureProcessorType<?>> PROCESSORS = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, Constants.MOD_ID);
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Constants.MOD_ID);
@@ -52,6 +54,11 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     @Override
     public <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item) {
         return ITEMS.register(name, item);
+    }
+
+    @Override
+    public <T> Supplier<DataComponentType<T>> registerDataComponent(String name, Supplier<DataComponentType<T>> type) {
+        return DATA_COMPONENTS.register(name, type);
     }
 
     @Override
@@ -100,6 +107,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         BLOCKS.register(eventBus);
         BLOCK_ENTITIES.register(eventBus);
         ITEMS.register(eventBus);
+        DATA_COMPONENTS.register(eventBus);
         CREATIVE_TABS.register(eventBus);
         PROCESSORS.register(eventBus);
         STRUCTURE_TYPES.register(eventBus);

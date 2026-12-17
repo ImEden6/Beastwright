@@ -96,10 +96,10 @@ import java.util.function.IntBinaryOperator;
 
 public class LairGameTests {
 
-    private static final String FLOOR = "beastwright:gametest/floor";
+    static final String FLOOR = "beastwright:gametest/floor";
     private static final String LAIR = "beastwright:gametest/lair";
-    private static final BlockPos HEART = new BlockPos(4, 1, 4);
-    private static final BlockPos VAULT = new BlockPos(1, 2, 6);
+    static final BlockPos HEART = new BlockPos(4, 1, 4);
+    static final BlockPos VAULT = new BlockPos(1, 2, 6);
     private static final BoundingBox ARENA = new BoundingBox(-4, 1, -4, 3, 4, 3);
     private static final BlockPos SPAWN = new BlockPos(0, 1, 0);
     private static final int SEA_LEVEL = 20;
@@ -210,7 +210,7 @@ public class LairGameTests {
         return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
     }
 
-    private static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
+    static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
         helper.setBlock(HEART, BWBlocks.LAIR_HEART.get());
         LairHeartBlockEntity heart = helper.getBlockEntity(HEART);
         heart.configure(Arrays.stream(bosses).map(b -> ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, b)).toList(), ARENA, SPAWN);
@@ -224,7 +224,7 @@ public class LairGameTests {
         return player;
     }
 
-    private static void leave(GameTestHelper helper, ServerPlayer player) {
+    static void leave(GameTestHelper helper, ServerPlayer player) {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
@@ -292,7 +292,7 @@ public class LairGameTests {
         return helper.getEntities(BWEntities.VICTORIAN_DRAGON.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
-    private static void placeVault(GameTestHelper helper) {
+    static void placeVault(GameTestHelper helper) {
         helper.setBlock(VAULT, BWBlocks.REWARD_VAULT.get());
         helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
     }

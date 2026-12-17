@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.platform.services;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,6 +30,8 @@ public interface IRegistryHelper {
     <T extends BlockEntity> Supplier<BlockEntityType<T>> registerBlockEntity(String name, BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block);
 
     <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item);
+
+    <T> Supplier<DataComponentType<T>> registerDataComponent(String name, Supplier<DataComponentType<T>> type);
 
     Supplier<CreativeModeTab> registerCreativeTab(
             String name,

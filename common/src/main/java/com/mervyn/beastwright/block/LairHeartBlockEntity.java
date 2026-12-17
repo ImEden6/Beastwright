@@ -3,6 +3,7 @@ package com.mervyn.beastwright.block;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.lair.HeartState;
+import com.mervyn.beastwright.lair.TamedBosses;
 import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWBlocks;
 import net.minecraft.core.BlockPos;
@@ -107,7 +108,7 @@ public class LairHeartBlockEntity extends BlockEntity {
                 continue;
             }
             Entity entity = find(level, boss.uuid());
-            if (entity != null && gone(entity)) {
+            if (entity != null && gone(entity) || TamedBosses.get(level.getServer()).boss(boss.uuid()) != null) {
                 boss.resolve();
                 tracked.remove(boss.uuid());
                 setChanged();

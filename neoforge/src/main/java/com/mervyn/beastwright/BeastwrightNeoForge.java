@@ -17,6 +17,7 @@ import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.gametest.LairGameTests;
 import com.mervyn.beastwright.gametest.PaletteGameTests;
+import com.mervyn.beastwright.gametest.TameGameTests;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
@@ -41,6 +42,7 @@ public class BeastwrightNeoForge {
         NeoForgeRegistryHelper.register(eventBus);
         eventBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(LairGameTests.class);
+            e.register(TameGameTests.class);
             e.register(PaletteGameTests.class);
         });
         eventBus.addListener((EntityAttributeCreationEvent e) -> {

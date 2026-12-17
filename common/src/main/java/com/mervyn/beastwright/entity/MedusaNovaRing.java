@@ -111,7 +111,7 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
         if (entity == owner || entity instanceof ChandelierMedusa || !entity.isAlive() || entity.isSpectator()) {
             return false;
         }
-        if (owner instanceof LairBoss boss && !boss.strikes(entity)) {
+        if (owner instanceof LairKeeper keeper && !keeper.strikes(entity)) {
             return false;
         }
         return !(entity instanceof Player player && player.isCreative());

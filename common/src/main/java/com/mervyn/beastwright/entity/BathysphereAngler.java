@@ -30,8 +30,6 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
@@ -53,7 +51,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class BathysphereAngler extends LairBoss {
+public class BathysphereAngler extends LairKeeper {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_SNAP_LUNGE = 1;
@@ -141,8 +139,8 @@ public class BathysphereAngler extends LairBoss {
         goalSelector.addGoal(2, new AnglerProwlGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 18.0f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        registerTargets();
+        registerCompanionGoals(1.0);
     }
 
     @Override
@@ -232,6 +230,7 @@ public class BathysphereAngler extends LairBoss {
     protected void customServerAiStep() {
         super.customServerAiStep();
         bossBar.setProgress(getHealth() / getMaxHealth());
+        bossBar.setVisible(!tamed());
         int atk = activeAttack();
         if (atk != ATK_NONE) {
             serverAttackTicks++;
@@ -368,7 +367,7 @@ public class BathysphereAngler extends LairBoss {
 
         @Override
         public boolean canContinueToUse() {
-            return tick < duration && activeAttack() != ATK_NONE;
+            return tick < duration && activeAttack() != ATK_NONE && !staying();
         }
 
         @Override
@@ -396,6 +395,9 @@ public class BathysphereAngler extends LairBoss {
         public void stop() {
             triggerAttack(ATK_NONE);
             attackCooldown = 36 + random.nextInt(24);
+            if (tamed() && getTarget() == null) {
+                setDeltaMovement(Vec3.ZERO);
+            }
         }
 
         @Override

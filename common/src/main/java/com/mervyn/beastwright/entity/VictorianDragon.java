@@ -25,8 +25,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -44,7 +42,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.EnumSet;
 import java.util.List;
 
-public class VictorianDragon extends LairBoss {
+public class VictorianDragon extends LairKeeper {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ROAR = 1;
@@ -142,8 +140,8 @@ public class VictorianDragon extends LairBoss {
         goalSelector.addGoal(3, new DragonChaseGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 24.0f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        registerTargets();
+        registerCompanionGoals(1.05);
     }
 
     @Override
@@ -212,6 +210,7 @@ public class VictorianDragon extends LairBoss {
     protected void customServerAiStep() {
         super.customServerAiStep();
         bossBar.setProgress(getHealth() / getMaxHealth());
+        bossBar.setVisible(!tamed());
 
         if (activeAttack() != ATK_NONE) {
             int atkTick = entityData.get(DATA_ATTACK_TICK);
@@ -247,7 +246,7 @@ public class VictorianDragon extends LairBoss {
         } else if (state == STATE_AIRBORNE) {
             flightStateTicks++;
             setNoGravity(true);
-            if (flightStateTicks >= MAX_AIRBORNE_TICKS && activeAttack() == ATK_NONE) {
+            if ((flightStateTicks >= MAX_AIRBORNE_TICKS || tamed() && getTarget() == null) && activeAttack() == ATK_NONE) {
                 setFlightState(STATE_LANDING);
             }
         } else if (state == STATE_LANDING) {
@@ -439,7 +438,7 @@ public class VictorianDragon extends LairBoss {
 
         @Override
         public boolean canContinueToUse() {
-            return tick < duration && activeAttack() != ATK_NONE;
+            return tick < duration && activeAttack() != ATK_NONE && !staying();
         }
 
         @Override
