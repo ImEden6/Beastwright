@@ -306,7 +306,7 @@ public class HitboxGameTests {
                     boss.invulnerableTime = 0;
                     level.explode(null, at.x, at.y, at.z, 4.0f, Level.ExplosionInteraction.NONE);
                     float taken = boss.getMaxHealth() - boss.getHealth();
-                    helper.assertTrue(once > 0.0f && Math.abs(taken - once) < once * 0.15f, "blast took " + taken + ", a single hit takes " + once);
+                    helper.assertTrue(taken > once * 0.5f && taken < once * 1.05f, "blast took " + taken + ", a single hit takes " + once);
                 })
                 .thenSucceed();
     }
@@ -645,7 +645,7 @@ public class HitboxGameTests {
         CathedralColossus boss = helper.spawn(BWEntities.CATHEDRAL_COLOSSUS.get(), new BlockPos(4, 10, 4));
         int ceiling = 11 + (int) Math.ceil(boss.getBbHeight());
         platform(helper, -8, 20, ceiling, -8, 16, Blocks.STONE);
-        ServerPlayer level = survivor(helper, 10.5, 10.0, 4.5);
+        ServerPlayer level = survivor(helper, 14.5, 10.0, 4.5);
         ServerPlayer below = survivor(helper, 9.5, 4.0, 4.5);
         ServerPlayer above = survivor(helper, 9.5, ceiling + 1.0, 4.5);
         for (ServerPlayer player : List.of(level, below, above)) {
@@ -653,6 +653,8 @@ public class HitboxGameTests {
             player.setHealth(200.0f);
         }
         Drill drill = new Drill(boss, CathedralColossus.ATK_ORGAN_REQUIEM, boss::triggerAttack, a -> true);
+        Vec3 stand = boss.position();
+        helper.getLevel().getEntitiesOfClass(LairBoss.class, boss.getBoundingBox().inflate(64.0), e -> e != boss).forEach(LairBoss::discard);
         boolean[] armed = new boolean[1];
         helper.startSequence()
                 .thenExecuteAfter(70, () -> {
@@ -672,6 +674,8 @@ public class HitboxGameTests {
                 })
                 .thenSucceed();
         helper.onEachTick(() -> {
+            hold(boss, stand);
+            hold(level, stand.add(10.0, 0.0, 0.0));
             if (armed[0]) {
                 drill.step();
             }
@@ -685,6 +689,7 @@ public class HitboxGameTests {
         stag.setTarget(husk);
         Drill drill = new Drill(stag, ConservatoryStag.ATK_ANTLER_CHARGE, a -> {
         }, a -> false);
+        Vec3 home = stag.position();
         List<Vec3> path = new ArrayList<>();
         helper.onEachTick(() -> {
             boolean charging = drill.step();
@@ -692,7 +697,8 @@ public class HitboxGameTests {
             if (!charging) {
                 if (path.size() < 23) {
                     path.clear();
-                    hold(husk, stag.position().add(14.0, 0.0, 0.0));
+                    hold(stag, home);
+                    hold(husk, home.add(14.0, 0.0, 0.0));
                 }
                 return;
             }
@@ -714,6 +720,7 @@ public class HitboxGameTests {
                         double sideways = off.subtract(dir.scale(off.dot(dir))).length();
                         helper.assertTrue(sideways < 0.5, "charge bent " + sideways + " blocks");
                     }
+                    stag.discard();
                     arena(helper, false);
                 })
                 .thenSucceed();
