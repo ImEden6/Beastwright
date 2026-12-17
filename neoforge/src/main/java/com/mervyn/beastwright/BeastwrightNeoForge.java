@@ -15,6 +15,7 @@ import com.mervyn.beastwright.entity.OrreryLeviathan;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
+import com.mervyn.beastwright.gametest.HitboxGameTests;
 import com.mervyn.beastwright.gametest.LairGameTests;
 import com.mervyn.beastwright.gametest.PaletteGameTests;
 import com.mervyn.beastwright.gametest.TameGameTests;
@@ -43,6 +44,7 @@ public class BeastwrightNeoForge {
         eventBus.addListener((RegisterGameTestsEvent e) -> {
             e.register(LairGameTests.class);
             e.register(TameGameTests.class);
+            e.register(HitboxGameTests.class);
             e.register(PaletteGameTests.class);
         });
         eventBus.addListener((EntityAttributeCreationEvent e) -> {

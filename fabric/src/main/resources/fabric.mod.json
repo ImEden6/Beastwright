@@ -19,6 +19,7 @@
         "fabric-gametest": [
             "com.mervyn.beastwright.gametest.LairGameTests",
             "com.mervyn.beastwright.gametest.TameGameTests",
+            "com.mervyn.beastwright.gametest.HitboxGameTests",
             "com.mervyn.beastwright.gametest.PaletteGameTests"
         ]
     },
