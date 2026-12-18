@@ -29,6 +29,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -47,6 +48,8 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
 
     private static final int RIDER_ATTACK_COOLDOWN = 80;
     private static final int MOUNT_DELAY = 10;
+    private static final int AIM_TICKS = 30;
+    private static final float AIM_ANGLE = 30.0f;
     private static final int SLOW_FALL_TICKS = 1200;
     private static final float WALK_SPEED = 0.16f;
     private static final float TURN = 8.0f;
@@ -54,16 +57,23 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     private static final double STEER = 0.12;
     private static final double RIDER_HEADROOM = 1.2;
 
-    protected int flightStateTicks;
+    protected record Flight(int liftOff, int takeoff, int touchdown, int landing, int longest, double kick, float volume, float pitch) {
+    }
+
+    private final Flight flight;
+    protected int flightCooldown = 120;
+    private int flightStateTicks;
     private int riderCooldown;
+    private int aimTicks;
     @Nullable
     private Player faller;
     @Nullable
     private Vec3 renderedSeat;
     private boolean freeLook;
 
-    protected LairMount(EntityType<? extends LairMount> type, Level level) {
+    protected LairMount(EntityType<? extends LairMount> type, Level level, Flight flight) {
         super(type, level);
+        this.flight = flight;
     }
 
     protected abstract Vec3 seat(boolean lifted);
@@ -177,6 +187,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             updateControlFlags();
             triggerAttack(0);
             riderCooldown = MOUNT_DELAY;
+            aimTicks = 0;
             MobEffectInstance falling = ((Player) passenger).getEffect(MobEffects.SLOW_FALLING);
             if (falling != null && !falling.isVisible()) {
                 ((Player) passenger).removeEffect(MobEffects.SLOW_FALLING);
@@ -192,11 +203,17 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             triggerAttack(0);
             updateControlFlags();
             if (!onGround() && !player.hasEffect(MobEffects.SLOW_FALLING)) {
-                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, slowFallTicks(player), 0, false, false, true));
                 player.setOnGround(false);
                 faller = player;
             }
         }
+    }
+
+    private int slowFallTicks(Player player) {
+        Vec3 from = player.position();
+        Vec3 ground = level().clip(new ClipContext(from, from.subtract(0.0, 400.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)).getLocation();
+        return Math.min(SLOW_FALL_TICKS, 100 + (int) (from.distanceTo(ground) * 4.0));
     }
 
     @Override
@@ -279,7 +296,8 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     protected void tickRidden(Player player, Vec3 input) {
         super.tickRidden(player, input);
         if (isControlledByLocalInstance()) {
-            if (!freeLook || player.xxa != 0.0f || player.zza != 0.0f || activeAttack() != 0) {
+            aimTicks = player.swinging ? AIM_TICKS : Math.max(0, aimTicks - 1);
+            if (!freeLook || aimTicks > 0 || player.xxa != 0.0f || player.zza != 0.0f || activeAttack() != 0) {
                 setYRot(Mth.approachDegrees(getYRot(), player.getYRot(), TURN));
             }
             if (lifted()) {
@@ -328,17 +346,70 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        tickFlight(server);
         if (riderCooldown > 0) {
             riderCooldown--;
         }
-        if (!(level() instanceof ServerLevel server) || !(getControllingPassenger() instanceof Player rider)) {
+        if (!(getControllingPassenger() instanceof Player rider)) {
             return;
         }
         if (activeAttack() != 0) {
             tickRiderAttack(server, rider);
-        } else if (rider.swinging && riderCooldown == 0 && (flightState() == STATE_GROUNDED || flightState() == STATE_AIRBORNE)) {
-            riderCooldown = RIDER_ATTACK_COOLDOWN;
-            startRiderAttack();
+        } else if (flightState() != STATE_GROUNDED && flightState() != STATE_AIRBORNE) {
+            aimTicks = 0;
+        } else if (aimTicks > 0 || rider.swinging && riderCooldown == 0) {
+            aimTicks = aimTicks > 0 ? aimTicks - 1 : AIM_TICKS;
+            if (aimTicks == 0 || Mth.degreesDifferenceAbs(getYRot(), rider.getYRot()) < AIM_ANGLE) {
+                aimTicks = 0;
+                riderCooldown = RIDER_ATTACK_COOLDOWN;
+                startRiderAttack();
+            }
+        }
+    }
+
+    private void tickFlight(ServerLevel server) {
+        flightStateTicks++;
+        switch (flightState()) {
+            case STATE_TAKING_OFF -> {
+                if (flightStateTicks == flight.liftOff) {
+                    setNoGravity(true);
+                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, flight.volume, flight.pitch);
+                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, flight.volume * 0.8f, flight.pitch - 0.05f);
+                    setDeltaMovement(getDeltaMovement().x, flight.kick, getDeltaMovement().z);
+                    hurtMarked = !ridden();
+                } else if (flightStateTicks > flight.liftOff && flightStateTicks < flight.takeoff) {
+                    setDeltaMovement(getDeltaMovement().x * 0.9, 0.22, getDeltaMovement().z * 0.9);
+                }
+                if (flightStateTicks >= flight.takeoff) {
+                    setFlightState(STATE_AIRBORNE);
+                }
+            }
+            case STATE_AIRBORNE -> {
+                setNoGravity(true);
+                boolean done = ridden() ? onGround() : flightStateTicks >= flight.longest || tamed() && getTarget() == null;
+                if (done && activeAttack() == 0) {
+                    setFlightState(STATE_LANDING);
+                }
+            }
+            case STATE_LANDING -> {
+                setNoGravity(false);
+                if (flightStateTicks == flight.touchdown) {
+                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, flight.volume * 0.85f, flight.pitch - 0.15f);
+                }
+                if (flightStateTicks >= flight.landing || flightStateTicks > flight.touchdown && onGround()) {
+                    setFlightState(STATE_GROUNDED);
+                    flightCooldown = 140 + random.nextInt(80);
+                }
+            }
+            default -> {
+                setNoGravity(false);
+                if (flightCooldown > 0) {
+                    flightCooldown--;
+                }
+            }
         }
     }
 

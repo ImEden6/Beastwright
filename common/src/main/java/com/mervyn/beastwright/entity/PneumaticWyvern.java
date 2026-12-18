@@ -54,9 +54,6 @@ public class PneumaticWyvern extends LairMount {
     public static final int ATK_AIR_LANCE = 4;
     public static final int ATK_OVERPRESSURE_ROAR = 5;
 
-    private static final int TAKEOFF_TICKS = 30;
-    private static final int LANDING_TICKS = 28;
-    private static final int MAX_AIRBORNE_TICKS = 200;
     private static final int MAX_ATTACK_TICKS = 60;
     private static final int AIR_LANCE_TICKS = 38;
     private static final Vec3 GROUND_SEAT = new Vec3(0.0, 5.4, 1.1);
@@ -106,11 +103,10 @@ public class PneumaticWyvern extends LairMount {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int flightCooldown = 120;
     private int deathTicks;
 
     public PneumaticWyvern(EntityType<? extends PneumaticWyvern> type, Level level) {
-        super(type, level);
+        super(type, level, new Flight(9, 30, 15, 28, 200, 0.55, 1.8f, 0.75f));
         this.xpReward = 180;
     }
 
@@ -230,47 +226,6 @@ public class PneumaticWyvern extends LairMount {
             }
         } else if (attackCooldown > 0) {
             attackCooldown--;
-        }
-
-        int state = flightState();
-        if (state == STATE_GROUNDED) {
-            setNoGravity(false);
-            if (flightCooldown > 0) {
-                flightCooldown--;
-            }
-        } else if (state == STATE_TAKING_OFF) {
-            flightStateTicks++;
-            if (flightStateTicks == 9) {
-                setNoGravity(true);
-                if (level() instanceof ServerLevel server) {
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.8f, 0.75f);
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
-                }
-                setDeltaMovement(getDeltaMovement().x, 0.55, getDeltaMovement().z);
-                hurtMarked = !ridden();
-            } else if (flightStateTicks > 9 && flightStateTicks < TAKEOFF_TICKS) {
-                setDeltaMovement(getDeltaMovement().x * 0.9, 0.22, getDeltaMovement().z * 0.9);
-            }
-            if (flightStateTicks >= TAKEOFF_TICKS) {
-                setFlightState(STATE_AIRBORNE);
-            }
-        } else if (state == STATE_AIRBORNE) {
-            flightStateTicks++;
-            setNoGravity(true);
-            boolean done = ridden() ? onGround() : flightStateTicks >= MAX_AIRBORNE_TICKS || tamed() && getTarget() == null;
-            if (done && activeAttack() == ATK_NONE) {
-                setFlightState(STATE_LANDING);
-            }
-        } else if (state == STATE_LANDING) {
-            flightStateTicks++;
-            setNoGravity(false);
-            if (flightStateTicks == 15 && level() instanceof ServerLevel server) {
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5f, 0.6f);
-            }
-            if (flightStateTicks >= LANDING_TICKS || (flightStateTicks >= 16 && onGround())) {
-                setFlightState(STATE_GROUNDED);
-                flightCooldown = 140 + random.nextInt(80);
-            }
         }
     }
 

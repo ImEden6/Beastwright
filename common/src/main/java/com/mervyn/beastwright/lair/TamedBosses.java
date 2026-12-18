@@ -146,7 +146,9 @@ public class TamedBosses extends SavedData {
         if (!(BuiltInRegistries.ENTITY_TYPE.get(boss.type).create(level) instanceof LairKeeper keeper)) {
             return false;
         }
-        keeper.load(boss.nbt.copy());
+        CompoundTag nbt = boss.nbt.copy();
+        nbt.remove("Flying");
+        keeper.load(nbt);
         keeper.moveTo(pos.x, pos.y, pos.z, yRot, 0.0f);
         keeper.setYBodyRot(yRot);
         keeper.setYHeadRot(yRot);

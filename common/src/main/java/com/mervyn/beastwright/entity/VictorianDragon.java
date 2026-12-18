@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -42,7 +44,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.EnumSet;
 import java.util.List;
 
-public class VictorianDragon extends LairKeeper {
+public class VictorianDragon extends LairMount {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ROAR = 1;
@@ -50,20 +52,18 @@ public class VictorianDragon extends LairKeeper {
     public static final int ATK_TAIL_WHIP = 3;
     public static final int ATK_WING_GUST = 4;
     public static final int ATK_STEAM_BREATH = 5;
+    public static final int ATK_RIDER_BREATH = 6;
 
-    public static final int STATE_GROUNDED = 0;
-    public static final int STATE_TAKING_OFF = 1;
-    public static final int STATE_AIRBORNE = 2;
-    public static final int STATE_LANDING = 3;
-
-    private static final int TAKEOFF_TICKS = 40;
-    private static final int LANDING_TICKS = 36;
-    private static final int MAX_AIRBORNE_TICKS = 220;
     private static final int MAX_ATTACK_TICKS = 90;
+    private static final int RIDER_BREATH_TICKS = 48;
+    private static final double BREATH_RANGE = 16.0;
+    private static final Vec3 GROUND_SEAT = new Vec3(0.0, 5.3, 1.55);
+    private static final Vec3 FLIGHT_SEAT = new Vec3(0.0, 6.95, 1.75);
+    private static final Vec3 GROUND_MOUTH = new Vec3(0.0, 3.8, 8.33);
+    private static final Vec3 FLIGHT_MOUTH = new Vec3(0.0, 4.9, 8.37);
 
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(VictorianDragon.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(VictorianDragon.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_FLIGHT_STATE = SynchedEntityData.defineId(VictorianDragon.class, EntityDataSerializers.INT);
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
@@ -74,6 +74,10 @@ public class VictorianDragon extends LairKeeper {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlayAndHold("takeoff");
     private static final RawAnimation SOARING_FLIGHT = RawAnimation.begin().thenLoop("soaring_flight");
+    private static final RawAnimation RIDE_IDLE = RawAnimation.begin().thenLoop("ride_idle");
+    private static final RawAnimation RIDE_WALK = RawAnimation.begin().thenLoop("ride_walk");
+    private static final RawAnimation RIDE_FLIGHT = RawAnimation.begin().thenLoop("ride_flight");
+    private static final RawAnimation RIDE_GLIDE = RawAnimation.begin().thenLoop("ride_glide");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide");
     private static final RawAnimation LANDING = RawAnimation.begin().thenPlayAndHold("landing");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
@@ -83,6 +87,7 @@ public class VictorianDragon extends LairKeeper {
     private static final RawAnimation TAIL_WHIP = RawAnimation.begin().thenPlay("tail_whip");
     private static final RawAnimation WING_GUST = RawAnimation.begin().thenPlay("wing_gust");
     private static final RawAnimation STEAM_BREATH = RawAnimation.begin().thenPlay("steam_breath");
+    private static final RawAnimation RIDE_BREATH = RawAnimation.begin().thenPlay("ride_breath");
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("snout", 1.6f, 2.0f, 0.0, 5.2, 6.6),
@@ -105,12 +110,10 @@ public class VictorianDragon extends LairKeeper {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int flightCooldown = 120;
-    private int flightStateTicks;
     private int deathTicks;
 
     public VictorianDragon(EntityType<? extends VictorianDragon> type, Level level) {
-        super(type, level);
+        super(type, level, new Flight(13, 40, 23, 36, 220, 0.6, 2.0f, 0.7f));
         this.xpReward = 500;
     }
 
@@ -120,7 +123,7 @@ public class VictorianDragon extends LairKeeper {
                 .add(Attributes.ARMOR, 14.0)
                 .add(Attributes.ATTACK_DAMAGE, 18.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.30)
-                .add(Attributes.FLYING_SPEED, 0.55)
+                .add(Attributes.FLYING_SPEED, 0.75)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.95)
                 .add(Attributes.FOLLOW_RANGE, 56.0);
     }
@@ -130,7 +133,6 @@ public class VictorianDragon extends LairKeeper {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, ATK_NONE);
         builder.define(DATA_ATTACK_TICK, 0);
-        builder.define(DATA_FLIGHT_STATE, STATE_GROUNDED);
     }
 
     @Override
@@ -155,19 +157,60 @@ public class VictorianDragon extends LairKeeper {
         return state == STATE_TAKING_OFF || state == STATE_AIRBORNE ? FLIGHT_PARTS : PARTS;
     }
 
+    @Override
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
         entityData.set(DATA_ATTACK_TICK, 0);
     }
 
-    public int flightState() {
-        return entityData.get(DATA_FLIGHT_STATE);
+    @Override
+    protected Vec3 seat(boolean lifted) {
+        return lifted ? FLIGHT_SEAT : GROUND_SEAT;
     }
 
-    public void setFlightState(int state) {
-        entityData.set(DATA_FLIGHT_STATE, state);
-        flightStateTicks = 0;
-        setNoGravity(state == STATE_AIRBORNE);
+    @Override
+    protected void startRiderAttack() {
+        triggerAttack(ATK_RIDER_BREATH);
+    }
+
+    @Override
+    protected void tickRiderAttack(ServerLevel server, Player rider) {
+        int tick = entityData.get(DATA_ATTACK_TICK) + 1;
+        if (tick >= RIDER_BREATH_TICKS) {
+            triggerAttack(ATK_NONE);
+            return;
+        }
+        entityData.set(DATA_ATTACK_TICK, tick);
+        if (tick == 3) {
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.5f, 0.8f);
+        }
+        if (tick == 11) {
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0f, 0.6f);
+        }
+        if (tick >= 12 && tick <= 40 && tick % 4 == 0) {
+            breathe(server, mouth(), breathAim());
+        }
+    }
+
+    @Nullable
+    private Vec3 breathAim() {
+        return getControllingPassenger() instanceof Player rider ? riderAim(rider, BREATH_RANGE + 8.0).subtract(mouth()).normalize() : null;
+    }
+
+    private Vec3 mouth() {
+        boolean lifted = flightState() == STATE_AIRBORNE;
+        return position().add((lifted ? FLIGHT_MOUTH : GROUND_MOUTH).yRot(-yBodyRot * Mth.DEG_TO_RAD));
+    }
+
+    private void breathe(ServerLevel server, Vec3 from, Vec3 look) {
+        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.6f, 0.65f);
+        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BREATH_RANGE + from.distanceTo(getEyePosition())), this::strikes)) {
+            Vec3 diff = e.getEyePosition().subtract(from);
+            if (diff.lengthSqr() <= BREATH_RANGE * BREATH_RANGE && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.55) {
+                e.hurt(damageSources().mobAttack(this), 8.0f);
+                e.igniteForSeconds(4.0f);
+            }
+        }
     }
 
     @Override
@@ -220,46 +263,6 @@ public class VictorianDragon extends LairKeeper {
         } else if (attackCooldown > 0) {
             attackCooldown--;
         }
-
-        int state = flightState();
-        if (state == STATE_GROUNDED) {
-            setNoGravity(false);
-            if (flightCooldown > 0) {
-                flightCooldown--;
-            }
-        } else if (state == STATE_TAKING_OFF) {
-            flightStateTicks++;
-            if (flightStateTicks == 13) {
-                setNoGravity(true);
-                if (level() instanceof ServerLevel server) {
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0f, 0.7f);
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.6f, 0.65f);
-                }
-                setDeltaMovement(getDeltaMovement().x, 0.6, getDeltaMovement().z);
-                hurtMarked = true;
-            } else if (flightStateTicks > 13 && flightStateTicks < TAKEOFF_TICKS) {
-                setDeltaMovement(getDeltaMovement().x * 0.9, 0.22, getDeltaMovement().z * 0.9);
-            }
-            if (flightStateTicks >= TAKEOFF_TICKS) {
-                setFlightState(STATE_AIRBORNE);
-            }
-        } else if (state == STATE_AIRBORNE) {
-            flightStateTicks++;
-            setNoGravity(true);
-            if ((flightStateTicks >= MAX_AIRBORNE_TICKS || tamed() && getTarget() == null) && activeAttack() == ATK_NONE) {
-                setFlightState(STATE_LANDING);
-            }
-        } else if (state == STATE_LANDING) {
-            flightStateTicks++;
-            setNoGravity(false);
-            if (flightStateTicks == 23 && level() instanceof ServerLevel server) {
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
-            }
-            if (flightStateTicks >= LANDING_TICKS || (flightStateTicks >= 24 && onGround())) {
-                setFlightState(STATE_GROUNDED);
-                flightCooldown = 140 + random.nextInt(80);
-            }
-        }
     }
 
     @Override
@@ -307,10 +310,13 @@ public class VictorianDragon extends LairKeeper {
                 return state.setAndContinue(LANDING);
             }
             if (flight == STATE_AIRBORNE) {
-                if (getDeltaMovement().y < -0.05) {
-                    return state.setAndContinue(GLIDE);
+                if (ridden() ? getY() - yo < -0.15 : getDeltaMovement().y < -0.05) {
+                    return state.setAndContinue(ridden() ? RIDE_GLIDE : GLIDE);
                 }
-                return state.setAndContinue(SOARING_FLIGHT);
+                return state.setAndContinue(ridden() ? RIDE_FLIGHT : SOARING_FLIGHT);
+            }
+            if (ridden()) {
+                return state.setAndContinue(walkAnimation.speed() > 0.1f ? RIDE_WALK : RIDE_IDLE);
             }
             if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
@@ -330,10 +336,14 @@ public class VictorianDragon extends LairKeeper {
                 case ATK_TAIL_WHIP -> state.setAndContinue(TAIL_WHIP);
                 case ATK_WING_GUST -> state.setAndContinue(WING_GUST);
                 case ATK_STEAM_BREATH -> state.setAndContinue(STEAM_BREATH);
+                case ATK_RIDER_BREATH -> state.setAndContinue(RIDE_BREATH);
                 default -> PlayState.STOP;
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(e -> {
+            String effect = e.getKeyframeData().getEffect();
+            ClientFxBridge.onParticleKeyframe(this, effect, e.getKeyframeData().getLocator(), effect.startsWith("steam_breath") ? this::breathAim : () -> null);
+        });
         controllers.add(action);
     }
 
@@ -599,15 +609,7 @@ public class VictorianDragon extends LairKeeper {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0f, 0.6f);
                     }
                     if (tick >= 28 && tick <= 60 && (tick - 28) % 4 == 0) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.6f, 0.65f);
-                        Vec3 look = getLookAngle();
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16.0), VictorianDragon.this::strikes)) {
-                            Vec3 diff = e.getEyePosition().subtract(getEyePosition());
-                            if (diff.lengthSqr() <= 256.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.55) {
-                                e.hurt(damageSources().mobAttack(VictorianDragon.this), 8.0f);
-                                e.igniteForSeconds(4.0f);
-                            }
-                        }
+                        breathe(server, getEyePosition(), getLookAngle());
                     }
                     if (tick == 67) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.2f, 1.1f);
