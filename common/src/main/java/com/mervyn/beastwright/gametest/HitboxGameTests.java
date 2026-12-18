@@ -784,10 +784,15 @@ public class HitboxGameTests {
         Drill drill = new Drill(bastion, LighthouseBastion.ATK_SOLAR_SWEEP, a -> {
         }, a -> false);
         boolean[] hit = new boolean[2];
+        Vec3 home = bastion.position();
         helper.onEachTick(() -> {
             boolean sweeping = drill.step();
             hit[0] |= struck(front) && sweeping;
             hit[1] |= struck(behind) && sweeping;
+            if (!sweeping) {
+                bastion.setPos(home);
+                bastion.setDeltaMovement(Vec3.ZERO);
+            }
             hold(front, bastion.position().add(10.0, 0.0, 0.0));
             hold(behind, bastion.position().add(-7.0, 0.0, 0.0));
         });
