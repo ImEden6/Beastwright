@@ -8,6 +8,7 @@ import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.CupolaMoonbeam;
 import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.LairKeeper;
+import com.mervyn.beastwright.entity.LairMount;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
@@ -20,6 +21,7 @@ import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
@@ -33,6 +35,10 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -136,6 +142,10 @@ public class TameGameTests {
         tests.add(test("tame_copied_locket_makes_one_boss", 60, TameGameTests::copiedLocket));
         tests.add(test("tame_recovery_at_the_vault", 100, TameGameTests::recovery));
         tests.add(test("tame_vaelith_boss_refuses_itself", 40, TameGameTests::refusesItself));
+        tests.add(test("mount_wyvern_saddle", 60, helper -> saddle(helper, BWEntities.PNEUMATIC_WYVERN.get())));
+        tests.add(test("mount_wyvern_flies_and_lands", 700, helper -> rides(helper, BWEntities.PNEUMATIC_WYVERN.get())));
+        tests.add(test("mount_wyvern_dismount_in_the_air", 200, helper -> bailsOut(helper, BWEntities.PNEUMATIC_WYVERN.get())));
+        tests.add(test("mount_wyvern_falls_when_it_breaks_down", 100, helper -> fallsDead(helper, BWEntities.PNEUMATIC_WYVERN.get())));
         for (boolean staying : new boolean[]{false, true}) {
             String suffix = staying ? "_when_staying" : "";
             tests.add(test("tame_dragon_lands" + suffix, 300, helper -> lands(helper, BWEntities.VICTORIAN_DRAGON.get(), staying)));
@@ -930,5 +940,156 @@ public class TameGameTests {
 
     private static int flight(Mob boss) {
         return boss instanceof VictorianDragon dragon ? dragon.flightState() : ((PneumaticWyvern) boss).flightState();
+    }
+
+    private static LairMount mounted(GameTestHelper helper, EntityType<? extends LairMount> type, ServerPlayer owner) {
+        LairMount boss = (LairMount) tamed(helper, type, owner);
+        boss.equipSaddle(new ItemStack(Items.SADDLE), null);
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.getVehicle() == boss && boss.ridden(), "owner couldn't mount");
+        for (int id = 1; id <= 20; id++) {
+            owner.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(id));
+        }
+        return boss;
+    }
+
+    private static void steer(LairMount boss, ServerPlayer rider, double dy) {
+        rider.connection.tick();
+        Entity at = EntityType.MARKER.create(boss.level());
+        at.moveTo(boss.getX(), boss.getY() + dy, boss.getZ(), boss.getYRot(), boss.getXRot());
+        rider.connection.handleMoveVehicle(new ServerboundMoveVehiclePacket(at));
+    }
+
+    private static void saddle(GameTestHelper helper, EntityType<? extends LairMount> type) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        ServerPlayer stranger = survivor(helper, 0.5, 2.0, 2.5);
+        LairMount boss = (LairMount) helper.spawn(type, BOSS);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SADDLE));
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertFalse(boss.isSaddled(), "a wild boss took a saddle");
+        boss.tame(owner);
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertTrue(boss.isSaddled() && owner.getMainHandItem().isEmpty(), "the saddle didn't go on");
+        helper.assertTrue(boss.saveWithoutId(new CompoundTag()).getBoolean("Saddled"), "the saddle isn't saved");
+
+        stranger.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertFalse(stranger.isPassenger(), "a stranger got on");
+        owner.setShiftKeyDown(true);
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertTrue(boss.staying() && !owner.isPassenger(), "sneaking with an empty hand should still make it stay");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!boss.isSaddled() && owner.getInventory().countItem(Items.SADDLE) == 1, "shears didn't give the saddle back");
+        owner.setShiftKeyDown(false);
+        owner.interactOn(boss, InteractionHand.MAIN_HAND);
+        helper.assertFalse(owner.isPassenger(), "rode it with no saddle");
+        leave(helper, owner);
+        leave(helper, stranger);
+        boss.discard();
+        helper.succeed();
+    }
+
+    private static void rides(GameTestHelper helper, EntityType<? extends LairMount> type) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairMount boss = mounted(helper, type, owner);
+        double floor = boss.getY();
+        double[] climb = new double[1];
+        int[] shots = new int[1];
+        int[] last = new int[1];
+        Husk[] husk = new Husk[1];
+        Villager[] villager = new Villager[1];
+        helper.onEachTick(() -> {
+            if (!owner.isPassenger()) {
+                return;
+            }
+            double dy = boss.flightState() == LairMount.STATE_AIRBORNE || boss.isNoGravity() ? Mth.clamp(floor + climb[0] - boss.getY(), -0.5, 0.24) : 0.0;
+            steer(boss, owner, dy);
+            if (boss.activeAttack() != 0 && last[0] == 0) {
+                shots[0]++;
+            }
+            last[0] = boss.activeAttack();
+        });
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    climb[0] = 9.0;
+                    owner.connection.handlePlayerCommand(new ServerboundPlayerCommandPacket(owner, ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, 80));
+                    helper.assertTrue(boss.flightState() == LairMount.STATE_TAKING_OFF, "it didn't take off");
+                })
+                .thenExecuteAfter(280, () -> {
+                    helper.assertTrue(boss.flightState() == LairMount.STATE_AIRBORNE, "it came down on its own, state " + boss.flightState());
+                    helper.assertTrue(boss.saveWithoutId(new CompoundTag()).getBoolean("Flying"), "it would forget it's flying after a reload");
+                    helper.assertTrue(boss.getY() - floor > 8.5, "it only got up to " + (boss.getY() - floor));
+                    husk[0] = husk(helper, new BlockPos(4, 2, 14));
+                    villager[0] = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(5, 2, 14));
+                    husk[0].setNoGravity(true);
+                    villager[0].setNoGravity(true);
+                    helper.assertTrue(shots[0] == 0, "it attacked before the rider clicked");
+                })
+                .thenExecuteAfter(1, () -> {
+                    owner.lookAt(EntityAnchorArgument.Anchor.EYES, husk[0].getBoundingBox().getCenter());
+                    owner.setYHeadRot(owner.getYRot());
+                    owner.connection.handleAnimate(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+                })
+                .thenExecuteFor(70, () -> owner.connection.handleAnimate(new ServerboundSwingPacket(InteractionHand.MAIN_HAND)))
+                .thenExecute(() -> {
+                    helper.assertTrue(shots[0] == 1, "expected one attack in 4 seconds, got " + shots[0]);
+                    helper.assertTrue(hurt(husk[0]), "the attack missed what the rider looked at");
+                    helper.assertFalse(hurt(villager[0]), "the attack hit the villager");
+                    helper.assertFalse(hurt(owner), "the rider got hurt");
+                    climb[0] = -1.0;
+                })
+                .thenWaitUntil(() -> helper.assertTrue(boss.flightState() == LairMount.STATE_GROUNDED && boss.onGround(),
+                        "still up, state " + boss.flightState() + " height " + (boss.getY() - floor)))
+                .thenExecute(() -> owner.setShiftKeyDown(true))
+                .thenExecuteAfter(3, () -> {
+                    helper.assertFalse(owner.isPassenger(), "sneaking didn't get the rider off");
+                    helper.assertFalse(boss.getBoundingBox().intersects(owner.getBoundingBox()), "the rider got off inside the boss");
+                    helper.assertTrue(Math.abs(owner.getY() - floor) < 1.1, "the rider got off at height " + (owner.getY() - floor));
+                    helper.assertFalse(owner.hasEffect(MobEffects.SLOW_FALLING), "slow falling on the ground");
+                    helper.assertFalse(hurt(owner), "the rider got hurt");
+                    leave(helper, owner);
+                    boss.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static void fallsDead(GameTestHelper helper, EntityType<? extends LairMount> type) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairMount boss = mounted(helper, type, owner);
+        move(helper, boss, 4.5, 14.0, 4.5);
+        boss.setFlightState(LairMount.STATE_AIRBORNE);
+        double from = boss.getY();
+        helper.startSequence()
+                .thenExecuteAfter(2, () -> boss.setHealth(0.0f))
+                .thenExecuteAfter(40, () -> {
+                    helper.assertTrue(from - boss.getY() > 8.0, "it hung in the air, fell " + (from - boss.getY()));
+                    helper.assertFalse(hurt(owner), "the rider got hurt");
+                    boss.discard();
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void bailsOut(GameTestHelper helper, EntityType<? extends LairMount> type) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairMount boss = mounted(helper, type, owner);
+        move(helper, boss, 4.5, 14.0, 4.5);
+        boss.setFlightState(LairMount.STATE_AIRBORNE);
+        boss.setOnGround(false);
+        helper.startSequence()
+                .thenExecuteAfter(2, () -> owner.setShiftKeyDown(true))
+                .thenExecuteAfter(3, () -> {
+                    helper.assertFalse(owner.isPassenger(), "sneaking didn't get the rider off");
+                    helper.assertTrue(owner.hasEffect(MobEffects.SLOW_FALLING), "no slow falling");
+                    move(helper, owner, 0.5, 2.0, 0.5);
+                    owner.setOnGround(true);
+                })
+                .thenExecuteAfter(2, () -> helper.assertFalse(owner.hasEffect(MobEffects.SLOW_FALLING), "slow falling stayed after landing"))
+                .thenWaitUntil(() -> helper.assertTrue(boss.flightState() == LairMount.STATE_GROUNDED, "the boss stayed up"))
+                .thenExecute(() -> {
+                    leave(helper, owner);
+                    boss.discard();
+                })
+                .thenSucceed();
     }
 }

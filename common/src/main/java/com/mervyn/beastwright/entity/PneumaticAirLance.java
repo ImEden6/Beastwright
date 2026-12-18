@@ -46,7 +46,7 @@ public class PneumaticAirLance extends Entity implements GeoEntity {
 
     public static Vec3 anchorFor(LivingEntity owner) {
         Vec3 forward = Vec3.directionFromRotation(0.0f, owner.getYRot());
-        return new Vec3(owner.getX() + forward.x * 5.5, owner.getY() + 4.8, owner.getZ() + forward.z * 5.5);
+        return new Vec3(owner.getX() + forward.x * 6.0, owner.getY() + 3.6, owner.getZ() + forward.z * 6.0);
     }
 
     public void configure(LivingEntity owner, float yaw, float pitch, int durationTicks) {

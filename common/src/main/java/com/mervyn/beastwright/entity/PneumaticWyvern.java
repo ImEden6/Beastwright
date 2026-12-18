@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -44,7 +45,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.EnumSet;
 import java.util.List;
 
-public class PneumaticWyvern extends LairKeeper {
+public class PneumaticWyvern extends LairMount {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_BOLT_STRIKE = 1;
@@ -53,19 +54,16 @@ public class PneumaticWyvern extends LairKeeper {
     public static final int ATK_AIR_LANCE = 4;
     public static final int ATK_OVERPRESSURE_ROAR = 5;
 
-    public static final int STATE_GROUNDED = 0;
-    public static final int STATE_TAKING_OFF = 1;
-    public static final int STATE_AIRBORNE = 2;
-    public static final int STATE_LANDING = 3;
-
     private static final int TAKEOFF_TICKS = 30;
     private static final int LANDING_TICKS = 28;
     private static final int MAX_AIRBORNE_TICKS = 200;
     private static final int MAX_ATTACK_TICKS = 60;
+    private static final int AIR_LANCE_TICKS = 38;
+    private static final Vec3 GROUND_SEAT = new Vec3(0.0, 5.4, 1.1);
+    private static final Vec3 FLIGHT_SEAT = new Vec3(0.0, 6.45, 1.6);
 
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(PneumaticWyvern.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(PneumaticWyvern.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_FLIGHT_STATE = SynchedEntityData.defineId(PneumaticWyvern.class, EntityDataSerializers.INT);
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
@@ -77,6 +75,7 @@ public class PneumaticWyvern extends LairKeeper {
     private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("prowl");
     private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlayAndHold("takeoff");
     private static final RawAnimation SOARING_FLIGHT = RawAnimation.begin().thenLoop("soaring_flight");
+    private static final RawAnimation RIDE_FLIGHT = RawAnimation.begin().thenLoop("ride_flight");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide");
     private static final RawAnimation LANDING = RawAnimation.begin().thenPlayAndHold("landing");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
@@ -108,7 +107,6 @@ public class PneumaticWyvern extends LairKeeper {
 
     private int attackCooldown = 30;
     private int flightCooldown = 120;
-    private int flightStateTicks;
     private int deathTicks;
 
     public PneumaticWyvern(EntityType<? extends PneumaticWyvern> type, Level level) {
@@ -122,7 +120,7 @@ public class PneumaticWyvern extends LairKeeper {
                 .add(Attributes.ARMOR, 10.0)
                 .add(Attributes.ATTACK_DAMAGE, 14.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.30)
-                .add(Attributes.FLYING_SPEED, 0.50)
+                .add(Attributes.FLYING_SPEED, 0.70)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.85)
                 .add(Attributes.FOLLOW_RANGE, 48.0);
     }
@@ -132,7 +130,6 @@ public class PneumaticWyvern extends LairKeeper {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, ATK_NONE);
         builder.define(DATA_ATTACK_TICK, 0);
-        builder.define(DATA_FLIGHT_STATE, STATE_GROUNDED);
     }
 
     @Override
@@ -157,19 +154,31 @@ public class PneumaticWyvern extends LairKeeper {
         return state == STATE_TAKING_OFF || state == STATE_AIRBORNE ? FLIGHT_PARTS : PARTS;
     }
 
+    @Override
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
         entityData.set(DATA_ATTACK_TICK, 0);
     }
 
-    public int flightState() {
-        return entityData.get(DATA_FLIGHT_STATE);
+    @Override
+    protected Vec3 seat(boolean lifted) {
+        return lifted ? FLIGHT_SEAT : GROUND_SEAT;
     }
 
-    public void setFlightState(int state) {
-        entityData.set(DATA_FLIGHT_STATE, state);
-        flightStateTicks = 0;
-        setNoGravity(state == STATE_AIRBORNE);
+    @Override
+    protected void startRiderAttack() {
+        triggerAttack(ATK_AIR_LANCE);
+    }
+
+    @Override
+    protected void tickRiderAttack(ServerLevel server, Player rider) {
+        int tick = entityData.get(DATA_ATTACK_TICK) + 1;
+        if (tick >= AIR_LANCE_TICKS) {
+            triggerAttack(ATK_NONE);
+            return;
+        }
+        entityData.set(DATA_ATTACK_TICK, tick);
+        tickAirLance(server, tick, riderAim(rider, PneumaticAirLance.MAX_RANGE));
     }
 
     @Override
@@ -238,7 +247,7 @@ public class PneumaticWyvern extends LairKeeper {
                     server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
                 }
                 setDeltaMovement(getDeltaMovement().x, 0.55, getDeltaMovement().z);
-                hurtMarked = true;
+                hurtMarked = !ridden();
             } else if (flightStateTicks > 9 && flightStateTicks < TAKEOFF_TICKS) {
                 setDeltaMovement(getDeltaMovement().x * 0.9, 0.22, getDeltaMovement().z * 0.9);
             }
@@ -248,7 +257,8 @@ public class PneumaticWyvern extends LairKeeper {
         } else if (state == STATE_AIRBORNE) {
             flightStateTicks++;
             setNoGravity(true);
-            if ((flightStateTicks >= MAX_AIRBORNE_TICKS || tamed() && getTarget() == null) && activeAttack() == ATK_NONE) {
+            boolean done = ridden() ? onGround() : flightStateTicks >= MAX_AIRBORNE_TICKS || tamed() && getTarget() == null;
+            if (done && activeAttack() == ATK_NONE) {
                 setFlightState(STATE_LANDING);
             }
         } else if (state == STATE_LANDING) {
@@ -309,12 +319,12 @@ public class PneumaticWyvern extends LairKeeper {
                 return state.setAndContinue(LANDING);
             }
             if (flight == STATE_AIRBORNE) {
-                if (getDeltaMovement().y < -0.05) {
+                if (ridden() ? getY() - yo < -0.15 : getDeltaMovement().y < -0.05) {
                     return state.setAndContinue(GLIDE);
                 }
-                return state.setAndContinue(SOARING_FLIGHT);
+                return state.setAndContinue(ridden() ? RIDE_FLIGHT : SOARING_FLIGHT);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (ridden() ? walkAnimation.speed() > 0.1f : state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(PROWL);
             }
             return state.setAndContinue(GROUNDED_IDLE);
@@ -344,11 +354,20 @@ public class PneumaticWyvern extends LairKeeper {
         return cache;
     }
 
-    private void fireAirLance(ServerLevel server, LivingEntity target) {
+    private void tickAirLance(ServerLevel server, int tick, @Nullable Vec3 at) {
+        if (tick == 6) {
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.3f, 1.5f);
+        }
+        if (tick == 11 || tick == 17 || tick == 23) {
+            fireAirLance(server, at);
+        }
+    }
+
+    private void fireAirLance(ServerLevel server, @Nullable Vec3 at) {
         BuiltInRegistries.ENTITY_TYPE.getOptional(AIR_LANCE_ID).ifPresent(type -> {
             if (type.create(server) instanceof PneumaticAirLance lance) {
                 Vec3 origin = PneumaticAirLance.anchorFor(this);
-                Vec3 aim = target != null ? target.getEyePosition().subtract(origin) : getLookAngle();
+                Vec3 aim = at != null ? at.subtract(origin) : getLookAngle();
                 float yaw = (float) (Mth.atan2(aim.z, aim.x) * Mth.RAD_TO_DEG) - 90.0f;
                 float pitch = (float) -(Mth.atan2(aim.y, Math.sqrt(aim.x * aim.x + aim.z * aim.z)) * Mth.RAD_TO_DEG);
                 lance.moveTo(origin.x, origin.y, origin.z);
@@ -466,7 +485,7 @@ public class PneumaticWyvern extends LairKeeper {
             if (flightState() == STATE_AIRBORNE) {
                 if (random.nextFloat() < 0.65f || dist > 15.0) {
                     atk = ATK_AIR_LANCE;
-                    duration = 38;
+                    duration = AIR_LANCE_TICKS;
                 } else {
                     atk = ATK_WING_GUST;
                     duration = 32;
@@ -474,7 +493,7 @@ public class PneumaticWyvern extends LairKeeper {
             } else if (dist > 11.0) {
                 if (random.nextFloat() < 0.65f || dist > 11.5) {
                     atk = ATK_AIR_LANCE;
-                    duration = 38;
+                    duration = AIR_LANCE_TICKS;
                 } else {
                     atk = ATK_WING_GUST;
                     duration = 32;
@@ -492,7 +511,7 @@ public class PneumaticWyvern extends LairKeeper {
                     duration = 32;
                 } else if (roll < 0.88f) {
                     atk = ATK_AIR_LANCE;
-                    duration = 38;
+                    duration = AIR_LANCE_TICKS;
                 } else {
                     atk = ATK_OVERPRESSURE_ROAR;
                     duration = 52;
@@ -579,14 +598,7 @@ public class PneumaticWyvern extends LairKeeper {
                         }
                     }
                 }
-                case ATK_AIR_LANCE -> {
-                    if (tick == 6) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.3f, 1.5f);
-                    }
-                    if (tick == 11 || tick == 17 || tick == 23) {
-                        fireAirLance(server, target);
-                    }
-                }
+                case ATK_AIR_LANCE -> tickAirLance(server, tick, target == null ? null : target.getEyePosition());
                 case ATK_OVERPRESSURE_ROAR -> {
                     if (tick == 19 || tick == 29) {
                         server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.0f, 0.65f);

@@ -101,7 +101,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         calmDown();
     }
 
-    private void calmDown() {
+    protected void calmDown() {
         targetSelector.getAvailableGoals().forEach(WrappedGoal::stop);
         setTarget(null);
         getNavigation().stop();

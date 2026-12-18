@@ -112,12 +112,17 @@ public class BossPart extends Entity {
 
     @Override
     public boolean isPickable() {
-        return !isRemoved() && shape != null && boss != null && boss.isAlive();
+        return !isRemoved() && shape != null && boss != null && boss.isAlive() && boss.isPickable();
     }
 
     @Override
     public boolean is(Entity entity) {
         return this == entity || boss == entity;
+    }
+
+    @Override
+    public Entity getRootVehicle() {
+        return boss == null ? super.getRootVehicle() : boss.getRootVehicle();
     }
 
     @Override
