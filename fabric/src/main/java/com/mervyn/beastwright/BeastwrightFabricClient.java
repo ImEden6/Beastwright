@@ -95,7 +95,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
                 BedrockParticleEngine.tick(mc.level);
             }
         });
-        for (var block : List.of(BWBlocks.PLACEHOLDER_LANTERN, BWBlocks.PLACEHOLDER_GRATE, BWBlocks.REWARD_VAULT)) {
+        for (var block : List.of(BWBlocks.PLACEHOLDER_LANTERN, BWBlocks.PLACEHOLDER_GRATE, BWBlocks.REWARD_VAULT, BWBlocks.HOUSE_GLASS)) {
             BlockRenderLayerMap.INSTANCE.putBlock(block.get(), RenderType.cutout());
         }
         for (var block : List.of(BWBlocks.PLACEHOLDER_GLASS, BWBlocks.PLACEHOLDER_GLASS_PANE, BWBlocks.PLACEHOLDER_GLASS_TINT)) {

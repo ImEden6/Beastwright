@@ -2,6 +2,7 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.item.BindingItem;
+import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.TamedBosses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -10,9 +11,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -28,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -82,7 +87,75 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (staying) {
             calmDown();
             setDeltaMovement(Vec3.ZERO);
+            if (door() != null) {
+                setYRot(yBodyRot);
+                setPos(Math.round(getX() * 4096.0) / 4096.0, getY(), Math.round(getZ() * 4096.0) / 4096.0);
+            }
         }
+    }
+
+    @Nullable
+    protected BossPart.Shape door() {
+        return null;
+    }
+
+    public boolean settled() {
+        return door() != null && staying() && getOwnerUUID() != null;
+    }
+
+    public float doorYaw() {
+        BossPart.Shape door = door();
+        return door == null ? yBodyRot : yBodyRot - (float) Mth.atan2(door.x(), door.z()) * Mth.RAD_TO_DEG;
+    }
+
+    private boolean atDoor(Player player) {
+        BossPart.Shape door = door();
+        Vec3 eye = player.getEyePosition();
+        if (door == null || Vec3.directionFromRotation(0.0f, doorYaw()).dot(eye.subtract(position())) <= 0.0) {
+            return false;
+        }
+        Vec3 at = position().add(new Vec3(door.x(), door.y(), door.z()).yRot(-yBodyRot * Mth.DEG_TO_RAD));
+        return EntityDimensions.scalable(door.width(), door.height()).makeBoundingBox(at)
+                .clip(eye, eye.add(player.getLookAngle().scale(8.0))).isPresent();
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return settled();
+    }
+
+    @Override
+    public boolean canCollideWith(Entity entity) {
+        return !(entity instanceof BossPart part && part.boss() == this) && super.canCollideWith(entity);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !settled() && super.isPushable();
+    }
+
+    @Override
+    public PushReaction getPistonPushReaction() {
+        return settled() ? PushReaction.IGNORE : super.getPistonPushReaction();
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (settled()) {
+            setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
+        }
+        super.travel(input);
+    }
+
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        if (settled()) {
+            // Clients get the yaw as a byte. A finer one here puts the solid legs somewhere else than the player sees them
+            setYRot(Mth.floor(getYRot() * 256.0f / 360.0f) * 360.0f / 256.0f);
+            yBodyRot = getYRot();
+            return animStep;
+        }
+        return super.tickHeadTurn(yRot, animStep);
     }
 
     public int generation() {
@@ -190,6 +263,12 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (stack.getItem() instanceof BindingItem) {
             return stack.interactLivingEntity(player, this, hand);
         }
+        if (hand == InteractionHand.MAIN_HAND && getOwnerUUID() != null && !player.isSecondaryUseActive() && atDoor(player)) {
+            if (player instanceof ServerPlayer visitor) {
+                Interiors.enter(visitor, this);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!player.getUUID().equals(getOwnerUUID())) {
             return super.mobInteract(player, hand);
         }
@@ -219,6 +298,21 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             return;
         }
         super.tick();
+        if (tickCount % 20 == 0 && getOwnerUUID() != null && level() instanceof ServerLevel server) {
+            TamedBosses.get(server.getServer()).seen(this);
+        }
+        if (!level().isClientSide && settled()) {
+            holdUp();
+        }
+    }
+
+    // The flying check only looks for blocks under a player, so a server would kick anyone standing on the boss
+    private void holdUp() {
+        for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(3.0))) {
+            if (!level().getEntityCollisions(player, player.getBoundingBox().move(0.0, -0.01, 0.0)).isEmpty()) {
+                player.verticalCollisionBelow = true;
+            }
+        }
     }
 
     @Override

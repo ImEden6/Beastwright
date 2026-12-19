@@ -569,7 +569,7 @@ public class TameGameTests {
                 .thenSucceed();
     }
 
-    private static TamedBosses reread(MinecraftServer server, TamedBosses bosses) {
+    static TamedBosses reread(MinecraftServer server, TamedBosses bosses) {
         CompoundTag file = new CompoundTag();
         file.put("data", bosses.save(new CompoundTag(), server.registryAccess()));
         NbtUtils.addCurrentDataVersion(file);

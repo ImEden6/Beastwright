@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.registry;
 
+import com.mervyn.beastwright.block.HouseDoorBlock;
 import com.mervyn.beastwright.block.LairBarsBlock;
 import com.mervyn.beastwright.block.LairHeartBlock;
 import com.mervyn.beastwright.block.LairStairBlock;
@@ -94,6 +95,30 @@ public class BWBlocks {
             .noOcclusion()
             .pushReaction(PushReaction.BLOCK)
             .lightLevel(state -> state.getValue(RewardVaultBlock.SEALED) ? 0 : 7)));
+
+    public static final Supplier<Block> HOUSE_PLASTER = house("house_plaster", () -> new Block(houseProps(SoundType.CALCITE)));
+    public static final Supplier<Block> HOUSE_STONE = house("house_stone", () -> new Block(houseProps(SoundType.DEEPSLATE_TILES)));
+    public static final Supplier<Block> HOUSE_TIMBER = house("house_timber", () -> new Block(houseProps(SoundType.WOOD)));
+    public static final Supplier<Block> HOUSE_IRON = house("house_iron", () -> new Block(houseProps(SoundType.METAL)));
+    public static final Supplier<Block> HOUSE_COPPER = house("house_copper", () -> new Block(houseProps(SoundType.COPPER)));
+    public static final Supplier<Block> HOUSE_GLASS = house("house_glass", () -> new StainedGlassBlock(DyeColor.WHITE, houseProps(SoundType.GLASS)
+            .noOcclusion()
+            .isRedstoneConductor((state, level, pos) -> false)
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos) -> false)));
+    public static final Supplier<Block> HOUSE_DOOR = house("house_door", () -> new HouseDoorBlock(houseProps(SoundType.WOOD).noOcclusion()));
+
+    private static BlockBehaviour.Properties houseProps(SoundType sound) {
+        return BlockBehaviour.Properties.of()
+                .strength(-1.0f, 3600000.0f)
+                .sound(sound)
+                .noLootTable()
+                .pushReaction(PushReaction.BLOCK);
+    }
+
+    private static Supplier<Block> house(String name, Supplier<Block> factory) {
+        return Services.REGISTRY.registerBlock(name, factory);
+    }
 
     private static BlockBehaviour.Properties glassProps() {
         return BlockBehaviour.Properties.of()

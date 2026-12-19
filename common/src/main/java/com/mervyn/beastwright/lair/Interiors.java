@@ -1,0 +1,248 @@
+package com.mervyn.beastwright.lair;
+
+import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.block.HouseDoorBlock;
+import com.mervyn.beastwright.entity.LairKeeper;
+import com.mervyn.beastwright.item.BoundBoss;
+import com.mervyn.beastwright.registry.BWBlocks;
+import com.mervyn.beastwright.registry.BWItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
+
+public class Interiors {
+
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "interiors"));
+
+    private static final int SPACING = 1024;
+    private static final int FLOOR = 96;
+    private static final float[] TURNS = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f, 180.0f};
+    private static final int[] STEPS = {0, 1, -1, 2, -2, 3, -3};
+
+    public static BlockPos origin(int room) {
+        return new BlockPos(room * SPACING, FLOOR, 0);
+    }
+
+    private static int roomAt(BlockPos pos) {
+        return Math.floorDiv(pos.getX() + SPACING / 2, SPACING);
+    }
+
+    public static void enter(ServerPlayer player, LairKeeper keeper) {
+        ServerLevel level = player.server.getLevel(LEVEL);
+        TamedBosses bosses = TamedBosses.get(player.server);
+        TamedBosses.Boss boss = bosses.boss(keeper.getUUID());
+        if (level == null || boss == null) {
+            return;
+        }
+        bosses.seen(keeper);
+        boolean owner = player.getUUID().equals(boss.owner());
+        if (!owner && !boss.open()) {
+            say(player, "locked");
+            return;
+        }
+        boolean first = boss.room() == TamedBosses.NO_ROOM;
+        BlockPos at = origin(bosses.moveIn(boss));
+        StructureTemplate house = house(level, boss);
+        if (level.getBlockState(at.offset(house.getSize().getX() / 2, 0, house.getSize().getZ() / 2)).isAir()) {
+            house.placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
+        }
+        creak(player);
+        sendInside(player, level, boss);
+        if (first && owner) {
+            say(player, "hint");
+        }
+    }
+
+    private static StructureTemplate house(ServerLevel level, TamedBosses.Boss boss) {
+        return level.getStructureManager().getOrCreate(boss.type().withPrefix("interior/"));
+    }
+
+    private static void sendInside(ServerPlayer player, ServerLevel level, TamedBosses.Boss boss) {
+        StructureTemplate.StructureBlockInfo door = house(level, boss)
+                .filterBlocks(origin(boss.room()), new StructurePlaceSettings(), BWBlocks.HOUSE_DOOR.get()).stream()
+                .filter(b -> b.state().getValue(HouseDoorBlock.HALF) == DoubleBlockHalf.LOWER)
+                .findFirst().orElseThrow();
+        Direction facing = door.state().getValue(HouseDoorBlock.FACING);
+        send(player, new DimensionTransition(level, Vec3.atBottomCenterOf(door.pos().relative(facing)), Vec3.ZERO, facing.toYRot(), 0.0f, DimensionTransition.DO_NOTHING));
+    }
+
+    public static void leave(ServerPlayer player, BlockPos door) {
+        MinecraftServer server = player.server;
+        TamedBosses bosses = TamedBosses.get(server);
+        UUID id = bosses.tenant(roomAt(door));
+        if (id == null) {
+            sendToSpawn(player);
+            return;
+        }
+        TamedBosses.Boss boss = bosses.boss(id);
+        ServerPlayer holder = boss.stored() ? holder(server, id, boss.generation()) : null;
+        if (holder != null && arrive(player, holder.serverLevel(), holder.position(), holder.getYRot(), 1.5)) {
+            return;
+        }
+        LairKeeper keeper = TamedBosses.find(id, server);
+        if (keeper != null) {
+            bosses.seen(keeper);
+        }
+        ServerLevel level = server.getLevel(boss.level());
+        if (level == null || !arrive(player, level, boss.pos(), boss.yRot(), 3.5)) {
+            sendToSpawn(player);
+        }
+    }
+
+    public static void toggleOpen(ServerPlayer player, BlockPos door) {
+        TamedBosses bosses = TamedBosses.get(player.server);
+        UUID id = bosses.tenant(roomAt(door));
+        if (id == null || !player.getUUID().equals(bosses.boss(id).owner())) {
+            return;
+        }
+        say(player, bosses.toggleOpen(id) ? "open" : "closed");
+    }
+
+    @Nullable
+    private static ServerPlayer holder(MinecraftServer server, UUID id, int generation) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!player.level().dimension().equals(LEVEL) && player.getInventory().contains(stack -> {
+                BoundBoss bound = stack.get(BWItems.BOUND_BOSS.get());
+                return bound != null && bound.boss().equals(id) && bound.generation() == generation;
+            })) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private static boolean arrive(ServerPlayer player, ServerLevel level, Vec3 beside, float yRot, double distance) {
+        for (float turn : TURNS) {
+            Vec3 side = beside.add(Vec3.directionFromRotation(0.0f, yRot + turn).scale(distance));
+            for (int dy : STEPS) {
+                if (stand(player, level, BlockPos.containing(side.x, side.y + dy, side.z), yRot + turn)) {
+                    return true;
+                }
+            }
+        }
+        return !level.dimensionType().hasCeiling()
+                && stand(player, level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(beside)), yRot);
+    }
+
+    private static boolean stand(ServerPlayer player, ServerLevel level, BlockPos pos, float yRot) {
+        Vec3 at = DismountHelper.findSafeDismountLocation(EntityType.PLAYER, level, pos, true);
+        if (at == null) {
+            return false;
+        }
+        send(player, new DimensionTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, DimensionTransition.DO_NOTHING));
+        return true;
+    }
+
+    private static void sendToSpawn(ServerPlayer player) {
+        send(player, new DimensionTransition(player.server.overworld(), player, DimensionTransition.DO_NOTHING));
+    }
+
+    private static void send(ServerPlayer player, DimensionTransition to) {
+        player.stopRiding();
+        player.changeDimension(to);
+        player.resetFallDistance();
+        creak(player);
+    }
+
+    private static void creak(ServerPlayer player) {
+        player.level().playSound(null, player.blockPosition(), SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 1.0f, 0.9f);
+    }
+
+    private static void say(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.beastwright.house." + key), true);
+    }
+
+    public static void tick(ServerLevel level) {
+        if (!level.dimension().equals(LEVEL) || level.players().isEmpty()) {
+            return;
+        }
+        ServerLevel outside = level.getServer().overworld();
+        openBorder(level, outside);
+        sleep(level, outside);
+        for (ServerPlayer player : List.copyOf(level.players())) {
+            if (player.tickCount % 20 == 0) {
+                fetch(player, level);
+            }
+        }
+    }
+
+    // Chorus fruit can put a player on the roof, with the only door inside
+    private static void fetch(ServerPlayer player, ServerLevel level) {
+        if (player.isSpectator() || player.getAbilities().flying
+                || level.getHeight(Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ()) > player.getBlockY()) {
+            return;
+        }
+        TamedBosses bosses = TamedBosses.get(player.server);
+        UUID id = bosses.tenant(roomAt(player.blockPosition()));
+        if (id == null) {
+            sendToSpawn(player);
+        } else {
+            sendInside(player, level, bosses.boss(id));
+        }
+    }
+
+    // The overworld's border is copied onto every dimension, which would put most plots outside a small one
+    private static void openBorder(ServerLevel level, ServerLevel outside) {
+        double full = WorldBorder.DEFAULT_SETTINGS.getSize();
+        if (level.getWorldBorder().getSize() < full) {
+            level.getWorldBorder().applySettings(WorldBorder.DEFAULT_SETTINGS);
+        }
+        if (outside.getWorldBorder().getSize() < full) {
+            for (ServerPlayer player : level.players()) {
+                if (player.tickCount % 20 == 1) {
+                    player.connection.send(new ClientboundInitializeBorderPacket(level.getWorldBorder()));
+                }
+            }
+        }
+    }
+
+    // Vanilla lets a sleeping dimension skip the night only for itself, and time belongs to the overworld
+    private static void sleep(ServerLevel level, ServerLevel outside) {
+        if (level.players().stream().noneMatch(Player::isSleepingLongEnough)) {
+            return;
+        }
+        long asleep = level.players().stream().filter(Player::isSleepingLongEnough).count()
+                + outside.players().stream().filter(Player::isSleeping).count();
+        long awake = level.players().stream().filter(p -> !p.isSpectator() && !p.isSleepingLongEnough()).count()
+                + outside.players().stream().filter(p -> !p.isSpectator() && !p.isSleeping()).count();
+        int percentage = level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+        if (asleep < Math.max(1, Mth.ceil((asleep + awake) * percentage / 100.0f))) {
+            level.players().stream().filter(Player::isSleepingLongEnough).forEach(p -> say(p, "others_awake"));
+            return;
+        }
+        if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            long next = outside.getDayTime() + 24000L;
+            outside.setDayTime(next - next % 24000L);
+        }
+        if (level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE) && outside.isRaining()) {
+            outside.setWeatherParameters(0, 0, false, false);
+        }
+    }
+}

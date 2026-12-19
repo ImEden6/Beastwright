@@ -116,6 +116,11 @@ public class BossPart extends Entity {
     }
 
     @Override
+    public boolean canBeCollidedWith() {
+        return shape != null && boss != null && boss.canBeCollidedWith();
+    }
+
+    @Override
     public boolean is(Entity entity) {
         return this == entity || boss == entity;
     }

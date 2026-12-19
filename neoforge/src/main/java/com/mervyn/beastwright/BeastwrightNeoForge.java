@@ -16,9 +16,11 @@ import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.gametest.HitboxGameTests;
+import com.mervyn.beastwright.gametest.HouseGameTests;
 import com.mervyn.beastwright.gametest.LairGameTests;
 import com.mervyn.beastwright.gametest.PaletteGameTests;
 import com.mervyn.beastwright.gametest.TameGameTests;
+import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
@@ -45,6 +47,7 @@ public class BeastwrightNeoForge {
             e.register(LairGameTests.class);
             e.register(TameGameTests.class);
             e.register(HitboxGameTests.class);
+            e.register(HouseGameTests.class);
             e.register(PaletteGameTests.class);
         });
         eventBus.addListener((EntityAttributeCreationEvent e) -> {
@@ -72,6 +75,11 @@ public class BeastwrightNeoForge {
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre e) -> {
+            if (e.getLevel() instanceof ServerLevel server) {
+                Interiors.tick(server);
             }
         });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {

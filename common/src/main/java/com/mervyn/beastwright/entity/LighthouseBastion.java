@@ -75,6 +75,8 @@ public class LighthouseBastion extends LairKeeper {
             new BossPart.Shape("leg_br", 1.4f, 1.5f, -1.9, 0.0, -2.0)
     );
 
+    private static final BossPart.Shape DOOR = new BossPart.Shape("door", 0.9f, 2.6f, 1.2, 1.1, -0.2);
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
 
@@ -121,6 +123,11 @@ public class LighthouseBastion extends LairKeeper {
     @Override
     protected List<BossPart.Shape> parts() {
         return PARTS;
+    }
+
+    @Override
+    protected BossPart.Shape door() {
+        return DOOR;
     }
 
     public void triggerAttack(int attack) {
