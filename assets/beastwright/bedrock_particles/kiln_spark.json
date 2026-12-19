@@ -12,7 +12,7 @@
 			"minecraft:particle_lifetime_expression": {
 				"max_lifetime": "math.random(0.35, 0.65)"
 			},
-			"minecraft:particle_initial_speed": "math.random(4, 10)",
+			"minecraft:particle_initial_speed": "math.random(2, 5.5)",
 			"minecraft:particle_motion_dynamic": {
 				"linear_acceleration": [
 					0,

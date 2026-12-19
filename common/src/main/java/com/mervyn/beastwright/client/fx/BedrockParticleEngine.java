@@ -162,21 +162,7 @@ public final class BedrockParticleEngine {
 
     private static void spawnOne(ClientLevel level, Vec3 origin, Quaternionf rotation, BedrockParticleDef def) {
         RandomSource rng = level.random;
-        double ox = 0, oy = 0, oz = 0;
-        if ("sphere".equals(def.shape()) && def.shapeRadius() > 0) {
-            double r = rng.nextDouble() * def.shapeRadius();
-            double theta = rng.nextDouble() * Math.PI * 2.0;
-            double phi = Math.acos(2.0 * rng.nextDouble() - 1.0);
-            ox = r * Math.sin(phi) * Math.cos(theta);
-            oy = r * Math.cos(phi);
-            oz = r * Math.sin(phi) * Math.sin(theta);
-        } else if ("disc".equals(def.shape()) && def.shapeRadius() > 0) {
-            double r = Math.sqrt(rng.nextDouble()) * def.shapeRadius();
-            double theta = rng.nextDouble() * Math.PI * 2.0;
-            ox = r * Math.cos(theta);
-            oz = r * Math.sin(theta);
-        }
-
+        Vector3d spawn = def.spawnPoint(rng);
         MolangExpr.Context ctx = new MolangExpr.Context() {
             final float r3 = rng.nextFloat();
 
@@ -201,11 +187,12 @@ public final class BedrockParticleEngine {
             }
         };
 
-        Vector3f dir = def.direction(ctx).rotate(rotation);
+        Vector3f dir = def.launchDirection(spawn, rotation, ctx);
+        spawn.add(def.shapeOffset());
         double speed = def.initialSpeed().eval(ctx) * 0.05;
         BedrockParticle particle = new BedrockParticle(
                 level,
-                origin.x + ox, origin.y + oy, origin.z + oz,
+                origin.x + spawn.x, origin.y + spawn.y, origin.z + spawn.z,
                 dir.x * speed, dir.y * speed, dir.z * speed,
                 def
         );

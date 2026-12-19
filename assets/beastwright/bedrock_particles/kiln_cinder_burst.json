@@ -51,6 +51,11 @@
 				"active_time": 1
 			},
 			"minecraft:emitter_shape_sphere": {
+				"offset": [
+					0,
+					5.1,
+					0
+				],
 				"radius": 0.5,
 				"surface_only": true,
 				"direction": "outwards"

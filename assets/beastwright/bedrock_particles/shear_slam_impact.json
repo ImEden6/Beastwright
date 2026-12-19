@@ -52,8 +52,11 @@
 			},
 			"minecraft:emitter_shape_sphere": {
 				"radius": 0.35,
-				"surface_only": true,
-				"direction": "outwards"
+				"direction": [
+					"math.random(-0.8, 0.8)",
+					"math.random(0.2, 1)",
+					"math.random(-0.8, 0.8)"
+				]
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {

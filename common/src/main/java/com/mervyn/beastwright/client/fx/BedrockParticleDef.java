@@ -4,6 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import org.joml.Quaternionf;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -46,6 +49,9 @@ public record BedrockParticleDef(
         String shape,
         float shapeRadius,
         MolangExpr[] shapeDirection,
+        int radial,
+        boolean surfaceOnly,
+        Vector3f shapeOffset,
         boolean localPosition,
         boolean localRotation
 ) {
@@ -236,19 +242,30 @@ public record BedrockParticleDef(
         String shape = "point";
         float shapeRadius = 0.0f;
         MolangExpr[] shapeDir = {MolangExpr.constant(0), MolangExpr.constant(1), MolangExpr.constant(0)};
+        int radial = 0;
+        boolean surfaceOnly = false;
+        Vector3f shapeOffset = new Vector3f();
         if (comps.has("minecraft:emitter_shape_sphere")) {
             shape = "sphere";
-            JsonObject c = comps.getAsJsonObject("minecraft:emitter_shape_sphere");
-            shapeRadius = c.has("radius") ? c.get("radius").getAsFloat() : 0.0f;
-            if (c.has("direction") && c.get("direction").isJsonArray()) {
-                shapeDir = exprVec3(c.getAsJsonArray("direction"));
-            }
         } else if (comps.has("minecraft:emitter_shape_disc")) {
             shape = "disc";
-            JsonObject c = comps.getAsJsonObject("minecraft:emitter_shape_disc");
+        }
+        if (!"point".equals(shape)) {
+            JsonObject c = comps.getAsJsonObject("minecraft:emitter_shape_" + shape);
             shapeRadius = c.has("radius") ? c.get("radius").getAsFloat() : 0.0f;
+            surfaceOnly = c.has("surface_only") && c.get("surface_only").getAsBoolean();
             if (c.has("direction") && c.get("direction").isJsonArray()) {
                 shapeDir = exprVec3(c.getAsJsonArray("direction"));
+            } else if (c.has("direction")) {
+                radial = switch (c.get("direction").getAsString()) {
+                    case "outwards" -> 1;
+                    case "inwards" -> -1;
+                    default -> throw new IllegalArgumentException("Unknown direction: " + c.get("direction"));
+                };
+                if (c.has("offset")) {
+                    JsonArray o = c.getAsJsonArray("offset");
+                    shapeOffset.set(o.get(0).getAsFloat(), o.get(1).getAsFloat(), o.get(2).getAsFloat());
+                }
             }
         }
 
@@ -265,8 +282,30 @@ public record BedrockParticleDef(
                 flipbook, flipStepX, flipStepY, flipMaxFrame, flipStretch, flipFps,
                 stops, lit, spinRot, spinRate, collision, restitution, colDrag,
                 instantCount, steadyRate, steadyMax, activeTime,
-                shape, shapeRadius, shapeDir, localPos, localRot
+                shape, shapeRadius, shapeDir, radial, surfaceOnly, shapeOffset, localPos, localRot
         );
+    }
+
+    public Vector3d spawnPoint(RandomSource rng) {
+        double theta = rng.nextDouble() * Math.PI * 2.0;
+        if ("sphere".equals(shape)) {
+            double r = surfaceOnly ? shapeRadius : rng.nextDouble() * shapeRadius;
+            double phi = Math.acos(2.0 * rng.nextDouble() - 1.0);
+            return new Vector3d(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+        }
+        double r = surfaceOnly ? shapeRadius : Math.sqrt(rng.nextDouble()) * shapeRadius;
+        return new Vector3d(r * Math.cos(theta), 0, r * Math.sin(theta));
+    }
+
+    public Vector3f launchDirection(Vector3d spawn, Quaternionf rotation, MolangExpr.Context ctx) {
+        if (radial == 0) {
+            return direction(ctx).rotate(rotation);
+        }
+        Vector3f dir = new Vector3f().set(spawn).mul(radial);
+        if (dir.length() < 0.0001f) {
+            dir.set(ctx.random(-1, 1), ctx.random(-1, 1), ctx.random(-1, 1));
+        }
+        return dir.normalize();
     }
 
     public Vector3f direction(MolangExpr.Context ctx) {

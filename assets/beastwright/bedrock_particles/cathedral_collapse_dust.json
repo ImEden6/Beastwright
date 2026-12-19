@@ -58,7 +58,7 @@
 			"minecraft:emitter_shape_disc": {
 				"offset": [
 					0,
-					0.25,
+					1,
 					0
 				],
 				"radius": 3.8,

@@ -4,6 +4,10 @@ import com.google.gson.JsonParser;
 import com.mervyn.beastwright.client.fx.BedrockParticleDef;
 import com.mervyn.beastwright.client.fx.MolangExpr;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import org.joml.Quaternionf;
+import org.joml.Vector3d;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -115,5 +119,97 @@ class BedrockParticleTest {
             }
         }
         assertTrue(failures.isEmpty(), "Failed to parse bedrock particles:\n" + String.join("\n", failures));
+    }
+
+    private static BedrockParticleDef shape(String kind, String body) {
+        String json = """
+                {"particle_effect": {"description": {"basic_render_parameters": {"texture": "textures/particle/test"}},
+                "components": {"minecraft:emitter_shape_%s": {"radius": 2, %s}}}}""".formatted(kind, body);
+        return BedrockParticleDef.parse(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "test"), JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    @Test
+    void radialDirectionsFollowTheSpawnPoint() {
+        RandomSource rng = RandomSource.create(7);
+        Quaternionf turned = new Quaternionf().rotationY(1.3f);
+        for (String kind : List.of("sphere", "disc")) {
+            BedrockParticleDef out = shape(kind, "\"surface_only\": true, \"direction\": \"outwards\"");
+            BedrockParticleDef in = shape(kind, "\"surface_only\": true, \"direction\": \"inwards\"");
+            for (int i = 0; i < 200; i++) {
+                Vector3d spawn = out.spawnPoint(rng);
+                Vector3f away = new Vector3f().set(spawn).normalize();
+                assertEquals(1.0f, out.launchDirection(spawn, turned, CTX).dot(away), 1e-3f);
+                assertEquals(-1.0f, in.launchDirection(spawn, turned, CTX).dot(away), 1e-3f);
+            }
+        }
+    }
+
+    @Test
+    void radialFromTheCentreGoesSomewhereRandom() {
+        BedrockParticleDef def = shape("sphere", "\"direction\": \"outwards\"");
+        RandomSource rng = RandomSource.create(7);
+        MolangExpr.Context ctx = new MolangExpr.Context() {
+            @Override
+            public float random(float min, float max) {
+                return min + rng.nextFloat() * (max - min);
+            }
+
+            @Override
+            public float age() {
+                return 0.0f;
+            }
+
+            @Override
+            public float lifetime() {
+                return 1.0f;
+            }
+
+            @Override
+            public float random3() {
+                return 0.5f;
+            }
+        };
+        Vector3f first = def.launchDirection(new Vector3d(), new Quaternionf(), ctx);
+        Vector3f second = def.launchDirection(new Vector3d(), new Quaternionf(), ctx);
+        assertEquals(1.0f, first.length(), 1e-3f);
+        assertTrue(first.distance(second) > 0.01f);
+    }
+
+    @Test
+    void surfaceOnlyStartsOnTheEdge() {
+        RandomSource rng = RandomSource.create(7);
+        for (String kind : List.of("sphere", "disc")) {
+            BedrockParticleDef shell = shape(kind, "\"surface_only\": true, \"direction\": \"outwards\"");
+            BedrockParticleDef filled = shape(kind, "\"direction\": \"outwards\"");
+            double nearest = 2.0;
+            for (int i = 0; i < 200; i++) {
+                assertEquals(2.0, shell.spawnPoint(rng).length(), 1e-6);
+                double r = filled.spawnPoint(rng).length();
+                assertTrue(r <= 2.0 + 1e-6);
+                nearest = Math.min(nearest, r);
+            }
+            assertTrue(nearest < 1.0);
+        }
+    }
+
+    @Test
+    void vectorDirectionIgnoresTheSpawnPoint() {
+        BedrockParticleDef def = shape("sphere", "\"offset\": [0, 1, 0], \"direction\": [1, 0, -1]");
+        float h = (float) Math.sqrt(0.5);
+        Vector3f dir = def.launchDirection(new Vector3d(0, 2, 0), new Quaternionf(), CTX);
+        assertEquals(0.0f, dir.distance(-h, 0, -h), 1e-4f);
+        Vector3f turned = def.launchDirection(new Vector3d(0, 2, 0), new Quaternionf().rotationY((float) Math.PI), CTX);
+        assertEquals(0.0f, turned.distance(h, 0, h), 1e-4f);
+        assertEquals(0.0f, def.shapeOffset().length());
+    }
+
+    @Test
+    void radialShapesKeepTheirOffset() {
+        assertEquals(-2.5f, shape("disc", "\"offset\": [0, -2.5, 0], \"direction\": \"outwards\"").shapeOffset().y);
+    }
+
+    @Test
+    void unknownDirectionIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> shape("sphere", "\"direction\": \"sideways\""));
     }
 }
