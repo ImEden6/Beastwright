@@ -1027,6 +1027,10 @@ public class TameGameTests {
                     helper.assertTrue(hurt(husk[0]), "the attack missed what the rider looked at");
                     helper.assertFalse(hurt(villager[0]), "the attack hit the villager");
                     helper.assertFalse(hurt(owner), "the rider got hurt");
+                })
+                .thenExecuteFor(20, () -> owner.connection.handleAnimate(new ServerboundSwingPacket(InteractionHand.MAIN_HAND)))
+                .thenExecute(() -> {
+                    helper.assertTrue(shots[0] == 2, "it didn't attack again after the cooldown, shots " + shots[0]);
                     climb[0] = -1.0;
                 })
                 .thenWaitUntil(() -> helper.assertTrue(boss.flightState() == LairMount.STATE_GROUNDED && boss.onGround(),

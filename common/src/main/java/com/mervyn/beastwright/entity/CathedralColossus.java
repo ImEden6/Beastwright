@@ -237,7 +237,7 @@ public class CathedralColossus extends LairBoss {
                 case ATK_ROSE_BEAM -> state.setAndContinue(ROSE_BEAM);
                 case ATK_SANCTUARY -> state.setAndContinue(SANCTUARY);
                 case ATK_NAVE_STOMP -> state.setAndContinue(NAVE_STOMP);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

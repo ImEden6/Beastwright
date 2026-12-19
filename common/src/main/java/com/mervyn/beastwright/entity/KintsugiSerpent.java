@@ -398,7 +398,7 @@ public class KintsugiSerpent extends LairBoss {
                 case ATK_PHASE_TRANSITION -> state.setAndContinue(PHASE_TRANSITION);
                 case ATK_KINTSUGI_NOVA -> isStage2() ? state.setAndContinue(KINTSUGI_NOVA) : PlayState.STOP;
                 case ATK_FRENZIED_FLURRY -> isStage2() ? state.setAndContinue(FRENZIED_FLURRY) : PlayState.STOP;
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

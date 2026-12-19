@@ -304,7 +304,7 @@ public class ChandelierMedusa extends LairKeeper {
                 case ATK_PRISM_CAGE -> state.setAndContinue(PRISM_CAGE);
                 case ATK_NOVA_FLARE -> state.setAndContinue(NOVA_FLARE);
                 case ATK_VORTEX_PULL -> state.setAndContinue(VORTEX_PULL);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

@@ -296,7 +296,7 @@ public class BathysphereAngler extends LairKeeper {
                 case ATK_VORTEX_MAUL -> state.setAndContinue(VORTEX_MAUL);
                 case ATK_HYPNO_FLASH -> state.setAndContinue(HYPNO_FLASH);
                 case ATK_HULL_RAM -> state.setAndContinue(HULL_RAM);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

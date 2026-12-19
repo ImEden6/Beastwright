@@ -261,7 +261,7 @@ public class CupolaOrbweaver extends LairKeeper {
                 case ATK_BALUSTRADE_SWEEP_RIGHT -> state.setAndContinue(BALUSTRADE_SWEEP_RIGHT);
                 case ATK_REFRACTED_MOONBEAM -> state.setAndContinue(REFRACTED_MOONBEAM);
                 case ATK_PAVILION_CAGE_DROP -> state.setAndContinue(PAVILION_CAGE_DROP);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

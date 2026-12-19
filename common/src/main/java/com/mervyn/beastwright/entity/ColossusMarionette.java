@@ -219,7 +219,7 @@ public class ColossusMarionette extends LairBoss {
                 case ATK_CLEAVE -> state.setAndContinue(CLEAVE);
                 case ATK_GROUND_DRIVE -> state.setAndContinue(GROUND_DRIVE);
                 case ATK_LEAP_SLAM -> state.setAndContinue(LEAP_SLAM);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

@@ -252,7 +252,7 @@ public class BelfryColossus extends LairBoss {
                 case ATK_FORTRESS -> state.setAndContinue(FORTRESS);
                 case ATK_QUAKE_STOMP -> state.setAndContinue(QUAKE_STOMP);
                 case ATK_BEAM_BARRAGE -> state.setAndContinue(BEAM_BARRAGE);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> {

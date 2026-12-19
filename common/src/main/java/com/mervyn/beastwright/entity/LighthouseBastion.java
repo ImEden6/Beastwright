@@ -231,7 +231,7 @@ public class LighthouseBastion extends LairKeeper {
                 case ATK_SNAP_LUNGE -> state.setAndContinue(SNAP_LUNGE);
                 case ATK_SOLAR_SWEEP -> state.setAndContinue(SOLAR_SWEEP);
                 case ATK_FORTIFY -> state.setAndContinue(FORTIFY);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> {

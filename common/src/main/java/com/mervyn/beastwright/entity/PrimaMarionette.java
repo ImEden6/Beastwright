@@ -227,7 +227,7 @@ public class PrimaMarionette extends LairBoss {
                 case ATK_RAPIER_LUNGE -> state.setAndContinue(RAPIER_LUNGE);
                 case ATK_LACE_PARRY -> state.setAndContinue(LACE_PARRY);
                 case ATK_GAROTTE_SWEEP -> state.setAndContinue(GAROTTE_SWEEP);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

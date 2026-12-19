@@ -8,6 +8,8 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,11 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     public abstract int activeAttack();
+
+    public static PlayState rest(AnimationState<?> state) {
+        state.resetCurrentAnimation();
+        return PlayState.STOP;
+    }
 
     protected List<BossPart.Shape> parts() {
         return List.of();

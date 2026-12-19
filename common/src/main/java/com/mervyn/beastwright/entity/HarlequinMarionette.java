@@ -220,7 +220,7 @@ public class HarlequinMarionette extends LairBoss {
                 case ATK_FLURRY_SNIP -> state.setAndContinue(FLURRY_SNIP);
                 case ATK_VAULT_POUNCE -> state.setAndContinue(VAULT_POUNCE);
                 case ATK_SHEAR_TOSS -> state.setAndContinue(SHEAR_TOSS);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

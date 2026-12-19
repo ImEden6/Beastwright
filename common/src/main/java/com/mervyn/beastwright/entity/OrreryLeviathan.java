@@ -297,7 +297,7 @@ public class OrreryLeviathan extends LairBoss {
                 case ATK_CELESTIAL_DIVE -> state.setAndContinue(CELESTIAL_DIVE);
                 case ATK_WING_NOVA_PULSE, ATK_MAW_BEAM -> state.setAndContinue(WING_NOVA_PULSE);
                 case ATK_COMET_TAIL_LASH -> state.setAndContinue(COMET_TAIL_LASH);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

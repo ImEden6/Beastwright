@@ -297,7 +297,7 @@ public class PneumaticWyvern extends LairMount {
                 case ATK_WING_GUST -> state.setAndContinue(WING_GUST);
                 case ATK_AIR_LANCE -> state.setAndContinue(AIR_LANCE);
                 case ATK_OVERPRESSURE_ROAR -> state.setAndContinue(OVERPRESSURE_ROAR);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

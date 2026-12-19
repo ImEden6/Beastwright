@@ -258,7 +258,7 @@ public class StainedGlassMoth extends LairBoss {
                 case ATK_DIVE_SWEEP -> state.setAndContinue(DIVE_SWEEP);
                 case ATK_DUST_SPIRAL -> state.setAndContinue(DUST_SPIRAL);
                 case ATK_TORNADO_FLURRY -> state.setAndContinue(GALE_CLAP_LOOP);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

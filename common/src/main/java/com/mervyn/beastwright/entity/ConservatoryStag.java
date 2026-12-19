@@ -221,7 +221,7 @@ public class ConservatoryStag extends LairBoss {
                 case ATK_HOOF_SLAM -> state.setAndContinue(HOOF_SLAM);
                 case ATK_ANTLER_CLEAVE -> state.setAndContinue(ANTLER_CLEAVE);
                 case ATK_SOLAR_BEAM -> state.setAndContinue(SOLAR_BEAM);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));

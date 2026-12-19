@@ -337,7 +337,7 @@ public class VictorianDragon extends LairMount {
                 case ATK_WING_GUST -> state.setAndContinue(WING_GUST);
                 case ATK_STEAM_BREATH -> state.setAndContinue(STEAM_BREATH);
                 case ATK_RIDER_BREATH -> state.setAndContinue(RIDE_BREATH);
-                default -> PlayState.STOP;
+                default -> rest(state);
             };
         });
         action.setParticleKeyframeHandler(e -> {
