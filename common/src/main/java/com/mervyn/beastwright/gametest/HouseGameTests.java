@@ -94,7 +94,7 @@ public class HouseGameTests {
     }
 
     // The game test server only creates the dimensions of the flat world preset
-    private static void addRooms(MinecraftServer server) {
+    static void addRooms(MinecraftServer server) {
         if (server.getLevel(Interiors.LEVEL) != null) {
             return;
         }
@@ -139,7 +139,7 @@ public class HouseGameTests {
         helper.assertTrue(inside(player), "the door didn't let the player in, still in " + player.level().dimension().location());
     }
 
-    private static boolean inside(ServerPlayer player) {
+    static boolean inside(ServerPlayer player) {
         return player.level().dimension().equals(Interiors.LEVEL);
     }
 
@@ -156,12 +156,12 @@ public class HouseGameTests {
         return feet;
     }
 
-    private static void useDoor(GameTestHelper helper, ServerPlayer player) {
+    static void useDoor(GameTestHelper helper, ServerPlayer player) {
         BlockPos door = door(helper, player);
         player.level().getBlockState(door).useWithoutItem(player.level(), player, new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false));
     }
 
-    private static void near(GameTestHelper helper, ServerPlayer player, Level level, Vec3 spot, double distance) {
+    static void near(GameTestHelper helper, ServerPlayer player, Level level, Vec3 spot, double distance) {
         helper.assertTrue(player.level() == level, "came out in " + player.level().dimension().location());
         double off = player.position().distanceTo(spot);
         helper.assertTrue(off <= distance, "came out " + off + " blocks away");

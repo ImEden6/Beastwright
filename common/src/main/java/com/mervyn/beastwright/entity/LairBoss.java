@@ -44,6 +44,14 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return List.of();
     }
 
+    public boolean partsPickable() {
+        return isPickable();
+    }
+
+    public boolean partsSolid() {
+        return canBeCollidedWith();
+    }
+
     public boolean strikes(LivingEntity e) {
         if (e == this || !e.isAlive()) {
             return false;

@@ -79,8 +79,11 @@ public class CupolaOrbweaver extends LairKeeper {
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("abdomen", 3.2f, 3.0f, 0.0, 5.4, -0.2),
-            new BossPart.Shape("crown", 2.4f, 1.6f, 0.0, 8.4, -0.2)
+            new BossPart.Shape("crown", 2.4f, 1.6f, 0.0, 8.4, -0.2),
+            new BossPart.Shape("deck", 3.2f, 1.9f, 0.0, 3.5, -0.2)
     );
+
+    private static final BossPart.Shape DOOR = new BossPart.Shape("door", 1.2f, 4.1f, 0.0, 2.3, -1.75);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
@@ -129,6 +132,29 @@ public class CupolaOrbweaver extends LairKeeper {
     @Override
     protected List<BossPart.Shape> parts() {
         return PARTS;
+    }
+
+    @Override
+    protected BossPart.Shape door() {
+        return DOOR;
+    }
+
+    // The core reaches the ground but the body starts 3.5 blocks up, so only the parts are solid
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
+    }
+
+    @Override
+    public boolean partsSolid() {
+        return settled();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!settled()) {
+            super.pushEntities();
+        }
     }
 
     public int attackTick() {

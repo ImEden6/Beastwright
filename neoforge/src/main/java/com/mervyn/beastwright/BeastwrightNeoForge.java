@@ -20,6 +20,7 @@ import com.mervyn.beastwright.gametest.HouseGameTests;
 import com.mervyn.beastwright.gametest.LairGameTests;
 import com.mervyn.beastwright.gametest.PaletteGameTests;
 import com.mervyn.beastwright.gametest.TameGameTests;
+import com.mervyn.beastwright.gametest.WalkInGameTests;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
@@ -48,6 +49,7 @@ public class BeastwrightNeoForge {
             e.register(TameGameTests.class);
             e.register(HitboxGameTests.class);
             e.register(HouseGameTests.class);
+            e.register(WalkInGameTests.class);
             e.register(PaletteGameTests.class);
         });
         eventBus.addListener((EntityAttributeCreationEvent e) -> {

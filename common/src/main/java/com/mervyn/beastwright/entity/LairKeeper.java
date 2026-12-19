@@ -111,7 +111,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     private boolean atDoor(Player player) {
         BossPart.Shape door = door();
         Vec3 eye = player.getEyePosition();
-        if (door == null || Vec3.directionFromRotation(0.0f, doorYaw()).dot(eye.subtract(position())) <= 0.0) {
+        if (door == null || Vec3.directionFromRotation(0.0f, doorYaw()).dot(eye.subtract(position())) <= Math.hypot(door.x(), door.z()) - door.width() / 2.0) {
             return false;
         }
         Vec3 at = position().add(new Vec3(door.x(), door.y(), door.z()).yRot(-yBodyRot * Mth.DEG_TO_RAD));
