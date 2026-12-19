@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.AnglerHypnoRingRenderer;
+import com.mervyn.beastwright.client.BastionTremor;
 import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
@@ -75,6 +76,7 @@ public class BeastwrightNeoForgeClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
+                BastionTremor.tick(mc);
             }
         });
     }

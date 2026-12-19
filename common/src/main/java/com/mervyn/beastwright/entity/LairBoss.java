@@ -35,6 +35,14 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     public abstract int activeAttack();
 
+    public boolean partsPickable() {
+        return isPickable();
+    }
+
+    public boolean partsSolid() {
+        return canBeCollidedWith();
+    }
+
     public static PlayState rest(AnimationState<?> state) {
         state.resetCurrentAnimation();
         return PlayState.STOP;
@@ -44,20 +52,16 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return List.of();
     }
 
-    public boolean partsPickable() {
-        return isPickable();
-    }
-
-    public boolean partsSolid() {
-        return canBeCollidedWith();
-    }
-
     public boolean strikes(LivingEntity e) {
         if (e == this || !e.isAlive()) {
             return false;
         }
-        boolean sameFloor = e.getY() >= getY() - FLOOR_DROP && e.getY() <= getBoundingBox().maxY;
+        boolean sameFloor = e.getY() >= getY() - FLOOR_DROP && e.getY() <= strikeCeiling();
         return sameFloor || hasLineOfSight(e);
+    }
+
+    protected double strikeCeiling() {
+        return getBoundingBox().maxY;
     }
 
     @Override

@@ -5,54 +5,50 @@
 			"identifier": "beastwright:solar_beam_burst",
 			"basic_render_parameters": {
 				"material": "particles_blend",
-				"texture": "textures/particle/spark_streak"
+				"texture": "textures/particle/glow_orb"
 			}
 		},
 		"components": {
 			"minecraft:particle_lifetime_expression": {
-				"max_lifetime": "math.random(0.45, 0.75)"
+				"max_lifetime": "math.random(0.5, 0.6)"
 			},
-			"minecraft:particle_initial_speed": "math.random(22, 32)",
+			"minecraft:particle_initial_speed": "math.random(46, 68)",
 			"minecraft:particle_motion_dynamic": {
 				"linear_acceleration": [
 					0,
 					0,
 					0
 				],
-				"linear_drag_coefficient": 1.1
+				"linear_drag_coefficient": 0
 			},
 			"minecraft:particle_appearance_billboard": {
 				"size": [
-					"(math.lerp(0.6, 0.18, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.35)",
-					"(math.lerp(0.6, 0.18, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.35)"
+					"(math.lerp(1.1, 0.75, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.25)",
+					"(math.lerp(1.1, 0.75, variable.particle_age / variable.particle_lifetime)) * (1 + (variable.particle_random_3 - 0.5) * 0.25)"
 				],
-				"facing_camera_mode": "lookat_direction",
+				"facing_camera_mode": "lookat_xyz",
 				"uv": {
-					"texture_width": 16,
+					"texture_width": 32,
 					"texture_height": 32,
 					"uv": [
 						0,
 						0
 					],
 					"uv_size": [
-						16,
+						32,
 						32
 					]
-				},
-				"direction": {
-					"mode": "derive_from_velocity",
-					"min_speed_threshold": 0.01
 				}
 			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 55,
-				"max_particles": 70
+				"spawn_rate": 240,
+				"max_particles": 150
 			},
 			"minecraft:emitter_shape_sphere": {
-				"radius": 0.6,
+				"radius": 0.7,
 				"direction": [
-					"math.random(-0.14, 0.14)",
-					"math.random(-0.14, 0.14)",
+					"math.random(-0.015, 0.015)",
+					"math.random(-0.015, 0.015)",
 					-1
 				]
 			},
@@ -88,17 +84,18 @@
 				}
 			},
 			"minecraft:particle_motion_collision": {
-				"collision_radius": 0.05,
-				"coefficient_of_restitution": 0.3,
-				"collision_drag": 0.4
+				"collision_radius": 0.1,
+				"coefficient_of_restitution": 0,
+				"collision_drag": 1
 			},
 			"minecraft:emitter_lifetime_once": {
-				"active_time": 1.4
+				"active_time": 1.6
 			},
 			"minecraft:emitter_local_space": {
 				"position": true,
 				"rotation": true
-			}
+			},
+			"minecraft:particle_appearance_lighting": {}
 		}
 	}
 }

@@ -111,12 +111,16 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     private boolean atDoor(Player player) {
         BossPart.Shape door = door();
         Vec3 eye = player.getEyePosition();
-        if (door == null || Vec3.directionFromRotation(0.0f, doorYaw()).dot(eye.subtract(position())) <= Math.hypot(door.x(), door.z()) - door.width() / 2.0) {
+        Vec3 out = Vec3.directionFromRotation(0.0f, doorYaw());
+        if (door == null || out.dot(eye.subtract(position())) <= Math.hypot(door.x(), door.z()) - door.width() / 2.0) {
             return false;
         }
         Vec3 at = position().add(new Vec3(door.x(), door.y(), door.z()).yRot(-yBodyRot * Mth.DEG_TO_RAD));
-        return EntityDimensions.scalable(door.width(), door.height()).makeBoundingBox(at)
-                .clip(eye, eye.add(player.getLookAngle().scale(8.0))).isPresent();
+        AABB box = EntityDimensions.scalable(door.width(), door.height()).makeBoundingBox(at);
+        if (box.contains(eye)) {
+            return out.dot(player.getLookAngle()) < 0.0;
+        }
+        return box.clip(eye, eye.add(player.getLookAngle().scale(8.0))).isPresent();
     }
 
     @Override
@@ -253,7 +257,15 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     protected void registerCompanionGoals(double speed) {
-        goalSelector.addGoal(4, new FollowKeeperGoal(speed));
+        registerCompanionGoals(speed, FOLLOW_START, FOLLOW_STOP);
+    }
+
+    protected void registerCompanionGoals(double speed, double start, double stop) {
+        goalSelector.addGoal(4, new FollowKeeperGoal(speed, start, stop));
+    }
+
+    protected float footprint() {
+        return getBbWidth() / 2.0f;
     }
 
     @Override
@@ -308,7 +320,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     // The flying check only looks for blocks under a player, so a server would kick anyone standing on the boss
     private void holdUp() {
-        for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(3.0))) {
+        for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(8.0))) {
             if (!level().getEntityCollisions(player, player.getBoundingBox().move(0.0, -0.01, 0.0)).isEmpty()) {
                 player.verticalCollisionBelow = true;
             }
@@ -417,21 +429,25 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     private class FollowKeeperGoal extends Goal {
         private final double speed;
+        private final double start;
+        private final double stop;
         private int recalculate;
 
-        FollowKeeperGoal(double speed) {
+        FollowKeeperGoal(double speed, double start, double stop) {
             this.speed = speed;
+            this.start = start;
+            this.stop = stop;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            return beyond(FOLLOW_START);
+            return beyond(start);
         }
 
         @Override
         public boolean canContinueToUse() {
-            return beyond(FOLLOW_STOP);
+            return beyond(stop);
         }
 
         private boolean beyond(double distance) {
@@ -469,7 +485,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
 
         private void teleportNear(LivingEntity owner) {
-            int near = Mth.ceil(getBbWidth() / 2.0f) + 1;
+            int near = Mth.ceil(footprint()) + 1;
             int far = near + 2;
             for (int i = 0; i < 16; i++) {
                 int dx = random.nextIntBetweenInclusive(-far, far);

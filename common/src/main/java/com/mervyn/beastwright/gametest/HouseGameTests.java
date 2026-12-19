@@ -3,6 +3,7 @@ package com.mervyn.beastwright.gametest;
 import com.google.gson.JsonElement;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.HouseDoorBlock;
+import com.mervyn.beastwright.entity.BossPart;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.lair.Interiors;
@@ -16,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -53,6 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static com.mervyn.beastwright.gametest.HitboxGameTests.part;
 import static com.mervyn.beastwright.gametest.LairGameTests.leave;
 import static com.mervyn.beastwright.gametest.TameGameTests.bind;
 import static com.mervyn.beastwright.gametest.TameGameTests.move;
@@ -82,7 +85,8 @@ public class HouseGameTests {
                 test("house_never_drops_you_from_the_sky", 200, HouseGameTests::nowhereToStand),
                 test("house_fetches_you_off_the_roof", 100, HouseGameTests::roof),
                 test("house_can_be_stood_on", 100, HouseGameTests::standing),
-                test("house_wont_hold_a_boss", 100, HouseGameTests::noBossInside)
+                test("house_wont_hold_a_boss", 100, HouseGameTests::noBossInside),
+                test("house_opens_from_the_deck", 100, HouseGameTests::fromTheDeck)
         );
     }
 
@@ -126,16 +130,16 @@ public class HouseGameTests {
         return boss;
     }
 
-    private static void knock(ServerPlayer player, LairKeeper boss) {
+    private static void knock(GameTestHelper helper, ServerPlayer player, LairKeeper boss) {
         Vec3 out = Vec3.directionFromRotation(0.0f, boss.doorYaw());
-        Vec3 at = boss.position().add(out.scale(3.4));
+        Vec3 at = boss.position().add(out.scale(5.0));
         player.moveTo(at.x, at.y, at.z);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, boss.position().add(out).add(0.0, 2.4, 0.0));
-        player.interactOn(boss, InteractionHand.MAIN_HAND);
+        player.interactOn(part(helper, boss, "ladder"), InteractionHand.MAIN_HAND);
     }
 
     private static void enter(GameTestHelper helper, ServerPlayer player, LairKeeper boss) {
-        knock(player, boss);
+        knock(helper, player, boss);
         helper.assertTrue(inside(player), "the door didn't let the player in, still in " + player.level().dimension().location());
     }
 
@@ -179,7 +183,9 @@ public class HouseGameTests {
                     helper.assertTrue(rooms.getBlockState(owner.blockPosition().below()).isSolid(), "nothing under the player");
                     helper.assertTrue(rooms.getBiome(owner.blockPosition()).value().getMobSettings().getMobs(MobCategory.MONSTER).isEmpty(), "monsters can spawn inside");
                     useDoor(helper, owner);
-                    near(helper, owner, helper.getLevel(), boss.position(), 5.0);
+                    near(helper, owner, helper.getLevel(), boss.position(), 6.0);
+                    double beside = owner.getX() - boss.getX();
+                    helper.assertTrue(beside > 4.0, "came out " + beside + " blocks to the ladder side");
                     leave(helper, owner);
                 })
                 .thenSucceed();
@@ -227,7 +233,7 @@ public class HouseGameTests {
                     Vec3 at = boss.position();
                     TamedBosses.get(owner.server).fold(boss);
                     useDoor(helper, owner);
-                    near(helper, owner, helper.getLevel(), at, 5.0);
+                    near(helper, owner, helper.getLevel(), at, 6.0);
                     leave(helper, owner);
                 })
                 .thenSucceed();
@@ -246,7 +252,7 @@ public class HouseGameTests {
                     BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, -1, 6)).forEach(p -> end.setBlock(p, Blocks.END_STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
                     helper.assertTrue(TamedBosses.get(owner.server).release(boss.getUUID(), end, Vec3.atBottomCenterOf(at), 0.0f), "boss wouldn't come out in the end");
                     useDoor(helper, owner);
-                    near(helper, owner, end, Vec3.atBottomCenterOf(at), 5.0);
+                    near(helper, owner, end, Vec3.atBottomCenterOf(at), 6.0);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(TamedBosses.find(boss.getUUID(), owner.server) != null, "boss never loaded in the end"))
                 .thenExecute(() -> {
@@ -261,18 +267,22 @@ public class HouseGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = lighthouse(helper, owner);
         TamedBosses bosses = TamedBosses.get(owner.server);
+        LairKeeper[] second = new LairKeeper[1];
+        BlockPos[] first = new BlockPos[1];
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     enter(helper, owner, boss);
-                    BlockPos first = owner.blockPosition();
+                    first[0] = owner.blockPosition();
                     useDoor(helper, owner);
                     boss.discard();
-                    LairKeeper second = lighthouse(helper, owner);
-                    enter(helper, owner, second);
-                    int apart = owner.blockPosition().getX() - first.getX();
+                    second[0] = lighthouse(helper, owner);
+                })
+                .thenExecuteAfter(3, () -> {
+                    enter(helper, owner, second[0]);
+                    int apart = owner.blockPosition().getX() - first[0].getX();
                     helper.assertTrue(Math.abs(apart) >= 1024 && apart % 1024 == 0, "rooms are " + apart + " blocks apart");
                     TamedBosses loaded = reread(owner.server, bosses);
-                    for (LairKeeper keeper : List.of(boss, second)) {
+                    for (LairKeeper keeper : List.of(boss, second[0])) {
                         int room = bosses.boss(keeper.getUUID()).room();
                         helper.assertTrue(room != TamedBosses.NO_ROOM && loaded.boss(keeper.getUUID()).room() == room, "room lost after a restart");
                         helper.assertTrue(keeper.getUUID().equals(loaded.tenant(room)), "wrong boss in room " + room);
@@ -288,7 +298,7 @@ public class HouseGameTests {
         LairKeeper boss = lighthouse(helper, owner);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    knock(visitor, boss);
+                    knock(helper, visitor, boss);
                     helper.assertFalse(inside(visitor), "a stranger got in");
                     enter(helper, owner, boss);
                     owner.setShiftKeyDown(true);
@@ -301,7 +311,7 @@ public class HouseGameTests {
                     visitor.setShiftKeyDown(false);
                     helper.assertTrue(TamedBosses.get(owner.server).boss(boss.getUUID()).open(), "a visitor locked the door");
                     useDoor(helper, visitor);
-                    near(helper, visitor, helper.getLevel(), boss.position(), 5.0);
+                    near(helper, visitor, helper.getLevel(), boss.position(), 6.0);
                     leave(helper, visitor);
                     leave(helper, owner);
                 })
@@ -343,9 +353,10 @@ public class HouseGameTests {
                     helper.assertTrue(boss.onGround() && boss.getY() < helper.absoluteVec(new Vec3(0, 2.1, 0)).y, "its own legs hold it up at " + helper.relativeVec(boss.position()).y);
                     at[0] = boss.position();
                     yaw[0] = boss.yBodyRot;
-                    move(helper, pig, 4.5, 2.0, 1.0);
+                    BossPart leg = part(helper, boss, "leg_br");
+                    pig.moveTo(leg.getX(), boss.getY(), leg.getZ() - 3.0);
                     pig.move(MoverType.SELF, new Vec3(0.0, 0.0, 3.0));
-                    helper.assertFalse(pig.getBoundingBox().intersects(boss.getBoundingBox()), "walked into a settled boss");
+                    helper.assertTrue(pig.getZ() < leg.getBoundingBox().minZ && !pig.getBoundingBox().intersects(leg.getBoundingBox()), "walked into a settled leg");
                     boss.push(1.5, 0.0, 1.5);
                     boss.knockback(4.0, 1.0, 1.0);
                 })
@@ -473,14 +484,37 @@ public class HouseGameTests {
     private static void standing(GameTestHelper helper) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = lighthouse(helper, owner);
+        GameTestSequence steps = helper.startSequence().thenExecuteAfter(5, () -> boss.setStaying(true));
+        for (Vec3 top : List.of(new Vec3(0.0, 5.98, 2.2), new Vec3(0.0, 4.69, 5.9), new Vec3(0.0, 16.16, -0.56))) {
+            steps.thenExecute(() -> {
+                        Vec3 at = boss.position().add(top);
+                        owner.moveTo(at.x, at.y, at.z);
+                        owner.verticalCollisionBelow = false;
+                    })
+                    .thenExecuteAfter(2, () -> helper.assertTrue(owner.verticalCollisionBelow, "a server would kick for flying at " + top));
+        }
+        steps.thenExecute(() -> {
+                    boss.discard();
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void fromTheDeck(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = lighthouse(helper, owner);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     boss.setStaying(true);
-                    owner.moveTo(boss.getX(), boss.getBoundingBox().maxY, boss.getZ() + 1.4);
-                    owner.verticalCollisionBelow = false;
+                    owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 })
                 .thenExecuteAfter(2, () -> {
-                    helper.assertTrue(owner.verticalCollisionBelow, "a server would kick for flying here");
+                    Vec3 at = boss.position().add(2.75, 5.98, -0.3);
+                    owner.moveTo(at.x, at.y, at.z);
+                    owner.lookAt(EntityAnchorArgument.Anchor.EYES, owner.getEyePosition().add(-1.0, 0.0, 0.0));
+                    owner.interactOn(part(helper, boss, "porch"), InteractionHand.MAIN_HAND);
+                    helper.assertTrue(inside(owner), "the door on the deck didn't let the player in");
+                    boss.discard();
                     leave(helper, owner);
                 })
                 .thenSucceed();

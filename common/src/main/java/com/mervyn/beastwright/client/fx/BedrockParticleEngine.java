@@ -1,6 +1,8 @@
 package com.mervyn.beastwright.client.fx;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.client.BastionTremor;
+import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -75,6 +77,13 @@ public final class BedrockParticleEngine {
     public static void onKeyframe(Entity entity, String effect, String locator, Supplier<Vec3> aim) {
         if (!(entity.level() instanceof ClientLevel level)) {
             return;
+        }
+        if (entity instanceof LighthouseBastion bastion) {
+            boolean unrendered = bastion.unrendered();
+            BastionTremor.feel(level, effect, unrendered ? bastion.soundSpot(locator) : resolvePos(entity, locator));
+            if (unrendered) {
+                return;
+            }
         }
         ResourceLocation id = effect.contains(":")
                 ? ResourceLocation.parse(effect)

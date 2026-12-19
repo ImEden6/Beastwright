@@ -84,6 +84,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -196,6 +197,7 @@ public class LairGameTests {
         tests.add(test("surface_lair_steps_reach_the_ground", 100, LairGameTests::surfaceLairStepsReachTheGround));
         tests.add(test("surface_lair_rejects_steep_ground", 100, LairGameTests::surfaceLairRejectsSteepGround));
         tests.add(test("lighthouse_needs_a_shore", 100, LairGameTests::lighthouseNeedsAShore));
+        tests.add(test("lighthouse_bastion_has_room_to_spawn", 100, LairGameTests::lighthouseBastionHasRoom));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
         }
@@ -1132,6 +1134,21 @@ public class LairGameTests {
                     helper.assertTrue(aliveStags(helper).size() == 1, "stag should still be up");
                 })
                 .thenSucceed();
+    }
+
+    private static void lighthouseBastionHasRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureTemplate template = level.getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/lighthouse_rock")).orElseThrow();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(-1600, 0, 1600);
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        template.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
+        BlockPos pos = template.filterBlocks(at, settings, BWBlocks.LAIR_HEART.get()).getFirst().pos();
+        LairHeartBlockEntity heart = (LairHeartBlockEntity) level.getBlockEntity(pos);
+        Vec3 spawn = Vec3.atBottomCenterOf(pos.offset(heart.state().spawn(Rotation.NONE)));
+        AABB core = BWEntities.LIGHTHOUSE_BASTION.get().getDimensions().makeBoundingBox(spawn);
+        helper.assertTrue(level.noCollision(core), "no room for the bastion at " + spawn.subtract(Vec3.atLowerCornerOf(at)));
+        level.removeBlock(pos, false);
+        helper.succeed();
     }
 
     private static void lighthouseBastionTameableDefeats(GameTestHelper helper) {

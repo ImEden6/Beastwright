@@ -1,6 +1,7 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.AnglerHypnoRingRenderer;
+import com.mervyn.beastwright.client.BastionTremor;
 import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
@@ -93,6 +94,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
+                BastionTremor.tick(mc);
             }
         });
         for (var block : List.of(BWBlocks.PLACEHOLDER_LANTERN, BWBlocks.PLACEHOLDER_GRATE, BWBlocks.REWARD_VAULT, BWBlocks.HOUSE_GLASS)) {

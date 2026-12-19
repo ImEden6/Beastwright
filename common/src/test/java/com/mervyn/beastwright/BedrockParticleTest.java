@@ -75,7 +75,7 @@ class BedrockParticleTest {
     }
 
     @Test
-    void parsesAll191BedrockParticles() throws IOException {
+    void parsesAll192BedrockParticles() throws IOException {
         Path dir = Path.of("assets/beastwright/bedrock_particles");
         if (!Files.isDirectory(dir)) {
             dir = Path.of("../assets/beastwright/bedrock_particles");
@@ -86,7 +86,7 @@ class BedrockParticleTest {
         try (Stream<Path> s = Files.list(dir)) {
             files = s.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
         }
-        assertEquals(191, files.size(), "Expected 191 bedrock particle JSONs");
+        assertEquals(192, files.size(), "Expected 192 bedrock particle JSONs");
 
         List<String> failures = new ArrayList<>();
         for (Path file : files) {

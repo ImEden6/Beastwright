@@ -20,16 +20,20 @@ import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -38,8 +42,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
@@ -94,6 +100,12 @@ public class HitboxGameTests {
         tests.add(test("hitbox_melee_on_a_part", 100, HitboxGameTests::melee));
         tests.add(test("hitbox_arrow_hits_medusa_bell", 60, helper -> arrow(helper, BWEntities.CHANDELIER_MEDUSA.get(), "bell")));
         tests.add(test("hitbox_arrow_hits_angler_hull", 60, helper -> arrow(helper, BWEntities.BATHYSPHERE_ANGLER.get(), "hull_front_left")));
+        tests.add(test("hitbox_arrow_hits_lighthouse_lantern", 60, helper -> arrow(helper, BWEntities.LIGHTHOUSE_BASTION.get(), "lantern")));
+        tests.add(test("hitbox_bastion_core_is_hollow", 100, HitboxGameTests::hollow));
+        tests.add(test("hitbox_bastion_can_be_walked_under", 100, HitboxGameTests::underTheBelly));
+        tests.add(test("hitbox_bastion_can_be_stood_on", 100, HitboxGameTests::onTop));
+        tests.add(test("hitbox_bastion_blows_stop_at_a_ceiling", 40, HitboxGameTests::sealedAbove));
+        tests.add(test("hitbox_bastion_can_be_built_under_once_settled", 60, HitboxGameTests::builtUnder));
         tests.add(test("hitbox_explosion_counts_once_on_angler", 40, helper -> explosion(helper, BWEntities.BATHYSPHERE_ANGLER.get(), new Vec3(5.5, 7.5, 0.0))));
         tests.add(test("hitbox_explosion_counts_once_on_dragon", 40, helper -> explosion(helper, BWEntities.VICTORIAN_DRAGON.get(), new Vec3(2.5, 6.5, 4.0))));
         tests.add(test("hitbox_lockets_ingots_and_hand_through_a_part", 80, HitboxGameTests::interactions));
@@ -117,6 +129,10 @@ public class HitboxGameTests {
         tests.add(test("misses_dragon_tail_whip_in_front", 800, HitboxGameTests::tailMissesFront));
         tests.add(test("misses_dragon_roar_at_twelve_blocks", 800, HitboxGameTests::roarMisses));
         tests.add(test("misses_lighthouse_sweep_behind", 1200, HitboxGameTests::sweepMissesBehind));
+        tests.add(test("lands_lighthouse_stomp_at_twelve_blocks", 800, HitboxGameTests::stompReach));
+        tests.add(test("lands_lighthouse_bite_at_seven_blocks", 800, HitboxGameTests::biteReach));
+        tests.add(test("aim_lighthouse_turns_slowly", 200, HitboxGameTests::turnsSlowly));
+        tests.add(test("lighthouse_walks_at_its_clips_pace", 200, HitboxGameTests::walkPace));
         return tests;
     }
 
@@ -140,7 +156,7 @@ public class HitboxGameTests {
         return !shapes.isEmpty() && parts.size() == shapes.size() && parts.stream().map(BossPart::shape).toList().containsAll(shapes);
     }
 
-    private static BossPart part(GameTestHelper helper, LairBoss boss, String name) {
+    static BossPart part(GameTestHelper helper, LairBoss boss, String name) {
         return parts(helper, boss).stream().filter(p -> p.shape().name().equals(name)).findFirst().orElseThrow();
     }
 
@@ -309,6 +325,148 @@ public class HitboxGameTests {
                     helper.assertTrue(taken > once * 0.5f && taken < once * 1.05f, "blast took " + taken + ", a single hit takes " + once);
                 })
                 .thenSucceed();
+    }
+
+    private static void hollow(GameTestHelper helper) {
+        platform(helper, 2, 6, 1, 0, 3, Blocks.STONE);
+        ServerPlayer player = survivor(helper, 4.5, 2.0, 1.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith() || boss.isPushable(), "the entity box can be clicked, stood on or pushed");
+                    for (BossPart part : parts(helper, boss)) {
+                        helper.assertTrue(part.isPickable(), part.shape().name() + " can't be clicked");
+                        helper.assertFalse(part.canBeCollidedWith(), part.shape().name() + " is solid on a wild boss");
+                        helper.assertTrue(swing(helper, player, boss, part, false) > 0.0f, "hitting the " + part.shape().name() + " did nothing");
+                    }
+                    boss.tame(player);
+                    boss.setStaying(true);
+                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith(), "the entity box is solid once settled");
+                    for (BossPart part : parts(helper, boss)) {
+                        helper.assertTrue(part.isPickable() && part.canBeCollidedWith(), part.shape().name() + " isn't solid once settled");
+                    }
+                    boss.discard();
+                    leave(helper, player);
+                })
+                .thenSucceed();
+    }
+
+    private static void underTheBelly(GameTestHelper helper) {
+        platform(helper, 2, 7, 1, -4, 16, Blocks.STONE);
+        ServerPlayer player = survivor(helper, 4.5, 2.0, -3.5);
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BOSS);
+        move(helper, pig, 5.0, 2.0, 5.0);
+        face(boss, 0.0f);
+        Vec3 start = pig.position();
+        helper.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(pig.position().subtract(start).horizontalDistance() < 0.01, "pushed " + pig.position().subtract(start) + " under a wild boss");
+                    walkThrough(helper, player, "wild");
+                    boss.tame(player);
+                    boss.setStaying(true);
+                })
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(pig.position().subtract(start).horizontalDistance() < 0.01, "pushed " + pig.position().subtract(start) + " under a settled boss");
+                    walkThrough(helper, player, "settled");
+                    move(helper, player, 4.5, 2.0, 6.5);
+                    player.move(MoverType.SELF, new Vec3(0.0, 1.5, 0.0));
+                    double rose = player.getY() - boss.getY();
+                    helper.assertTrue(rose < 0.8, "head went " + rose + " up into a settled hull");
+                    boss.discard();
+                    leave(helper, player);
+                    platform(helper, 2, 7, 1, -4, 16, Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
+    private static void walkThrough(GameTestHelper helper, ServerPlayer player, String state) {
+        move(helper, player, 4.5, 2.0, -3.5);
+        double from = player.getZ();
+        player.move(MoverType.SELF, new Vec3(0.0, 0.0, 16.0));
+        helper.assertTrue(player.getZ() - from > 15.9, "stopped after " + (player.getZ() - from) + " blocks under a " + state + " boss");
+    }
+
+    private static void onTop(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BOSS);
+        pig.setNoGravity(true);
+        face(boss, 0.0f);
+        boss.tame(owner);
+        boss.setStaying(true);
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    for (Vec3 top : List.of(new Vec3(0.0, 5.98, 2.2), new Vec3(0.0, 4.69, 5.9), new Vec3(4.3, 5.0, 4.8), new Vec3(-4.3, 5.0, -4.8))) {
+                        Vec3 above = boss.position().add(top).add(0.0, 0.5, 0.0);
+                        pig.moveTo(above.x, above.y, above.z);
+                        pig.move(MoverType.SELF, new Vec3(0.0, -1.0, 0.0));
+                        double height = pig.getY() - boss.getY();
+                        helper.assertTrue(Math.abs(height - top.y) < 0.01, "stood at " + height + " over " + top);
+                    }
+                    boss.discard();
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void sealedAbove(GameTestHelper helper) {
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, BOSS);
+        husk.setNoGravity(true);
+        room(helper, Blocks.STONE);
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    move(helper, husk, 12.5, 10.0, 4.5);
+                    helper.assertFalse(boss.strikes(husk), "struck through the walls of a room 8 blocks up");
+                    room(helper, Blocks.AIR);
+                    helper.assertTrue(boss.strikes(husk), "missed a husk 8 blocks up in the open");
+                    Vec3 head = boss.position().add(0.0, 4.5, 5.9);
+                    husk.moveTo(head.x, head.y, head.z);
+                    helper.assertTrue(boss.strikes(husk), "missed a husk on its head");
+                    boss.discard();
+                    husk.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static void room(GameTestHelper helper, Block block) {
+        for (BlockPos pos : BlockPos.betweenClosed(11, 9, 3, 14, 13, 6)) {
+            if (pos.getX() == 11 || pos.getX() == 14 || pos.getY() == 9 || pos.getY() == 13 || pos.getZ() == 3 || pos.getZ() == 6) {
+                helper.setBlock(pos, block);
+            }
+        }
+    }
+
+    private static void builtUnder(GameTestHelper helper) {
+        platform(helper, 2, 6, 1, 2, 6, Blocks.STONE);
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        BlockPos floor = new BlockPos(3, 1, 3);
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    place(helper, owner, floor);
+                    helper.assertBlockPresent(Blocks.AIR, floor.above());
+                    boss.tame(owner);
+                    boss.setStaying(true);
+                })
+                .thenExecuteAfter(3, () -> {
+                    place(helper, owner, floor);
+                    helper.assertBlockPresent(Blocks.STONE, floor.above());
+                    boss.discard();
+                    leave(helper, owner);
+                    platform(helper, 2, 6, 1, 2, 6, Blocks.AIR);
+                    helper.setBlock(floor.above(), Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
+    private static void place(GameTestHelper helper, ServerPlayer player, BlockPos floor) {
+        ItemStack stone = new ItemStack(Items.STONE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stone);
+        BlockPos at = helper.absolutePos(floor);
+        player.gameMode.useItemOn(player, helper.getLevel(), stone, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0.0, 0.5, 0.0), Direction.UP, at, false));
     }
 
     private static void interactions(GameTestHelper helper) {
@@ -775,14 +933,111 @@ public class HitboxGameTests {
                 .thenSucceed();
     }
 
+    private static void stompReach(GameTestHelper helper) {
+        arena(helper, true);
+        LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        Husk near = dummy(helper, 16.5, 2.0, 4.5);
+        Husk far = dummy(helper, -10.5, 2.0, 4.5);
+        bastion.setTarget(near);
+        Drill drill = new Drill(bastion, LighthouseBastion.ATK_QUAKE_STOMP, bastion::triggerAttack, a -> true);
+        boolean[] hit = new boolean[2];
+        helper.onEachTick(() -> {
+            boolean stomping = drill.step();
+            hit[0] |= struck(near) && stomping;
+            hit[1] |= struck(far) && stomping;
+            hold(near, bastion.position().add(12.0, 0.0, 0.0));
+            hold(far, bastion.position().add(-15.0, 0.0, 0.0));
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 45, "no full stomp yet, " + drill.longest))
+                .thenExecute(() -> {
+                    helper.assertTrue(hit[0], "stomp missed at 12 blocks");
+                    helper.assertFalse(hit[1], "stomp hit at 15 blocks");
+                    bastion.discard();
+                    arena(helper, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void biteReach(GameTestHelper helper) {
+        arena(helper, true);
+        LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        Husk husk = dummy(helper, 4.5, 2.0, 11.5);
+        bastion.setTarget(husk);
+        Drill drill = new Drill(bastion, LighthouseBastion.ATK_SNAP_LUNGE, bastion::triggerAttack, a -> true);
+        boolean[] hit = new boolean[1];
+        double floor = husk.getY();
+        helper.onEachTick(() -> {
+            boolean lunging = drill.step();
+            if (struck(husk) && lunging) {
+                hit[0] = true;
+            }
+            Vec3 ahead = bastion.position().add(Vec3.directionFromRotation(0.0f, bastion.getYHeadRot()).scale(7.0));
+            hold(husk, new Vec3(ahead.x, floor, ahead.z));
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 40, "no full lunge yet, " + drill.longest))
+                .thenExecute(() -> {
+                    helper.assertTrue(hit[0], "bite missed 7 blocks ahead");
+                    bastion.discard();
+                    arena(helper, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void turnsSlowly(GameTestHelper helper) {
+        arena(helper, true);
+        LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        face(bastion, 0.0f);
+        Husk husk = dummy(helper, 4.5, 2.0, -7.5);
+        bastion.setTarget(husk);
+        float[] last = new float[3];
+        float[] most = new float[1];
+        float[] turned = new float[1];
+        helper.onEachTick(() -> {
+            float[] now = {bastion.getYRot(), bastion.yBodyRot, bastion.getYHeadRot()};
+            for (int i = 0; i < now.length; i++) {
+                most[0] = Math.max(most[0], Math.abs(Mth.wrapDegrees(now[i] - last[i])));
+            }
+            turned[0] += Math.abs(Mth.wrapDegrees(now[1] - last[1]));
+            System.arraycopy(now, 0, last, 0, now.length);
+        });
+        helper.startSequence()
+                .thenExecuteAfter(120, () -> {
+                    helper.assertTrue(turned[0] > 150.0f, "only turned " + turned[0]);
+                    helper.assertTrue(most[0] < 5.01f, "turned " + most[0] + " degrees in a tick");
+                    bastion.discard();
+                    arena(helper, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void walkPace(GameTestHelper helper) {
+        platform(helper, -2, 10, 1, -2, 48, Blocks.STONE);
+        LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        face(bastion, 0.0f);
+        Husk husk = dummy(helper, 4.5, 2.0, 46.5);
+        helper.onEachTick(() -> bastion.setTarget(husk));
+        double[] from = new double[1];
+        helper.startSequence()
+                .thenExecuteAfter(30, () -> from[0] = bastion.getZ())
+                .thenExecuteAfter(60, () -> {
+                    double speed = (bastion.getZ() - from[0]) / 3.0;
+                    Constants.LOG.info("lighthouse bastion walks at {} blocks a second", speed);
+                    helper.assertTrue(speed > 1.8 && speed < 2.0, "walks at " + speed + " blocks a second");
+                    bastion.discard();
+                    platform(helper, -2, 10, 1, -2, 48, Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
     private static void sweepMissesBehind(GameTestHelper helper) {
         arena(helper, true);
         LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
-        Husk front = dummy(helper, 14.5, 2.0, 4.5);
+        Husk front = dummy(helper, 24.5, 2.0, 4.5);
         Husk behind = dummy(helper, -2.5, 2.0, 4.5);
         bastion.setTarget(front);
-        Drill drill = new Drill(bastion, LighthouseBastion.ATK_SOLAR_SWEEP, a -> {
-        }, a -> false);
+        Drill drill = new Drill(bastion, LighthouseBastion.ATK_SOLAR_SWEEP, bastion::triggerAttack, a -> true);
         boolean[] hit = new boolean[2];
         Vec3 home = bastion.position();
         helper.onEachTick(() -> {
@@ -793,14 +1048,15 @@ public class HitboxGameTests {
                 bastion.setPos(home);
                 bastion.setDeltaMovement(Vec3.ZERO);
             }
-            hold(front, bastion.position().add(10.0, 0.0, 0.0));
+            hold(front, bastion.position().add(20.0, 0.0, 0.0));
             hold(behind, bastion.position().add(-7.0, 0.0, 0.0));
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 50, "no full sweep yet, " + drill.longest))
+                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 59, "no full sweep yet, " + drill.longest))
                 .thenExecute(() -> {
                     helper.assertTrue(hit[0], "sweep missed what it was aimed at");
                     helper.assertFalse(hit[1], "sweep hit behind");
+                    bastion.discard();
                     arena(helper, false);
                 })
                 .thenSucceed();

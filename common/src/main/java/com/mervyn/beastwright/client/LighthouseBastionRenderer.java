@@ -2,9 +2,11 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
+import com.mervyn.beastwright.entity.BossPart;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -21,23 +23,14 @@ public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBasti
 
     public LighthouseBastionRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lighthouse_bastion")));
-        this.shadowRadius = 1.8f;
+        this.shadowRadius = 4.2f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
     }
 
     @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            LighthouseBastion animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * 1.0f, heightScale * 1.0f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+    public boolean shouldShowName(LighthouseBastion animatable) {
+        return super.shouldShowName(animatable) || animatable.hasCustomName() && Minecraft.renderNames()
+                && entityRenderDispatcher.crosshairPickEntity instanceof BossPart part && part.boss() == animatable;
     }
 
     @Override

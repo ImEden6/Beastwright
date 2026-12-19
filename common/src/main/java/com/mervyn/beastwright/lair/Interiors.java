@@ -111,7 +111,7 @@ public class Interiors {
             bosses.seen(keeper);
         }
         ServerLevel level = server.getLevel(boss.level());
-        if (level == null || !arrive(player, level, boss.pos(), boss.yRot(), 3.5)) {
+        if (level == null || !arrive(player, level, boss.pos(), boss.yRot(), 5.0)) {
             sendToSpawn(player);
         }
     }
