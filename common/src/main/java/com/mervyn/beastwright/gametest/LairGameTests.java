@@ -790,9 +790,13 @@ public class LairGameTests {
     }
 
     private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator) {
+        return generateLair(helper, lair, generator, lairOrigin(helper));
+    }
+
+    private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator, ChunkPos origin) {
         ServerLevel level = helper.getLevel();
         return lairStructure(level, lair).generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
-                level.getServer().getStructureManager(), level.getSeed(), lairOrigin(helper), 0, level, b -> true);
+                level.getServer().getStructureManager(), level.getSeed(), origin, 0, level, b -> true);
     }
 
     private static void lairGenerates(GameTestHelper helper, LairCase lair) {
@@ -962,7 +966,7 @@ public class LairGameTests {
     private static void seabedCavernStopsAtSeaLevel(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkGenerator generator = seabedGenerator(level);
-        StructureStart start = generateLair(helper, "bathysphere_angler", generator);
+        StructureStart start = generateLair(helper, "bathysphere_angler", generator, new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(1600, 0, -1600)));
         helper.assertTrue(start.isValid(), "lair did not generate a start");
         LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
         BlockPos center = cavern.getBoundingBox().getCenter();
