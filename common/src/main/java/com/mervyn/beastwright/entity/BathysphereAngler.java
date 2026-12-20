@@ -89,8 +89,13 @@ public class BathysphereAngler extends LairKeeper {
             new BossPart.Shape("top_left", 4.0f, 3.0f, 2.0, 7.8, 0.0),
             new BossPart.Shape("top_right", 4.0f, 3.0f, -2.0, 7.8, 0.0),
             new BossPart.Shape("tail", 3.0f, 3.2f, 0.0, 5.4, -6.2),
-            new BossPart.Shape("tail_end", 3.2f, 3.6f, 0.0, 5.2, -9.4)
+            new BossPart.Shape("tail_end", 3.2f, 3.6f, 0.0, 5.2, -9.4),
+            new BossPart.Shape("belly", 3.2f, 1.1f, 0.0, 2.7, -1.3),
+            new BossPart.Shape("ladder", 0.6f, 4.6f, 4.0, 1.1, -3.2)
     );
+
+    private static final BossPart.Shape DOOR = new BossPart.Shape("door", 2.0f, 6.9f, 3.9, 1.1, -3.2);
+    private static final double HULL_SIDE = 4.2;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -153,6 +158,39 @@ public class BathysphereAngler extends LairKeeper {
         return PARTS;
     }
 
+    @Override
+    protected BossPart.Shape door() {
+        return DOOR;
+    }
+
+    @Override
+    protected boolean atDoor(Player player) {
+        Vec3 eye = player.getEyePosition().subtract(position()).yRot(yBodyRot * Mth.DEG_TO_RAD);
+        return (eye.y < DOOR.y() + DOOR.height() || eye.x > HULL_SIDE) && super.atDoor(player);
+    }
+
+    @Override
+    public double exitDistance() {
+        return 7.0;
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
+    }
+
+    @Override
+    public boolean partsSolid() {
+        return settled();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!settled()) {
+            super.pushEntities();
+        }
+    }
+
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
         entityData.set(DATA_ATTACK_TICK, 0);
@@ -181,7 +219,9 @@ public class BathysphereAngler extends LairKeeper {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (isEffectiveAi() && isInWater()) {
+        if (isEffectiveAi() && settled()) {
+            sink();
+        } else if (isEffectiveAi() && isInWater()) {
             moveRelative(0.06f, travelVector);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(0.9));

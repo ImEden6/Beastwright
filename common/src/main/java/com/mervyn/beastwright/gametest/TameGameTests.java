@@ -570,8 +570,12 @@ public class TameGameTests {
     }
 
     static TamedBosses reread(MinecraftServer server, TamedBosses bosses) {
+        return reread(server, bosses.save(new CompoundTag(), server.registryAccess()));
+    }
+
+    static TamedBosses reread(MinecraftServer server, CompoundTag data) {
         CompoundTag file = new CompoundTag();
-        file.put("data", bosses.save(new CompoundTag(), server.registryAccess()));
+        file.put("data", data);
         NbtUtils.addCurrentDataVersion(file);
         try {
             Path folder = Files.createTempDirectory("tamed_bosses");

@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -54,6 +56,9 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     private static final double FOLLOW_STOP = 7.0;
     private static final double TELEPORT_AT = 40.0;
     private static final double GUARD_RANGE = 16.0;
+    private static final double SINK_FROM = 8.0;
+    // Positions reach clients in steps of 1/4096, so a flyer sinks by a whole number of them
+    private static final double SINK_SPEED = 0.09375;
 
     private int generation;
 
@@ -89,7 +94,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             setDeltaMovement(Vec3.ZERO);
             if (door() != null) {
                 setYRot(yBodyRot);
-                setPos(Math.round(getX() * 4096.0) / 4096.0, getY(), Math.round(getZ() * 4096.0) / 4096.0);
+                setPos(Math.round(getX() * 4096.0) / 4096.0, Math.ceil(getY() * 4096.0) / 4096.0, Math.round(getZ() * 4096.0) / 4096.0);
             }
         }
     }
@@ -103,12 +108,16 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         return door() != null && staying() && getOwnerUUID() != null;
     }
 
+    public double exitDistance() {
+        return 5.0;
+    }
+
     public float doorYaw() {
         BossPart.Shape door = door();
         return door == null ? yBodyRot : yBodyRot - (float) Mth.atan2(door.x(), door.z()) * Mth.RAD_TO_DEG;
     }
 
-    private boolean atDoor(Player player) {
+    protected boolean atDoor(Player player) {
         BossPart.Shape door = door();
         Vec3 eye = player.getEyePosition();
         Vec3 out = Vec3.directionFromRotation(0.0f, doorYaw());
@@ -149,6 +158,25 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
         }
         super.travel(input);
+    }
+
+    protected void sink() {
+        move(MoverType.SELF, new Vec3(0.0, floorBelow() ? -SINK_SPEED : 0.0, 0.0));
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    private boolean floorBelow() {
+        AABB box = getBoundingBox();
+        for (int y = Mth.ceil(box.minY) - 1; y + 1 >= box.minY - SINK_FROM; y--) {
+            AABB layer = box.setMinY(y).setMaxY(Math.min(y + 1, box.minY)).deflate(1.0E-6);
+            if (level().getBlockStates(layer).anyMatch(state -> state.getFluidState().is(FluidTags.LAVA))) {
+                return false;
+            }
+            if (!level().noBlockCollision(this, layer)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -318,10 +346,11 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
     }
 
-    // The flying check only looks for blocks under a player, so a server would kick anyone standing on the boss
+    // The flying check only looks for blocks under a player, so a server would kick anyone standing on the boss.
+    // While it sinks the player's own client lags behind, up to half a block above it
     private void holdUp() {
-        for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(8.0))) {
-            if (!level().getEntityCollisions(player, player.getBoundingBox().move(0.0, -0.01, 0.0)).isEmpty()) {
+        for (ServerPlayer player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(12.0))) {
+            if (!level().getEntityCollisions(player, player.getBoundingBox().move(0.0, -1.0, 0.0)).isEmpty()) {
                 player.verticalCollisionBelow = true;
             }
         }

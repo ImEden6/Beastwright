@@ -485,7 +485,7 @@ public class HouseGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = lighthouse(helper, owner);
         GameTestSequence steps = helper.startSequence().thenExecuteAfter(5, () -> boss.setStaying(true));
-        for (Vec3 top : List.of(new Vec3(0.0, 5.98, 2.2), new Vec3(0.0, 4.69, 5.9), new Vec3(0.0, 16.16, -0.56))) {
+        for (Vec3 top : List.of(new Vec3(0.0, 5.98, 2.2), new Vec3(0.0, 4.69, 5.9), new Vec3(0.0, 16.16, -0.56), new Vec3(0.0, 16.66, -0.56))) {
             steps.thenExecute(() -> {
                         Vec3 at = boss.position().add(top);
                         owner.moveTo(at.x, at.y, at.z);

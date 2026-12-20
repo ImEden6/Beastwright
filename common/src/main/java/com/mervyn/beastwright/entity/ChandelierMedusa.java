@@ -82,8 +82,12 @@ public class ChandelierMedusa extends LairKeeper {
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("bell", 4.0f, 3.0f, 0.0, 5.7, 0.0),
-            new BossPart.Shape("dome", 2.2f, 3.0f, 0.0, 8.7, 0.0)
+            new BossPart.Shape("dome", 2.2f, 3.0f, 0.0, 8.7, 0.0),
+            new BossPart.Shape("ladder", 0.6f, 5.9f, -1.28, 1.2, -3.1),
+            new BossPart.Shape("porch", 1.2f, 2.4f, -1.05, 6.9, -2.6)
     );
+
+    private static final BossPart.Shape DOOR = new BossPart.Shape("door", 1.0f, 6.9f, -1.25, 1.2, -3.05);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -146,6 +150,28 @@ public class ChandelierMedusa extends LairKeeper {
         return PARTS;
     }
 
+    @Override
+    protected BossPart.Shape door() {
+        return DOOR;
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
+    }
+
+    @Override
+    public boolean partsSolid() {
+        return settled();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!settled()) {
+            super.pushEntities();
+        }
+    }
+
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
         entityData.set(DATA_ATTACK_TICK, 0);
@@ -174,7 +200,9 @@ public class ChandelierMedusa extends LairKeeper {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (isEffectiveAi() && isInWater()) {
+        if (isEffectiveAi() && settled()) {
+            sink();
+        } else if (isEffectiveAi() && isInWater()) {
             moveRelative(0.08f, travelVector);
             move(MoverType.SELF, getDeltaMovement());
             setDeltaMovement(getDeltaMovement().scale(0.9));

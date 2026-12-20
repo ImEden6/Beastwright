@@ -44,6 +44,7 @@ public class TamedBosses extends SavedData {
         private ResourceKey<Level> level = Level.OVERWORLD;
         private Vec3 pos = Vec3.ZERO;
         private float yRot;
+        private double exit = 5.0;
         private int room = NO_ROOM;
         private boolean open;
 
@@ -95,6 +96,10 @@ public class TamedBosses extends SavedData {
 
         public float yRot() {
             return yRot;
+        }
+
+        public double exit() {
+            return exit;
         }
 
         public int room() {
@@ -155,6 +160,7 @@ public class TamedBosses extends SavedData {
         boss.level = keeper.level().dimension();
         boss.pos = keeper.position();
         boss.yRot = keeper.doorYaw();
+        boss.exit = keeper.exitDistance();
     }
 
     public int moveIn(Boss boss) {
@@ -290,6 +296,9 @@ public class TamedBosses extends SavedData {
                 boss.level = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(at.getString("level")));
                 boss.pos = new Vec3(at.getDouble("x"), at.getDouble("y"), at.getDouble("z"));
                 boss.yRot = at.getFloat("yRot");
+                if (at.contains("exit")) {
+                    boss.exit = at.getDouble("exit");
+                }
             }
             if (b.contains("room")) {
                 boss.room = b.getInt("room");
@@ -319,6 +328,7 @@ public class TamedBosses extends SavedData {
             at.putDouble("y", boss.pos.y);
             at.putDouble("z", boss.pos.z);
             at.putFloat("yRot", boss.yRot);
+            at.putDouble("exit", boss.exit);
             b.put("at", at);
             b.putInt("room", boss.room);
             b.putBoolean("open", boss.open);

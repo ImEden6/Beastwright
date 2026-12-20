@@ -18,7 +18,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -45,6 +49,8 @@ public class Interiors {
     private static final int FLOOR = 96;
     private static final float[] TURNS = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f, 180.0f};
     private static final int[] STEPS = {0, 1, -1, 2, -2, 3, -3};
+    private static final int DROP = 12;
+    private static final int BREATHING_TICKS = 200;
 
     public static BlockPos origin(int room) {
         return new BlockPos(room * SPACING, FLOOR, 0);
@@ -111,7 +117,7 @@ public class Interiors {
             bosses.seen(keeper);
         }
         ServerLevel level = server.getLevel(boss.level());
-        if (level == null || !arrive(player, level, boss.pos(), boss.yRot(), 5.0)) {
+        if (level == null || !arrive(player, level, boss.pos(), boss.yRot(), boss.exit())) {
             sendToSpawn(player);
         }
     }
@@ -147,8 +153,46 @@ public class Interiors {
                 }
             }
         }
-        return !level.dimensionType().hasCeiling()
-                && stand(player, level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(beside)), yRot);
+        Vec3 nearest = null;
+        float facing = yRot;
+        for (float turn : TURNS) {
+            Vec3 at = below(level, BlockPos.containing(beside.add(Vec3.directionFromRotation(0.0f, yRot + turn).scale(distance))));
+            if (at != null && (nearest == null || at.y > nearest.y)) {
+                nearest = at;
+                facing = yRot + turn;
+            }
+        }
+        if (nearest == null) {
+            nearest = below(level, BlockPos.containing(beside));
+        }
+        if (nearest == null && !level.dimensionType().hasCeiling()) {
+            nearest = below(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(beside)));
+        }
+        if (nearest == null) {
+            return false;
+        }
+        put(player, level, nearest, facing);
+        return true;
+    }
+
+    @Nullable
+    private static Vec3 below(ServerLevel level, BlockPos from) {
+        for (int dy = 0; dy <= DROP; dy++) {
+            BlockPos pos = from.below(dy);
+            Vec3 floor = DismountHelper.findSafeDismountLocation(EntityType.PLAYER, level, pos, true);
+            if (floor != null) {
+                return floor;
+            }
+            Vec3 at = Vec3.atBottomCenterOf(pos);
+            AABB body = EntityType.PLAYER.getDimensions().makeBoundingBox(at);
+            if (level.getFluidState(pos).is(FluidTags.WATER) && level.noBlockCollision(null, body) && level.getWorldBorder().isWithinBounds(body)) {
+                return at;
+            }
+            if (!DismountHelper.nonClimbableShape(level, pos).isEmpty() || level.getFluidState(pos).is(FluidTags.LAVA)) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private static boolean stand(ServerPlayer player, ServerLevel level, BlockPos pos, float yRot) {
@@ -156,8 +200,15 @@ public class Interiors {
         if (at == null) {
             return false;
         }
-        send(player, new DimensionTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, DimensionTransition.DO_NOTHING));
+        put(player, level, at, yRot);
         return true;
+    }
+
+    private static void put(ServerPlayer player, ServerLevel level, Vec3 at, float yRot) {
+        send(player, new DimensionTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, DimensionTransition.DO_NOTHING));
+        if (level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER)) {
+            player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, BREATHING_TICKS, 0, false, false, true));
+        }
     }
 
     private static void sendToSpawn(ServerPlayer player) {
@@ -168,6 +219,7 @@ public class Interiors {
         player.stopRiding();
         player.changeDimension(to);
         player.resetFallDistance();
+        player.setAirSupply(player.getMaxAirSupply());
         creak(player);
     }
 
