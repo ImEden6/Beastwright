@@ -721,8 +721,7 @@ public class HitboxGameTests {
         ColossusMarionette boss = helper.spawn(BWEntities.COLOSSUS_MARIONETTE.get(), BOSS);
         Husk husk = dummy(helper, 11.5, 2.0, 4.5);
         boss.setTarget(husk);
-        hits(helper, new Drill(boss, attack, boss::triggerAttack,
-                a -> a == ColossusMarionette.ATK_CLEAVE || a == ColossusMarionette.ATK_GROUND_DRIVE), husk, from);
+        hits(helper, new Drill(boss, attack, boss::triggerAttack, a -> boss.distanceTo(husk) <= 4.2), husk, from);
     }
 
     private static void dragonLands(GameTestHelper helper, int attack, double distance, double picked) {
