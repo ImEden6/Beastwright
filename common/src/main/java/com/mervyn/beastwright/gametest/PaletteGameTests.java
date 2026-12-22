@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.gametest;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.PaletteSwapProcessor;
 import net.minecraft.core.BlockPos;
@@ -11,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -29,6 +29,16 @@ public class PaletteGameTests {
             "foundry", "cathedral", "theatre", "observatory", "kiln", "ballroom", "glasshouse", "coastal", "pumpworks"
     );
 
+    private static final List<Block> STAND_INS = List.of(
+            Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB,
+            Blocks.STONE_BRICK_WALL, Blocks.PURPUR_PILLAR, Blocks.COBBLESTONE,
+            Blocks.POLISHED_GRANITE, Blocks.RED_NETHER_BRICKS, Blocks.RED_NETHER_BRICK_STAIRS,
+            Blocks.RED_NETHER_BRICK_SLAB, Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE_STAIRS,
+            Blocks.DARK_PRISMARINE_SLAB, Blocks.GLOWSTONE, Blocks.SOUL_LANTERN,
+            Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.MAGENTA_STAINED_GLASS,
+            Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.GLASS_PANE
+    );
+
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
         return List.of(
@@ -39,23 +49,13 @@ public class PaletteGameTests {
         );
     }
 
-    private static List<Block> placeholders() {
-        return BWBlocks.allItems().stream()
-                .map(item -> BuiltInRegistries.ITEM.getKey(item.get()))
-                .filter(id -> id.getPath().startsWith("placeholder_"))
-                .map(BuiltInRegistries.BLOCK::get)
-                .toList();
-    }
-
     private static Set<String> properties(Block block) {
         return block.getStateDefinition().getProperties().stream().map(Property::getName).collect(Collectors.toSet());
     }
 
     private static void defaultPalettesCoverEveryRole(GameTestHelper helper) {
-        List<Block> roles = placeholders();
-        helper.assertTrue(roles.size() == 21, "expected 21 placeholder roles, got " + roles.size());
         for (String theme : THEMES) {
-            for (Block role : roles) {
+            for (Block role : STAND_INS) {
                 PaletteFragments.Pool pool = PaletteFragments.INSTANCE.pool(theme, role);
                 helper.assertTrue(pool != null, theme + " has no rule for " + BuiltInRegistries.BLOCK.getKey(role));
                 for (Block target : pool.blocks()) {
@@ -68,22 +68,22 @@ public class PaletteGameTests {
     }
 
     private static void paletteSwapKeepsProperties(GameTestHelper helper) {
-        BlockState stairs = BWBlocks.PLACEHOLDER_STAIRS.get().defaultBlockState()
+        BlockState stairs = Blocks.STONE_BRICK_STAIRS.defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.EAST)
                 .setValue(StairBlock.HALF, Half.TOP);
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(pos, stairs, null);
-        BlockState swapped = new PaletteSwapProcessor("cathedral")
+        BlockState swapped = new PaletteSwapProcessor("foundry")
                 .processBlock(helper.getLevel(), pos, pos, info, info, new StructurePlaceSettings())
                 .state();
-        helper.assertTrue(BuiltInRegistries.BLOCK.getKey(swapped.getBlock()).toString().equals("minecraft:stone_brick_stairs"),
-                "cathedral stairs should be stone brick stairs, got " + swapped);
+        helper.assertTrue(BuiltInRegistries.BLOCK.getKey(swapped.getBlock()).toString().equals("minecraft:deepslate_brick_stairs"),
+                "foundry stairs should be deepslate brick stairs, got " + swapped);
         helper.assertTrue(swapped.getValue(StairBlock.FACING) == Direction.EAST && swapped.getValue(StairBlock.HALF) == Half.TOP,
                 "stair facing and half should carry over, got " + swapped);
         BlockState unknown = new PaletteSwapProcessor("no_such_theme")
                 .processBlock(helper.getLevel(), pos, pos, info, info, new StructurePlaceSettings())
                 .state();
-        helper.assertTrue(unknown == stairs, "an unknown theme should leave the placeholder alone");
+        helper.assertTrue(unknown == stairs, "an unknown theme should leave the stand-in alone");
         helper.succeed();
     }
 }

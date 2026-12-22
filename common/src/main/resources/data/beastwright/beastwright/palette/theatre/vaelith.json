@@ -5,7 +5,7 @@
   "priority": 10,
   "rules": [
     {
-      "from": "beastwright:placeholder_trim",
+      "from": "minecraft:red_nether_bricks",
       "to": [
         {
           "block": "vaelith:pale_stone_bricks",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_pillar",
+      "from": "minecraft:purpur_pillar",
       "to": [
         {
           "block": "vaelith:pale_stone_pillar",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "vaelith:ancient_metal_lamp",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_stairs",
+      "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_stairs",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_slab",
+      "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_slab",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_lantern",
+      "from": "minecraft:soul_lantern",
       "to": [
         {
           "block": "vaelith:ancient_metal_lantern",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "vaelith:amber_leaded_glass",
@@ -68,7 +68,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "vaelith:amber_leaded_glass_pane",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "vaelith:ancient_metal_bricks",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "vaelith:ancient_metal_block",

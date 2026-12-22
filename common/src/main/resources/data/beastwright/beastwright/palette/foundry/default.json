@@ -2,7 +2,7 @@
   "priority": 0,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall",
+      "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "minecraft:deepslate_bricks",
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_wall_alt",
+      "from": "minecraft:cobblestone",
       "to": [
         {
           "block": "minecraft:polished_blackstone_bricks",
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_floor",
+      "from": "minecraft:polished_granite",
       "to": [
         {
           "block": "minecraft:deepslate_tiles",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim",
+      "from": "minecraft:red_nether_bricks",
       "to": [
         {
           "block": "minecraft:polished_blackstone",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_pillar",
+      "from": "minecraft:purpur_pillar",
       "to": [
         {
           "block": "minecraft:polished_basalt",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_stairs",
+      "from": "minecraft:stone_brick_stairs",
       "to": [
         {
           "block": "minecraft:deepslate_brick_stairs",
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_slab",
+      "from": "minecraft:stone_brick_slab",
       "to": [
         {
           "block": "minecraft:deepslate_brick_slab",
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_parapet",
+      "from": "minecraft:stone_brick_wall",
       "to": [
         {
           "block": "minecraft:deepslate_brick_wall",
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "minecraft:shroomlight",
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof",
+      "from": "minecraft:dark_prismarine",
       "to": [
         {
           "block": "minecraft:polished_blackstone_bricks",
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "minecraft:polished_blackstone_brick_stairs",
@@ -109,7 +109,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_slab",
+      "from": "minecraft:dark_prismarine_slab",
       "to": [
         {
           "block": "minecraft:polished_blackstone_brick_slab",
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_stairs",
+      "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
           "block": "minecraft:polished_blackstone_stairs",
@@ -127,7 +127,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_slab",
+      "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
           "block": "minecraft:polished_blackstone_slab",
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_lantern",
+      "from": "minecraft:soul_lantern",
       "to": [
         {
           "block": "minecraft:lantern",
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "minecraft:black_stained_glass",
@@ -154,7 +154,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "minecraft:black_stained_glass_pane",
@@ -163,7 +163,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "minecraft:waxed_copper_block",
@@ -176,7 +176,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "minecraft:waxed_cut_copper",
@@ -185,7 +185,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_grate",
+      "from": "minecraft:glass_pane",
       "to": [
         {
           "block": "minecraft:iron_bars",
@@ -194,7 +194,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "minecraft:orange_stained_glass",

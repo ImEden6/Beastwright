@@ -3,7 +3,7 @@
     {
       "processor_type": "beastwright:palette_swap",
       "theme": "cathedral",
-      "footing": "beastwright:placeholder_wall"
+      "footing": "minecraft:stone_bricks"
     }
   ]
 }

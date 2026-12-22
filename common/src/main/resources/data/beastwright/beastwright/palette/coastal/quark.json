@@ -5,7 +5,7 @@
   "priority": 15,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall",
+      "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "quark:shale_bricks",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_wall_alt",
+      "from": "minecraft:cobblestone",
       "to": [
         {
           "block": "quark:chiseled_shale_bricks",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_stairs",
+      "from": "minecraft:stone_brick_stairs",
       "to": [
         {
           "block": "quark:shale_bricks_stairs",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_slab",
+      "from": "minecraft:stone_brick_slab",
       "to": [
         {
           "block": "quark:shale_bricks_slab",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_parapet",
+      "from": "minecraft:stone_brick_wall",
       "to": [
         {
           "block": "quark:shale_bricks_wall",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof",
+      "from": "minecraft:dark_prismarine",
       "to": [
         {
           "block": "quark:blue_nether_bricks",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "quark:blue_nether_bricks_stairs",
@@ -68,7 +68,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_slab",
+      "from": "minecraft:dark_prismarine_slab",
       "to": [
         {
           "block": "quark:blue_nether_bricks_slab",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "quark:framed_glass",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "quark:framed_glass_pane",
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "quark:light_blue_framed_glass",

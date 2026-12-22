@@ -5,7 +5,7 @@
   "priority": 20,
   "rules": [
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "create:industrial_iron_window",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "create:industrial_iron_window_pane",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "create:brass_block",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "create:industrial_iron_block",
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_grate",
+      "from": "minecraft:glass_pane",
       "to": [
         {
           "block": "create:brass_bars",

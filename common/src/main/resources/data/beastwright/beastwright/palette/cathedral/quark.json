@@ -5,7 +5,7 @@
   "priority": 15,
   "rules": [
     {
-      "from": "beastwright:placeholder_roof",
+      "from": "minecraft:dark_prismarine",
       "to": [
         {
           "block": "quark:black_shingles",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "quark:black_shingles_stairs",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_slab",
+      "from": "minecraft:dark_prismarine_slab",
       "to": [
         {
           "block": "quark:black_shingles_slab",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "quark:red_framed_glass",
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "quark:red_framed_glass_pane",
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "quark:purple_framed_glass",

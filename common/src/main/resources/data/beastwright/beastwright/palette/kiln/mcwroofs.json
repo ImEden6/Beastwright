@@ -5,7 +5,7 @@
   "priority": 30,
   "rules": [
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "mcwroofs:mud_brick_roof",

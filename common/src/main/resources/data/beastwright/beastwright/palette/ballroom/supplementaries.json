@@ -5,7 +5,7 @@
   "priority": 25,
   "rules": [
     {
-      "from": "beastwright:placeholder_floor",
+      "from": "minecraft:polished_granite",
       "to": [
         {
           "block": "supplementaries:checker_block",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "supplementaries:end_stone_lamp",

@@ -5,7 +5,7 @@
   "priority": 25,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall_alt",
+      "from": "minecraft:cobblestone",
       "to": [
         {
           "block": "supplementaries:ash_bricks",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_floor",
+      "from": "minecraft:polished_granite",
       "to": [
         {
           "block": "supplementaries:ash_bricks",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "supplementaries:deepslate_lamp",

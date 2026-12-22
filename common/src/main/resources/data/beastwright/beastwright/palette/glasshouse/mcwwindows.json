@@ -5,7 +5,7 @@
   "priority": 30,
   "rules": [
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "mcwwindows:white_mosaic_glass",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "mcwwindows:white_mosaic_glass_pane",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "mcwwindows:green_mosaic_glass",

@@ -126,14 +126,14 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     }
 
     @Nullable
-    public Pool pool(String theme, Block placeholder) {
+    public Pool pool(String theme, Block standIn) {
         Map<Block, Pool> pools = resolved.get(theme);
         if (pools == null) {
             synchronized (byTheme) {
                 pools = resolved.computeIfAbsent(theme, this::resolve);
             }
         }
-        return pools.get(placeholder);
+        return pools.get(standIn);
     }
 
     private Map<Block, Pool> resolve(String theme) {

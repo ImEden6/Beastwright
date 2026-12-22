@@ -5,7 +5,7 @@
   "priority": 25,
   "rules": [
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "supplementaries:stone_lamp",

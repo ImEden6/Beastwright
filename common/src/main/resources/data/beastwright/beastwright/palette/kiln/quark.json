@@ -5,7 +5,7 @@
   "priority": 15,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall",
+      "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "quark:jasper_bricks",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_stairs",
+      "from": "minecraft:stone_brick_stairs",
       "to": [
         {
           "block": "quark:jasper_bricks_stairs",
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_slab",
+      "from": "minecraft:stone_brick_slab",
       "to": [
         {
           "block": "quark:jasper_bricks_slab",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_parapet",
+      "from": "minecraft:stone_brick_wall",
       "to": [
         {
           "block": "quark:jasper_bricks_wall",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "quark:blaze_lantern",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "quark:orange_framed_glass",
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "quark:orange_framed_glass_pane",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "quark:rusty_iron_plate",
@@ -81,7 +81,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "quark:iron_plate",

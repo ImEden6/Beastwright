@@ -5,7 +5,7 @@
   "priority": 20,
   "rules": [
     {
-      "from": "beastwright:placeholder_roof",
+      "from": "minecraft:dark_prismarine",
       "to": [
         {
           "block": "create:waxed_oxidized_copper_shingles",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "create:waxed_oxidized_copper_shingle_stairs",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_slab",
+      "from": "minecraft:dark_prismarine_slab",
       "to": [
         {
           "block": "create:waxed_oxidized_copper_shingle_slab",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "create:ornate_iron_window",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "create:ornate_iron_window_pane",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "create:weathered_iron_block",
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "create:industrial_iron_block",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_grate",
+      "from": "minecraft:glass_pane",
       "to": [
         {
           "block": "create:copper_bars",

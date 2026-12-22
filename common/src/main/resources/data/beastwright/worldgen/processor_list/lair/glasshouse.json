@@ -3,7 +3,7 @@
     {
       "processor_type": "beastwright:palette_swap",
       "theme": "glasshouse",
-      "footing": "beastwright:placeholder_wall_alt"
+      "footing": "minecraft:cobblestone"
     }
   ]
 }

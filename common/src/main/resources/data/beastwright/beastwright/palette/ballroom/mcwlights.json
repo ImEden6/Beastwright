@@ -5,7 +5,7 @@
   "priority": 30,
   "rules": [
     {
-      "from": "beastwright:placeholder_lantern",
+      "from": "minecraft:soul_lantern",
       "to": [
         {
           "block": "mcwlights:bell_lantern",

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "beastwright:block/placeholder_roof",
-    "side": "beastwright:block/placeholder_roof",
-    "top": "beastwright:block/placeholder_roof"
-  }
-}

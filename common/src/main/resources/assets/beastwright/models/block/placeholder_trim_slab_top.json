@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": {
-    "bottom": "beastwright:block/placeholder_trim",
-    "side": "beastwright:block/placeholder_trim",
-    "top": "beastwright:block/placeholder_trim"
-  }
-}

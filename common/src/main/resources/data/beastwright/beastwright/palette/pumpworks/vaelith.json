@@ -5,7 +5,7 @@
   "priority": 10,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall",
+      "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "vaelith:ancient_stone_bricks",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_wall_alt",
+      "from": "minecraft:cobblestone",
       "to": [
         {
           "block": "vaelith:ancient_stone_tiles",
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_floor",
+      "from": "minecraft:polished_granite",
       "to": [
         {
           "block": "vaelith:ancient_stone_tiles",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim",
+      "from": "minecraft:red_nether_bricks",
       "to": [
         {
           "block": "vaelith:ancient_metal_bricks",
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_pillar",
+      "from": "minecraft:purpur_pillar",
       "to": [
         {
           "block": "vaelith:ancient_stone_pillar",
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_stairs",
+      "from": "minecraft:stone_brick_stairs",
       "to": [
         {
           "block": "vaelith:ancient_stone_brick_stairs",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_slab",
+      "from": "minecraft:stone_brick_slab",
       "to": [
         {
           "block": "vaelith:ancient_stone_brick_slab",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_parapet",
+      "from": "minecraft:stone_brick_wall",
       "to": [
         {
           "block": "vaelith:ancient_stone_brick_wall",
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "vaelith:ancient_metal_lamp",
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof",
+      "from": "minecraft:dark_prismarine",
       "to": [
         {
           "block": "vaelith:dark_marble_bricks",
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_stairs",
+      "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
           "block": "vaelith:dark_marble_brick_stairs",
@@ -112,7 +112,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_roof_slab",
+      "from": "minecraft:dark_prismarine_slab",
       "to": [
         {
           "block": "vaelith:dark_marble_brick_slab",
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_stairs",
+      "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
           "block": "vaelith:ancient_metal_brick_stairs",
@@ -130,7 +130,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_slab",
+      "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
           "block": "vaelith:ancient_metal_brick_slab",
@@ -139,7 +139,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_lantern",
+      "from": "minecraft:soul_lantern",
       "to": [
         {
           "block": "vaelith:ancient_metal_lantern",
@@ -148,7 +148,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "vaelith:smoked_leaded_glass",
@@ -157,7 +157,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "vaelith:smoked_leaded_glass_pane",
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal",
+      "from": "minecraft:iron_block",
       "to": [
         {
           "block": "vaelith:ancient_metal_block",
@@ -179,7 +179,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_metal_trim",
+      "from": "minecraft:gold_block",
       "to": [
         {
           "block": "vaelith:ancient_metal_bricks",
@@ -188,7 +188,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "vaelith:smoked_leaded_glass",

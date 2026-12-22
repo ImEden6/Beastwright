@@ -5,7 +5,7 @@
   "priority": 10,
   "rules": [
     {
-      "from": "beastwright:placeholder_wall",
+      "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "vaelith:pale_stone_bricks",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim",
+      "from": "minecraft:red_nether_bricks",
       "to": [
         {
           "block": "vaelith:pale_stone_bricks",
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_pillar",
+      "from": "minecraft:purpur_pillar",
       "to": [
         {
           "block": "vaelith:pale_stone_pillar",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_stairs",
+      "from": "minecraft:stone_brick_stairs",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_stairs",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_slab",
+      "from": "minecraft:stone_brick_slab",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_slab",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_parapet",
+      "from": "minecraft:stone_brick_wall",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_wall",
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "vaelith:pale_stone_lamp",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_stairs",
+      "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_stairs",
@@ -81,7 +81,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_slab",
+      "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
           "block": "vaelith:pale_stone_brick_slab",
@@ -90,7 +90,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_lantern",
+      "from": "minecraft:soul_lantern",
       "to": [
         {
           "block": "vaelith:pale_stone_lantern",

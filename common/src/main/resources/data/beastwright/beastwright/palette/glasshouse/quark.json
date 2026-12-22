@@ -5,7 +5,7 @@
   "priority": 15,
   "rules": [
     {
-      "from": "beastwright:placeholder_pillar",
+      "from": "minecraft:purpur_pillar",
       "to": [
         {
           "block": "quark:limestone_pillar",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass",
+      "from": "minecraft:light_blue_stained_glass",
       "to": [
         {
           "block": "quark:framed_glass",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_pane",
+      "from": "minecraft:light_blue_stained_glass_pane",
       "to": [
         {
           "block": "quark:framed_glass_pane",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_glass_tint",
+      "from": "minecraft:magenta_stained_glass",
       "to": [
         {
           "block": "quark:green_framed_glass",

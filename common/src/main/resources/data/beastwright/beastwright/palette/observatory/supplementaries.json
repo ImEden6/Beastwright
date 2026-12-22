@@ -5,7 +5,7 @@
   "priority": 25,
   "rules": [
     {
-      "from": "beastwright:placeholder_trim",
+      "from": "minecraft:red_nether_bricks",
       "to": [
         {
           "block": "supplementaries:lapis_bricks",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_light",
+      "from": "minecraft:glowstone",
       "to": [
         {
           "block": "supplementaries:end_stone_lamp",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_stairs",
+      "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
           "block": "supplementaries:lapis_bricks_stairs",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "from": "beastwright:placeholder_trim_slab",
+      "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
           "block": "supplementaries:lapis_bricks_slab",

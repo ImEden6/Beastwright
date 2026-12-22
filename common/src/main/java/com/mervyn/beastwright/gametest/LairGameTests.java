@@ -869,7 +869,7 @@ public class LairGameTests {
         StructureTemplate template = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/glass_chapel")).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(piece.getRotation()).setBoundingBox(slice);
         int deepest = 0;
-        for (Block block : List.of(BWBlocks.PLACEHOLDER_WALL_ALT.get(), BWBlocks.PLACEHOLDER_FLOOR.get(), BWBlocks.PLACEHOLDER_LIGHT.get())) {
+        for (Block block : List.of(Blocks.COBBLESTONE, Blocks.POLISHED_GRANITE, Blocks.GLOWSTONE)) {
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(piece.getPosition(), settings, block)) {
                 for (BlockPos pos = info.pos().below(); info.pos().getY() == floor && pos.getY() > ground.applyAsInt(pos.getX(), pos.getZ()); pos = pos.below()) {
                     helper.assertTrue(level.getBlockState(pos).isSolidRender(level, pos), "gap under the chapel at " + pos + ": " + level.getBlockState(pos));

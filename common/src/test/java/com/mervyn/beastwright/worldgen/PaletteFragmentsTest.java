@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class PaletteFragmentsTest {
 
-    private static final ResourceLocation METAL = ResourceLocation.parse("beastwright:placeholder_metal");
-    private static final ResourceLocation WALL = ResourceLocation.parse("beastwright:placeholder_wall");
+    private static final ResourceLocation METAL = ResourceLocation.parse("minecraft:iron_block");
+    private static final ResourceLocation WALL = ResourceLocation.parse("minecraft:stone_bricks");
     private static final Set<ResourceLocation> BLOCKS = Set.of(
             ResourceLocation.parse("minecraft:iron_block"),
             ResourceLocation.parse("minecraft:stone_bricks"),
@@ -38,16 +38,16 @@ class PaletteFragmentsTest {
 
     private static final Fragment DEFAULT = fragment("beastwright:foundry/default", """
             { "priority": 0, "rules": [
-              { "from": "beastwright:placeholder_metal", "to": [{ "block": "minecraft:iron_block" }] },
-              { "from": "beastwright:placeholder_wall", "to": [{ "block": "minecraft:stone_bricks" }] }
+              { "from": "minecraft:iron_block", "to": [{ "block": "minecraft:iron_block" }] },
+              { "from": "minecraft:stone_bricks", "to": [{ "block": "minecraft:stone_bricks" }] }
             ] }""");
     private static final Fragment VAELITH = fragment("beastwright:foundry/vaelith", """
             { "required_mods": ["vaelith"], "priority": 10, "rules": [
-              { "from": "beastwright:placeholder_wall", "to": [{ "block": "vaelith:ancient_stone_bricks" }] }
+              { "from": "minecraft:stone_bricks", "to": [{ "block": "vaelith:ancient_stone_bricks" }] }
             ] }""");
     private static final Fragment CREATE = fragment("beastwright:foundry/create", """
             { "required_mods": ["create"], "priority": 20, "rules": [
-              { "from": "beastwright:placeholder_metal", "to": [
+              { "from": "minecraft:iron_block", "to": [
                 { "block": "create:brass_block", "weight": 3 }, { "block": "create:brass_casing", "weight": 1 } ] }
             ] }""");
 
@@ -61,7 +61,7 @@ class PaletteFragmentsTest {
     }
 
     @Test
-    void highestPriorityWinsPerPlaceholder() {
+    void highestPriorityWinsPerStandIn() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, BLOCKS::contains);
         assertEquals(ResourceLocation.parse("create:brass_block"), merged.get(METAL).getFirst().block());
         assertEquals(2, merged.get(METAL).size());
@@ -97,7 +97,7 @@ class PaletteFragmentsTest {
     }
 
     @Test
-    void placeholderNobodyCanFillIsLeftOut() {
+    void standInNobodyCanFillIsLeftOut() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(CREATE), mod -> true, id -> false);
         assertFalse(merged.containsKey(METAL));
     }
@@ -119,7 +119,7 @@ class PaletteFragmentsTest {
                 "foundry", "cathedral", "theatre", "observatory", "kiln",
                 "ballroom", "glasshouse", "coastal", "pumpworks"
         );
-        ResourceLocation grate = ResourceLocation.parse("beastwright:placeholder_grate");
+        ResourceLocation grate = ResourceLocation.parse("minecraft:glass_pane");
         for (String theme : themes) {
             Fragment defaults = loadResource(theme, "default");
             Fragment vaelith = loadResource(theme, "vaelith");
@@ -176,12 +176,12 @@ class PaletteFragmentsTest {
             }
             Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(fragments, mod -> true, id -> true);
             assertEquals(21, merged.size(), theme);
-            for (ResourceLocation placeholder : merged.keySet()) {
+            for (ResourceLocation standIn : merged.keySet()) {
                 Fragment winner = fragments.stream()
-                        .filter(f -> f.rules().containsKey(placeholder))
+                        .filter(f -> f.rules().containsKey(standIn))
                         .max(Comparator.comparingInt(Fragment::priority))
                         .orElseThrow();
-                assertEquals(winner.rules().get(placeholder), merged.get(placeholder), theme + " " + placeholder);
+                assertEquals(winner.rules().get(standIn), merged.get(standIn), theme + " " + standIn);
             }
         }
     }
