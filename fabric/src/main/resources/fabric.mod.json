@@ -7,6 +7,11 @@
     "authors": [
         "${mod_author}"
     ],
+    "contact": {
+        "homepage": "https://github.com/ImEden6/Beastwright",
+        "sources": "https://github.com/ImEden6/Beastwright",
+        "issues": "https://github.com/ImEden6/Beastwright/issues"
+    },
     "license": "${license}",
     "environment": "*",
     "entrypoints": {
