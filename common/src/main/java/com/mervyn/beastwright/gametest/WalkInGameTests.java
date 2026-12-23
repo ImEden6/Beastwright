@@ -635,7 +635,7 @@ public class WalkInGameTests {
                     while (!open.isEmpty()) {
                         BlockPos pos = open.pop();
                         helper.assertTrue(pos.getY() >= Interiors.origin(0).getY()
-                                && rooms.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY(), "no roof over " + pos);
+                                && rooms.getChunk(pos).getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) >= pos.getY(), "no roof over " + pos);
                         for (Direction side : Direction.values()) {
                             BlockPos next = pos.relative(side);
                             if (rooms.getBlockState(next).getCollisionShape(rooms, next).isEmpty() && seen.add(next)) {
