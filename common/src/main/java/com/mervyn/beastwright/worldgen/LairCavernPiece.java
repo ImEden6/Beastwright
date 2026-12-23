@@ -1,6 +1,8 @@
 package com.mervyn.beastwright.worldgen;
 
 import com.mervyn.beastwright.registry.BWStructures;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,8 +36,9 @@ public class LairCavernPiece extends StructurePiece {
     private final LairCavern cavern;
     private final Fluid fluid;
     private final boolean seabed;
+    private final LongSet lava;
 
-    public LairCavernPiece(int centerX, int floorY, int centerZ, LairCavern cavern, Fluid fluid, boolean seabed) {
+    public LairCavernPiece(int centerX, int floorY, int centerZ, LairCavern cavern, Fluid fluid, boolean seabed, LongSet lava) {
         super(BWStructures.LAIR_CAVERN.get(), 0, box(centerX, floorY, centerZ, cavern));
         this.centerX = centerX;
         this.centerZ = centerZ;
@@ -43,6 +46,7 @@ public class LairCavernPiece extends StructurePiece {
         this.cavern = cavern;
         this.fluid = fluid;
         this.seabed = seabed;
+        this.lava = lava;
     }
 
     public LairCavernPiece(CompoundTag tag) {
@@ -53,6 +57,7 @@ public class LairCavernPiece extends StructurePiece {
         this.cavern = new LairCavern(tag.getInt("RX"), tag.getInt("RZ"), tag.getInt("H"), tag.getLong("Seed"));
         this.fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(tag.getString("Fluid")));
         this.seabed = tag.getBoolean("Seabed");
+        this.lava = new LongOpenHashSet(tag.getLongArray("Lava"));
     }
 
     private static BoundingBox box(int cx, int fy, int cz, LairCavern cavern) {
@@ -79,6 +84,7 @@ public class LairCavernPiece extends StructurePiece {
         tag.putLong("Seed", cavern.seed());
         tag.putString("Fluid", BuiltInRegistries.FLUID.getKey(fluid).toString());
         tag.putBoolean("Seabed", seabed);
+        tag.putLongArray("Lava", lava.toLongArray());
     }
 
     @Override
@@ -166,7 +172,7 @@ public class LairCavernPiece extends StructurePiece {
                     for (int y = bottom; y <= Math.min(floorY + cavern.shellTop(dx, dz), roof); y++) {
                         BlockState state = level.getBlockState(pos.set(x, y, z));
                         BlockState open = open(y, surface);
-                        if (state.getBlock() instanceof LiquidBlock && !state.equals(open)) {
+                        if (state.getBlock() instanceof LiquidBlock && !state.equals(open) && !lava.contains(pos.asLong())) {
                             level.setBlock(pos, y >= ground && y < top ? open : rock(y), 2);
                         }
                     }

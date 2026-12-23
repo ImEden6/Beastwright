@@ -5,26 +5,35 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -147,12 +156,26 @@ public class LairStructure extends Structure {
                 }
             }
         }
-        LairCavernPiece hollow = new LairCavernPiece(cx, floor, cz, shape, fluid, surface == Surface.OCEAN_FLOOR);
+        LairCavernPiece hollow = new LairCavernPiece(cx, floor, cz, shape, fluid, surface == Surface.OCEAN_FLOOR, lava(context, pieces));
         BlockPos center = new BlockPos(cx, floor + 2, cz);
         return Optional.of(new GenerationStub(center, builder -> {
             builder.addPiece(hollow);
             pieces.forEach(builder::addPiece);
         }));
+    }
+
+    private static LongSet lava(GenerationContext context, List<StructurePiece> pieces) {
+        LongSet lava = new LongOpenHashSet();
+        for (StructurePiece piece : pieces) {
+            if (piece instanceof PoolElementStructurePiece part) {
+                CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
+                        .encodeStart(context.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
+                context.structureTemplateManager().getOrCreate(ResourceLocation.parse(element.getString("location")))
+                        .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
+                        .forEach(info -> lava.add(info.pos().asLong()));
+            }
+        }
+        return lava;
     }
 
     @Override

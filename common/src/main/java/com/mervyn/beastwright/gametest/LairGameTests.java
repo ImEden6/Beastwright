@@ -36,6 +36,7 @@ import com.mervyn.beastwright.registry.BWItems;
 import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
 import com.mervyn.beastwright.worldgen.LairStructure;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -45,10 +46,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -81,6 +85,7 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
@@ -94,8 +99,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntBinaryOperator;
 
@@ -191,6 +198,9 @@ public class LairGameTests {
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         tests.add(test("lair_template_base_is_buried_flush", 100, LairGameTests::lairTemplateBaseIsBuriedFlush));
         tests.add(test("seabed_cavern_stops_at_sea_level", 100, LairGameTests::seabedCavernStopsAtSeaLevel));
+        tests.add(test("forge_lava_stays_put", 400, helper -> lavaStaysPut(helper, "victorian_dragon", 3200)));
+        tests.add(test("kiln_lava_stays_put", 400, helper -> lavaStaysPut(helper, "kintsugi_serpent", 4800)));
+        tests.add(test("drill_hall_lava_stays_put", 400, helper -> lavaStaysPut(helper, "colossus_marionette", 6400)));
         tests.add(test("flooded_lairs_keep_their_water", 100, LairGameTests::floodedLairsKeepTheirWater));
         for (String lair : List.of("orrery_leviathan", "cathedral_colossus", "cupola_orbweaver", "chandelier_medusa", "kintsugi_serpent")) {
             tests.add(test("lair_" + lair + "_fits_under_plains", 100, helper -> lairFitsUnder(helper, lair, 67)));
@@ -730,7 +740,7 @@ public class LairGameTests {
         helper.setBlock(new BlockPos(4, 5, 4), Blocks.STONE);
         helper.setBlock(new BlockPos(4, 4, 5), Blocks.WATER);
         LairCavern cavern = LairCavern.around(3, 3, 3, 42L);
-        LairCavernPiece piece = new LairCavernPiece(center.getX(), center.getY(), center.getZ(), cavern, Fluids.EMPTY, false);
+        LairCavernPiece piece = new LairCavernPiece(center.getX(), center.getY(), center.getZ(), cavern, Fluids.EMPTY, false, LongSets.emptySet());
         BoundingBox clampBox = BoundingBox.fromCorners(helper.absolutePos(new BlockPos(1, 1, 1)), helper.absolutePos(new BlockPos(7, 15, 7)));
         piece.postProcess(helper.getLevel(), helper.getLevel().structureManager(), helper.getLevel().getChunkSource().getGenerator(), helper.getLevel().getRandom(), clampBox, new ChunkPos(center), center);
         helper.assertBlockPresent(Blocks.CAVE_AIR, new BlockPos(4, 4, 4));
@@ -1027,6 +1037,44 @@ public class LairGameTests {
             helper.assertTrue(!state.hasProperty(BlockStateProperties.WATERLOGGED) || state.getValue(BlockStateProperties.WATERLOGGED) == (expected == Blocks.WATER),
                     lair + " has the wrong waterlogging at " + pos + ": " + state);
         }
+    }
+
+    private static void lavaStaysPut(GameTestHelper helper, String lair, int away) {
+        ServerLevel level = helper.getLevel();
+        ChunkGenerator generator = landGenerator(level);
+        StructureStart start = generateLair(helper, lair, generator, new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(-away, 0, away)));
+        helper.assertTrue(start.isValid(), lair + " did not generate a start");
+        Set<BlockPos> lava = new HashSet<>();
+        List<PoolElementStructurePiece> parts = start.getPieces().stream().filter(p -> p instanceof PoolElementStructurePiece).map(p -> (PoolElementStructurePiece) p).toList();
+        for (PoolElementStructurePiece part : parts) {
+            level.getServer().getStructureManager().get(templateOf(level, part)).orElseThrow()
+                    .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
+                    .forEach(info -> lava.add(info.pos().immutable()));
+        }
+        helper.assertFalse(lava.isEmpty(), lair + " has no lava");
+        BoundingBox box = BoundingBox.encapsulatingBoxes(parts.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow().inflatedBy(1);
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(new BlockPos(box.minX(), 0, box.minZ())), new ChunkPos(new BlockPos(box.maxX(), 0, box.maxZ()))).toList();
+        chunks.forEach(c -> level.setChunkForced(c.x, c.z, true));
+        chunks.forEach(c -> start.placeInChunk(level, level.structureManager(), generator, level.getRandom(),
+                new BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c));
+        lava.forEach(pos -> level.scheduleTick(pos, Fluids.LAVA, 1));
+        helper.startSequence()
+                .thenExecuteAfter(200, () -> {
+                    for (BlockPos pos : lava) {
+                        helper.assertTrue(level.getFluidState(pos).isSourceOfType(Fluids.LAVA), lair + " lost its lava at " + pos + ", got " + level.getBlockState(pos));
+                    }
+                    for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                        helper.assertFalse(!lava.contains(pos) && level.getFluidState(pos).is(FluidTags.LAVA), lair + " lava leaked to " + pos);
+                    }
+                    chunks.forEach(c -> level.setChunkForced(c.x, c.z, false));
+                })
+                .thenSucceed();
+    }
+
+    private static ResourceLocation templateOf(ServerLevel level, PoolElementStructurePiece part) {
+        CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
+                .encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
+        return ResourceLocation.parse(element.getString("location"));
     }
 
     private static void colossusHeartSpawnsColossus(GameTestHelper helper) {
