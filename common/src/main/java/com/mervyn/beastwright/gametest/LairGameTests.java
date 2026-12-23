@@ -84,6 +84,10 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -131,6 +135,7 @@ public class LairGameTests {
         tests.add(test("heart_spawns_boss_once", 100, LairGameTests::heartSpawnsBossOnce));
         tests.add(test("fight_resets_after_60s", 1400, LairGameTests::fightResetsAfter60s));
         tests.add(test("kill_defeats_and_opens_vault", 100, LairGameTests::killDefeatsAndOpensVault));
+        tests.add(test("lair_chests_have_loot", 20, LairGameTests::lairChestsHaveLoot));
         tests.add(test("binding_tame_defeats", 100, LairGameTests::bindingTameDefeats));
         tests.add(test("opera_needs_both_marionettes", 100, LairGameTests::operaNeedsBothMarionettes));
         tests.add(test("untameable_ignores_binding", 100, LairGameTests::untameableIgnoresBinding));
@@ -1690,6 +1695,21 @@ public class LairGameTests {
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery nova ring should apply glowing");
                 })
                 .thenSucceed();
+    }
+
+    private static void lairChestsHaveLoot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                .create(LootContextParamSets.CHEST);
+        for (String lair : List.of("belfry_colossus", "colossus_marionette", "kintsugi_serpent", "lighthouse_rock", "pumpworks_mooring", "victorian_dragon")) {
+            LootTable table = level.getServer().reloadableRegistries()
+                    .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair + "/chest")));
+            for (int i = 0; i < 20; i++) {
+                helper.assertFalse(table.getRandomItems(params).isEmpty(), lair + " chest came up empty");
+            }
+        }
+        helper.succeed();
     }
 
     private static void victorianDragonTameableDefeats(GameTestHelper helper) {
