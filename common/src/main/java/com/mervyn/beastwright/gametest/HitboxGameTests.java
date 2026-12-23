@@ -97,6 +97,7 @@ public class HitboxGameTests {
             tests.add(test("hitbox_" + boss.name() + "_parts", 140, helper -> partsFollow(helper, boss)));
         }
         tests.add(test("hitbox_serpent_has_no_parts_burrowed", 40, HitboxGameTests::burrowed));
+        tests.add(test("serpent_surfaces_clear_of_walls", 40, HitboxGameTests::surfacesClearOfWalls));
         tests.add(test("hitbox_melee_on_a_part", 100, HitboxGameTests::melee));
         tests.add(test("hitbox_arrow_hits_medusa_bell", 60, helper -> arrow(helper, BWEntities.CHANDELIER_MEDUSA.get(), "bell")));
         tests.add(test("hitbox_arrow_hits_angler_hull", 60, helper -> arrow(helper, BWEntities.BATHYSPHERE_ANGLER.get(), "hull_front_left")));
@@ -240,6 +241,28 @@ public class HitboxGameTests {
                 })
                 .thenExecuteAfter(3, () -> helper.assertTrue(complete(helper, serpent), "parts didn't come back"))
                 .thenSucceed();
+    }
+
+    private static void surfacesClearOfWalls(GameTestHelper helper) {
+        platform(helper, -5, 14, 110, -5, 14, Blocks.STONE);
+        for (int y = 111; y <= 117; y++) {
+            platform(helper, 7, 7, y, -5, 14, Blocks.STONE);
+        }
+        ServerPlayer player = survivor(helper, 4.5, 111.0, 4.5);
+        KintsugiSerpent serpent = helper.spawnWithNoFreeWill(BWEntities.KINTSUGI_SERPENT.get(), new BlockPos(0, 111, 4));
+        Vec3 last = serpent.position();
+        int moved = 0;
+        for (int i = 0; i < 100; i++) {
+            serpent.surfaceNear(player);
+            helper.assertTrue(helper.getLevel().noCollision(serpent), "serpent came up inside a wall at " + helper.relativeVec(serpent.position()));
+            helper.assertTrue(helper.relativeVec(serpent.position()).x < 7.0, "serpent came up behind the wall");
+            moved += serpent.position().equals(last) ? 0 : 1;
+            last = serpent.position();
+        }
+        helper.assertTrue(moved > 90, "serpent only moved " + moved + " times");
+        serpent.discard();
+        leave(helper, player);
+        helper.succeed();
     }
 
     private static float swing(GameTestHelper helper, ServerPlayer player, LairBoss boss, net.minecraft.world.entity.Entity at, boolean critical) {

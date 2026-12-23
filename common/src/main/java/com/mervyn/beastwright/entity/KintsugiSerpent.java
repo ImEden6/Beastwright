@@ -2,7 +2,6 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -34,9 +33,11 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -410,6 +411,22 @@ public class KintsugiSerpent extends LairBoss {
         return cache;
     }
 
+    public void surfaceNear(LivingEntity target) {
+        for (int i = 0; i < 24; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double dist = 4.5 + random.nextDouble() * 2.5;
+            for (int dy = 0; dy >= -3; dy--) {
+                Vec3 at = new Vec3(target.getX() + Math.cos(angle) * dist, target.getBlockY() + dy, target.getZ() + Math.sin(angle) * dist);
+                AABB box = getDimensions(getPose()).makeBoundingBox(at);
+                if (level().noCollision(this, box) && !level().noCollision(this, box.move(0.0, -1.0, 0.0))
+                        && level().clip(new ClipContext(target.getEyePosition(), at.add(0.0, 1.5, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
+                    teleportTo(at.x, at.y, at.z);
+                    return;
+                }
+            }
+        }
+    }
+
     private Vec3 horizontalLook() {
         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
         return look.lengthSqr() < 1e-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
@@ -714,14 +731,7 @@ public class KintsugiSerpent extends LairBoss {
                     }
                     if (tick >= 39) {
                         if (target != null && target.isAlive()) {
-                            double angle = random.nextDouble() * Math.PI * 2.0;
-                            double dist = 4.5 + random.nextDouble() * 2.5;
-                            double tx = target.getX() + Math.cos(angle) * dist;
-                            double tz = target.getZ() + Math.sin(angle) * dist;
-                            BlockPos pos = BlockPos.containing(tx, target.getY(), tz);
-                            if (server.getBlockState(pos).isAir()) {
-                                teleportTo(tx, target.getY(), tz);
-                            }
+                            surfaceNear(target);
                         }
                         tick = 0;
                         duration = 36;
