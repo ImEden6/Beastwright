@@ -45,6 +45,7 @@ import static com.mervyn.beastwright.gametest.HouseGameTests.near;
 import static com.mervyn.beastwright.gametest.HouseGameTests.useDoor;
 import static com.mervyn.beastwright.gametest.LairGameTests.leave;
 import static com.mervyn.beastwright.gametest.TameGameTests.bind;
+import static com.mervyn.beastwright.gametest.TameGameTests.loaded;
 import static com.mervyn.beastwright.gametest.TameGameTests.move;
 import static com.mervyn.beastwright.gametest.TameGameTests.platform;
 import static com.mervyn.beastwright.gametest.TameGameTests.reread;
@@ -84,14 +85,14 @@ public class WalkInGameTests {
     public static Collection<TestFunction> tests() {
         return List.of(
                 test("walk_in_orbweaver_in_and_out", 100, helper -> inAndOut(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
-                test("walk_in_orbweaver_leaves_where_the_boss_has_got_to", 100, helper -> bossMoved(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
+                test("walk_in_orbweaver_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_orbweaver_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_orbweaver_settles_solid", 200, WalkInGameTests::orbweaverSettles),
                 test("walk_in_orbweaver_door_is_in_reach", 100, helper -> reach(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER, ORBWEAVER_LEAF)),
                 test("walk_in_orbweaver_door_only_opens_from_outside", 100, helper -> fromOutside(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_UNDER_BELLY, ORBWEAVER_ON_CROWN)),
                 test("walk_in_orbweaver_room_is_roofed", 100, helper -> roofed(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_medusa_in_and_out", 100, helper -> inAndOut(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
-                test("walk_in_medusa_leaves_where_the_boss_has_got_to", 100, helper -> bossMoved(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
+                test("walk_in_medusa_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_door_is_in_reach", 100, helper -> reach(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_door_only_opens_from_outside", 100, helper -> fromOutside(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_UNDER_BELL, MEDUSA_ON_DOME)),
@@ -104,7 +105,7 @@ public class WalkInGameTests {
                 test("walk_in_leaves_below_a_hovering_boss", 100, WalkInGameTests::hovering),
                 test("walk_in_leaves_onto_the_sea", 100, WalkInGameTests::ontoTheSea),
                 test("walk_in_angler_in_and_out", 100, helper -> inAndOut(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
-                test("walk_in_angler_leaves_where_the_boss_has_got_to", 100, helper -> bossMoved(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
+                test("walk_in_angler_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
                 test("walk_in_angler_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
                 test("walk_in_angler_door_is_in_reach", 100, helper -> reach(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER, ANGLER_HATCH, ANGLER_ALONG_HULL, ANGLER_FURTHER_ALONG, ANGLER_FROM_BEHIND)),
                 test("walk_in_angler_door_only_opens_from_outside", 100, helper -> fromOutside(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_UNDER_BELLY, ANGLER_ON_HULL, ANGLER_ABOVE_HATCH, ANGLER_ON_TAIL)),
@@ -189,7 +190,9 @@ public class WalkInGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = tamed(helper, type, owner);
         helper.startSequence()
-                .thenExecuteAfter(5, () -> {
+                .thenIdle(5)
+                .thenWaitUntil(() -> loaded(helper, 4.5, 2.0, 24.5))
+                .thenExecute(() -> {
                     enter(helper, owner, boss, door);
                     move(helper, boss, 4.5, 2.0, 24.5);
                     useDoor(helper, owner);

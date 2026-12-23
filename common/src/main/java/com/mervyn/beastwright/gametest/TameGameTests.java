@@ -332,6 +332,10 @@ public class TameGameTests {
                 .thenSucceed();
     }
 
+    static void loaded(GameTestHelper helper, double x, double y, double z) {
+        helper.assertTrue(helper.getLevel().isPositionEntityTicking(BlockPos.containing(helper.absoluteVec(new Vec3(x, y, z)))), "still loading");
+    }
+
     static void platform(GameTestHelper helper, int x0, int x1, int y, int z0, int z1, Block block) {
         for (BlockPos pos : BlockPos.betweenClosed(x0, y, z0, x1, y, z1)) {
             helper.setBlock(pos, block);

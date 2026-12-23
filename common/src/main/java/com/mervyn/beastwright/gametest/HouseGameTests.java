@@ -58,6 +58,7 @@ import java.util.function.Consumer;
 import static com.mervyn.beastwright.gametest.HitboxGameTests.part;
 import static com.mervyn.beastwright.gametest.LairGameTests.leave;
 import static com.mervyn.beastwright.gametest.TameGameTests.bind;
+import static com.mervyn.beastwright.gametest.TameGameTests.loaded;
 import static com.mervyn.beastwright.gametest.TameGameTests.move;
 import static com.mervyn.beastwright.gametest.TameGameTests.release;
 import static com.mervyn.beastwright.gametest.TameGameTests.reread;
@@ -71,7 +72,7 @@ public class HouseGameTests {
     public static Collection<TestFunction> tests() {
         return List.of(
                 test("house_in_and_out", 100, HouseGameTests::inAndOut),
-                test("house_leaves_where_the_boss_has_got_to", 100, HouseGameTests::bossMoved),
+                test("house_leaves_where_the_boss_has_got_to", 600, HouseGameTests::bossMoved),
                 test("house_leaves_beside_the_locket_holder", 100, HouseGameTests::holderOutside),
                 test("house_leaves_where_the_boss_was_folded", 100, HouseGameTests::folded),
                 test("house_leaves_into_the_bosss_dimension", 200, HouseGameTests::otherDimension),
@@ -195,7 +196,9 @@ public class HouseGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = lighthouse(helper, owner);
         helper.startSequence()
-                .thenExecuteAfter(5, () -> {
+                .thenIdle(5)
+                .thenWaitUntil(() -> loaded(helper, 4.5, 2.0, 24.5))
+                .thenExecute(() -> {
                     enter(helper, owner, boss);
                     move(helper, boss, 4.5, 2.0, 24.5);
                     useDoor(helper, owner);
