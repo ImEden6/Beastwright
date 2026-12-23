@@ -1,11 +1,11 @@
 package com.mervyn.beastwright.entity;
 
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -111,7 +111,7 @@ public class PneumaticAirLance extends Entity implements GeoEntity {
 
         if (!dealtDamage && level() instanceof ServerLevel server) {
             dealtDamage = true;
-            server.playSound(null, start.x, start.y, start.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.5f, 1.35f);
+            server.playSound(null, start.x, start.y, start.z, BWSounds.PNEUMATIC_WYVERN_AIR_LANCE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
             Vec3 tip = start.add(dir.scale(len));
             AABB box = new AABB(start, tip).inflate(1.4);
             for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, box, e -> e != owner && !(e instanceof PneumaticWyvern) && e.isAlive()

@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -232,15 +232,12 @@ public class CupolaOrbweaver extends LairKeeper {
         deathTicks++;
         if (deathTicks == 1) {
             endActiveBeam();
-            playSound(SoundEvents.GLASS_BREAK, 1.8f, 0.6f);
-            playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 0.7f);
         }
         if (deathTicks == 11 || deathTicks == 21) {
-            playSound(SoundEvents.GLASS_BREAK, 1.8f, 0.75f);
+            playSound(BWSounds.CUPOLA_ORBWEAVER_CRACK.get(), 1.8f, 1.0f);
         }
         if (deathTicks == 35) {
-            playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 2.0f, 0.55f);
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.4f, 0.65f);
+            playSound(BWSounds.CUPOLA_ORBWEAVER_COLLAPSE.get(), 2.0f, 1.0f);
         }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -250,17 +247,27 @@ public class CupolaOrbweaver extends LairKeeper {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return BWSounds.CUPOLA_ORBWEAVER_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AMETHYST_BLOCK_HIT;
+        return BWSounds.CUPOLA_ORBWEAVER_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return BWSounds.CUPOLA_ORBWEAVER_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.CUPOLA_ORBWEAVER_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.2f;
     }
 
     @Override
@@ -442,7 +449,7 @@ public class CupolaOrbweaver extends LairKeeper {
                 case ATK_ARCH_SKEWER -> {
                     if (tick == 11 || tick == 19 || tick == 32) {
                         boolean finisher = tick == 32;
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 1.4f, finisher ? 0.65f : 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_SKEWER.get(), SoundSource.HOSTILE, 1.4f, finisher ? 0.85f : 1.0f);
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 4.2, 0.0, look.z * 4.2);
                         AABB box = new AABB(center, center).inflate(finisher ? 4.5 : 3.5, 3.0, finisher ? 4.5 : 3.5);
@@ -455,8 +462,7 @@ public class CupolaOrbweaver extends LairKeeper {
                 }
                 case ATK_BALUSTRADE_SWEEP, ATK_BALUSTRADE_SWEEP_RIGHT -> {
                     if (tick == 14 || tick == 17 || tick == 20) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_SWEEP.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 look = horizontalLook();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), CupolaOrbweaver.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
@@ -472,11 +478,11 @@ public class CupolaOrbweaver extends LairKeeper {
                 }
                 case ATK_REFRACTED_MOONBEAM -> {
                     if (tick == 11) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.6f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_BEAM_CHARGE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         activeBeam = spawnMoonbeam(server, target, MOONBEAM_MAX_TICKS - 13);
                     }
                     if (tick == 20) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.8f, 1.3f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_BEAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                     }
                     if (activeBeam != null && activeBeam.isAlive() && target != null) {
                         Vec3 dir = target.getEyePosition().subtract(CupolaMoonbeam.anchorFor(CupolaOrbweaver.this));
@@ -503,7 +509,7 @@ public class CupolaOrbweaver extends LairKeeper {
                 }
                 case ATK_PAVILION_CAGE_DROP -> {
                     if (tick == 14) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 1.6f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_CAGE_LIFT.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         if (target != null) {
                             Vec3 diff = new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ());
                             if (diff.lengthSqr() > 1e-4) {
@@ -515,8 +521,7 @@ public class CupolaOrbweaver extends LairKeeper {
                         }
                     }
                     if (tick == 33) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.5f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_CAGE_DROP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), CupolaOrbweaver.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), 17.0f);
                             Vec3 diff = e.position().subtract(position());

@@ -3,6 +3,7 @@ package com.mervyn.beastwright.platform.services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -52,4 +53,6 @@ public interface IRegistryHelper {
     <P extends StructurePlacement> Supplier<StructurePlacementType<P>> registerStructurePlacement(String name, Supplier<StructurePlacementType<P>> type);
 
     <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, Supplier<EntityType<T>> type);
+
+    Supplier<SoundEvent> registerSound(String name);
 }

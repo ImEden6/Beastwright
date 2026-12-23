@@ -1,0 +1,1890 @@
+{
+  "victorian_dragon.idle": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/blaze/breathe2",
+        "volume": 0.6,
+        "pitch": 0.75,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/blaze/breathe4",
+        "volume": 0.7,
+        "pitch": 0.8,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:victorian_dragon/idle3"
+      }
+    ]
+  },
+  "victorian_dragon.hurt": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/blaze/hit2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/blaze/hit3",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/blaze/hit4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "victorian_dragon.death": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.death",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/death"
+      }
+    ]
+  },
+  "victorian_dragon.collapse": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/collapse"
+      }
+    ]
+  },
+  "victorian_dragon.step": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.step",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/step1"
+      },
+      {
+        "name": "beastwright:victorian_dragon/step2"
+      },
+      {
+        "name": "beastwright:victorian_dragon/step3"
+      }
+    ]
+  },
+  "victorian_dragon.bite": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.bite",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/bite1"
+      },
+      {
+        "name": "beastwright:victorian_dragon/bite2"
+      }
+    ]
+  },
+  "victorian_dragon.tail_whip": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.tail_whip",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/tail_whip1"
+      },
+      {
+        "name": "beastwright:victorian_dragon/tail_whip2"
+      }
+    ]
+  },
+  "victorian_dragon.wing_gust": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.wing_gust",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/wing_gust"
+      }
+    ]
+  },
+  "victorian_dragon.roar": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.roar",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/roar"
+      }
+    ]
+  },
+  "victorian_dragon.roar_pulse": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.roar_pulse",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/roar_pulse"
+      }
+    ]
+  },
+  "victorian_dragon.steam_charge": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.steam_charge",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/steam_charge1"
+      },
+      {
+        "name": "beastwright:victorian_dragon/steam_charge2"
+      }
+    ]
+  },
+  "victorian_dragon.breath": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.breath",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/breath"
+      }
+    ]
+  },
+  "victorian_dragon.flame": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.flame",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/flame1"
+      },
+      {
+        "name": "beastwright:victorian_dragon/flame2"
+      },
+      {
+        "name": "beastwright:victorian_dragon/flame3"
+      }
+    ]
+  },
+  "victorian_dragon.steam_vent": {
+    "subtitle": "subtitles.beastwright.victorian_dragon.steam_vent",
+    "sounds": [
+      {
+        "name": "beastwright:victorian_dragon/steam_vent"
+      }
+    ]
+  },
+  "pneumatic_wyvern.idle": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.idle",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/idle1",
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air3",
+        "pitch": 1.25,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/idle3"
+      }
+    ]
+  },
+  "pneumatic_wyvern.hurt": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/hurt1"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/hurt2"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/hurt3"
+      }
+    ]
+  },
+  "pneumatic_wyvern.death": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.death",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/death"
+      }
+    ]
+  },
+  "pneumatic_wyvern.collapse": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/collapse"
+      }
+    ]
+  },
+  "pneumatic_wyvern.step": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.step",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/step1"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/step2"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/step3"
+      }
+    ]
+  },
+  "pneumatic_wyvern.bolt_strike": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.bolt_strike",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/bolt_strike1"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/bolt_strike2"
+      }
+    ]
+  },
+  "pneumatic_wyvern.tail_piledriver": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.tail_piledriver",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/tail_piledriver"
+      }
+    ]
+  },
+  "pneumatic_wyvern.wing_gust": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.wing_gust",
+    "sounds": [
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "pneumatic_wyvern.roar": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.roar",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/roar"
+      }
+    ]
+  },
+  "pneumatic_wyvern.roar_pulse": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.roar_pulse",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/roar_pulse"
+      }
+    ]
+  },
+  "pneumatic_wyvern.lance_charge": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.lance_charge",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/lance_charge"
+      }
+    ]
+  },
+  "pneumatic_wyvern.air_lance": {
+    "subtitle": "subtitles.beastwright.pneumatic_wyvern.air_lance",
+    "sounds": [
+      {
+        "name": "beastwright:pneumatic_wyvern/air_lance1"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/air_lance2"
+      },
+      {
+        "name": "beastwright:pneumatic_wyvern/air_lance3"
+      }
+    ]
+  },
+  "lighthouse_bastion.idle": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.idle",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/idle3"
+      }
+    ]
+  },
+  "lighthouse_bastion.hurt": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/hurt1"
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/hurt2"
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/hurt3"
+      }
+    ]
+  },
+  "lighthouse_bastion.death": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.death",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/death"
+      }
+    ]
+  },
+  "lighthouse_bastion.collapse": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/collapse"
+      }
+    ]
+  },
+  "lighthouse_bastion.step": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.step",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/step1"
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/step2"
+      },
+      {
+        "name": "beastwright:lighthouse_bastion/step3"
+      }
+    ]
+  },
+  "lighthouse_bastion.quake_stomp": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.quake_stomp",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/quake_stomp"
+      }
+    ]
+  },
+  "lighthouse_bastion.lunge": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.lunge",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/lunge"
+      }
+    ]
+  },
+  "lighthouse_bastion.snap": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.snap",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/snap"
+      }
+    ]
+  },
+  "lighthouse_bastion.solar_sweep": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.solar_sweep",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/solar_sweep"
+      }
+    ]
+  },
+  "lighthouse_bastion.fortify": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.fortify",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/fortify"
+      }
+    ]
+  },
+  "lighthouse_bastion.fortify_burst": {
+    "subtitle": "subtitles.beastwright.lighthouse_bastion.fortify_burst",
+    "sounds": [
+      {
+        "name": "beastwright:lighthouse_bastion/fortify_burst"
+      }
+    ]
+  },
+  "cupola_orbweaver.idle": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.idle",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/idle1",
+        "weight": 2
+      },
+      {
+        "name": "minecraft:mob/spider/say1",
+        "volume": 1.0,
+        "pitch": 0.72,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/idle3"
+      }
+    ]
+  },
+  "cupola_orbweaver.hurt": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/hurt1"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/hurt2"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/hurt3"
+      }
+    ]
+  },
+  "cupola_orbweaver.death": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.death",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/death"
+      }
+    ]
+  },
+  "cupola_orbweaver.crack": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.crack",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/crack1"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/crack2"
+      }
+    ]
+  },
+  "cupola_orbweaver.collapse": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/collapse"
+      }
+    ]
+  },
+  "cupola_orbweaver.step": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.step",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/step1"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/step2"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/step3"
+      }
+    ]
+  },
+  "cupola_orbweaver.skewer": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.skewer",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/skewer1"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/skewer2"
+      }
+    ]
+  },
+  "cupola_orbweaver.sweep": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.sweep",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/sweep1"
+      },
+      {
+        "name": "beastwright:cupola_orbweaver/sweep2"
+      }
+    ]
+  },
+  "cupola_orbweaver.beam_charge": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.beam_charge",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/beam_charge"
+      }
+    ]
+  },
+  "cupola_orbweaver.beam": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.beam",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/beam"
+      }
+    ]
+  },
+  "cupola_orbweaver.cage_lift": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.cage_lift",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/cage_lift"
+      }
+    ]
+  },
+  "cupola_orbweaver.cage_drop": {
+    "subtitle": "subtitles.beastwright.cupola_orbweaver.cage_drop",
+    "sounds": [
+      {
+        "name": "beastwright:cupola_orbweaver/cage_drop"
+      }
+    ]
+  },
+  "chandelier_medusa.idle": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.idle",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:chandelier_medusa/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:chandelier_medusa/idle3"
+      }
+    ]
+  },
+  "chandelier_medusa.hurt": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/hurt1"
+      },
+      {
+        "name": "beastwright:chandelier_medusa/hurt2"
+      },
+      {
+        "name": "beastwright:chandelier_medusa/hurt3"
+      }
+    ]
+  },
+  "chandelier_medusa.death": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.death",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/death"
+      }
+    ]
+  },
+  "chandelier_medusa.whip": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.whip",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/whip"
+      }
+    ]
+  },
+  "chandelier_medusa.prism_cage": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.prism_cage",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/prism_cage"
+      }
+    ]
+  },
+  "chandelier_medusa.nova_charge": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.nova_charge",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/nova_charge"
+      }
+    ]
+  },
+  "chandelier_medusa.nova": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.nova",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/nova"
+      }
+    ]
+  },
+  "chandelier_medusa.vortex": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.vortex",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/vortex1"
+      },
+      {
+        "name": "beastwright:chandelier_medusa/vortex2"
+      }
+    ]
+  },
+  "chandelier_medusa.vortex_burst": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.vortex_burst",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/vortex_burst"
+      }
+    ]
+  },
+  "bathysphere_angler.idle": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.idle",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:bathysphere_angler/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:bathysphere_angler/idle3"
+      }
+    ]
+  },
+  "bathysphere_angler.hurt": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/elder_hit1",
+        "volume": 1.0,
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:mob/guardian/elder_hit3",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "minecraft:mob/guardian/elder_hit3",
+        "volume": 0.9,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "bathysphere_angler.death": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.death",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/death"
+      }
+    ]
+  },
+  "bathysphere_angler.collapse": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/collapse"
+      }
+    ]
+  },
+  "bathysphere_angler.lunge": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.lunge",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/lunge1"
+      },
+      {
+        "name": "beastwright:bathysphere_angler/lunge2"
+      }
+    ]
+  },
+  "bathysphere_angler.bite": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.bite",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/bite"
+      }
+    ]
+  },
+  "bathysphere_angler.vortex": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.vortex",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/vortex1"
+      },
+      {
+        "name": "beastwright:bathysphere_angler/vortex2"
+      }
+    ]
+  },
+  "bathysphere_angler.maul": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.maul",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/maul"
+      }
+    ]
+  },
+  "bathysphere_angler.lure_charge": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.lure_charge",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/lure_charge"
+      }
+    ]
+  },
+  "bathysphere_angler.hypno_flash": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.hypno_flash",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/hypno_flash"
+      }
+    ]
+  },
+  "bathysphere_angler.ram_charge": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.ram_charge",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/ram_charge"
+      }
+    ]
+  },
+  "bathysphere_angler.ram": {
+    "subtitle": "subtitles.beastwright.bathysphere_angler.ram",
+    "sounds": [
+      {
+        "name": "beastwright:bathysphere_angler/ram"
+      }
+    ]
+  },
+  "orrery_leviathan.idle": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.idle",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:orrery_leviathan/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:orrery_leviathan/idle3"
+      }
+    ]
+  },
+  "orrery_leviathan.hurt": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/hurt1"
+      },
+      {
+        "name": "beastwright:orrery_leviathan/hurt2"
+      },
+      {
+        "name": "beastwright:orrery_leviathan/hurt3"
+      }
+    ]
+  },
+  "orrery_leviathan.death": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.death",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/death"
+      }
+    ]
+  },
+  "orrery_leviathan.crack": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.crack",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/crack"
+      }
+    ]
+  },
+  "orrery_leviathan.collapse": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/collapse"
+      }
+    ]
+  },
+  "orrery_leviathan.dive": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.dive",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/dive"
+      }
+    ]
+  },
+  "orrery_leviathan.nova_charge": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.nova_charge",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/nova_charge"
+      }
+    ]
+  },
+  "orrery_leviathan.nova": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.nova",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/nova"
+      }
+    ]
+  },
+  "orrery_leviathan.beam_charge": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.beam_charge",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/beam_charge"
+      }
+    ]
+  },
+  "orrery_leviathan.beam": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.beam",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/beam"
+      }
+    ]
+  },
+  "orrery_leviathan.tail_lash": {
+    "subtitle": "subtitles.beastwright.orrery_leviathan.tail_lash",
+    "sounds": [
+      {
+        "name": "beastwright:orrery_leviathan/tail_lash"
+      }
+    ]
+  },
+  "kintsugi_serpent.idle": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.idle",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/idle1",
+        "weight": 2
+      },
+      {
+        "name": "minecraft:block/suspicious_gravel/step1",
+        "volume": 0.9,
+        "pitch": 0.75,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/idle3"
+      }
+    ]
+  },
+  "kintsugi_serpent.hurt": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/hurt1"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/hurt2"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/hurt3"
+      }
+    ]
+  },
+  "kintsugi_serpent.death": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.death",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/death"
+      }
+    ]
+  },
+  "kintsugi_serpent.collapse": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/collapse"
+      }
+    ]
+  },
+  "kintsugi_serpent.step": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.step",
+    "sounds": [
+      {
+        "name": "minecraft:block/mud_bricks/step2",
+        "volume": 1,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/mud_bricks/step3",
+        "volume": 1,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud_bricks/step6",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "kintsugi_serpent.lunge": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.lunge",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/lunge"
+      }
+    ]
+  },
+  "kintsugi_serpent.hood_flare": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.hood_flare",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/hood_flare"
+      }
+    ]
+  },
+  "kintsugi_serpent.breath": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.breath",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/breath"
+      }
+    ]
+  },
+  "kintsugi_serpent.coil_crush": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.coil_crush",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/coil_crush"
+      }
+    ]
+  },
+  "kintsugi_serpent.shard_throw": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.shard_throw",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/shard_throw"
+      }
+    ]
+  },
+  "kintsugi_serpent.shard_break": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.shard_break",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/shard_break1"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/shard_break2"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/shard_break3"
+      }
+    ]
+  },
+  "kintsugi_serpent.burrow": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.burrow",
+    "sounds": [
+      {
+        "name": "minecraft:block/suspicious_gravel/break2",
+        "volume": 1,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/suspicious_gravel/break3",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "kintsugi_serpent.emerge": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.emerge",
+    "sounds": [
+      {
+        "name": "minecraft:block/packed_mud/break1",
+        "volume": 1,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud_bricks/break6",
+        "volume": 1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "kintsugi_serpent.nova_charge": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.nova_charge",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/nova_charge"
+      }
+    ]
+  },
+  "kintsugi_serpent.nova": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.nova",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/nova"
+      }
+    ]
+  },
+  "kintsugi_serpent.molt_charge": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.molt_charge",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/molt_charge"
+      }
+    ]
+  },
+  "kintsugi_serpent.molt": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.molt",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/molt"
+      }
+    ]
+  },
+  "kintsugi_serpent.flurry": {
+    "subtitle": "subtitles.beastwright.kintsugi_serpent.flurry",
+    "sounds": [
+      {
+        "name": "beastwright:kintsugi_serpent/flurry1"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/flurry2"
+      },
+      {
+        "name": "beastwright:kintsugi_serpent/flurry3"
+      }
+    ]
+  },
+  "belfry_colossus.idle": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/bat/takeoff",
+        "volume": 0.7,
+        "pitch": 0.72,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:block/grindstone/grindstone3",
+        "volume": 0.7,
+        "pitch": 0.6,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:belfry_colossus/idle3"
+      }
+    ]
+  },
+  "belfry_colossus.hurt": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/hurt1"
+      },
+      {
+        "name": "beastwright:belfry_colossus/hurt2"
+      },
+      {
+        "name": "beastwright:belfry_colossus/hurt3"
+      }
+    ]
+  },
+  "belfry_colossus.death": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.death",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/death"
+      }
+    ]
+  },
+  "belfry_colossus.collapse": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/collapse"
+      }
+    ]
+  },
+  "belfry_colossus.step": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.step",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/step1"
+      },
+      {
+        "name": "beastwright:belfry_colossus/step2"
+      },
+      {
+        "name": "beastwright:belfry_colossus/step3"
+      }
+    ]
+  },
+  "belfry_colossus.spire_slam": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.spire_slam",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/spire_slam"
+      }
+    ]
+  },
+  "belfry_colossus.grapple_sweep": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.grapple_sweep",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/grapple_sweep"
+      }
+    ]
+  },
+  "belfry_colossus.bell_toll": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.bell_toll",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/bell_toll1"
+      },
+      {
+        "name": "beastwright:belfry_colossus/bell_toll2"
+      }
+    ]
+  },
+  "belfry_colossus.fortress": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.fortress",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/fortress"
+      }
+    ]
+  },
+  "belfry_colossus.quake_stomp": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.quake_stomp",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/quake_stomp"
+      }
+    ]
+  },
+  "belfry_colossus.beam_charge": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.beam_charge",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/beam_charge"
+      }
+    ]
+  },
+  "belfry_colossus.beam": {
+    "subtitle": "subtitles.beastwright.belfry_colossus.beam",
+    "sounds": [
+      {
+        "name": "beastwright:belfry_colossus/beam1"
+      },
+      {
+        "name": "beastwright:belfry_colossus/beam2"
+      },
+      {
+        "name": "beastwright:belfry_colossus/beam3"
+      }
+    ]
+  },
+  "cathedral_colossus.idle": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.idle",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:cathedral_colossus/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:cathedral_colossus/idle3"
+      }
+    ]
+  },
+  "cathedral_colossus.hurt": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/hurt1"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/hurt2"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/hurt3"
+      }
+    ]
+  },
+  "cathedral_colossus.death": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.death",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/death"
+      }
+    ]
+  },
+  "cathedral_colossus.collapse": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/collapse"
+      }
+    ]
+  },
+  "cathedral_colossus.step": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.step",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/step1"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/step2"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/step3"
+      }
+    ]
+  },
+  "cathedral_colossus.organ_cannon": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.organ_cannon",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/organ_cannon"
+      }
+    ]
+  },
+  "cathedral_colossus.thurible_sweep": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.thurible_sweep",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/thurible_sweep"
+      }
+    ]
+  },
+  "cathedral_colossus.requiem": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.requiem",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/requiem1"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/requiem2"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/requiem3"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/requiem4"
+      }
+    ]
+  },
+  "cathedral_colossus.beam_charge": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.beam_charge",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/beam_charge"
+      }
+    ]
+  },
+  "cathedral_colossus.beam": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.beam",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/beam1"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/beam2"
+      },
+      {
+        "name": "beastwright:cathedral_colossus/beam3"
+      }
+    ]
+  },
+  "cathedral_colossus.sanctuary": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.sanctuary",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/sanctuary"
+      }
+    ]
+  },
+  "cathedral_colossus.sanctuary_burst": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.sanctuary_burst",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/sanctuary_burst"
+      }
+    ]
+  },
+  "cathedral_colossus.nave_stomp": {
+    "subtitle": "subtitles.beastwright.cathedral_colossus.nave_stomp",
+    "sounds": [
+      {
+        "name": "beastwright:cathedral_colossus/nave_stomp"
+      }
+    ]
+  },
+  "colossus_marionette.idle": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.idle",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:colossus_marionette/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:colossus_marionette/idle3"
+      }
+    ]
+  },
+  "colossus_marionette.hurt": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block/barrel/open1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/barrel/open2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/barrel/close",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "colossus_marionette.death": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.death",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/death"
+      }
+    ]
+  },
+  "colossus_marionette.collapse": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/collapse"
+      }
+    ]
+  },
+  "colossus_marionette.step": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.step",
+    "sounds": [
+      {
+        "name": "minecraft:block/nether_wood/step1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/nether_wood/step3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/nether_wood/step5",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "colossus_marionette.overhead_crush": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.overhead_crush",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground4",
+        "pitch": 0.85
+      }
+    ]
+  },
+  "colossus_marionette.cleave": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.cleave",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/cleave1"
+      },
+      {
+        "name": "beastwright:colossus_marionette/cleave2"
+      }
+    ]
+  },
+  "colossus_marionette.drive_in": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.drive_in",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/drive_in"
+      }
+    ]
+  },
+  "colossus_marionette.drive_out": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.drive_out",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/drive_out"
+      }
+    ]
+  },
+  "colossus_marionette.leap": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.leap",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/leap"
+      }
+    ]
+  },
+  "colossus_marionette.leap_slam": {
+    "subtitle": "subtitles.beastwright.colossus_marionette.leap_slam",
+    "sounds": [
+      {
+        "name": "beastwright:colossus_marionette/leap_slam"
+      }
+    ]
+  },
+  "prima_marionette.idle": {
+    "subtitle": "subtitles.beastwright.prima_marionette.idle",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:prima_marionette/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:prima_marionette/idle3"
+      }
+    ]
+  },
+  "prima_marionette.hurt": {
+    "subtitle": "subtitles.beastwright.prima_marionette.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/hurt1"
+      },
+      {
+        "name": "beastwright:prima_marionette/hurt2"
+      },
+      {
+        "name": "beastwright:prima_marionette/hurt3"
+      }
+    ]
+  },
+  "prima_marionette.death": {
+    "subtitle": "subtitles.beastwright.prima_marionette.death",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/death"
+      }
+    ]
+  },
+  "prima_marionette.collapse": {
+    "subtitle": "subtitles.beastwright.prima_marionette.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/collapse"
+      }
+    ]
+  },
+  "prima_marionette.step": {
+    "subtitle": "subtitles.beastwright.prima_marionette.step",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/step1"
+      },
+      {
+        "name": "beastwright:prima_marionette/step2"
+      },
+      {
+        "name": "beastwright:prima_marionette/step3"
+      }
+    ]
+  },
+  "prima_marionette.parry": {
+    "subtitle": "subtitles.beastwright.prima_marionette.parry",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/parry1"
+      },
+      {
+        "name": "beastwright:prima_marionette/parry2"
+      }
+    ]
+  },
+  "prima_marionette.lunge": {
+    "subtitle": "subtitles.beastwright.prima_marionette.lunge",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/lunge"
+      }
+    ]
+  },
+  "prima_marionette.rapier": {
+    "subtitle": "subtitles.beastwright.prima_marionette.rapier",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/rapier"
+      }
+    ]
+  },
+  "prima_marionette.guard": {
+    "subtitle": "subtitles.beastwright.prima_marionette.guard",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/guard"
+      }
+    ]
+  },
+  "prima_marionette.riposte": {
+    "subtitle": "subtitles.beastwright.prima_marionette.riposte",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/riposte"
+      }
+    ]
+  },
+  "prima_marionette.garotte": {
+    "subtitle": "subtitles.beastwright.prima_marionette.garotte",
+    "sounds": [
+      {
+        "name": "beastwright:prima_marionette/garotte1"
+      },
+      {
+        "name": "beastwright:prima_marionette/garotte2"
+      },
+      {
+        "name": "beastwright:prima_marionette/garotte3"
+      }
+    ]
+  },
+  "harlequin_marionette.idle": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.idle",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:harlequin_marionette/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:harlequin_marionette/idle3"
+      }
+    ]
+  },
+  "harlequin_marionette.hurt": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:note/cow_bell",
+        "pitch": 0.75
+      },
+      {
+        "name": "beastwright:harlequin_marionette/hurt2"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/hurt3"
+      }
+    ]
+  },
+  "harlequin_marionette.death": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.death",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/death"
+      }
+    ]
+  },
+  "harlequin_marionette.collapse": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/collapse"
+      }
+    ]
+  },
+  "harlequin_marionette.step": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.step",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/step1"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/step2"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/step3"
+      }
+    ]
+  },
+  "harlequin_marionette.dash": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.dash",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/dash"
+      }
+    ]
+  },
+  "harlequin_marionette.snip": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.snip",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/snip"
+      }
+    ]
+  },
+  "harlequin_marionette.flurry": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.flurry",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/flurry1"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/flurry2"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/flurry3"
+      }
+    ]
+  },
+  "harlequin_marionette.vault": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.vault",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/vault"
+      }
+    ]
+  },
+  "harlequin_marionette.pounce": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.pounce",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/pounce"
+      }
+    ]
+  },
+  "harlequin_marionette.toss": {
+    "subtitle": "subtitles.beastwright.harlequin_marionette.toss",
+    "sounds": [
+      {
+        "name": "beastwright:harlequin_marionette/toss1"
+      },
+      {
+        "name": "beastwright:harlequin_marionette/toss2"
+      }
+    ]
+  },
+  "conservatory_stag.idle": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.idle",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/idle1",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:conservatory_stag/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:conservatory_stag/idle3"
+      }
+    ]
+  },
+  "conservatory_stag.hurt": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/hurt1"
+      },
+      {
+        "name": "beastwright:conservatory_stag/hurt2"
+      },
+      {
+        "name": "beastwright:conservatory_stag/hurt3"
+      }
+    ]
+  },
+  "conservatory_stag.death": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.death",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/death"
+      }
+    ]
+  },
+  "conservatory_stag.collapse": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/collapse"
+      }
+    ]
+  },
+  "conservatory_stag.step": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.step",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/step1"
+      },
+      {
+        "name": "beastwright:conservatory_stag/step2"
+      },
+      {
+        "name": "beastwright:conservatory_stag/step3"
+      }
+    ]
+  },
+  "conservatory_stag.charge": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.charge",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/charge"
+      }
+    ]
+  },
+  "conservatory_stag.gallop": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.gallop",
+    "sounds": [
+      {
+        "name": "minecraft:mob/horse/gallop1",
+        "volume": 0.6,
+        "pitch": 1.05
+      },
+      {
+        "name": "minecraft:mob/horse/gallop2",
+        "volume": 0.6,
+        "pitch": 1.05
+      },
+      {
+        "name": "minecraft:mob/horse/gallop3",
+        "volume": 0.6,
+        "pitch": 1.05
+      }
+    ]
+  },
+  "conservatory_stag.gore": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.gore",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/gore1"
+      },
+      {
+        "name": "beastwright:conservatory_stag/gore2"
+      }
+    ]
+  },
+  "conservatory_stag.hoof_slam": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.hoof_slam",
+    "sounds": [
+      {
+        "name": "minecraft:mob/horse/land",
+        "volume": 1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "conservatory_stag.antler_cleave": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.antler_cleave",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/antler_cleave"
+      }
+    ]
+  },
+  "conservatory_stag.solar_beam": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.solar_beam",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/solar_beam"
+      }
+    ]
+  },
+  "conservatory_stag.beam_hum": {
+    "subtitle": "subtitles.beastwright.conservatory_stag.beam_hum",
+    "sounds": [
+      {
+        "name": "beastwright:conservatory_stag/beam_hum"
+      }
+    ]
+  },
+  "stained_glass_moth.idle": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/bat/takeoff",
+        "volume": 0.45,
+        "pitch": 1.3,
+        "weight": 2
+      },
+      {
+        "name": "beastwright:stained_glass_moth/idle2",
+        "weight": 2
+      },
+      {
+        "name": "beastwright:stained_glass_moth/idle3"
+      }
+    ]
+  },
+  "stained_glass_moth.hurt": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.hurt",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/hurt1"
+      },
+      {
+        "name": "beastwright:stained_glass_moth/hurt2"
+      },
+      {
+        "name": "beastwright:stained_glass_moth/hurt3"
+      }
+    ]
+  },
+  "stained_glass_moth.death": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.death",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/death"
+      }
+    ]
+  },
+  "stained_glass_moth.gale_clap": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.gale_clap",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/gale_clap"
+      }
+    ]
+  },
+  "stained_glass_moth.prism_charge": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.prism_charge",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/prism_charge"
+      }
+    ]
+  },
+  "stained_glass_moth.dust": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.dust",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/dust1"
+      },
+      {
+        "name": "beastwright:stained_glass_moth/dust2"
+      }
+    ]
+  },
+  "stained_glass_moth.tornado": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.tornado",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/tornado1"
+      },
+      {
+        "name": "beastwright:stained_glass_moth/tornado2"
+      }
+    ]
+  },
+  "mount.takeoff": {
+    "subtitle": "subtitles.beastwright.mount.takeoff",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/jump1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/breeze/jump2",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "mount.land": {
+    "subtitle": "subtitles.beastwright.mount.land",
+    "sounds": [
+      {
+        "name": "beastwright:mount/land"
+      }
+    ]
+  }
+}

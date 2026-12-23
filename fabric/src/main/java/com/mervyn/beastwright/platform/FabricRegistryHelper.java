@@ -10,6 +10,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -142,6 +143,13 @@ public class FabricRegistryHelper implements IRegistryHelper {
                 ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
+        return () -> registered;
+    }
+
+    @Override
+    public Supplier<SoundEvent> registerSound(String name) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+        SoundEvent registered = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
         return () -> registered;
     }
 }

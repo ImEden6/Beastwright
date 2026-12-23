@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -244,15 +244,12 @@ public class OrreryLeviathan extends LairBoss {
         deathTicks++;
         if (deathTicks == 1) {
             endActiveBeam();
-            playSound(SoundEvents.BEACON_DEACTIVATE, 1.8f, 0.65f);
-            playSound(SoundEvents.BELL_RESONATE, 1.6f, 0.55f);
         }
         if (deathTicks == 27) {
-            playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.6f);
+            playSound(BWSounds.ORRERY_LEVIATHAN_CRACK.get(), 1.6f, 1.0f);
         }
         if (deathTicks == 39) {
-            playSound(SoundEvents.ANVIL_LAND, 1.8f, 0.55f);
-            playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, 0.65f);
+            playSound(BWSounds.ORRERY_LEVIATHAN_COLLAPSE.get(), 1.8f, 1.0f);
         }
         if (deathTicks >= 72 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -262,17 +259,17 @@ public class OrreryLeviathan extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BEACON_AMBIENT;
+        return BWSounds.ORRERY_LEVIATHAN_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.ORRERY_LEVIATHAN_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BEACON_DEACTIVATE;
+        return BWSounds.ORRERY_LEVIATHAN_DEATH.get();
     }
 
     @Override
@@ -449,7 +446,7 @@ public class OrreryLeviathan extends LairBoss {
             switch (atk) {
                 case ATK_CELESTIAL_DIVE -> {
                     if (tick == 1) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.6f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_DIVE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                     }
                     if (tick >= 6 && tick <= 36) {
                         if (target != null && tick <= 14) {
@@ -474,21 +471,20 @@ public class OrreryLeviathan extends LairBoss {
                 }
                 case ATK_WING_NOVA_PULSE -> {
                     if (tick == 15) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.6f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_NOVA_CHARGE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                     }
                     if (tick == 22) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.8f, 0.9f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6f, 0.8f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_NOVA.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         spawnNovaRing(server);
                     }
                 }
                 case ATK_MAW_BEAM -> {
                     if (tick == 15) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.5f, 1.25f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_BEAM_CHARGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         activeBeam = spawnMawBeam(server, target, MAW_BEAM_TICKS - 17);
                     }
                     if (tick == 22) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.6f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_BEAM.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                     }
                     if (activeBeam != null && activeBeam.isAlive() && target != null) {
                         Vec3 dir = target.getEyePosition().subtract(OrreryMawBeam.anchorFor(OrreryLeviathan.this));
@@ -502,8 +498,7 @@ public class OrreryLeviathan extends LairBoss {
                 }
                 case ATK_COMET_TAIL_LASH -> {
                     if (tick == 17) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, 0.65f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.4f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.ORRERY_LEVIATHAN_TAIL_LASH.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), OrreryLeviathan.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 100.0) {

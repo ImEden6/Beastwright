@@ -7,6 +7,7 @@ import com.mervyn.beastwright.registry.BWCreativeTabs;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import com.mervyn.beastwright.registry.BWProcessors;
+import com.mervyn.beastwright.registry.BWSounds;
 import com.mervyn.beastwright.registry.BWStructures;
 
 public class Beastwright {
@@ -17,6 +18,7 @@ public class Beastwright {
         BWBlockEntities.init();
         BWEntities.init();
         BWItems.init();
+        BWSounds.init();
         BWProcessors.init();
         BWStructures.init();
         BWCreativeTabs.init();

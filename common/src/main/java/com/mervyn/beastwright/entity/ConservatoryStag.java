@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -171,11 +171,8 @@ public class ConservatoryStag extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.5f, 0.7f);
-        }
         if (deathTicks == 38) {
-            playSound(SoundEvents.GLASS_BREAK, 1.8f, 0.75f);
+            playSound(BWSounds.CONSERVATORY_STAG_COLLAPSE.get(), 1.8f, 1.0f);
         }
         if (deathTicks >= 76 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -185,17 +182,27 @@ public class ConservatoryStag extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return BWSounds.CONSERVATORY_STAG_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.CONSERVATORY_STAG_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return BWSounds.CONSERVATORY_STAG_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.CONSERVATORY_STAG_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.1f;
     }
 
     @Override
@@ -353,11 +360,11 @@ public class ConservatoryStag extends LairBoss {
                 case ATK_ANTLER_CHARGE -> {
                     if (tick == 1) {
                         chargeHits.clear();
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.3f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_CHARGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                     }
                     if (tick >= 5 && tick <= 34) {
                         if (tick % 8 == 0) {
-                            server.playSound(null, getX(), getY(), getZ(), SoundEvents.HORSE_GALLOP, SoundSource.HOSTILE, 1.4f, 0.7f);
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_GALLOP.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         }
                         setYRot((float) (Mth.atan2(chargeDir.z, chargeDir.x) * (180.0 / Math.PI)) - 90.0f);
                         yBodyRot = getYRot();
@@ -370,15 +377,14 @@ public class ConservatoryStag extends LairBoss {
                                 e.hurt(damageSources().mobAttack(ConservatoryStag.this), 15.0f);
                                 e.push(chargeDir.x * 1.6, 0.55, chargeDir.z * 1.6);
                                 e.hurtMarked = true;
-                                server.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.4f, 0.75f);
+                                server.playSound(null, e.getX(), e.getY(), e.getZ(), BWSounds.CONSERVATORY_STAG_GORE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                             }
                         }
                     }
                 }
                 case ATK_HOOF_SLAM -> {
                     if (tick == 40) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_HOOF_SLAM.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         Vec3 fwd = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(fwd.x * 2.0, 0.0, fwd.z * 2.0);
@@ -395,8 +401,7 @@ public class ConservatoryStag extends LairBoss {
                 }
                 case ATK_ANTLER_CLEAVE -> {
                     if (tick == 17) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.5f, 0.75f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_ANTLER_CLEAVE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -417,12 +422,11 @@ public class ConservatoryStag extends LairBoss {
                 }
                 case ATK_SOLAR_BEAM -> {
                     if (tick == 20) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.8f, 1.1f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.5f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_SOLAR_BEAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                     }
                     if (tick >= 20 && tick <= 56 && tick % 4 == 0) {
                         if (tick % 12 == 0) {
-                            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_AMBIENT, SoundSource.HOSTILE, 1.4f, 1.3f);
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_BEAM_HUM.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         }
                         Vec3 origin = getEyePosition();
                         Vec3 dir = getLookAngle().normalize();

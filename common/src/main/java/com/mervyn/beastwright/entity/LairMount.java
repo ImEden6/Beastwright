@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.entity;
 
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -57,7 +58,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     private static final double STEER = 0.12;
     private static final double RIDER_HEADROOM = 1.2;
 
-    protected record Flight(int liftOff, int takeoff, int touchdown, int landing, int longest, double kick, float volume, float pitch) {
+    protected record Flight(int liftOff, int takeoff, int touchdown, int landing, int longest, double kick, float volume) {
     }
 
     private final Flight flight;
@@ -376,8 +377,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             case STATE_TAKING_OFF -> {
                 if (flightStateTicks == flight.liftOff) {
                     setNoGravity(true);
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, flight.volume, flight.pitch);
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, flight.volume * 0.8f, flight.pitch - 0.05f);
+                    server.playSound(null, getX(), getY(), getZ(), BWSounds.MOUNT_TAKEOFF.get(), SoundSource.HOSTILE, flight.volume, 1.0f);
                     setDeltaMovement(getDeltaMovement().x, flight.kick, getDeltaMovement().z);
                     hurtMarked = !ridden();
                 } else if (flightStateTicks > flight.liftOff && flightStateTicks < flight.takeoff) {
@@ -397,7 +397,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             case STATE_LANDING -> {
                 setNoGravity(false);
                 if (flightStateTicks == flight.touchdown) {
-                    server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, flight.volume * 0.85f, flight.pitch - 0.15f);
+                    server.playSound(null, getX(), getY(), getZ(), BWSounds.MOUNT_LAND.get(), SoundSource.HOSTILE, flight.volume * 0.85f, 1.0f);
                 }
                 if (flightStateTicks >= flight.landing || flightStateTicks > flight.touchdown && onGround()) {
                     setFlightState(STATE_GROUNDED);

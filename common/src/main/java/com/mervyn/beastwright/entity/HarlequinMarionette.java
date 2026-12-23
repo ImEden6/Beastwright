@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -169,12 +169,8 @@ public class HarlequinMarionette extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.ARMOR_STAND_BREAK, 1.5f, 0.7f);
-            playSound(SoundEvents.SHEEP_SHEAR, 1.3f, 0.6f);
-        }
         if (deathTicks == 32) {
-            playSound(SoundEvents.ARMOR_STAND_FALL, 1.4f, 0.65f);
+            playSound(BWSounds.HARLEQUIN_MARIONETTE_COLLAPSE.get(), 1.4f, 1.0f);
         }
         if (deathTicks >= 66 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -184,17 +180,27 @@ public class HarlequinMarionette extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SHEEP_SHEAR;
+        return BWSounds.HARLEQUIN_MARIONETTE_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ARMOR_STAND_HIT;
+        return BWSounds.HARLEQUIN_MARIONETTE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ARMOR_STAND_BREAK;
+        return BWSounds.HARLEQUIN_MARIONETTE_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.HARLEQUIN_MARIONETTE_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.1f;
     }
 
     @Override
@@ -351,7 +357,7 @@ public class HarlequinMarionette extends LairBoss {
             switch (activeAttack()) {
                 case ATK_SHEAR_DASH -> {
                     if (tick == 10) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.4f, 1.35f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_DASH.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         Vec3 toTarget = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                                 : flatLook();
@@ -362,8 +368,7 @@ public class HarlequinMarionette extends LairBoss {
                         hurtMarked = true;
                     }
                     if (tick == 18) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.6f, 0.8f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.4f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_SNIP.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = flatLook();
                         Vec3 center = position().add(look.x * 1.8, 0.0, look.z * 1.8);
                         AABB box = new AABB(center, center).inflate(3.5, 2.5, 3.5);
@@ -379,8 +384,7 @@ public class HarlequinMarionette extends LairBoss {
                         if (target != null) {
                             getLookControl().setLookAt(target, 30.0f, 30.0f);
                         }
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.3f, 1.1f + (tick - 12) * 0.015f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.1f, 1.4f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_FLURRY.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         Vec3 look = flatLook();
                         setDeltaMovement(look.x * 0.35, getDeltaMovement().y, look.z * 0.35);
                         hurtMarked = true;
@@ -399,7 +403,7 @@ public class HarlequinMarionette extends LairBoss {
                 }
                 case ATK_VAULT_POUNCE -> {
                     if (tick == 12) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 1.2f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_VAULT.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 toTarget = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                                 : flatLook();
@@ -410,8 +414,7 @@ public class HarlequinMarionette extends LairBoss {
                         hurtMarked = true;
                     }
                     if (tick == 34) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.4f, 0.85f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.5f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_POUNCE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), HarlequinMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 14.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -424,8 +427,7 @@ public class HarlequinMarionette extends LairBoss {
                 }
                 case ATK_SHEAR_TOSS -> {
                     if (tick == 17 || tick == 21 || tick == 25 || tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.HOSTILE, 1.4f, 0.95f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.3f, 1.25f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_TOSS.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         Vec3 look = flatLook();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0, 3.0, 5.0), HarlequinMarionette.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());

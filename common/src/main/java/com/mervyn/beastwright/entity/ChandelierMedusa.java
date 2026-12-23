@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -284,10 +284,6 @@ public class ChandelierMedusa extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.GLASS_BREAK, 1.6f, 0.65f);
-            playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.7f);
-        }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
@@ -296,17 +292,17 @@ public class ChandelierMedusa extends LairKeeper {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return BWSounds.CHANDELIER_MEDUSA_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.GLASS_HIT;
+        return BWSounds.CHANDELIER_MEDUSA_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return BWSounds.CHANDELIER_MEDUSA_DEATH.get();
     }
 
     @Override
@@ -457,7 +453,7 @@ public class ChandelierMedusa extends LairKeeper {
                         hurtMarked = true;
                     }
                     if (tick == 18 || tick == 25) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 1.3f, 0.85f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_WHIP.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         Vec3 look = Vec3.directionFromRotation(0.0f, getYRot());
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), ChandelierMedusa.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
@@ -479,8 +475,7 @@ public class ChandelierMedusa extends LairKeeper {
                         }
                     }
                     if (tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4f, 0.8f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.1f, 1.1f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_PRISM_CAGE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), ChandelierMedusa.this::strikes)) {
                             e.hurt(damageSources().magic(), 13.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
@@ -492,17 +487,16 @@ public class ChandelierMedusa extends LairKeeper {
                 }
                 case ATK_NOVA_FLARE -> {
                     if (tick == 9) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.3f, 1.3f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_NOVA_CHARGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                     }
                     if (tick == 24) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5f, 1.15f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.4f, 0.85f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_NOVA.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         spawnNovaRing(server);
                     }
                 }
                 case ATK_VORTEX_PULL -> {
                     if (tick == 12 || tick == 24) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.3f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_VORTEX.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                     }
                     if (tick >= 12 && tick <= 34 && tick % 2 == 0) {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), ChandelierMedusa.this::strikes)) {
@@ -516,7 +510,7 @@ public class ChandelierMedusa extends LairKeeper {
                         }
                     }
                     if (tick == 36) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.3f, 1.2f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_VORTEX_BURST.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.5), ChandelierMedusa.this::strikes)) {
                             e.hurt(damageSources().magic(), 10.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0));

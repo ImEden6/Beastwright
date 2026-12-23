@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -370,11 +370,8 @@ public class LighthouseBastion extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.ELDER_GUARDIAN_DEATH, 1.5f, 0.6f);
-        }
         if (deathTicks == 54) {
-            playSound(SoundEvents.ANVIL_LAND, 1.5f, 0.5f);
+            playSound(BWSounds.LIGHTHOUSE_BASTION_COLLAPSE.get(), 1.5f, 1.0f);
         }
         if (deathTicks >= 104 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -384,17 +381,27 @@ public class LighthouseBastion extends LairKeeper {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ELDER_GUARDIAN_AMBIENT_LAND;
+        return BWSounds.LIGHTHOUSE_BASTION_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.LIGHTHOUSE_BASTION_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ELDER_GUARDIAN_DEATH;
+        return BWSounds.LIGHTHOUSE_BASTION_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.LIGHTHOUSE_BASTION_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.0f;
     }
 
     @Override
@@ -555,8 +562,7 @@ public class LighthouseBastion extends LairKeeper {
             switch (activeAttack()) {
                 case ATK_QUAKE_STOMP -> {
                     if (tick == 36) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_QUAKE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : within(server, 13.0, 4.0)) {
                             e.hurt(damageSources().mobAttack(LighthouseBastion.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -569,7 +575,7 @@ public class LighthouseBastion extends LairKeeper {
                 }
                 case ATK_SNAP_LUNGE -> {
                     if (tick == 22) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.3f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_LUNGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         Vec3 toTarget = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                                 : new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
@@ -580,7 +586,7 @@ public class LighthouseBastion extends LairKeeper {
                         hurtMarked = true;
                     }
                     if (tick == 32) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ATTACK, SoundSource.HOSTILE, 1.6f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_SNAP.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -601,7 +607,7 @@ public class LighthouseBastion extends LairKeeper {
                         sweepBaseYaw = getYRot();
                     }
                     if (tick == 28) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.8f, 0.85f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_SOLAR_SWEEP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                     }
                     if (tick >= 28 && tick <= 60 && (tick - 28) % 3 == 0) {
                         Vec3 beamDir = sweepDirection(sweepBaseYaw, tick);
@@ -620,11 +626,10 @@ public class LighthouseBastion extends LairKeeper {
                 }
                 case ATK_FORTIFY -> {
                     if (tick == 1) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.HOSTILE, 1.5f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_FORTIFY.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                     }
                     if (tick == 26) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.8f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_FORTIFY_BURST.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : within(server, 12.0, 12.0)) {
                             e.hurt(damageSources().mobAttack(LighthouseBastion.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());

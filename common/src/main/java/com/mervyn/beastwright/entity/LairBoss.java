@@ -1,16 +1,20 @@
 package com.mervyn.beastwright.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +45,39 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     public boolean partsSolid() {
         return canBeCollidedWith();
+    }
+
+    @Nullable
+    protected SoundEvent getStepSound() {
+        return null;
+    }
+
+    protected float stride() {
+        return 1.0f;
+    }
+
+    @Override
+    protected float nextStep() {
+        return moveDist + stride();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (getStepSound() == null) {
+            super.playStepSound(pos, state);
+        } else {
+            playSound(getStepSound(), 1.5f, getVoicePitch());
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 2.0f;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 200;
     }
 
     public static PlayState rest(AnimationState<?> state) {

@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -169,11 +169,8 @@ public class ColossusMarionette extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.6f, 0.55f);
-        }
         if (deathTicks == 35) {
-            playSound(SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
+            playSound(BWSounds.COLOSSUS_MARIONETTE_COLLAPSE.get(), 1.4f, 1.0f);
         }
         if (deathTicks >= 72 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -183,17 +180,27 @@ public class ColossusMarionette extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.IRON_GOLEM_REPAIR;
+        return BWSounds.COLOSSUS_MARIONETTE_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.COLOSSUS_MARIONETTE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return BWSounds.COLOSSUS_MARIONETTE_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.COLOSSUS_MARIONETTE_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 2.0f;
     }
 
     @Override
@@ -335,8 +342,7 @@ public class ColossusMarionette extends LairBoss {
             switch (activeAttack()) {
                 case ATK_OVERHEAD_CRUSH -> {
                     if (tick == 30) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_OVERHEAD_CRUSH.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = getLookAngle();
                         Vec3 center = position().add(look.x * 2.5, 0.0, look.z * 2.5);
                         AABB box = new AABB(center, center).inflate(5.0, 3.5, 5.0);
@@ -351,8 +357,7 @@ public class ColossusMarionette extends LairBoss {
                 }
                 case ATK_CLEAVE -> {
                     if (tick == 21) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.6f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_CLEAVE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -373,7 +378,7 @@ public class ColossusMarionette extends LairBoss {
                 }
                 case ATK_GROUND_DRIVE -> {
                     if (tick == 14) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_DRIVE_IN.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), ColossusMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(ColossusMarionette.this), 10.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -395,7 +400,7 @@ public class ColossusMarionette extends LairBoss {
                         hurtMarked = true;
                     }
                     if (tick == 28) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.7f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_DRIVE_OUT.get(), SoundSource.HOSTILE, 1.7f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -416,7 +421,7 @@ public class ColossusMarionette extends LairBoss {
                 }
                 case ATK_LEAP_SLAM -> {
                     if (tick == 13) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.5f, 0.5f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_LEAP.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 toTarget = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                                 : new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
@@ -427,8 +432,7 @@ public class ColossusMarionette extends LairBoss {
                         hurtMarked = true;
                     }
                     if (tick == 30) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.8f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.6f, 0.5f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_LEAP_SLAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), ColossusMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(ColossusMarionette.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());

@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
@@ -198,13 +198,8 @@ public class BelfryColossus extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.BELL_RESONATE, 1.8f, 0.55f);
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.5f, 0.5f);
-        }
         if (deathTicks == 30) {
-            playSound(SoundEvents.DEEPSLATE_BRICKS_BREAK, 1.8f, 0.5f);
-            playSound(SoundEvents.ANVIL_LAND, 1.5f, 0.45f);
+            playSound(BWSounds.BELFRY_COLOSSUS_COLLAPSE.get(), 1.8f, 1.0f);
         }
         if (deathTicks >= 60 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -214,17 +209,27 @@ public class BelfryColossus extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BELL_RESONATE;
+        return BWSounds.BELFRY_COLOSSUS_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.BELFRY_COLOSSUS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return BWSounds.BELFRY_COLOSSUS_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.BELFRY_COLOSSUS_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.0f;
     }
 
     @Override
@@ -378,8 +383,7 @@ public class BelfryColossus extends LairBoss {
             switch (atk) {
                 case ATK_SPIRE_SLAM -> {
                     if (tick == 21) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.3f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_SPIRE_SLAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = getLookAngle();
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
@@ -394,8 +398,7 @@ public class BelfryColossus extends LairBoss {
                 }
                 case ATK_GRAPPLE_SWEEP -> {
                     if (tick == 15) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.6f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_GRAPPLE_SWEEP.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -416,8 +419,7 @@ public class BelfryColossus extends LairBoss {
                 }
                 case ATK_BELL_TOLL -> {
                     if (tick == 19 || tick == 35) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.0f, tick == 19 ? 0.6f : 0.48f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_BELL_TOLL.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 11.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -430,8 +432,7 @@ public class BelfryColossus extends LairBoss {
                 }
                 case ATK_FORTRESS -> {
                     if (tick == 13) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5f, 0.5f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_FORTRESS.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 10.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -443,8 +444,7 @@ public class BelfryColossus extends LairBoss {
                 }
                 case ATK_QUAKE_STOMP -> {
                     if (tick == 23) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.8f, 0.5f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.DEEPSLATE_BRICKS_BREAK, SoundSource.HOSTILE, 1.8f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_QUAKE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), BelfryColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BelfryColossus.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -457,10 +457,10 @@ public class BelfryColossus extends LairBoss {
                 }
                 case ATK_BEAM_BARRAGE -> {
                     if (tick == 16) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.8f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_BEAM_CHARGE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                     }
                     if (tick >= 16 && tick <= 52 && (tick - 16) % 4 == 0) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.2f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_BEAM.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                         Vec3 origin = new Vec3(getX(), getY() + getBbHeight() * 0.65, getZ());
                         Vec3 dir = getLookAngle().normalize();
                         double range = 20.0;

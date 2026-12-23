@@ -1,12 +1,12 @@
 package com.mervyn.beastwright.entity;
 
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -110,7 +110,7 @@ public class KintsugiKilnShard extends Entity implements GeoEntity {
         HitResult blockHit = level().clip(new ClipContext(start, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (blockHit.getType() != HitResult.Type.MISS) {
             Vec3 hitPos = blockHit.getLocation();
-            server.playSound(null, hitPos.x, hitPos.y, hitPos.z, SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 0.9f, 1.1f);
+            server.playSound(null, hitPos.x, hitPos.y, hitPos.z, BWSounds.KINTSUGI_SERPENT_SHARD_BREAK.get(), SoundSource.HOSTILE, 0.9f, 1.0f);
             discard();
             return;
         }
@@ -120,7 +120,7 @@ public class KintsugiKilnShard extends Entity implements GeoEntity {
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, sweep, e -> isValidTarget(e, owner))) {
             target.hurt(owner instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().magic(), 8.0f);
             target.igniteForTicks(60);
-            server.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 1.0f, 1.15f);
+            server.playSound(null, target.getX(), target.getY(), target.getZ(), BWSounds.KINTSUGI_SERPENT_SHARD_BREAK.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
             discard();
             return;
         }

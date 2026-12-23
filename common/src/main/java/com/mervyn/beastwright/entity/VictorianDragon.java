@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -113,7 +113,7 @@ public class VictorianDragon extends LairMount {
     private int deathTicks;
 
     public VictorianDragon(EntityType<? extends VictorianDragon> type, Level level) {
-        super(type, level, new Flight(13, 40, 23, 36, 220, 0.6, 2.0f, 0.7f));
+        super(type, level, new Flight(13, 40, 23, 36, 220, 0.6, 2.0f));
         this.xpReward = 500;
     }
 
@@ -182,10 +182,10 @@ public class VictorianDragon extends LairMount {
         }
         entityData.set(DATA_ATTACK_TICK, tick);
         if (tick == 3) {
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.5f, 0.8f);
+            server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_STEAM_CHARGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
         }
         if (tick == 11) {
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0f, 0.6f);
+            server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_BREATH.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
         }
         if (tick >= 12 && tick <= 40 && tick % 4 == 0) {
             breathe(server, mouth(), breathAim());
@@ -203,7 +203,7 @@ public class VictorianDragon extends LairMount {
     }
 
     private void breathe(ServerLevel server, Vec3 from, Vec3 look) {
-        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.6f, 0.65f);
+        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_FLAME.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BREATH_RANGE + from.distanceTo(getEyePosition())), this::strikes)) {
             Vec3 diff = e.getEyePosition().subtract(from);
             if (diff.lengthSqr() <= BREATH_RANGE * BREATH_RANGE && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.55) {
@@ -269,11 +269,8 @@ public class VictorianDragon extends LairMount {
     protected void tickDeath() {
         setNoGravity(false);
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.ENDER_DRAGON_DEATH, 1.6f, 0.7f);
-        }
         if (deathTicks == 40) {
-            playSound(SoundEvents.ANVIL_LAND, 1.8f, 0.45f);
+            playSound(BWSounds.VICTORIAN_DRAGON_COLLAPSE.get(), 1.8f, 1.0f);
         }
         if (deathTicks >= 90 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -283,17 +280,27 @@ public class VictorianDragon extends LairMount {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENDER_DRAGON_GROWL;
+        return BWSounds.VICTORIAN_DRAGON_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.VICTORIAN_DRAGON_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDER_DRAGON_DEATH;
+        return BWSounds.VICTORIAN_DRAGON_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.VICTORIAN_DRAGON_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.9f;
     }
 
     @Override
@@ -537,8 +544,7 @@ public class VictorianDragon extends LairMount {
             switch (activeAttack()) {
                 case ATK_BITE -> {
                     if (tick == 14) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ATTACK, SoundSource.HOSTILE, 1.8f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_BITE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         look = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(look.x * 5.5, 2.0, look.z * 5.5);
@@ -552,8 +558,7 @@ public class VictorianDragon extends LairMount {
                 }
                 case ATK_TAIL_WHIP -> {
                     if (tick == 17) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_TAIL_WHIP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = getLookAngle();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
@@ -570,8 +575,7 @@ public class VictorianDragon extends LairMount {
                 }
                 case ATK_WING_GUST -> {
                     if (tick == 21) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0f, 0.65f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.8f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_WING_GUST.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         Vec3 look = getLookAngle();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
@@ -586,8 +590,10 @@ public class VictorianDragon extends LairMount {
                 }
                 case ATK_ROAR -> {
                     if (tick == 17 || tick == 30) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.2f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.7f);
+                        if (tick == 17) {
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_ROAR.get(), SoundSource.HOSTILE, 2.2f, 1.0f);
+                        }
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_ROAR_PULSE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() > 100.0) {
@@ -603,16 +609,16 @@ public class VictorianDragon extends LairMount {
                 }
                 case ATK_STEAM_BREATH -> {
                     if (tick == 5 || tick == 15) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.5f, 0.8f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_STEAM_CHARGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                     }
                     if (tick == 25) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_BREATH.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                     }
                     if (tick >= 28 && tick <= 60 && (tick - 28) % 4 == 0) {
                         breathe(server, getEyePosition(), getLookAngle());
                     }
                     if (tick == 67) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.2f, 1.1f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.VICTORIAN_DRAGON_STEAM_VENT.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                     }
                 }
             }

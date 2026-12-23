@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -291,13 +291,11 @@ public class KintsugiSerpent extends LairBoss {
 
         if (level() instanceof ServerLevel server) {
             if (transitionTicks == 1) {
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_AMBIENT, SoundSource.HOSTILE, 1.6f, 0.55f);
+                server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_MOLT_CHARGE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
             }
             if (transitionTicks == 18) {
                 setStage(STAGE_2);
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 2.0f, 0.6f);
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.65f);
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.8f, 0.7f);
+                server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_MOLT.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                 for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), this::strikes)) {
                     e.hurt(damageSources().mobAttack(this), 14.0f);
                     e.igniteForTicks(80);
@@ -309,8 +307,7 @@ public class KintsugiSerpent extends LairBoss {
                 spawnRadialShards(server, 6, 0.75);
             }
             if (transitionTicks == 53) {
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.8f, 0.85f);
-                server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.5f, 0.8f);
+                server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_HOOD_FLARE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
             }
         }
 
@@ -325,12 +322,9 @@ public class KintsugiSerpent extends LairBoss {
         deathTicks++;
         if (deathTicks == 1) {
             endActiveBeam();
-            playSound(SoundEvents.DECORATED_POT_SHATTER, 2.0f, 0.55f);
-            playSound(SoundEvents.BELL_RESONATE, 1.6f, 0.5f);
         }
         if (deathTicks == 29) {
-            playSound(SoundEvents.DECORATED_POT_SHATTER, 2.0f, 0.75f);
-            playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.65f);
+            playSound(BWSounds.KINTSUGI_SERPENT_COLLAPSE.get(), 2.0f, 1.0f);
         }
         if (deathTicks >= 64 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -356,17 +350,27 @@ public class KintsugiSerpent extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BLAZE_AMBIENT;
+        return BWSounds.KINTSUGI_SERPENT_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.DECORATED_POT_HIT;
+        return BWSounds.KINTSUGI_SERPENT_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.DECORATED_POT_SHATTER;
+        return BWSounds.KINTSUGI_SERPENT_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.KINTSUGI_SERPENT_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.7f;
     }
 
     @Override
@@ -624,7 +628,7 @@ public class KintsugiSerpent extends LairBoss {
             switch (atk) {
                 case ATK_STRIKE_LUNGE -> {
                     if (tick == 12) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_LUNGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 3.5, 0.0, look.z * 3.5);
                         AABB box = new AABB(center, center).inflate(3.8, 3.0, 3.8);
@@ -638,8 +642,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_HOOD_FLARE_ROAR -> {
                     if (tick == 13) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.6f, 0.85f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.5f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_HOOD_FLARE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -652,7 +655,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_KILN_BREATH -> {
                     if (tick == 4) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.6f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_BREATH.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         activeBeam = spawnMoltenBeam(server, target, KILN_BREATH_MAX_TICKS - 8);
                     }
                     if (activeBeam != null && activeBeam.isAlive() && target != null) {
@@ -680,8 +683,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_COIL_CRUSH -> {
                     if (tick == 15) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.65f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.4f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_COIL_CRUSH.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -694,7 +696,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_SHARD_BARRAGE -> {
                     if (tick == 17 || tick == 23 || tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.3f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_SHARD_THROW.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         Vec3 origin = new Vec3(getX(), getY() + 4.2, getZ());
                         Vec3 baseDir = target != null ? target.getEyePosition().subtract(origin) : getLookAngle();
                         if (baseDir.lengthSqr() < 1e-4) {
@@ -712,7 +714,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_BURROW_SUBMERGE -> {
                     if (tick == 9) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GRAVEL_BREAK, SoundSource.HOSTILE, 1.8f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_BURROW.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                     }
                     if (tick >= 39) {
                         if (target != null && target.isAlive()) {
@@ -732,7 +734,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
                 case ATK_BURROW_EMERGE -> {
                     if (tick == 5) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5f, 0.7f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_EMERGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 14.0f);
                             e.igniteForTicks(60);
@@ -743,16 +745,15 @@ public class KintsugiSerpent extends LairBoss {
                         }
                     }
                     if (tick == 17) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.4f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_HOOD_FLARE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                     }
                 }
                 case ATK_KINTSUGI_NOVA -> {
                     if (tick == 6) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.6f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_NOVA_CHARGE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                     }
                     if (tick == 19) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.0f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.HOSTILE, 1.8f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_NOVA.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 18.0f);
                             e.igniteForTicks(100);
@@ -767,10 +768,7 @@ public class KintsugiSerpent extends LairBoss {
                 case ATK_FRENZIED_FLURRY -> {
                     if (tick == 10 || tick == 18 || tick == 28) {
                         boolean finisher = tick == 28;
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, finisher ? 0.6f : 0.85f);
-                        if (finisher) {
-                            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.4f, 0.75f);
-                        }
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_FLURRY.get(), SoundSource.HOSTILE, 1.6f, finisher ? 0.85f : 1.0f);
                         Vec3 look = horizontalLook();
                         double radius = finisher ? 7.0 : 5.5;
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), KintsugiSerpent.this::strikes)) {

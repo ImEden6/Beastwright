@@ -2,6 +2,7 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWEntities;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -195,9 +195,6 @@ public class StainedGlassMoth extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.GLASS_BREAK, 1.5f, 0.7f);
-        }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
@@ -218,17 +215,17 @@ public class StainedGlassMoth extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_AMBIENT;
+        return BWSounds.STAINED_GLASS_MOTH_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.GLASS_HIT;
+        return BWSounds.STAINED_GLASS_MOTH_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GLASS_BREAK;
+        return BWSounds.STAINED_GLASS_MOTH_DEATH.get();
     }
 
     @Override
@@ -366,7 +363,7 @@ public class StainedGlassMoth extends LairBoss {
             switch (activeAttack()) {
                 case ATK_GALE_CLAP -> {
                     if (tick == 20) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.4f, 0.8f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_GALE_CLAP.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         Vec3 look = getLookAngle();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), StainedGlassMoth.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
@@ -381,7 +378,7 @@ public class StainedGlassMoth extends LairBoss {
                 }
                 case ATK_PRISM_FLARE -> {
                     if (tick == 12) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.2f, 1.4f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_PRISM_CHARGE.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                     }
                     if (tick == 19 && target != null) {
                         MothPrismBeam beam = BWEntities.MOTH_PRISM_BEAM.get().create(server);
@@ -420,7 +417,7 @@ public class StainedGlassMoth extends LairBoss {
                 }
                 case ATK_DUST_SPIRAL -> {
                     if (tick == 13 || tick == 21 || tick == 29 || tick == 39) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 0.9f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_DUST.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), StainedGlassMoth.this::strikes)) {
                             e.hurt(damageSources().magic(), 5.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
@@ -430,8 +427,7 @@ public class StainedGlassMoth extends LairBoss {
                 }
                 case ATK_TORNADO_FLURRY -> {
                     if (tick == 14 || tick == 24 || tick == 34) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.3f, 0.95f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.1f, 1.25f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_TORNADO.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         float fanDeg = tick == 14 ? -35.0f : (tick == 24 ? 0.0f : 35.0f);
                         Vec3 baseDir = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())

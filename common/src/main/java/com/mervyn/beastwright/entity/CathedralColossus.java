@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -184,12 +184,8 @@ public class CathedralColossus extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.8f, 0.45f);
-            playSound(SoundEvents.BELL_RESONATE, 1.6f, 0.5f);
-        }
         if (deathTicks == 38) {
-            playSound(SoundEvents.ANVIL_LAND, 1.6f, 0.45f);
+            playSound(BWSounds.CATHEDRAL_COLOSSUS_COLLAPSE.get(), 1.6f, 1.0f);
         }
         if (deathTicks >= 76 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -199,17 +195,27 @@ public class CathedralColossus extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BELL_RESONATE;
+        return BWSounds.CATHEDRAL_COLOSSUS_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.CATHEDRAL_COLOSSUS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return BWSounds.CATHEDRAL_COLOSSUS_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.CATHEDRAL_COLOSSUS_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.2f;
     }
 
     @Override
@@ -365,8 +371,7 @@ public class CathedralColossus extends LairBoss {
             switch (atk) {
                 case ATK_ORGAN_CANNON -> {
                     if (tick == 21) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.4f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_ORGAN_CANNON.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = horizontalLook();
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
@@ -381,8 +386,7 @@ public class CathedralColossus extends LairBoss {
                 }
                 case ATK_THURIBLE_SWEEP -> {
                     if (tick == 13 || tick == 16 || tick == 20) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.6f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.2f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_THURIBLE_SWEEP.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 look = horizontalLook();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), CathedralColossus.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
@@ -399,8 +403,7 @@ public class CathedralColossus extends LairBoss {
                 case ATK_ORGAN_REQUIEM -> {
                     if (tick == 16 || tick == 22 || tick == 29 || tick == 54) {
                         double radius = tick == 16 ? 8.0 : (tick == 22 ? 10.0 : 12.0);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.4f, 0.65f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_REQUIEM.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), CathedralColossus.this::strikes)) {
                             double dist = e.distanceTo(CathedralColossus.this);
                             if (dist <= radius + 2.0) {
@@ -417,10 +420,10 @@ public class CathedralColossus extends LairBoss {
                 case ATK_ROSE_BEAM -> {
                     if (tick >= 17 && tick <= 54) {
                         if (tick == 17) {
-                            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.8f, 0.7f);
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_BEAM_CHARGE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         }
                         if ((tick - 17) % 4 == 0) {
-                            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_AMBIENT, SoundSource.HOSTILE, 1.2f, 1.2f);
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_BEAM.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                             Vec3 origin = new Vec3(getX(), getY() + getBbHeight() * 0.65, getZ());
                             Vec3 dir = getLookAngle().normalize();
                             double range = 22.0;
@@ -440,11 +443,10 @@ public class CathedralColossus extends LairBoss {
                 }
                 case ATK_SANCTUARY -> {
                     if (tick == 1) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.6f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_SANCTUARY.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                     }
                     if (tick == 30) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.8f, 0.55f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.5f, 0.8f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_SANCTUARY_BURST.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), CathedralColossus.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -457,8 +459,7 @@ public class CathedralColossus extends LairBoss {
                 }
                 case ATK_NAVE_STOMP -> {
                     if (tick == 25) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.45f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_NAVE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), CathedralColossus.this::strikes)) {
                             e.hurt(damageSources().mobAttack(CathedralColossus.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());

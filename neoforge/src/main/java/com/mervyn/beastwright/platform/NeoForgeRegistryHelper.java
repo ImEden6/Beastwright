@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -40,6 +41,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Constants.MOD_ID);
     private static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Constants.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Constants.MOD_ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Constants.MOD_ID);
 
     @Override
     public <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
@@ -103,6 +105,11 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         return ENTITY_TYPES.register(name, type);
     }
 
+    @Override
+    public Supplier<SoundEvent> registerSound(String name) {
+        return SOUNDS.register(name, SoundEvent::createVariableRangeEvent);
+    }
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
         BLOCK_ENTITIES.register(eventBus);
@@ -114,5 +121,6 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         STRUCTURE_PIECES.register(eventBus);
         STRUCTURE_PLACEMENTS.register(eventBus);
         ENTITY_TYPES.register(eventBus);
+        SOUNDS.register(eventBus);
     }
 }

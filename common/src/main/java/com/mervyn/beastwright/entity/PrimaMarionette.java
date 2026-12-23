@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -147,7 +147,7 @@ public class PrimaMarionette extends LairBoss {
         if (activeAttack() == ATK_LACE_PARRY) {
             int atkTick = entityData.get(DATA_ATTACK_TICK);
             if (atkTick >= 6 && atkTick <= 36) {
-                playSound(SoundEvents.SHIELD_BLOCK, 1.2f, 1.3f);
+                playSound(BWSounds.PRIMA_MARIONETTE_PARRY.get(), 1.2f, 1.0f);
                 return super.hurt(source, amount * 0.4f);
             }
         }
@@ -178,11 +178,8 @@ public class PrimaMarionette extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.8f);
-        }
         if (deathTicks == 34) {
-            playSound(SoundEvents.ARMOR_STAND_BREAK, 1.2f, 0.7f);
+            playSound(BWSounds.PRIMA_MARIONETTE_COLLAPSE.get(), 1.2f, 1.0f);
         }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -192,17 +189,27 @@ public class PrimaMarionette extends LairBoss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return BWSounds.PRIMA_MARIONETTE_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ARMOR_STAND_HIT;
+        return BWSounds.PRIMA_MARIONETTE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ARMOR_STAND_BREAK;
+        return BWSounds.PRIMA_MARIONETTE_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.PRIMA_MARIONETTE_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 0.9f;
     }
 
     @Override
@@ -331,7 +338,7 @@ public class PrimaMarionette extends LairBoss {
             switch (activeAttack()) {
                 case ATK_RAPIER_LUNGE -> {
                     if (tick == 13) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.3f, 1.35f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_LUNGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         Vec3 toTarget = target != null
                                 ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                                 : new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
@@ -342,7 +349,7 @@ public class PrimaMarionette extends LairBoss {
                         hurtMarked = true;
                     }
                     if (tick == 17) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.5f, 1.2f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_RAPIER.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         if (look.lengthSqr() < 1e-4) {
                             look = new Vec3(0.0, 0.0, 1.0);
@@ -360,11 +367,10 @@ public class PrimaMarionette extends LairBoss {
                 }
                 case ATK_LACE_PARRY -> {
                     if (tick == 8) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.4f, 1.1f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_GUARD.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                     }
                     if (tick == 40) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.6f, 0.9f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_RIPOSTE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), PrimaMarionette.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PrimaMarionette.this), 13.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -376,7 +382,7 @@ public class PrimaMarionette extends LairBoss {
                 }
                 case ATK_GAROTTE_SWEEP -> {
                     if (tick == 15 || tick == 22 || tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.4f, 1.4f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_GAROTTE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         boolean finalHit = tick == 29;
                         float dmg = finalHit ? 9.0f : 6.0f;
                         double knockback = finalHit ? 1.1 : 0.4;

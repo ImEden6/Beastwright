@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -286,11 +286,8 @@ public class BathysphereAngler extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.IRON_GOLEM_DEATH, 1.5f, 0.55f);
-            playSound(SoundEvents.GLASS_BREAK, 1.4f, 0.7f);
-        } else if (deathTicks == 45) {
-            playSound(SoundEvents.ANVIL_LAND, 1.2f, 0.5f);
+        if (deathTicks == 45) {
+            playSound(BWSounds.BATHYSPHERE_ANGLER_COLLAPSE.get(), 1.2f, 1.0f);
         }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -300,17 +297,17 @@ public class BathysphereAngler extends LairKeeper {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ELDER_GUARDIAN_AMBIENT;
+        return BWSounds.BATHYSPHERE_ANGLER_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.BATHYSPHERE_ANGLER_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return BWSounds.BATHYSPHERE_ANGLER_DEATH.get();
     }
 
     @Override
@@ -465,7 +462,7 @@ public class BathysphereAngler extends LairKeeper {
             switch (activeAttack()) {
                 case ATK_SNAP_LUNGE -> {
                     if (tick == 14) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_FLOP, SoundSource.HOSTILE, 1.4f, 0.6f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_LUNGE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         Vec3 dir = target != null ? target.position().subtract(position()) : getLookAngle();
                         if (dir.lengthSqr() > 0.01) {
                             setDeltaMovement(dir.normalize().scale(Mth.clamp((dir.length() - 1.5) * 0.17, 0.0, 0.75)));
@@ -473,8 +470,7 @@ public class BathysphereAngler extends LairKeeper {
                         }
                     }
                     if (tick == 22) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.5f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.HOSTILE, 1.3f, 0.55f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_BITE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 look = getLookAngle();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), BathysphereAngler.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
@@ -488,7 +484,7 @@ public class BathysphereAngler extends LairKeeper {
                 }
                 case ATK_VORTEX_MAUL -> {
                     if (tick == 13 || tick == 25 || tick == 37) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, SoundSource.HOSTILE, 1.5f, 0.75f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_VORTEX.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                     }
                     Vec3 maw = position().add(getLookAngle().scale(3.0)).add(0.0, 2.0, 0.0);
                     if (tick >= 13 && tick <= 42 && tick % 2 == 0) {
@@ -503,7 +499,7 @@ public class BathysphereAngler extends LairKeeper {
                         }
                     }
                     if (tick == 45) {
-                        server.playSound(null, maw.x, maw.y, maw.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 1.6f, 0.6f);
+                        server.playSound(null, maw.x, maw.y, maw.z, BWSounds.BATHYSPHERE_ANGLER_MAUL.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(maw, maw).inflate(6.0), BathysphereAngler.this::strikes)) {
                             e.hurt(damageSources().mobAttack(BathysphereAngler.this), 16.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
@@ -512,17 +508,16 @@ public class BathysphereAngler extends LairKeeper {
                 }
                 case ATK_HYPNO_FLASH -> {
                     if (tick == 14) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.3f, 1.15f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_LURE_CHARGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                     }
                     if (tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.2f, 1.1f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.4f, 1.25f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_HYPNO_FLASH.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         spawnHypnoRing(server);
                     }
                 }
                 case ATK_HULL_RAM -> {
                     if (tick == 10) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.5f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.BATHYSPHERE_ANGLER_RAM_CHARGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         Vec3 dir = target != null ? target.position().add(0.0, 0.5, 0.0).subtract(position()) : getLookAngle();
                         chargeDir = dir.lengthSqr() > 0.01 ? dir.normalize() : getLookAngle();
                     }
@@ -532,7 +527,7 @@ public class BathysphereAngler extends LairKeeper {
                         if (tick % 2 == 0) {
                             for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0), BathysphereAngler.this::strikes)) {
                                 if (ramHitIds.add(e.getId())) {
-                                    server.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.4f, 0.75f);
+                                    server.playSound(null, e.getX(), e.getY(), e.getZ(), BWSounds.BATHYSPHERE_ANGLER_RAM.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                                     e.hurt(damageSources().mobAttack(BathysphereAngler.this), 13.0f);
                                     Shove.push(e, chargeDir.x * 1.4, 0.45, chargeDir.z * 1.4);
                                 }

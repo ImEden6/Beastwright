@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -106,7 +106,7 @@ public class PneumaticWyvern extends LairMount {
     private int deathTicks;
 
     public PneumaticWyvern(EntityType<? extends PneumaticWyvern> type, Level level) {
-        super(type, level, new Flight(9, 30, 15, 28, 200, 0.55, 1.8f, 0.75f));
+        super(type, level, new Flight(9, 30, 15, 28, 200, 0.55, 1.8f));
         this.xpReward = 180;
     }
 
@@ -233,11 +233,8 @@ public class PneumaticWyvern extends LairMount {
     protected void tickDeath() {
         setNoGravity(false);
         deathTicks++;
-        if (deathTicks == 1) {
-            playSound(SoundEvents.ENDER_DRAGON_DEATH, 1.4f, 0.75f);
-        }
         if (deathTicks == 31) {
-            playSound(SoundEvents.ANVIL_LAND, 1.6f, 0.5f);
+            playSound(BWSounds.PNEUMATIC_WYVERN_COLLAPSE.get(), 1.6f, 1.0f);
         }
         if (deathTicks >= 60 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
@@ -247,17 +244,27 @@ public class PneumaticWyvern extends LairMount {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENDER_DRAGON_GROWL;
+        return BWSounds.PNEUMATIC_WYVERN_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return BWSounds.PNEUMATIC_WYVERN_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDER_DRAGON_DEATH;
+        return BWSounds.PNEUMATIC_WYVERN_DEATH.get();
+    }
+
+    @Override
+    protected SoundEvent getStepSound() {
+        return BWSounds.PNEUMATIC_WYVERN_STEP.get();
+    }
+
+    @Override
+    protected float stride() {
+        return 1.9f;
     }
 
     @Override
@@ -311,7 +318,7 @@ public class PneumaticWyvern extends LairMount {
 
     private void tickAirLance(ServerLevel server, int tick, @Nullable Vec3 at) {
         if (tick == 6) {
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.3f, 1.5f);
+            server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_LANCE_CHARGE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
         }
         if (tick == 11 || tick == 17 || tick == 23) {
             fireAirLance(server, at);
@@ -510,8 +517,7 @@ public class PneumaticWyvern extends LairMount {
             switch (activeAttack()) {
                 case ATK_BOLT_STRIKE -> {
                     if (tick == 10) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.PISTON_EXTEND, SoundSource.HOSTILE, 1.8f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, 1.1f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_BOLT_STRIKE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         look = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
                         Vec3 center = position().add(look.x * 4.5, 1.5, look.z * 4.5);
@@ -525,8 +531,7 @@ public class PneumaticWyvern extends LairMount {
                 }
                 case ATK_TAIL_PILEDRIVER -> {
                     if (tick == 18) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.8f, 0.5f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.65f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_TAIL_PILEDRIVER.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), PneumaticWyvern.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
@@ -539,8 +544,7 @@ public class PneumaticWyvern extends LairMount {
                 }
                 case ATK_WING_GUST -> {
                     if (tick == 16) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 1.8f, 0.7f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.6f, 0.8f);
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_WING_GUST.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         Vec3 look = getLookAngle();
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12.0), PneumaticWyvern.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
@@ -556,8 +560,10 @@ public class PneumaticWyvern extends LairMount {
                 case ATK_AIR_LANCE -> tickAirLance(server, tick, target == null ? null : target.getEyePosition());
                 case ATK_OVERPRESSURE_ROAR -> {
                     if (tick == 19 || tick == 29) {
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.0f, 0.65f);
-                        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.3f, 0.75f);
+                        if (tick == 19) {
+                            server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_ROAR.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
+                        }
+                        server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_ROAR_PULSE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(11.0), PneumaticWyvern.this::strikes)) {
                             e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
