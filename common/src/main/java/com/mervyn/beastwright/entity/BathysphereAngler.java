@@ -388,7 +388,6 @@ public class BathysphereAngler extends LairKeeper {
 
     private class AnglerAttackGoal extends Goal {
         private int tick;
-        private int duration;
         private Vec3 chargeDir = Vec3.ZERO;
         private final Set<Integer> ramHitIds = new HashSet<>();
 
@@ -404,7 +403,7 @@ public class BathysphereAngler extends LairKeeper {
 
         @Override
         public boolean canContinueToUse() {
-            return tick < duration && activeAttack() != ATK_NONE && !staying();
+            return tick < maxAttackDuration(activeAttack()) && !staying();
         }
 
         @Override
@@ -421,7 +420,6 @@ public class BathysphereAngler extends LairKeeper {
             } else {
                 atk = ATK_HYPNO_FLASH;
             }
-            duration = maxAttackDuration(atk);
             tick = 0;
             chargeDir = Vec3.ZERO;
             ramHitIds.clear();
@@ -451,7 +449,7 @@ public class BathysphereAngler extends LairKeeper {
                 case ATK_SNAP_LUNGE -> 17;
                 case ATK_VORTEX_MAUL -> 40;
                 case ATK_HULL_RAM -> 11;
-                default -> duration;
+                default -> HYPNO_FLASH_TICKS;
             };
             if (target != null && tick <= lock) {
                 getLookControl().setLookAt(target, 24.0f, 24.0f);
