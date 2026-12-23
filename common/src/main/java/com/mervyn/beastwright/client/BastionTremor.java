@@ -1,9 +1,9 @@
 package com.mervyn.beastwright.client;
 
+import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +28,7 @@ public final class BastionTremor {
             return;
         }
         if (effect.equals("bastion_footfall")) {
-            level.playLocalSound(at.x, at.y, at.z, SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 2.0f, 0.5f, false);
+            level.playLocalSound(at.x, at.y, at.z, BWSounds.LIGHTHOUSE_BASTION_STEP.get(), SoundSource.HOSTILE, 1.5f, 1.0f, false);
         }
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;

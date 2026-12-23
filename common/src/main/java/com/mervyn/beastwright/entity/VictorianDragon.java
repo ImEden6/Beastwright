@@ -88,6 +88,7 @@ public class VictorianDragon extends LairMount {
     private static final RawAnimation WING_GUST = RawAnimation.begin().thenPlay("wing_gust");
     private static final RawAnimation STEAM_BREATH = RawAnimation.begin().thenPlay("steam_breath");
     private static final RawAnimation RIDE_BREATH = RawAnimation.begin().thenPlay("ride_breath");
+    private static final Gait GAIT = new Gait(BWSounds.VICTORIAN_DRAGON_STEP, 32, 8, 16, 24, 31);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("snout", 1.6f, 2.0f, 0.0, 5.2, 6.6),
@@ -294,18 +295,13 @@ public class VictorianDragon extends LairMount {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.VICTORIAN_DRAGON_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.9f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<VictorianDragon> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<VictorianDragon> move = new WalkController<>(this, List.of(WALK, RIDE_WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

@@ -2,7 +2,6 @@ package com.mervyn.beastwright.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,11 +9,11 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 
-import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +23,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private static final float BODY_TURN = 20.0f;
 
     private final List<BossPart> spawnedParts = new ArrayList<>();
+    protected int renderedAt;
 
     protected LairBoss(EntityType<? extends LairBoss> type, Level level) {
         super(type, level);
@@ -48,25 +48,32 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     @Nullable
-    protected SoundEvent getStepSound() {
+    protected Gait gait() {
         return null;
     }
 
-    protected float stride() {
-        return 1.0f;
+    protected void step() {
+        if (!isSilent()) {
+            level().playLocalSound(getX(), getY(), getZ(), gait().step().get(), getSoundSource(), 1.5f, getVoicePitch(), false);
+        }
     }
 
-    @Override
-    protected float nextStep() {
-        return moveDist + stride();
+    // GeckoLib only animates bosses on screen, so steps behind the player come from here
+    private void stepUnrendered() {
+        int now = tickCount % gait().length();
+        if (isAlive() && onGround() && Math.hypot(getX() - xo, getZ() - zo) > 0.02 && gait().landed(now - 1, now)) {
+            step();
+        }
+    }
+
+    public boolean unrendered() {
+        return tickCount - renderedAt > 3;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        if (getStepSound() == null) {
+        if (gait() == null) {
             super.playStepSound(pos, state);
-        } else {
-            playSound(getStepSound(), 1.5f, getVoicePitch());
         }
     }
 
@@ -123,6 +130,8 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         super.tick();
         if (level() instanceof ServerLevel server) {
             tickParts(server);
+        } else if (gait() != null && unrendered()) {
+            stepUnrendered();
         }
     }
 

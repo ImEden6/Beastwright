@@ -82,6 +82,7 @@ public class PneumaticWyvern extends LairMount {
     private static final RawAnimation WING_GUST = RawAnimation.begin().thenPlay("wing_gust");
     private static final RawAnimation AIR_LANCE = RawAnimation.begin().thenPlay("air_lance");
     private static final RawAnimation OVERPRESSURE_ROAR = RawAnimation.begin().thenPlay("overpressure_roar");
+    private static final Gait GAIT = new Gait(BWSounds.PNEUMATIC_WYVERN_STEP, 32, 15, 31);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("head", 1.8f, 1.8f, 0.0, 4.2, 4.5),
@@ -258,18 +259,13 @@ public class PneumaticWyvern extends LairMount {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.PNEUMATIC_WYVERN_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.9f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<PneumaticWyvern> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<PneumaticWyvern> move = new WalkController<>(this, List.of(PROWL), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

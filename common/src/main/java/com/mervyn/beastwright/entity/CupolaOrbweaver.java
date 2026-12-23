@@ -76,6 +76,7 @@ public class CupolaOrbweaver extends LairKeeper {
     private static final RawAnimation BALUSTRADE_SWEEP_RIGHT = RawAnimation.begin().thenPlay("balustrade_sweep_right");
     private static final RawAnimation REFRACTED_MOONBEAM = RawAnimation.begin().thenPlay("refracted_moonbeam");
     private static final RawAnimation PAVILION_CAGE_DROP = RawAnimation.begin().thenPlay("pavilion_cage_drop");
+    private static final Gait GAIT = new Gait(BWSounds.CUPOLA_ORBWEAVER_STEP, 32, 7, 9, 13, 23, 25, 29);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("abdomen", 3.2f, 3.0f, 0.0, 5.4, -0.2),
@@ -261,18 +262,13 @@ public class CupolaOrbweaver extends LairKeeper {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.CUPOLA_ORBWEAVER_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.2f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<CupolaOrbweaver> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<CupolaOrbweaver> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

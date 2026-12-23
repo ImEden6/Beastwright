@@ -70,6 +70,7 @@ public class BelfryColossus extends LairBoss {
     private static final RawAnimation FORTRESS = RawAnimation.begin().thenPlay("fortress_retreat");
     private static final RawAnimation QUAKE_STOMP = RawAnimation.begin().thenPlay("rubble_quake_stomp");
     private static final RawAnimation BEAM_BARRAGE = RawAnimation.begin().thenPlay("belfry_beam_barrage");
+    private static final Gait GAIT = new Gait(BWSounds.BELFRY_COLOSSUS_STEP, 24, 4, 16);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("tower", 3.4f, 3.0f, 0.0, 5.6, -1.8),
@@ -223,18 +224,13 @@ public class BelfryColossus extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.BELFRY_COLOSSUS_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.0f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<BelfryColossus> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<BelfryColossus> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

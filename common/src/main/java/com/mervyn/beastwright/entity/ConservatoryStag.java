@@ -68,6 +68,7 @@ public class ConservatoryStag extends LairBoss {
     private static final RawAnimation HOOF_SLAM = RawAnimation.begin().thenPlay("hoof_rearing_slam");
     private static final RawAnimation ANTLER_CLEAVE = RawAnimation.begin().thenPlay("antler_sweep_cleave");
     private static final RawAnimation SOLAR_BEAM = RawAnimation.begin().thenPlay("solarium_bloom_beam");
+    private static final Gait GAIT = new Gait(BWSounds.CONSERVATORY_STAG_STEP, 28, 14, 27);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("head", 1.3f, 1.4f, 0.0, 5.0, 2.6),
@@ -196,18 +197,13 @@ public class ConservatoryStag extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.CONSERVATORY_STAG_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.1f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<ConservatoryStag> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<ConservatoryStag> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

@@ -94,6 +94,7 @@ public class KintsugiSerpent extends LairBoss {
     private static final RawAnimation PHASE_TRANSITION = RawAnimation.begin().thenPlay("phase_transition");
     private static final RawAnimation KINTSUGI_NOVA = RawAnimation.begin().thenPlay("kintsugi_nova_eruption");
     private static final RawAnimation FRENZIED_FLURRY = RawAnimation.begin().thenPlay("frenzied_coil_flurry");
+    private static final Gait GAIT = new Gait(BWSounds.KINTSUGI_SERPENT_STEP, 32, 8, 24);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("head", 2.4f, 1.9f, 0.0, 5.2, 1.3),
@@ -364,18 +365,13 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.KINTSUGI_SERPENT_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.7f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<KintsugiSerpent> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<KintsugiSerpent> move = new WalkController<>(this, List.of(SLITHER), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(SHATTER_DEATH);
             }

@@ -62,6 +62,7 @@ public class PrimaMarionette extends LairBoss {
     private static final RawAnimation RAPIER_LUNGE = RawAnimation.begin().thenPlay("curtsy_rapier_lunge");
     private static final RawAnimation LACE_PARRY = RawAnimation.begin().thenPlay("lace_bloom_parry");
     private static final RawAnimation GAROTTE_SWEEP = RawAnimation.begin().thenPlay("pirouette_garotte_sweep");
+    private static final Gait GAIT = new Gait(BWSounds.PRIMA_MARIONETTE_STEP, 40, 38);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("shoulders", 2.0f, 1.4f, 0.0, 3.5, 0.0),
@@ -203,18 +204,13 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.PRIMA_MARIONETTE_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 0.9f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<PrimaMarionette> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<PrimaMarionette> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

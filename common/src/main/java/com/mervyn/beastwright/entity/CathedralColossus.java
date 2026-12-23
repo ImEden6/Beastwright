@@ -69,6 +69,7 @@ public class CathedralColossus extends LairBoss {
     private static final RawAnimation ROSE_BEAM = RawAnimation.begin().thenPlay("rose_window_beam");
     private static final RawAnimation SANCTUARY = RawAnimation.begin().thenLoop("sanctuary_fortress");
     private static final RawAnimation NAVE_STOMP = RawAnimation.begin().thenPlay("nave_quake_stomp");
+    private static final Gait GAIT = new Gait(BWSounds.CATHEDRAL_COLOSSUS_STEP, 32, 6, 22);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("nave", 3.6f, 3.0f, 0.0, 5.6, -1.4),
@@ -209,18 +210,13 @@ public class CathedralColossus extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.CATHEDRAL_COLOSSUS_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.2f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<CathedralColossus> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<CathedralColossus> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

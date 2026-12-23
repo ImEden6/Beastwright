@@ -66,6 +66,7 @@ public class ColossusMarionette extends LairBoss {
     private static final RawAnimation CLEAVE = RawAnimation.begin().thenPlay("curtain_call_cleave");
     private static final RawAnimation GROUND_DRIVE = RawAnimation.begin().thenPlay("crux_ground_drive");
     private static final RawAnimation LEAP_SLAM = RawAnimation.begin().thenPlay("juggernaut_leap_slam");
+    private static final Gait GAIT = new Gait(BWSounds.COLOSSUS_MARIONETTE_STEP, 40, 9, 29);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("chest", 2.8f, 2.4f, 0.0, 4.8, 0.0),
@@ -194,18 +195,13 @@ public class ColossusMarionette extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.COLOSSUS_MARIONETTE_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 2.0f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<ColossusMarionette> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<ColossusMarionette> move = new WalkController<>(this, List.of(MARCH), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }

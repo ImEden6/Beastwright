@@ -66,6 +66,7 @@ public class HarlequinMarionette extends LairBoss {
     private static final RawAnimation FLURRY_SNIP = RawAnimation.begin().thenPlay("flurry_snip_combo");
     private static final RawAnimation VAULT_POUNCE = RawAnimation.begin().thenPlay("wire_vault_pounce");
     private static final RawAnimation SHEAR_TOSS = RawAnimation.begin().thenPlay("tethered_shear_toss");
+    private static final Gait GAIT = new Gait(BWSounds.HARLEQUIN_MARIONETTE_STEP, 24, 6, 18);
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("shoulders", 1.8f, 1.3f, 0.0, 3.1, 0.0),
@@ -194,18 +195,13 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
-    protected SoundEvent getStepSound() {
-        return BWSounds.HARLEQUIN_MARIONETTE_STEP.get();
-    }
-
-    @Override
-    protected float stride() {
-        return 1.1f;
+    protected Gait gait() {
+        return GAIT;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<HarlequinMarionette> move = new AnimationController<>(this, "move", 4, state -> {
+        WalkController<HarlequinMarionette> move = new WalkController<>(this, List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
