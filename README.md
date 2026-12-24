@@ -25,7 +25,7 @@ Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each on
 
 Lairs are rare. With cheats on, `/locate structure beastwright:lair/` and Tab lists them all.
 
-![Inside some of the lairs](.github/images/lairs.png)
+![Some of the lairs and their bosses, with shaders on](.github/images/lairs.png)
 
 Every lair has a reward vault that stays sealed until you beat its boss or tame it. In the opera house you have to beat both marionettes. If everyone leaves the arena for a minute, the fight starts over.
 
