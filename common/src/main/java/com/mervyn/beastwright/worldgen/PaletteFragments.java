@@ -6,10 +6,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.platform.Services;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.block.Block;
@@ -30,26 +33,35 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     public static final String FOLDER = "beastwright/palette";
     public static final PaletteFragments INSTANCE = new PaletteFragments();
 
-    public record Entry(ResourceLocation block, int weight) {
+    public record Entry(ResourceLocation id, boolean tag, int weight) {
     }
 
     public record Fragment(ResourceLocation id, List<String> requiredMods, int priority, Map<ResourceLocation, List<Entry>> rules) {
     }
 
-    public record Pool(List<Block> blocks, int[] weights, int total) {
+    public record Pool(List<List<Block>> targets, int[] weights, int total) {
 
         public Block pick(RandomSource random) {
-            if (blocks.size() == 1) {
-                return blocks.getFirst();
+            List<Block> target = target(random);
+            return target.size() == 1 ? target.getFirst() : target.get(random.nextInt(target.size()));
+        }
+
+        private List<Block> target(RandomSource random) {
+            if (targets.size() == 1) {
+                return targets.getFirst();
             }
             int roll = random.nextInt(total);
-            for (int i = 0; i < blocks.size(); i++) {
+            for (int i = 0; i < targets.size(); i++) {
                 roll -= weights[i];
                 if (roll < 0) {
-                    return blocks.get(i);
+                    return targets.get(i);
                 }
             }
-            return blocks.getLast();
+            return targets.getLast();
+        }
+
+        public List<Block> blocks() {
+            return targets.stream().flatMap(List::stream).toList();
         }
     }
 
@@ -98,14 +110,15 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
             for (JsonElement t : rule.getAsJsonArray("to")) {
                 JsonObject target = t.getAsJsonObject();
                 int weight = target.has("weight") ? target.get("weight").getAsInt() : 1;
-                to.add(new Entry(ResourceLocation.parse(target.get("block").getAsString()), Math.max(1, weight)));
+                boolean tag = target.has("tag");
+                to.add(new Entry(ResourceLocation.parse(target.get(tag ? "tag" : "block").getAsString()), tag, Math.max(1, weight)));
             }
             rules.putIfAbsent(ResourceLocation.parse(rule.get("from").getAsString()), List.copyOf(to));
         }
         return new Fragment(id, List.copyOf(mods), priority, rules);
     }
 
-    public static Map<ResourceLocation, List<Entry>> merge(List<Fragment> fragments, Predicate<String> modLoaded, Predicate<ResourceLocation> blockExists) {
+    public static Map<ResourceLocation, List<Entry>> merge(List<Fragment> fragments, Predicate<String> modLoaded, Predicate<Entry> exists) {
         List<Fragment> live = fragments.stream()
                 .filter(f -> f.requiredMods().stream().allMatch(modLoaded))
                 .sorted(Comparator.comparingInt(Fragment::priority).reversed().thenComparing(f -> f.id().toString()))
@@ -116,7 +129,7 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
                 if (merged.containsKey(rule.getKey())) {
                     continue;
                 }
-                List<Entry> present = rule.getValue().stream().filter(e -> blockExists.test(e.block())).toList();
+                List<Entry> present = rule.getValue().stream().filter(exists).toList();
                 if (!present.isEmpty()) {
                     merged.put(rule.getKey(), present);
                 }
@@ -138,20 +151,28 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
 
     private Map<Block, Pool> resolve(String theme) {
         Map<ResourceLocation, List<Entry>> merged = merge(byTheme.getOrDefault(theme, List.of()),
-                Services.PLATFORM::isModLoaded, BuiltInRegistries.BLOCK::containsKey);
+                Services.PLATFORM::isModLoaded, entry -> !blocks(entry).isEmpty());
         Map<Block, Pool> pools = new HashMap<>();
         for (var rule : merged.entrySet()) {
             if (!BuiltInRegistries.BLOCK.containsKey(rule.getKey())) {
                 continue;
             }
-            List<Block> blocks = rule.getValue().stream().map(e -> BuiltInRegistries.BLOCK.get(e.block())).toList();
+            List<List<Block>> targets = rule.getValue().stream().map(PaletteFragments::blocks).toList();
             int[] weights = rule.getValue().stream().mapToInt(Entry::weight).toArray();
             int total = 0;
             for (int w : weights) {
                 total += w;
             }
-            pools.put(BuiltInRegistries.BLOCK.get(rule.getKey()), new Pool(blocks, weights, total));
+            pools.put(BuiltInRegistries.BLOCK.get(rule.getKey()), new Pool(targets, weights, total));
         }
         return pools;
+    }
+
+    private static List<Block> blocks(Entry entry) {
+        if (entry.tag()) {
+            return BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK, entry.id()))
+                    .map(tag -> tag.stream().map(Holder::value).toList()).orElse(List.of());
+        }
+        return BuiltInRegistries.BLOCK.getOptional(entry.id()).stream().toList();
     }
 }

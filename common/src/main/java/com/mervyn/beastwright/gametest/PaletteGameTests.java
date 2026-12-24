@@ -3,15 +3,23 @@ package com.mervyn.beastwright.gametest;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.PaletteSwapProcessor;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -45,7 +53,9 @@ public class PaletteGameTests {
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".default_palettes_cover_every_role", "beastwright:gametest/floor",
                         20, 0, true, PaletteGameTests::defaultPalettesCoverEveryRole),
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".palette_swap_keeps_properties", "beastwright:gametest/floor",
-                        20, 0, true, PaletteGameTests::paletteSwapKeepsProperties)
+                        20, 0, true, PaletteGameTests::paletteSwapKeepsProperties),
+                new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".food_crates_become_stocked_barrels", "beastwright:gametest/floor",
+                        20, 0, true, PaletteGameTests::foodCratesBecomeStockedBarrels)
         );
     }
 
@@ -64,6 +74,37 @@ public class PaletteGameTests {
                 }
             }
         }
+        helper.succeed();
+    }
+
+    private static void foodCratesBecomeStockedBarrels(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        CompoundTag tag = new CompoundTag();
+        try {
+            tag = TagParser.parseTag("""
+                    {size:[2,1,1],entities:[],palette:[{Name:"minecraft:observer",Properties:{facing:"east",powered:"false"}},{Name:"minecraft:target"}],
+                    blocks:[{pos:[0,0,0],state:0,nbt:{id:"minecraft:barrel",LootTable:"beastwright:lair/pantry"}},{pos:[1,0,0],state:1}]}""");
+        } catch (CommandSyntaxException e) {
+            helper.fail(e.getMessage());
+        }
+        StructureTemplate template = new StructureTemplate();
+        template.load(level.holderLookup(Registries.BLOCK), tag);
+        BlockPos at = new BlockPos(1, 2, 1);
+        for (String theme : List.of("coastal", "foundry", "glasshouse", "pumpworks", "pantry")) {
+            StructurePlaceSettings settings = new StructurePlaceSettings().addProcessor(new PaletteSwapProcessor(theme));
+            template.placeInWorld(level, helper.absolutePos(at), helper.absolutePos(at), settings, level.random, Block.UPDATE_CLIENTS);
+            helper.assertBlockPresent(Blocks.HAY_BLOCK, at.east());
+            helper.assertBlockProperty(at, BarrelBlock.FACING, Direction.EAST);
+            RandomizableContainerBlockEntity barrel = helper.getBlockEntity(at);
+            barrel.unpackLootTable(null);
+            helper.assertFalse(barrel.isEmpty(), theme + " has an empty food barrel");
+            helper.setBlock(at, Blocks.AIR);
+        }
+        BlockState carrots = Blocks.CARROTS.defaultBlockState().setValue(CropBlock.AGE, 5);
+        StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(helper.absolutePos(at), carrots, null);
+        BlockState grown = new PaletteSwapProcessor("pantry").processBlock(level, info.pos(), info.pos(), info, info, new StructurePlaceSettings()).state();
+        helper.assertTrue(grown.is(Blocks.CARROTS) || grown.is(Blocks.POTATOES), "the garden grew " + grown);
+        helper.assertTrue(grown.getValue(CropBlock.AGE) == 5, "the garden lost its age, got " + grown);
         helper.succeed();
     }
 

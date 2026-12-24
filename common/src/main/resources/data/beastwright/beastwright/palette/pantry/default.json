@@ -1,0 +1,41 @@
+{
+  "priority": 0,
+  "rules": [
+    {
+      "from": "minecraft:observer",
+      "to": [
+        {
+          "block": "minecraft:barrel",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:target",
+      "to": [
+        {
+          "block": "minecraft:hay_block",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:carrots",
+      "to": [
+        {
+          "tag": "beastwright:garden_crops",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:potatoes",
+      "to": [
+        {
+          "tag": "beastwright:garden_crops",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

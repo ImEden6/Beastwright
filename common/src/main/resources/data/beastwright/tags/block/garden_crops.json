@@ -1,0 +1,246 @@
+{
+  "values": [
+    "minecraft:carrots",
+    "minecraft:potatoes",
+    {
+      "id": "farmersdelight:cabbages",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:onions",
+      "required": false
+    },
+    {
+      "id": "croptopia:artichoke_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:asparagus_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:barley_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:basil_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:bellpepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:blackbean_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:blackberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:blueberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:broccoli_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cabbage_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cantaloupe_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cauliflower_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:celery_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:chile_pepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:coffee_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:corn_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cranberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cucumber_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:currant_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:eggplant_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:elderberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:garlic_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:ginger_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:grape_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:greenbean_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:greenonion_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:honeydew_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:hops_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:kale_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:kiwi_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:leek_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:lettuce_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:mustard_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:oat_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:olive_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:onion_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:peanut_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:pepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:pineapple_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:radish_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:raspberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rhubarb_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rice_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rutabaga_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:saguaro_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:soybean_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:spinach_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:squash_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:strawberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:sweetpotato_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tea_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tomatillo_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tomato_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:turmeric_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:turnip_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:vanilla_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:yam_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:zucchini_crop",
+      "required": false
+    }
+  ]
+}

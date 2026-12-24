@@ -1,0 +1,27 @@
+{
+  "priority": 10,
+  "rules": [
+    {
+      "from": "minecraft:observer",
+      "to": [
+        {
+          "tag": "beastwright:food_crates",
+          "weight": 30
+        },
+        {
+          "tag": "beastwright:rare_food_crates",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:target",
+      "to": [
+        {
+          "tag": "beastwright:food_sacks",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

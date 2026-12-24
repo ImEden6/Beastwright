@@ -1,0 +1,104 @@
+{
+  "values": [
+    {
+      "id": "farmersdelight:rice_bag",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:rice_bale",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:straw_bale",
+      "required": false
+    },
+    {
+      "id": "cratedelight:beetroot_seeds_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:bread_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:cocoabeans_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:cookie_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:melon_seeds_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:pumpkin_seeds_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:sugar_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelight:wheat_seeds_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:almond_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:basil_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:black_bean_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:blueberry_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:cranberry_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:currant_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:kale_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:oats_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:olive_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:peanut_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:rice_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:soybeans_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:spinach_bag",
+      "required": false
+    },
+    {
+      "id": "cratedelightcroptopia:tea_leaves_bag",
+      "required": false
+    }
+  ]
+}
