@@ -22,7 +22,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class KintsugiMoltenBeam extends Entity implements GeoEntity {
+public class KintsugiMoltenBeam extends Entity implements GeoEntity, Beam {
 
     public static final float MAX_RANGE = 28.0f;
 
@@ -62,14 +62,17 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity {
         this.targetPitch = pitch;
     }
 
+    @Override
     public float beamYaw() {
         return entityData.get(DATA_YAW);
     }
 
+    @Override
     public float beamPitch() {
         return entityData.get(DATA_PITCH);
     }
 
+    @Override
     public float length() {
         return entityData.get(DATA_LENGTH);
     }
@@ -170,7 +173,7 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(5.0);
+        return getBoundingBox().inflate(MAX_RANGE);
     }
 
     @Override

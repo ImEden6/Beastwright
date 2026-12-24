@@ -23,7 +23,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MothPrismBeam extends Entity implements GeoEntity {
+public class MothPrismBeam extends Entity implements GeoEntity, Beam {
 
     public static final float MAX_RANGE = 32.0f;
     private static final EntityDataAccessor<Integer> DATA_OWNER = SynchedEntityData.defineId(MothPrismBeam.class, EntityDataSerializers.INT);
@@ -62,14 +62,17 @@ public class MothPrismBeam extends Entity implements GeoEntity {
         this.targetPitch = pitch;
     }
 
+    @Override
     public float beamYaw() {
         return entityData.get(DATA_YAW);
     }
 
+    @Override
     public float beamPitch() {
         return entityData.get(DATA_PITCH);
     }
 
+    @Override
     public float length() {
         return entityData.get(DATA_LENGTH);
     }
