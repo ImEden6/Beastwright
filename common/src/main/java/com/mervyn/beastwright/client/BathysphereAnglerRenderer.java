@@ -18,8 +18,10 @@ public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngl
             "eye_l", "eye_r", "maw_center", "lure_core", "tail_tip", "prop_exhaust"
     };
 
+    private static final float DEAD_EYES = 0.18f;
+
     public BathysphereAnglerRenderer(EntityRendererProvider.Context context) {
-        super(context, new BossModel<>("bathysphere_angler"));
+        super(context, new BossModel<>("bathysphere_angler", DEAD_EYES));
         this.shadowRadius = 2.4f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));
     }
