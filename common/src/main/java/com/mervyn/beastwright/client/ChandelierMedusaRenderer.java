@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa> {
@@ -21,7 +20,7 @@ public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa
     };
 
     public ChandelierMedusaRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "chandelier_medusa")));
+        super(context, new BossModel<>("chandelier_medusa"));
         this.shadowRadius = 1.6f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/chandelier_medusa_glowmask.png")));
     }

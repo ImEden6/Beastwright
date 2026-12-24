@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BelfryColossusRenderer extends GeoEntityRenderer<BelfryColossus> {
@@ -21,7 +20,7 @@ public class BelfryColossusRenderer extends GeoEntityRenderer<BelfryColossus> {
     };
 
     public BelfryColossusRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "belfry_colossus")));
+        super(context, new BossModel<>("belfry_colossus"));
         this.shadowRadius = 2.2f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
     }

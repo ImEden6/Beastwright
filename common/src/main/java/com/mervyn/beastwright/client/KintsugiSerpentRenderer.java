@@ -72,7 +72,8 @@ public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> 
 
         @Override
         public ResourceLocation getTextureResource(KintsugiSerpent animatable) {
-            return animatable.isStage2() ? STAGE2_TEX : STAGE1_TEX;
+            ResourceLocation texture = animatable.isStage2() ? STAGE2_TEX : STAGE1_TEX;
+            return animatable.lightsOut() ? UnlitTexture.of(texture) : texture;
         }
 
         @Override
@@ -102,6 +103,9 @@ public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> 
                 int packedLight,
                 int packedOverlay
         ) {
+            if (animatable.lightsOut()) {
+                return;
+            }
             RenderType glowType = animatable.isStage2() ? stage2Glow : stage1Glow;
             VertexConsumer glowBuffer = bufferSource.getBuffer(glowType);
             getRenderer().reRender(

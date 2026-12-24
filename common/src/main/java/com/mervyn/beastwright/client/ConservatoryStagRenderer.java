@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag> {
@@ -23,7 +22,7 @@ public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag
     };
 
     public ConservatoryStagRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "conservatory_stag")));
+        super(context, new BossModel<>("conservatory_stag"));
         this.shadowRadius = 1.5f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/conservatory_stag_glowmask.png")));
     }

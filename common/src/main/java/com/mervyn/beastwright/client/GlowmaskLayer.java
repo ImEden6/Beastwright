@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.client;
 
+import com.mervyn.beastwright.entity.LairBoss;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
@@ -33,6 +34,9 @@ public class GlowmaskLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
             int packedLight,
             int packedOverlay
     ) {
+        if (animatable instanceof LairBoss boss && boss.lightsOut()) {
+            return;
+        }
         VertexConsumer glowBuffer = bufferSource.getBuffer(glowType);
         getRenderer().reRender(
                 bakedModel,

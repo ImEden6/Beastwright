@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> {
@@ -21,7 +20,7 @@ public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> 
     };
 
     public PrimaMarionetteRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "prima_marionette")));
+        super(context, new BossModel<>("prima_marionette"));
         this.shadowRadius = 1.1f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
     }

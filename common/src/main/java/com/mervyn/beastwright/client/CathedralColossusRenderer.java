@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class CathedralColossusRenderer extends GeoEntityRenderer<CathedralColossus> {
@@ -26,7 +25,7 @@ public class CathedralColossusRenderer extends GeoEntityRenderer<CathedralColoss
     };
 
     public CathedralColossusRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "cathedral_colossus")));
+        super(context, new BossModel<>("cathedral_colossus"));
         this.shadowRadius = 2.2f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));
     }

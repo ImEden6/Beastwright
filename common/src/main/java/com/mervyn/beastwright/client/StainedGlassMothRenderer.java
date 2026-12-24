@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth> {
@@ -21,7 +20,7 @@ public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth
     };
 
     public StainedGlassMothRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "stained_glass_moth")));
+        super(context, new BossModel<>("stained_glass_moth"));
         this.shadowRadius = 1.1f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));
     }

@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngler> {
@@ -20,7 +19,7 @@ public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngl
     };
 
     public BathysphereAnglerRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bathysphere_angler")));
+        super(context, new BossModel<>("bathysphere_angler"));
         this.shadowRadius = 2.4f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));
     }

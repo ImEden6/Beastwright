@@ -21,9 +21,12 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     private static final double FLOOR_DROP = 3.0;
     private static final float BODY_TURN = 20.0f;
+    private static final int LIGHTS_FLICKER = 12;
+    private static final int LIGHTS_OUT = 34;
 
     private final List<BossPart> spawnedParts = new ArrayList<>();
     protected int renderedAt;
+    private int dyingTicks;
 
     protected LairBoss(EntityType<? extends LairBoss> type, Level level) {
         super(type, level);
@@ -38,6 +41,10 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     public abstract int activeAttack();
+
+    public boolean lightsOut() {
+        return dyingTicks > LIGHTS_OUT || dyingTicks > LIGHTS_FLICKER && dyingTicks / 4 % 2 == 1;
+    }
 
     public boolean partsPickable() {
         return isPickable();
@@ -128,6 +135,9 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (isDeadOrDying()) {
+            dyingTicks++;
+        }
         if (level() instanceof ServerLevel server) {
             tickParts(server);
         } else if (gait() != null && unrendered()) {

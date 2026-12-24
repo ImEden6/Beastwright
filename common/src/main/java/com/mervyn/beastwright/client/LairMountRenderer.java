@@ -14,7 +14,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRenderer<T> {
@@ -22,7 +21,7 @@ public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRe
     private final String[] locators;
 
     protected LairMountRenderer(EntityRendererProvider.Context context, String name, float shadow, String... locators) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name)));
+        super(context, new BossModel<>(name));
         this.locators = locators;
         this.shadowRadius = shadow;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));

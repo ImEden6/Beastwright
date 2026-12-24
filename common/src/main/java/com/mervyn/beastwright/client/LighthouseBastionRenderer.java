@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBastion> {
@@ -22,7 +21,7 @@ public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBasti
     };
 
     public LighthouseBastionRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lighthouse_bastion")));
+        super(context, new BossModel<>("lighthouse_bastion"));
         this.shadowRadius = 4.2f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
     }

@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class CupolaOrbweaverRenderer extends GeoEntityRenderer<CupolaOrbweaver> {
@@ -31,7 +30,7 @@ public class CupolaOrbweaverRenderer extends GeoEntityRenderer<CupolaOrbweaver> 
     };
 
     public CupolaOrbweaverRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "cupola_orbweaver")));
+        super(context, new BossModel<>("cupola_orbweaver"));
         this.shadowRadius = 2.6f;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cupola_orbweaver_glowmask.png")));
     }
