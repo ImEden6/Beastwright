@@ -16,7 +16,7 @@ public class WalkController<T extends LairBoss> extends AnimationController<T> {
     private double last = -1.0;
 
     public WalkController(T boss, List<RawAnimation> walks, AnimationStateHandler<T> handler) {
-        super(boss, "move", 4, handler);
+        super(boss, "move", LairBoss.MOVE_BLEND, handler);
         this.walks = walks;
     }
 

@@ -15,19 +15,25 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class LairBoss extends Monster implements GeoEntity {
 
+    protected static final int MOVE_BLEND = 4;
     private static final double FLOOR_DROP = 3.0;
     private static final float BODY_TURN = 20.0f;
     private static final int LIGHTS_FLICKER = 12;
     private static final int LIGHTS_OUT = 34;
     private static final double DEAD_FALL = 0.04;
 
+    private record Puff(String effect, String locator, int due) {
+    }
+
     private final List<BossPart> spawnedParts = new ArrayList<>();
+    private final List<Puff> puffs = new ArrayList<>();
     protected int renderedAt;
     private int dyingTicks;
 
@@ -53,6 +59,21 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         if (!level().isClientSide && dyingTicks > from) {
             move(MoverType.SELF, new Vec3(0.0, (from - dyingTicks) * DEAD_FALL, 0.0));
         }
+    }
+
+    // GeckoLib fires keyframes early by the controller's blend time
+    protected void puff(ParticleKeyframeEvent<?> event) {
+        double early = event.getKeyframeData().getStartTick() + MOVE_BLEND - event.getAnimationTick();
+        int wait = (int) Math.round(early / event.getController().getAnimationSpeed());
+        puffs.add(new Puff(event.getKeyframeData().getEffect(), event.getKeyframeData().getLocator(), tickCount + Math.max(0, wait)));
+    }
+
+    private boolean puffed(Puff puff) {
+        if (tickCount < puff.due()) {
+            return false;
+        }
+        ClientFxBridge.onParticleKeyframe(this, puff.effect(), puff.locator());
+        return true;
     }
 
     public boolean partsPickable() {
@@ -152,6 +173,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         if (isDeadOrDying()) {
             dyingTicks++;
         }
+        puffs.removeIf(this::puffed);
         if (level() instanceof ServerLevel server) {
             tickParts(server);
         } else if (gait() != null && unrendered()) {

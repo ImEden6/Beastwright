@@ -78,7 +78,7 @@ public class HarlequinMarionette extends LairBoss {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 20;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public HarlequinMarionette(EntityType<? extends HarlequinMarionette> type, Level level) {
         super(type, level);
@@ -223,7 +223,7 @@ public class HarlequinMarionette extends LairBoss {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<HarlequinMarionette> action = new AnimationController<>(this, "action", 2, state -> {

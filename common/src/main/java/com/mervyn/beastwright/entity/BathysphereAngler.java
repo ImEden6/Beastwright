@@ -102,7 +102,7 @@ public class BathysphereAngler extends LairKeeper {
 
     private int attackCooldown = 30;
     private int serverAttackTicks;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public BathysphereAngler(EntityType<? extends BathysphereAngler> type, Level level) {
         super(type, level);
@@ -286,7 +286,7 @@ public class BathysphereAngler extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        dropDead(19);
+        dropDead(29);
         if (deathTicks == 45) {
             playSound(BWSounds.BATHYSPHERE_ANGLER_COLLAPSE.get(), 1.2f, 1.0f);
         }
@@ -313,7 +313,7 @@ public class BathysphereAngler extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<BathysphereAngler> move = new AnimationController<>(this, "move", 4, state -> {
+        AnimationController<BathysphereAngler> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -322,7 +322,7 @@ public class BathysphereAngler extends LairKeeper {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<BathysphereAngler> action = new AnimationController<>(this, "action", 2, state -> {

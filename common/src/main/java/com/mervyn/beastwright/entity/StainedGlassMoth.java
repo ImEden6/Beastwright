@@ -78,7 +78,7 @@ public class StainedGlassMoth extends LairBoss {
 
     private boolean nightSpawn;
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
     private MothPrismBeam activeBeam;
 
     public StainedGlassMoth(EntityType<? extends StainedGlassMoth> type, Level level) {
@@ -195,7 +195,7 @@ public class StainedGlassMoth extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        dropDead(19);
+        dropDead(23);
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
@@ -231,7 +231,7 @@ public class StainedGlassMoth extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<StainedGlassMoth> move = new AnimationController<>(this, "move", 4, state -> {
+        AnimationController<StainedGlassMoth> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -240,7 +240,7 @@ public class StainedGlassMoth extends LairBoss {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<StainedGlassMoth> action = new AnimationController<>(this, "action", 2, state -> {

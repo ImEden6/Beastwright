@@ -90,7 +90,7 @@ public class CupolaOrbweaver extends LairKeeper {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
     private CupolaMoonbeam activeBeam;
 
     public CupolaOrbweaver(EntityType<? extends CupolaOrbweaver> type, Level level) {
@@ -231,7 +231,7 @@ public class CupolaOrbweaver extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
+        if (deathTicks == 1 - MOVE_BLEND) {
             endActiveBeam();
         }
         if (deathTicks == 11 || deathTicks == 21) {
@@ -277,7 +277,7 @@ public class CupolaOrbweaver extends LairKeeper {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<CupolaOrbweaver> action = new AnimationController<>(this, "action", 2, state -> {

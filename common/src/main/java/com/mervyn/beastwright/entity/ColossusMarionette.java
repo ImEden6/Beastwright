@@ -77,7 +77,7 @@ public class ColossusMarionette extends LairBoss {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public ColossusMarionette(EntityType<? extends ColossusMarionette> type, Level level) {
         super(type, level);
@@ -210,7 +210,7 @@ public class ColossusMarionette extends LairBoss {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<ColossusMarionette> action = new AnimationController<>(this, "action", 2, state -> {

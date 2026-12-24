@@ -108,7 +108,7 @@ public class KintsugiSerpent extends LairBoss {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
     private int transitionTicks;
     private boolean phaseTransitionTriggered;
     private KintsugiMoltenBeam activeBeam;
@@ -322,7 +322,7 @@ public class KintsugiSerpent extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        if (deathTicks == 1) {
+        if (deathTicks == 1 - MOVE_BLEND) {
             endActiveBeam();
         }
         if (deathTicks == 29) {
@@ -381,7 +381,7 @@ public class KintsugiSerpent extends LairBoss {
             }
             return state.setAndContinue(COILED_IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<KintsugiSerpent> action = new AnimationController<>(this, "action", 2, state -> {

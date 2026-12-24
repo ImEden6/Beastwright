@@ -113,7 +113,7 @@ public class VictorianDragon extends LairMount {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public VictorianDragon(EntityType<? extends VictorianDragon> type, Level level) {
         super(type, level, new Flight(13, 40, 23, 36, 220, 0.6, 2.0f));
@@ -328,7 +328,7 @@ public class VictorianDragon extends LairMount {
             }
             return state.setAndContinue(GROUNDED_IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<VictorianDragon> action = new AnimationController<>(this, "action", 2, state -> {

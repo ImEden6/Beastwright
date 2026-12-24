@@ -74,7 +74,7 @@ public class PrimaMarionette extends LairBoss {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 25;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public PrimaMarionette(EntityType<? extends PrimaMarionette> type, Level level) {
         super(type, level);
@@ -224,7 +224,7 @@ public class PrimaMarionette extends LairBoss {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<PrimaMarionette> action = new AnimationController<>(this, "action", 2, state -> {

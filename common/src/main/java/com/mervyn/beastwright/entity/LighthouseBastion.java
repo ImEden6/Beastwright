@@ -58,7 +58,6 @@ public class LighthouseBastion extends LairKeeper {
     public static final int ATK_FORTIFY = 4;
 
     private static final float TURN = 5.0f;
-    private static final int WALK_BLEND = 4;
     private static final int ACTION_BLEND = 2;
     private static final List<String> FEET = List.of("foot_bl", "foot_fl", "foot_br", "foot_fr");
     private static final Set<String> BLOWS = Set.of("quake_shockwave", "jaw_snap_burst", "spire_beacon_pulse", "spire_spark_burst");
@@ -124,7 +123,7 @@ public class LighthouseBastion extends LairKeeper {
     private int struckAt;
     private int nextFoot;
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public LighthouseBastion(EntityType<? extends LighthouseBastion> type, Level level) {
         super(type, level);
@@ -397,7 +396,7 @@ public class LighthouseBastion extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<LighthouseBastion> move = new AnimationController<>(this, "move", WALK_BLEND, state -> {
+        AnimationController<LighthouseBastion> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
             renderedAt = tickCount;
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
@@ -407,7 +406,7 @@ public class LighthouseBastion extends LairKeeper {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> queue(e, WALK_BLEND, () -> null));
+        move.setParticleKeyframeHandler(e -> queue(e, MOVE_BLEND, () -> null));
         controllers.add(move);
 
         AnimationController<LighthouseBastion> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {

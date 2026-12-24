@@ -106,7 +106,7 @@ public class PneumaticWyvern extends LairMount {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public PneumaticWyvern(EntityType<? extends PneumaticWyvern> type, Level level) {
         super(type, level, new Flight(9, 30, 15, 28, 200, 0.55, 1.8f));
@@ -289,7 +289,7 @@ public class PneumaticWyvern extends LairMount {
             }
             return state.setAndContinue(GROUNDED_IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<PneumaticWyvern> action = new AnimationController<>(this, "action", 2, state -> {

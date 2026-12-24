@@ -97,7 +97,7 @@ public class OrreryLeviathan extends LairBoss {
 
     private int attackCooldown = 30;
     private int serverAttackTicks;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
     private OrreryMawBeam activeBeam;
 
     public OrreryLeviathan(EntityType<? extends OrreryLeviathan> type, Level level) {
@@ -242,8 +242,8 @@ public class OrreryLeviathan extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        dropDead(16);
-        if (deathTicks == 1) {
+        dropDead(20);
+        if (deathTicks == 1 - MOVE_BLEND) {
             endActiveBeam();
         }
         if (deathTicks == 27) {
@@ -275,7 +275,7 @@ public class OrreryLeviathan extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<OrreryLeviathan> move = new AnimationController<>(this, "move", 4, state -> {
+        AnimationController<OrreryLeviathan> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -284,7 +284,7 @@ public class OrreryLeviathan extends LairBoss {
             }
             return state.setAndContinue(IDLE_HOVER);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<OrreryLeviathan> action = new AnimationController<>(this, "action", 2, state -> {

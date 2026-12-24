@@ -94,7 +94,7 @@ public class ChandelierMedusa extends LairKeeper {
 
     private int attackCooldown = 30;
     private int serverAttackTicks;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public ChandelierMedusa(EntityType<? extends ChandelierMedusa> type, Level level) {
         super(type, level);
@@ -284,7 +284,7 @@ public class ChandelierMedusa extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
-        dropDead(13);
+        dropDead(17);
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
@@ -308,7 +308,7 @@ public class ChandelierMedusa extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<ChandelierMedusa> move = new AnimationController<>(this, "move", 4, state -> {
+        AnimationController<ChandelierMedusa> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -317,7 +317,7 @@ public class ChandelierMedusa extends LairKeeper {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<ChandelierMedusa> action = new AnimationController<>(this, "action", 2, state -> {

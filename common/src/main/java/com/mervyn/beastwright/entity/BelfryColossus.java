@@ -85,7 +85,7 @@ public class BelfryColossus extends LairBoss {
     private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
-    private int deathTicks;
+    private int deathTicks = -MOVE_BLEND;
 
     public BelfryColossus(EntityType<? extends BelfryColossus> type, Level level) {
         super(type, level);
@@ -239,7 +239,7 @@ public class BelfryColossus extends LairBoss {
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
         AnimationController<BelfryColossus> action = new AnimationController<>(this, "action", 2, state -> {
