@@ -1084,7 +1084,8 @@ public class HitboxGameTests {
         platform(helper, -2, 10, 1, -2, 48, Blocks.STONE);
         LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
         face(bastion, 0.0f);
-        Husk husk = dummy(helper, 4.5, 2.0, 46.5);
+        Husk husk = EntityType.HUSK.create(helper.getLevel());
+        move(helper, husk, 4.5, 2.0, 46.5);
         helper.onEachTick(() -> bastion.setTarget(husk));
         double[] from = new double[1];
         helper.startSequence()
