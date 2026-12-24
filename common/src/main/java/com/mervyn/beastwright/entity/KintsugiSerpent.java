@@ -10,9 +10,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -105,7 +103,6 @@ public class KintsugiSerpent extends LairBoss {
     );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 
     private int attackCooldown = 30;
     private int deathTicks = -MOVE_BLEND;
@@ -170,14 +167,22 @@ public class KintsugiSerpent extends LairBoss {
         return stage() >= STAGE_2;
     }
 
+    @Override
+    public ResourceLocation barArt() {
+        return isStage2() ? super.barArt().withSuffix("_stage2") : super.barArt();
+    }
+
+    @Override
+    protected float barProgress() {
+        float halves = super.barProgress() * 2.0f;
+        return Mth.clamp(isStage2() ? halves : halves - 1.0f, 0.0f, 1.0f);
+    }
+
     public void setStage(int stage) {
         int clamped = stage >= STAGE_2 ? STAGE_2 : STAGE_1;
         entityData.set(DATA_STAGE, clamped);
         if (clamped >= STAGE_2) {
             phaseTransitionTriggered = true;
-            bossBar.setColor(BossEvent.BossBarColor.RED);
-        } else {
-            bossBar.setColor(BossEvent.BossBarColor.YELLOW);
         }
     }
 
@@ -249,22 +254,13 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        bossBar.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        bossBar.removePlayer(player);
+    protected BossEvent.BossBarColor barColor() {
+        return BossEvent.BossBarColor.YELLOW;
     }
 
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        bossBar.setProgress(getHealth() / getMaxHealth());
-
         if (!phaseTransitionTriggered && stage() == STAGE_1 && isAlive() && getHealth() <= getMaxHealth() * 0.5f) {
             beginPhaseTransition();
         }

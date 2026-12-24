@@ -1,13 +1,21 @@
 package com.mervyn.beastwright.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -19,10 +27,14 @@ import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 public abstract class LairBoss extends Monster implements GeoEntity {
 
+    private static final EntityDataAccessor<Long> DATA_FIGHT_ENDS = SynchedEntityData.defineId(LairBoss.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Optional<UUID>> DATA_BAR = SynchedEntityData.defineId(LairBoss.class, EntityDataSerializers.OPTIONAL_UUID);
     protected static final int MOVE_BLEND = 4;
     protected static final int ACTION_BLEND = 2;
     private static final double FLOOR_DROP = 3.0;
@@ -30,6 +42,8 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private static final int LIGHTS_FLICKER = 12;
     private static final int LIGHTS_OUT = 34;
     private static final double DEAD_FALL = 0.04;
+    private static final int CALM_DOWN = 100;
+    private static final int RESYNC = 10;
 
     private record Puff(String effect, String locator, Supplier<Vec3> aim, boolean attack, int due) {
     }
@@ -38,9 +52,12 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private final List<Puff> puffs = new ArrayList<>();
     protected int renderedAt;
     private int dyingTicks;
+    private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), barColor(), BossEvent.BossBarOverlay.PROGRESS);
 
     protected LairBoss(EntityType<? extends LairBoss> type, Level level) {
         super(type, level);
+        bossBar.setVisible(false);
+        entityData.set(DATA_BAR, Optional.of(bossBar.getId()));
         this.lookControl = new LookControl(this) {
             @Override
             public void tick() {
@@ -52,6 +69,60 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     public abstract int activeAttack();
+
+    protected abstract BossEvent.BossBarColor barColor();
+
+    protected boolean showsBar() {
+        return true;
+    }
+
+    public ResourceLocation barArt() {
+        return EntityType.getKey(getType());
+    }
+
+    protected float barProgress() {
+        return getHealth() / getMaxHealth();
+    }
+
+    public Optional<UUID> barId() {
+        return entityData.get(DATA_BAR);
+    }
+
+    public boolean fighting() {
+        return level().getGameTime() < entityData.get(DATA_FIGHT_ENDS);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FIGHT_ENDS, 0L);
+        builder.define(DATA_BAR, Optional.empty());
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossBar.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossBar.removePlayer(player);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        long ends = level().getGameTime() + CALM_DOWN;
+        if (!showsBar()) {
+            entityData.set(DATA_FIGHT_ENDS, 0L);
+        } else if (getTarget() instanceof Player && ends - entityData.get(DATA_FIGHT_ENDS) >= RESYNC) {
+            entityData.set(DATA_FIGHT_ENDS, ends);
+        }
+        bossBar.setProgress(barProgress());
+        bossBar.setVisible(fighting());
+    }
 
     public boolean lightsOut() {
         return dyingTicks > LIGHTS_OUT || dyingTicks > LIGHTS_FLICKER && dyingTicks / 4 % 2 == 1;
@@ -189,6 +260,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         super.tick();
         if (isDeadOrDying()) {
             dyingTicks++;
+            bossBar.setProgress(0.0f);
         }
         puffs.removeIf(this::puffed);
         if (level() instanceof ServerLevel server) {

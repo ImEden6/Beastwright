@@ -21,14 +21,17 @@ import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.entity.VictorianDragon;
+import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -36,15 +39,18 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -52,10 +58,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import java.util.function.ObjIntConsumer;
@@ -104,6 +112,8 @@ public class HitboxGameTests {
         }
         tests.add(test("hitbox_serpent_has_no_parts_burrowed", 40, HitboxGameTests::burrowed));
         tests.add(test("serpent_surfaces_clear_of_walls", 40, HitboxGameTests::surfacesClearOfWalls));
+        tests.add(test("boss_bar_only_shows_in_a_fight", 200, HitboxGameTests::barOnlyInAFight));
+        tests.add(test("serpent_gets_a_full_second_bar", 40, HitboxGameTests::secondBar));
         tests.add(test("hitbox_melee_on_a_part", 100, HitboxGameTests::melee));
         tests.add(test("hitbox_arrow_hits_medusa_bell", 60, helper -> arrow(helper, BWEntities.CHANDELIER_MEDUSA.get(), "bell")));
         tests.add(test("hitbox_arrow_hits_angler_hull", 60, helper -> arrow(helper, BWEntities.BATHYSPHERE_ANGLER.get(), "hull_front_left")));
@@ -161,6 +171,85 @@ public class HitboxGameTests {
         tests.add(pose("moth_gale_clap", BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth::triggerAttack, StainedGlassMoth.ATK_GALE_CLAP, 4.0, 20));
         tests.add(pose("dragon_bite", BWEntities.VICTORIAN_DRAGON.get(), VictorianDragon::triggerAttack, VictorianDragon.ATK_BITE, 6.0, 14));
         return tests;
+    }
+
+    private static void barOnlyInAFight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        List<LairBoss> bosses = new ArrayList<>();
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            if (EntityType.getKey(type).getNamespace().equals(Constants.MOD_ID) && type.create(helper.getLevel()) instanceof LairBoss boss) {
+                boss.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(BOSS)));
+                bosses.add(boss);
+            }
+        }
+        helper.assertTrue(bosses.size() > PARTED.size(), "only " + bosses.size() + " bosses were checked");
+        for (LairBoss boss : bosses) {
+            helper.assertTrue(!barShows(boss), name(boss) + " shows its bar before the fight");
+            boss.setTarget(player);
+            helper.assertTrue(barShows(boss), name(boss) + " has no bar in a fight");
+            boss.setTarget(null);
+        }
+        helper.startSequence()
+                .thenExecuteAfter(80, () -> bosses.forEach(boss -> helper.assertTrue(barShows(boss), name(boss) + " drops its bar the moment it loses its target")))
+                .thenExecuteAfter(30, () -> {
+                    for (LairBoss boss : bosses) {
+                        helper.assertTrue(!boss.fighting(), name(boss) + " is still fighting for players it can't see");
+                        helper.assertTrue(!barShows(boss), name(boss) + " keeps its bar after the fight");
+                        boss.setTarget(player);
+                        helper.assertTrue(barShows(boss), name(boss) + " has no bar in its second fight");
+                        if (boss instanceof LairKeeper) {
+                            boss.addTag(BindingItem.TAMED);
+                            helper.assertTrue(!barShows(boss), "a tamed " + name(boss) + " shows a bar");
+                        } else if (boss instanceof StainedGlassMoth moth) {
+                            moth.setNightSpawn(true);
+                            helper.assertTrue(!barShows(boss), "a wild moth shows a bar");
+                        }
+                    }
+                })
+                .thenSucceed();
+    }
+
+    private static String name(LairBoss boss) {
+        return EntityType.getKey(boss.getType()).getPath();
+    }
+
+    private static void secondBar(GameTestHelper helper) {
+        KintsugiSerpent serpent = BWEntities.KINTSUGI_SERPENT.get().create(helper.getLevel());
+        helper.assertTrue(serpent.barArt().getPath().equals("kintsugi_serpent"), "first bar is " + serpent.barArt());
+        for (float[] step : new float[][]{{1.0f, 1.0f}, {0.75f, 0.5f}, {0.5f, 0.0f}}) {
+            serpent.setHealth(serpent.getMaxHealth() * step[0]);
+            helper.assertTrue(Math.abs(bar(serpent, 1).getProgress() - step[1]) < 0.01f, "first bar at " + step[0] + " health shows " + bar(serpent, 0).getProgress());
+        }
+        serpent.setStage(KintsugiSerpent.STAGE_2);
+        helper.assertTrue(serpent.barArt().getPath().equals("kintsugi_serpent_stage2"), "second bar is " + serpent.barArt());
+        for (float[] step : new float[][]{{0.5f, 1.0f}, {0.25f, 0.5f}}) {
+            serpent.setHealth(serpent.getMaxHealth() * step[0]);
+            helper.assertTrue(Math.abs(bar(serpent, 1).getProgress() - step[1]) < 0.01f, "second bar at " + step[0] + " health shows " + bar(serpent, 0).getProgress());
+        }
+        helper.assertTrue(serpent.barId().equals(Optional.of(bar(serpent, 0).getId())), "the client can't tell whose bar it is");
+        serpent.setHealth(0.0f);
+        serpent.tick();
+        helper.assertTrue(bar(serpent, 0).getProgress() == 0.0f, "a dead serpent still shows " + bar(serpent, 0).getProgress());
+        helper.succeed();
+    }
+
+    private static boolean barShows(LairBoss boss) {
+        return bar(boss, 1).isVisible();
+    }
+
+    private static ServerBossEvent bar(LairBoss boss, int ticks) {
+        try {
+            Method think = Mob.class.getDeclaredMethod("customServerAiStep");
+            Field bar = LairBoss.class.getDeclaredField("bossBar");
+            think.setAccessible(true);
+            bar.setAccessible(true);
+            for (int i = 0; i < ticks; i++) {
+                think.invoke(boss);
+            }
+            return (ServerBossEvent) bar.get(boss);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static List<BossPart> parts(GameTestHelper helper, LairBoss boss) {

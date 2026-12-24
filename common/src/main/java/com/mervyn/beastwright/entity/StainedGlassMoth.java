@@ -11,9 +11,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -74,7 +72,6 @@ public class StainedGlassMoth extends LairBoss {
     private static final RawAnimation DUST_SPIRAL = RawAnimation.begin().thenPlay("moth_dust_spiral");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 
     private boolean nightSpawn;
     private int attackCooldown = 30;
@@ -168,25 +165,18 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        if (!nightSpawn) {
-            bossBar.addPlayer(player);
-        }
+    protected BossEvent.BossBarColor barColor() {
+        return BossEvent.BossBarColor.PURPLE;
     }
 
     @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        bossBar.removePlayer(player);
+    protected boolean showsBar() {
+        return !nightSpawn;
     }
 
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (!nightSpawn) {
-            bossBar.setProgress(getHealth() / getMaxHealth());
-        }
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }

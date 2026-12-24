@@ -83,6 +83,11 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         return getOwnerUUID() != null || getTags().contains(BindingItem.TAMED) || getTags().contains(LairHeartBlockEntity.VAELITH_TAMED);
     }
 
+    @Override
+    protected boolean showsBar() {
+        return !tamed();
+    }
+
     public boolean staying() {
         return entityData.get(DATA_STAYING);
     }
