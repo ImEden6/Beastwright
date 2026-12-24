@@ -251,7 +251,7 @@ public class BathysphereAngler extends LairKeeper {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6.0);
+        return getBoundingBox().inflate(11.0);
     }
 
     @Override

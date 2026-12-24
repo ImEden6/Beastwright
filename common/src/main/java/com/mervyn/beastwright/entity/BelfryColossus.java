@@ -172,7 +172,7 @@ public class BelfryColossus extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(5.0);
+        return getBoundingBox().inflate(10.0);
     }
 
     @Override

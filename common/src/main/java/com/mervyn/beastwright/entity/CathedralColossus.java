@@ -158,7 +158,7 @@ public class CathedralColossus extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(5.0);
+        return getBoundingBox().inflate(13.0);
     }
 
     @Override

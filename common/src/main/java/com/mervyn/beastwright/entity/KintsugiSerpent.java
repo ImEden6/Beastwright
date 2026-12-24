@@ -245,7 +245,7 @@ public class KintsugiSerpent extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(4.0);
+        return getBoundingBox().inflate(10.0);
     }
 
     @Override

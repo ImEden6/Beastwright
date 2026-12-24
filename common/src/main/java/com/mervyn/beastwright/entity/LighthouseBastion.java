@@ -266,7 +266,7 @@ public class LighthouseBastion extends LairKeeper {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6.0, 8.0, 6.0);
+        return getBoundingBox().inflate(15.0, 8.0, 15.0);
     }
 
     @Override

@@ -237,7 +237,7 @@ public class VictorianDragon extends LairMount {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6.0);
+        return getBoundingBox().inflate(10.0);
     }
 
     @Override
