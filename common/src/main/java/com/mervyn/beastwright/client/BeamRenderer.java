@@ -10,21 +10,28 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
+import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntityRenderer<T> {
 
     private final float piece;
+    private float left;
 
     public BeamRenderer(EntityRendererProvider.Context context, String id, float piece) {
         super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, id)));
         this.piece = piece;
+        left = piece;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + id + "_glowmask.png")));
     }
 
@@ -79,16 +86,74 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
         }
         int renderColour = sheath ? 0x66FFFFFF : colour;
         boolean beam = name.equals("beam");
-        int pieces = beam ? Math.max(1, Math.round(animatable.length() / piece)) : 1;
-        float step = animatable.length() / pieces;
+        int pieces = beam ? Math.max(1, Mth.ceil(animatable.length() / piece)) : 1;
         for (int i = 0; i < pieces; i++) {
             poseStack.pushPose();
             if (beam) {
-                poseStack.translate(0.0f, 0.0f, -step * i);
-                poseStack.scale(1.0f, 1.0f, step / piece);
+                poseStack.translate(0.0f, 0.0f, -piece * i);
+                left = animatable.length() - piece * i;
             }
             super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColour);
             poseStack.popPose();
         }
+        if (beam) {
+            left = piece;
+        }
+    }
+
+    @Override
+    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+        if (left >= piece || bone.isHidden()) {
+            super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+            return;
+        }
+        float end = -left - bone.getPosZ() / 16.0f;
+        for (GeoCube cube : bone.getCubes()) {
+            float near = Float.NEGATIVE_INFINITY;
+            float far = Float.POSITIVE_INFINITY;
+            for (GeoQuad quad : cube.quads()) {
+                if (quad != null) {
+                    for (GeoVertex vertex : quad.vertices()) {
+                        near = Math.max(near, vertex.position().z);
+                        far = Math.min(far, vertex.position().z);
+                    }
+                }
+            }
+            boolean spansPiece = near - far > piece / 2;
+            if (!spansPiece && (near + far) / 2 < end) {
+                continue;
+            }
+            poseStack.pushPose();
+            renderCube(poseStack, spansPiece ? shorten(cube, end) : cube, buffer, packedLight, packedOverlay, colour);
+            poseStack.popPose();
+        }
+    }
+
+    private static GeoCube shorten(GeoCube cube, float end) {
+        GeoQuad[] quads = new GeoQuad[cube.quads().length];
+        for (int i = 0; i < quads.length; i++) {
+            GeoQuad quad = cube.quads()[i];
+            quads[i] = quad == null ? null : new GeoQuad(shorten(quad.vertices(), end), quad.normal(), quad.direction());
+        }
+        return new GeoCube(quads, cube.pivot(), cube.rotation(), cube.size(), cube.inflate(), cube.mirror());
+    }
+
+    private static GeoVertex[] shorten(GeoVertex[] corners, float end) {
+        GeoVertex[] cut = corners.clone();
+        for (int i = 0; i < corners.length; i++) {
+            GeoVertex corner = corners[i];
+            Vector3f at = corner.position();
+            if (at.z >= end) {
+                continue;
+            }
+            GeoVertex near = corners[(i + 1) % corners.length];
+            if (near.position().z <= at.z) {
+                near = corners[(i + corners.length - 1) % corners.length];
+            }
+            float rise = near.position().z - at.z;
+            float part = rise > 0.0f ? (end - at.z) / rise : 0.0f;
+            cut[i] = new GeoVertex(new Vector3f(at.x, at.y, end), Mth.lerp(part, corner.texU(), near.texU()), Mth.lerp(part, corner.texV(), near.texV()));
+        }
+        return cut;
     }
 }
