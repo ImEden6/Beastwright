@@ -5,10 +5,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimationState;
@@ -23,6 +25,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private static final float BODY_TURN = 20.0f;
     private static final int LIGHTS_FLICKER = 12;
     private static final int LIGHTS_OUT = 34;
+    private static final double DEAD_FALL = 0.04;
 
     private final List<BossPart> spawnedParts = new ArrayList<>();
     protected int renderedAt;
@@ -44,6 +47,12 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     public boolean lightsOut() {
         return dyingTicks > LIGHTS_OUT || dyingTicks > LIGHTS_FLICKER && dyingTicks / 4 % 2 == 1;
+    }
+
+    protected void dropDead(int from) {
+        if (!level().isClientSide && dyingTicks > from) {
+            move(MoverType.SELF, new Vec3(0.0, (from - dyingTicks) * DEAD_FALL, 0.0));
+        }
     }
 
     public boolean partsPickable() {

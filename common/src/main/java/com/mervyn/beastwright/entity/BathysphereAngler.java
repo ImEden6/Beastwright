@@ -286,6 +286,7 @@ public class BathysphereAngler extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
+        dropDead(19);
         if (deathTicks == 45) {
             playSound(BWSounds.BATHYSPHERE_ANGLER_COLLAPSE.get(), 1.2f, 1.0f);
         }

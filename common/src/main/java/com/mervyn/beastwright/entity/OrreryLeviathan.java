@@ -242,6 +242,7 @@ public class OrreryLeviathan extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
+        dropDead(16);
         if (deathTicks == 1) {
             endActiveBeam();
         }

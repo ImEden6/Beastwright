@@ -195,6 +195,7 @@ public class StainedGlassMoth extends LairBoss {
     @Override
     protected void tickDeath() {
         deathTicks++;
+        dropDead(19);
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);

@@ -131,6 +131,10 @@ public class HitboxGameTests {
         tests.add(test("lands_cathedral_finale_at_ten_blocks", 1200, HitboxGameTests::cathedralFinale));
         tests.add(test("misses_dragon_tail_whip_in_front", 800, HitboxGameTests::tailMissesFront));
         tests.add(test("misses_dragon_roar_at_twelve_blocks", 800, HitboxGameTests::roarMisses));
+        tests.add(test("medusa_dies_on_the_ground", 100, helper -> diesOnTheGround(helper, BWEntities.CHANDELIER_MEDUSA.get(), 5.4, 30)));
+        tests.add(test("leviathan_dies_on_the_ground", 100, helper -> diesOnTheGround(helper, BWEntities.ORRERY_LEVIATHAN.get(), 6.2, 35)));
+        tests.add(test("moth_dies_on_the_ground", 100, helper -> diesOnTheGround(helper, BWEntities.STAINED_GLASS_MOTH.get(), 4.3, 36)));
+        tests.add(test("angler_dies_on_the_ground", 100, helper -> diesOnTheGround(helper, BWEntities.BATHYSPHERE_ANGLER.get(), 4.1, 41)));
         tests.add(test("misses_lighthouse_sweep_behind", 1200, HitboxGameTests::sweepMissesBehind));
         tests.add(test("lands_lighthouse_stomp_at_twelve_blocks", 800, HitboxGameTests::stompReach));
         tests.add(test("lands_lighthouse_bite_at_seven_blocks", 800, HitboxGameTests::biteReach));
@@ -764,6 +768,21 @@ public class HitboxGameTests {
                     arena(helper, false);
                 })
                 .thenSucceed();
+    }
+
+    private static void diesOnTheGround(GameTestHelper helper, EntityType<? extends LairBoss> type, double hover, int lands) {
+        arena(helper, true);
+        LairBoss boss = helper.spawn(type, BOSS);
+        boss.setNoAi(true);
+        move(helper, boss, 4.5, 2.0 + hover, 4.5);
+        boss.kill();
+        helper.runAfterDelay(lands, () -> {
+            double left = boss.getY() - helper.absolutePos(BOSS).getY();
+            helper.assertTrue(Math.abs(left) < 0.05, "still " + left + " up");
+            boss.discard();
+            arena(helper, false);
+            helper.succeed();
+        });
     }
 
     private static void colossus(GameTestHelper helper, int attack, int from) {

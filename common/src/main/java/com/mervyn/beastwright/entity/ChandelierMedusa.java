@@ -284,6 +284,7 @@ public class ChandelierMedusa extends LairKeeper {
     @Override
     protected void tickDeath() {
         deathTicks++;
+        dropDead(13);
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
