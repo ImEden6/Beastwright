@@ -58,7 +58,6 @@ public class LighthouseBastion extends LairKeeper {
     public static final int ATK_FORTIFY = 4;
 
     private static final float TURN = 5.0f;
-    private static final int ACTION_BLEND = 2;
     private static final List<String> FEET = List.of("foot_bl", "foot_fl", "foot_br", "foot_fr");
     private static final Set<String> BLOWS = Set.of("quake_shockwave", "jaw_snap_burst", "spire_beacon_pulse", "spire_spark_burst");
 
@@ -237,7 +236,7 @@ public class LighthouseBastion extends LairKeeper {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -522,7 +521,7 @@ public class LighthouseBastion extends LairKeeper {
                     duration = 72;
                 }
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             sweepBaseYaw = getYRot();
             triggerAttack(atk);
         }

@@ -140,7 +140,7 @@ public class StainedGlassMoth extends LairBoss {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -243,7 +243,7 @@ public class StainedGlassMoth extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<StainedGlassMoth> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<StainedGlassMoth> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 state.setControllerSpeed(1.0f);
                 return PlayState.STOP;
@@ -259,7 +259,7 @@ public class StainedGlassMoth extends LairBoss {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -334,7 +334,7 @@ public class StainedGlassMoth extends LairBoss {
                 atk = ATK_DUST_SPIRAL;
                 duration = 52;
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 

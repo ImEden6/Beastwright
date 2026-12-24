@@ -124,7 +124,7 @@ public class HarlequinMarionette extends LairBoss {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -226,7 +226,7 @@ public class HarlequinMarionette extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<HarlequinMarionette> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<HarlequinMarionette> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -238,7 +238,7 @@ public class HarlequinMarionette extends LairBoss {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -331,7 +331,7 @@ public class HarlequinMarionette extends LairBoss {
                     duration = 48;
                 }
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 

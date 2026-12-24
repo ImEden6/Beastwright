@@ -125,7 +125,7 @@ public class ConservatoryStag extends LairBoss {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -215,7 +215,7 @@ public class ConservatoryStag extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<ConservatoryStag> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<ConservatoryStag> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -227,7 +227,7 @@ public class ConservatoryStag extends LairBoss {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -314,7 +314,7 @@ public class ConservatoryStag extends LairBoss {
                     ? new Vec3(target.getX() - getX(), 0.0, target.getZ() - getZ())
                     : new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
             chargeDir = aim.lengthSqr() > 1e-4 ? aim.normalize() : new Vec3(0.0, 0.0, 1.0);
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 

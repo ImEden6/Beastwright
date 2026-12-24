@@ -193,7 +193,7 @@ public class BathysphereAngler extends LairKeeper {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
         serverAttackTicks = 0;
     }
 
@@ -275,7 +275,7 @@ public class BathysphereAngler extends LairKeeper {
         if (atk != ATK_NONE) {
             serverAttackTicks++;
             int cap = maxAttackDuration(atk);
-            if (cap <= 0 || serverAttackTicks > cap) {
+            if (cap <= 0 || serverAttackTicks > cap + ACTION_BLEND) {
                 triggerAttack(ATK_NONE);
             }
         } else if (attackCooldown > 0) {
@@ -325,7 +325,7 @@ public class BathysphereAngler extends LairKeeper {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<BathysphereAngler> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<BathysphereAngler> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -337,7 +337,7 @@ public class BathysphereAngler extends LairKeeper {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -421,7 +421,7 @@ public class BathysphereAngler extends LairKeeper {
             } else {
                 atk = ATK_HYPNO_FLASH;
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             chargeDir = Vec3.ZERO;
             ramHitIds.clear();
             triggerAttack(atk);

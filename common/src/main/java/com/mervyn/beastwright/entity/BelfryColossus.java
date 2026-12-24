@@ -131,7 +131,7 @@ public class BelfryColossus extends LairBoss {
 
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     private Vec3 barrageAim() {
@@ -242,7 +242,7 @@ public class BelfryColossus extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<BelfryColossus> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<BelfryColossus> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -259,7 +259,7 @@ public class BelfryColossus extends LairBoss {
         action.setParticleKeyframeHandler(e -> {
             String effect = e.getKeyframeData().getEffect();
             boolean beam = effect.startsWith("amber_beam_fire");
-            ClientFxBridge.onParticleKeyframe(this, effect, beam ? "window_beam_front" : e.getKeyframeData().getLocator(), beam ? this::barrageAim : () -> null);
+            puffAttack(e, beam ? "window_beam_front" : e.getKeyframeData().getLocator(), beam ? this::barrageAim : () -> null);
         });
         controllers.add(action);
     }
@@ -347,7 +347,7 @@ public class BelfryColossus extends LairBoss {
                     duration = 64;
                 }
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 

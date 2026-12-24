@@ -9,6 +9,7 @@ import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mervyn.beastwright.entity.ConservatoryStag;
+import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.KintsugiKilnShard;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
@@ -16,7 +17,9 @@ import com.mervyn.beastwright.entity.LairBoss;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.OrreryLeviathan;
+import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
+import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
@@ -55,6 +58,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
+import java.util.function.ObjIntConsumer;
 import java.util.function.Supplier;
 
 import static com.mervyn.beastwright.gametest.LairGameTests.heart;
@@ -70,6 +74,7 @@ import static com.mervyn.beastwright.gametest.TameGameTests.test;
 public class HitboxGameTests {
 
     private static final BlockPos BOSS = new BlockPos(4, 2, 4);
+    private static final int ACTION_BLEND = 2;
 
     private record Parted(String name, Supplier<? extends EntityType<? extends LairBoss>> type) {
     }
@@ -140,6 +145,21 @@ public class HitboxGameTests {
         tests.add(test("lands_lighthouse_bite_at_seven_blocks", 800, HitboxGameTests::biteReach));
         tests.add(test("aim_lighthouse_turns_slowly", 200, HitboxGameTests::turnsSlowly));
         tests.add(test("lighthouse_walks_at_its_clips_pace", 200, HitboxGameTests::walkPace));
+        tests.add(pose("angler_bite", BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAngler::triggerAttack, BathysphereAngler.ATK_SNAP_LUNGE, 5.0, 22));
+        tests.add(pose("belfry_spire_slam", BWEntities.BELFRY_COLOSSUS.get(), BelfryColossus::triggerAttack, BelfryColossus.ATK_SPIRE_SLAM, 5.0, 21));
+        tests.add(pose("cathedral_nave_stomp", BWEntities.CATHEDRAL_COLOSSUS.get(), CathedralColossus::triggerAttack, CathedralColossus.ATK_NAVE_STOMP, 5.0, 25));
+        tests.add(pose("medusa_prism_cage", BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusa::triggerAttack, ChandelierMedusa.ATK_PRISM_CAGE, 4.0, 29));
+        tests.add(pose("colossus_overhead_crush", BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionette::triggerAttack, ColossusMarionette.ATK_OVERHEAD_CRUSH, 4.0, 30));
+        tests.add(pose("stag_antler_cleave", BWEntities.CONSERVATORY_STAG.get(), ConservatoryStag::triggerAttack, ConservatoryStag.ATK_ANTLER_CLEAVE, 4.0, 17));
+        tests.add(pose("orbweaver_cage_drop", BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaver::triggerAttack, CupolaOrbweaver.ATK_PAVILION_CAGE_DROP, 5.0, 33));
+        tests.add(pose("harlequin_pounce", BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionette::triggerAttack, HarlequinMarionette.ATK_VAULT_POUNCE, 3.0, 34));
+        tests.add(pose("serpent_coil_crush", BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpent::triggerAttack, KintsugiSerpent.ATK_COIL_CRUSH, 5.0, 15));
+        tests.add(pose("lighthouse_stomp", BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastion::triggerAttack, LighthouseBastion.ATK_QUAKE_STOMP, 10.0, 36));
+        tests.add(pose("leviathan_tail_lash", BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan::triggerAttack, OrreryLeviathan.ATK_COMET_TAIL_LASH, 6.0, 17));
+        tests.add(pose("wyvern_piledriver", BWEntities.PNEUMATIC_WYVERN.get(), PneumaticWyvern::triggerAttack, PneumaticWyvern.ATK_TAIL_PILEDRIVER, 6.0, 18));
+        tests.add(pose("prima_rapier", BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionette::triggerAttack, PrimaMarionette.ATK_RAPIER_LUNGE, 3.0, 17));
+        tests.add(pose("moth_gale_clap", BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth::triggerAttack, StainedGlassMoth.ATK_GALE_CLAP, 4.0, 20));
+        tests.add(pose("dragon_bite", BWEntities.VICTORIAN_DRAGON.get(), VictorianDragon::triggerAttack, VictorianDragon.ATK_BITE, 6.0, 14));
         return tests;
     }
 
@@ -675,6 +695,38 @@ public class HitboxGameTests {
                 .thenSucceed();
     }
 
+    private static <T extends LairBoss> TestFunction pose(String name, EntityType<T> type, ObjIntConsumer<T> trigger, int attack, double reach, int clip) {
+        return test("pose_" + name, 400, helper -> {
+            arena(helper, true);
+            T boss = helper.spawn(type, BOSS);
+            face(boss, -90.0f);
+            Husk husk = dummy(helper, 4.5 + reach, 2.0, 4.5);
+            boss.setTarget(husk);
+            Drill drill = new Drill(boss, attack, a -> trigger.accept(boss, a), a -> true);
+            Vec3 home = boss.position();
+            Vec3 spot = husk.position();
+            int[] first = new int[1];
+            helper.onEachTick(() -> {
+                boolean attacking = drill.step();
+                if (struck(husk) && attacking && first[0] == 0) {
+                    first[0] = drill.ticks;
+                }
+                boss.setPos(home);
+                boss.setDeltaMovement(Vec3.ZERO);
+                hold(husk, spot);
+            });
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertTrue(first[0] != 0, "never hit, ran " + drill.longest + " ticks"))
+                    .thenExecute(() -> {
+                        helper.assertTrue(first[0] == clip + ACTION_BLEND, "hit " + first[0] + " ticks after it was picked, the clip says " + clip);
+                        boss.discard();
+                        husk.discard();
+                        arena(helper, false);
+                    })
+                    .thenSucceed();
+        });
+    }
+
     private static void dragonAims(GameTestHelper helper) {
         arena(helper, true);
         VictorianDragon dragon = helper.spawn(BWEntities.VICTORIAN_DRAGON.get(), BOSS);
@@ -703,7 +755,7 @@ public class HitboxGameTests {
             }
             if (!biting) {
                 spot[0] = dragon.position().add(5.5, 0.0, 0.0);
-            } else if (bites[0] == 2 && drill.ticks == 10) {
+            } else if (bites[0] == 2 && drill.ticks == 12) {
                 spot[0] = spot[0].add(0.0, 0.0, 7.0);
             }
             hold(husk, spot[0]);
@@ -845,7 +897,7 @@ public class HitboxGameTests {
             if (serpent.activeAttack() == KintsugiSerpent.ATK_PHASE_TRANSITION) {
                 ticks[0]++;
             }
-            if (struck(husk) && ticks[0] > 20) {
+            if (struck(husk) && ticks[0] > 22) {
                 landed[0] = true;
             }
         });
@@ -1121,7 +1173,7 @@ public class HitboxGameTests {
             hold(behind, bastion.position().add(-7.0, 0.0, 0.0));
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 59, "no full sweep yet, " + drill.longest))
+                .thenWaitUntil(() -> helper.assertTrue(drill.longest >= 61, "no full sweep yet, " + drill.longest))
                 .thenExecute(() -> {
                     helper.assertTrue(hit[0], "sweep missed what it was aimed at");
                     helper.assertFalse(hit[1], "sweep hit behind");

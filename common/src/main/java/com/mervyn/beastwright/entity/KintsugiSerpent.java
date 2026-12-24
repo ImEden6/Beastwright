@@ -186,7 +186,7 @@ public class KintsugiSerpent extends LairBoss {
             endActiveBeam();
         }
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -213,7 +213,7 @@ public class KintsugiSerpent extends LairBoss {
 
     private void beginPhaseTransition() {
         phaseTransitionTriggered = true;
-        transitionTicks = 0;
+        transitionTicks = -ACTION_BLEND;
         endActiveBeam();
         getNavigation().stop();
         triggerAttack(ATK_PHASE_TRANSITION);
@@ -384,7 +384,7 @@ public class KintsugiSerpent extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<KintsugiSerpent> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<KintsugiSerpent> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -402,7 +402,7 @@ public class KintsugiSerpent extends LairBoss {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -600,7 +600,7 @@ public class KintsugiSerpent extends LairBoss {
                 }
             }
 
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 
@@ -733,7 +733,7 @@ public class KintsugiSerpent extends LairBoss {
                         if (target != null && target.isAlive()) {
                             surfaceNear(target);
                         }
-                        tick = 0;
+                        tick = -ACTION_BLEND;
                         duration = 36;
                         triggerAttack(ATK_BURROW_EMERGE);
                     }

@@ -19,17 +19,19 @@ import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public abstract class LairBoss extends Monster implements GeoEntity {
 
     protected static final int MOVE_BLEND = 4;
+    protected static final int ACTION_BLEND = 2;
     private static final double FLOOR_DROP = 3.0;
     private static final float BODY_TURN = 20.0f;
     private static final int LIGHTS_FLICKER = 12;
     private static final int LIGHTS_OUT = 34;
     private static final double DEAD_FALL = 0.04;
 
-    private record Puff(String effect, String locator, int due) {
+    private record Puff(String effect, String locator, Supplier<Vec3> aim, boolean attack, int due) {
     }
 
     private final List<BossPart> spawnedParts = new ArrayList<>();
@@ -63,16 +65,30 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     // GeckoLib fires keyframes early by the controller's blend time
     protected void puff(ParticleKeyframeEvent<?> event) {
-        double early = event.getKeyframeData().getStartTick() + MOVE_BLEND - event.getAnimationTick();
+        puff(event, MOVE_BLEND, event.getKeyframeData().getLocator(), () -> null, false);
+    }
+
+    protected void puffAttack(ParticleKeyframeEvent<?> event) {
+        puffAttack(event, event.getKeyframeData().getLocator(), () -> null);
+    }
+
+    protected void puffAttack(ParticleKeyframeEvent<?> event, String locator, Supplier<Vec3> aim) {
+        puff(event, ACTION_BLEND, locator, aim, true);
+    }
+
+    private void puff(ParticleKeyframeEvent<?> event, int blend, String locator, Supplier<Vec3> aim, boolean attack) {
+        double early = event.getKeyframeData().getStartTick() + blend - event.getAnimationTick();
         int wait = (int) Math.round(early / event.getController().getAnimationSpeed());
-        puffs.add(new Puff(event.getKeyframeData().getEffect(), event.getKeyframeData().getLocator(), tickCount + Math.max(0, wait)));
+        puffs.add(new Puff(event.getKeyframeData().getEffect(), locator, aim, attack, tickCount + Math.max(0, wait)));
     }
 
     private boolean puffed(Puff puff) {
         if (tickCount < puff.due()) {
             return false;
         }
-        ClientFxBridge.onParticleKeyframe(this, puff.effect(), puff.locator());
+        if (!puff.attack() || !isDeadOrDying()) {
+            ClientFxBridge.onParticleKeyframe(this, puff.effect(), puff.locator(), puff.aim());
+        }
         return true;
     }
 

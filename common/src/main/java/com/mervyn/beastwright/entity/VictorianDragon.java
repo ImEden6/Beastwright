@@ -163,7 +163,7 @@ public class VictorianDragon extends LairMount {
     @Override
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -331,7 +331,7 @@ public class VictorianDragon extends LairMount {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<VictorianDragon> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<VictorianDragon> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -347,7 +347,7 @@ public class VictorianDragon extends LairMount {
         });
         action.setParticleKeyframeHandler(e -> {
             String effect = e.getKeyframeData().getEffect();
-            ClientFxBridge.onParticleKeyframe(this, effect, e.getKeyframeData().getLocator(), effect.startsWith("steam_breath") ? this::breathAim : () -> null);
+            puffAttack(e, e.getKeyframeData().getLocator(), effect.startsWith("steam_breath") ? this::breathAim : () -> null);
         });
         controllers.add(action);
     }
@@ -497,7 +497,7 @@ public class VictorianDragon extends LairMount {
                     duration = 52;
                 }
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 
@@ -534,7 +534,7 @@ public class VictorianDragon extends LairMount {
             if (!(level() instanceof ServerLevel server)) {
                 return;
             }
-            int windup = activeAttack() == ATK_WING_GUST ? 21 : activeAttack() == ATK_STEAM_BREATH ? 28 : 0;
+            int windup = activeAttack() == ATK_WING_GUST ? 21 : activeAttack() == ATK_STEAM_BREATH ? 28 : -ACTION_BLEND;
             if (tick < windup && flightState() == STATE_AIRBORNE && target != null && distanceTo(target) > 10.0) {
                 setDeltaMovement(target.position().add(0.0, 2.0, 0.0).subtract(position()).normalize().scale(0.35));
                 hurtMarked = true;

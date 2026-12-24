@@ -163,7 +163,7 @@ public class OrreryLeviathan extends LairBoss {
             endActiveBeam();
         }
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
         serverAttackTicks = 0;
     }
 
@@ -230,7 +230,7 @@ public class OrreryLeviathan extends LairBoss {
         if (atk != ATK_NONE) {
             serverAttackTicks++;
             int cap = maxAttackDuration(atk);
-            if (cap <= 0 || serverAttackTicks > cap) {
+            if (cap <= 0 || serverAttackTicks > cap + ACTION_BLEND) {
                 endActiveBeam();
                 triggerAttack(ATK_NONE);
             }
@@ -287,7 +287,7 @@ public class OrreryLeviathan extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<OrreryLeviathan> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<OrreryLeviathan> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -298,7 +298,7 @@ public class OrreryLeviathan extends LairBoss {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -414,7 +414,7 @@ public class OrreryLeviathan extends LairBoss {
                 diveDir = getLookAngle();
             }
             duration = maxAttackDuration(atk);
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 

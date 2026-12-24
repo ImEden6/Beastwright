@@ -156,7 +156,7 @@ public class PneumaticWyvern extends LairMount {
     @Override
     public void triggerAttack(int attack) {
         entityData.set(DATA_ATTACK, attack);
-        entityData.set(DATA_ATTACK_TICK, 0);
+        entityData.set(DATA_ATTACK_TICK, -ACTION_BLEND);
     }
 
     @Override
@@ -292,7 +292,7 @@ public class PneumaticWyvern extends LairMount {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<PneumaticWyvern> action = new AnimationController<>(this, "action", 2, state -> {
+        AnimationController<PneumaticWyvern> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -305,7 +305,7 @@ public class PneumaticWyvern extends LairMount {
                 default -> rest(state);
             };
         });
-        action.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
     }
 
@@ -477,7 +477,7 @@ public class PneumaticWyvern extends LairMount {
                     duration = 52;
                 }
             }
-            tick = 0;
+            tick = -ACTION_BLEND;
             triggerAttack(atk);
         }
 
