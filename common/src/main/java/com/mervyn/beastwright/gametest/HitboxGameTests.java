@@ -16,6 +16,7 @@ import com.mervyn.beastwright.entity.LairBoss;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.OrreryLeviathan;
+import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
@@ -119,6 +120,7 @@ public class HitboxGameTests {
         tests.add(test("floors_stop_a_requiem", 600, HitboxGameTests::floors));
         tests.add(test("lands_medusa_whip_after_swoop", 800, HitboxGameTests::medusaWhip));
         tests.add(test("lands_harlequin_toss", 1200, HitboxGameTests::harlequinToss));
+        tests.add(test("marionettes_dont_fight_each_other", 1200, HitboxGameTests::marionettesTogether));
         tests.add(test("lands_colossus_cleave", 1500, helper -> colossus(helper, ColossusMarionette.ATK_CLEAVE, 0)));
         tests.add(test("lands_colossus_uppercut", 1500, helper -> colossus(helper, ColossusMarionette.ATK_GROUND_DRIVE, 22)));
         tests.add(test("lands_dragon_tail_whip_from_the_front", 800, helper -> dragonLands(helper, VictorianDragon.ATK_TAIL_WHIP, 5.0, 7.0)));
@@ -737,6 +739,31 @@ public class HitboxGameTests {
         boss.setTarget(husk);
         hits(helper, new Drill(boss, HarlequinMarionette.ATK_SHEAR_TOSS, boss::triggerAttack,
                 a -> a == HarlequinMarionette.ATK_FLURRY_SNIP), husk, 0);
+    }
+
+    private static void marionettesTogether(GameTestHelper helper) {
+        arena(helper, true);
+        PrimaMarionette prima = helper.spawn(BWEntities.PRIMA_MARIONETTE.get(), BOSS);
+        HarlequinMarionette harlequin = helper.spawn(BWEntities.HARLEQUIN_MARIONETTE.get(), BOSS);
+        move(helper, harlequin, 4.5, 2.0, 7.5);
+        Husk husk = dummy(helper, 7.0, 2.0, 6.0);
+        prima.setTarget(husk);
+        harlequin.setTarget(husk);
+        int[] blows = new int[2];
+        helper.onEachTick(() -> {
+            helper.assertTrue(prima.getLastHurtByMob() != harlequin && harlequin.getLastHurtByMob() != prima, "they hit each other");
+            if (husk.getLastHurtByMob() != null && struck(husk)) {
+                blows[husk.getLastHurtByMob() == prima ? 0 : 1]++;
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(blows[0] >= 4 && blows[1] >= 4, "only landed " + blows[0] + " and " + blows[1]))
+                .thenExecute(() -> {
+                    prima.discard();
+                    harlequin.discard();
+                    arena(helper, false);
+                })
+                .thenSucceed();
     }
 
     private static void colossus(GameTestHelper helper, int attack, int from) {

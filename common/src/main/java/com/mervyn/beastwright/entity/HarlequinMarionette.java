@@ -143,6 +143,11 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
+    public boolean strikes(LivingEntity e) {
+        return !(e instanceof PrimaMarionette) && super.strikes(e);
+    }
+
+    @Override
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(4.0);
     }
