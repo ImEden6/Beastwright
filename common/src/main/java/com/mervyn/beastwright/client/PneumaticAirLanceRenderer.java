@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,6 +22,7 @@ public class PneumaticAirLanceRenderer extends GeoEntityRenderer<PneumaticAirLan
 
     public PneumaticAirLanceRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance")));
+        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/pneumatic_air_lance_glowmask.png")));
     }
 
@@ -50,25 +50,6 @@ public class PneumaticAirLanceRenderer extends GeoEntityRenderer<PneumaticAirLan
             poseStack.mulPose(Axis.XP.rotationDegrees(animatable.beamPitch()));
             float zScale = Math.max(0.1f, animatable.length() / 14.0f);
             model.getBone("root").ifPresent(b -> b.setScaleZ(zScale));
-        }
-    }
-
-    @Override
-    public void postRender(
-            PoseStack poseStack,
-            PneumaticAirLance animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            BedrockParticleEngine.updateLocators(animatable, model, LOCATORS);
         }
     }
 }

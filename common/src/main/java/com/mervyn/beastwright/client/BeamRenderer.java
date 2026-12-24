@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.Beam;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -26,11 +28,14 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntityRenderer<T> {
 
     private final float piece;
+    private final String muzzle;
+    private float length;
     private float left;
 
-    public BeamRenderer(EntityRendererProvider.Context context, String id, float piece) {
+    public BeamRenderer(EntityRendererProvider.Context context, String id, float piece, String muzzle) {
         super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, id)));
         this.piece = piece;
+        this.muzzle = muzzle;
         left = piece;
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + id + "_glowmask.png")));
     }
@@ -55,8 +60,21 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
     ) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (!isReRender) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(-animatable.beamYaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(animatable.beamPitch()));
+            float yaw = animatable.beamYaw();
+            float pitch = animatable.beamPitch();
+            length = animatable.length();
+            Entity owner = animatable.level().getEntity(animatable.ownerId());
+            Vec3 mouth = BedrockParticleEngine.onScreen(owner, muzzle);
+            if (mouth != null) {
+                Vec3 out = mouth.subtract(owner.position()).add(owner.getPosition(partialTick)).subtract(animatable.getPosition(partialTick));
+                Vec3 line = Vec3.directionFromRotation(pitch, yaw).scale(length).subtract(out);
+                poseStack.translate(out.x, out.y, out.z);
+                yaw = (float) (Mth.atan2(-line.x, line.z) * Mth.RAD_TO_DEG);
+                pitch = (float) (Mth.atan2(-line.y, line.horizontalDistance()) * Mth.RAD_TO_DEG);
+                length = (float) line.length();
+            }
+            poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
+            poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
         }
     }
 
@@ -86,12 +104,12 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
         }
         int renderColour = sheath ? 0x66FFFFFF : colour;
         boolean beam = name.equals("beam");
-        int pieces = beam ? Math.max(1, Mth.ceil(animatable.length() / piece)) : 1;
+        int pieces = beam ? Math.max(1, Mth.ceil(length / piece)) : 1;
         for (int i = 0; i < pieces; i++) {
             poseStack.pushPose();
             if (beam) {
                 poseStack.translate(0.0f, 0.0f, -piece * i);
-                left = animatable.length() - piece * i;
+                left = length - piece * i;
             }
             super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColour);
             poseStack.popPose();

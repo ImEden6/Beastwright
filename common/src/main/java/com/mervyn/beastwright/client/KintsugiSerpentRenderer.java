@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,7 +10,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -41,26 +39,8 @@ public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> 
     public KintsugiSerpentRenderer(EntityRendererProvider.Context context) {
         super(context, new KintsugiSerpentModel());
         this.shadowRadius = 2.0f;
+        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new StageGlowmaskLayer(this));
-    }
-
-    @Override
-    public void postRender(
-            PoseStack poseStack,
-            KintsugiSerpent animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            BedrockParticleEngine.updateLocators(animatable, model, LOCATORS);
-        }
     }
 
     private static final class KintsugiSerpentModel extends GeoModel<KintsugiSerpent> {

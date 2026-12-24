@@ -1,21 +1,15 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.BathysphereAngler;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngler> {
 
     private static final String[] LOCATORS = {
-            "eye_l", "eye_r", "maw_center", "lure_core", "tail_tip", "prop_exhaust"
+            "body", "eye_l", "eye_r", "maw_center", "lure_core", "tail_tip", "prop_exhaust"
     };
 
     private static final float DEAD_EYES = 0.18f;
@@ -23,25 +17,7 @@ public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngl
     public BathysphereAnglerRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("bathysphere_angler", DEAD_EYES));
         this.shadowRadius = 2.4f;
+        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));
-    }
-
-    @Override
-    public void postRender(
-            PoseStack poseStack,
-            BathysphereAngler animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            BedrockParticleEngine.updateLocators(animatable, model, LOCATORS);
-        }
     }
 }

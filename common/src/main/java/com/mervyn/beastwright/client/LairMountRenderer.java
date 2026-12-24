@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.LairMount;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,12 +17,10 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRenderer<T> {
 
-    private final String[] locators;
-
     protected LairMountRenderer(EntityRendererProvider.Context context, String name, float shadow, String... locators) {
         super(context, new BossModel<>(name));
-        this.locators = locators;
         this.shadowRadius = shadow;
+        addRenderLayer(new LocatorLayer<>(this, locators));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));
     }
 
@@ -59,7 +56,6 @@ public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRe
     ) {
         super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (!isReRender) {
-            BedrockParticleEngine.updateLocators(animatable, model, locators);
             animatable.setFreeLook(!Minecraft.getInstance().options.getCameraType().isFirstPerson());
             model.getBone("rider_seat").ifPresent(bone -> {
                 Vector3d at = bone.getLocalPosition();

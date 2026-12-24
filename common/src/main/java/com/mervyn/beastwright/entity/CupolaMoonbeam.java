@@ -67,6 +67,11 @@ public class CupolaMoonbeam extends Entity implements GeoEntity, Beam {
     }
 
     @Override
+    public int ownerId() {
+        return entityData.get(DATA_OWNER);
+    }
+
+    @Override
     public float beamYaw() {
         return entityData.get(DATA_YAW);
     }

@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -35,7 +36,7 @@ public final class BedrockParticleEngine {
     private static final Map<Integer, Map<String, Locator>> LOCATORS = new ConcurrentHashMap<>();
     private static final List<ActiveEmitter> EMITTERS = new ArrayList<>();
 
-    private record Locator(Vec3 pos, Quaternionf rotation) {
+    private record Locator(Vec3 pos, Quaternionf rotation, int seen) {
     }
 
     private static final class ActiveEmitter {
@@ -65,9 +66,15 @@ public final class BedrockParticleEngine {
             model.getBone(name).ifPresent(bone -> {
                 Quaternionf rotation = bone.getWorldSpaceMatrix().getUnnormalizedRotation(new Quaternionf());
                 Vector3d pos = bone.getWorldPosition();
-                map.put(name, new Locator(new Vec3(pos.x, pos.y, pos.z), rotation));
+                map.put(name, new Locator(new Vec3(pos.x, pos.y, pos.z), rotation, entity.tickCount));
             });
         }
+    }
+
+    @Nullable
+    public static Vec3 onScreen(@Nullable Entity entity, String name) {
+        Locator locator = entity == null ? null : tracked(entity, name);
+        return locator != null && entity.tickCount - locator.seen() <= 1 ? locator.pos() : null;
     }
 
     public static void clearEntity(int entityId) {

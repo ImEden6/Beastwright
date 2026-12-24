@@ -1,14 +1,10 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -22,6 +18,7 @@ public class HarlequinMarionetteRenderer extends GeoEntityRenderer<HarlequinMari
     public HarlequinMarionetteRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("harlequin_marionette"));
         this.shadowRadius = 1.0f;
+        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/harlequin_marionette_glowmask.png")));
     }
 
@@ -38,24 +35,5 @@ public class HarlequinMarionetteRenderer extends GeoEntityRenderer<HarlequinMari
             int packedOverlay
     ) {
         super.scaleModelForRender(widthScale * 1.8f, heightScale * 1.8f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
-    }
-
-    @Override
-    public void postRender(
-            PoseStack poseStack,
-            HarlequinMarionette animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            BedrockParticleEngine.updateLocators(animatable, model, LOCATORS);
-        }
     }
 }

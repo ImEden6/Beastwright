@@ -46,7 +46,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.HARLEQUIN_MARIONETTE.get(), HarlequinMarionetteRenderer::new);
             e.registerEntityRenderer(BWEntities.CONSERVATORY_STAG.get(), ConservatoryStagRenderer::new);
             e.registerEntityRenderer(BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMothRenderer::new);
-            e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), context -> new BeamRenderer<>(context, "moth_prism_beam", 2.0f));
+            e.registerEntityRenderer(BWEntities.MOTH_PRISM_BEAM.get(), context -> new BeamRenderer<>(context, "moth_prism_beam", 2.0f, "head_focus"));
             e.registerEntityRenderer(BWEntities.MOTH_TORNADO.get(), MothTornadoRenderer::new);
             e.registerEntityRenderer(BWEntities.LIGHTHOUSE_BASTION.get(), LighthouseBastionRenderer::new);
             e.registerEntityRenderer(BWEntities.BELFRY_COLOSSUS.get(), BelfryColossusRenderer::new);
@@ -55,15 +55,15 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.PNEUMATIC_AIR_LANCE.get(), PneumaticAirLanceRenderer::new);
             e.registerEntityRenderer(BWEntities.KINTSUGI_SERPENT.get(), KintsugiSerpentRenderer::new);
             e.registerEntityRenderer(BWEntities.KINTSUGI_KILN_SHARD.get(), KintsugiKilnShardRenderer::new);
-            e.registerEntityRenderer(BWEntities.KINTSUGI_MOLTEN_BEAM.get(), context -> new BeamRenderer<>(context, "kintsugi_molten_beam", 3.0f));
+            e.registerEntityRenderer(BWEntities.KINTSUGI_MOLTEN_BEAM.get(), context -> new BeamRenderer<>(context, "kintsugi_molten_beam", 3.0f, "mouth_kiln"));
             e.registerEntityRenderer(BWEntities.CHANDELIER_MEDUSA.get(), ChandelierMedusaRenderer::new);
             e.registerEntityRenderer(BWEntities.MEDUSA_NOVA_RING.get(), MedusaNovaRingRenderer::new);
             e.registerEntityRenderer(BWEntities.CUPOLA_ORBWEAVER.get(), CupolaOrbweaverRenderer::new);
-            e.registerEntityRenderer(BWEntities.CUPOLA_MOONBEAM.get(), context -> new BeamRenderer<>(context, "cupola_moonbeam", 2.0f));
+            e.registerEntityRenderer(BWEntities.CUPOLA_MOONBEAM.get(), context -> new BeamRenderer<>(context, "cupola_moonbeam", 2.0f, "dome_focus"));
             e.registerEntityRenderer(BWEntities.BATHYSPHERE_ANGLER.get(), BathysphereAnglerRenderer::new);
             e.registerEntityRenderer(BWEntities.ANGLER_HYPNO_RING.get(), AnglerHypnoRingRenderer::new);
             e.registerEntityRenderer(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathanRenderer::new);
-            e.registerEntityRenderer(BWEntities.ORRERY_MAW_BEAM.get(), context -> new BeamRenderer<>(context, "orrery_maw_beam", 4.0f));
+            e.registerEntityRenderer(BWEntities.ORRERY_MAW_BEAM.get(), context -> new BeamRenderer<>(context, "orrery_maw_beam", 4.0f, "maw_beam"));
             e.registerEntityRenderer(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
             e.registerEntityRenderer(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
             e.registerEntityRenderer(BWEntities.BOSS_PART.get(), NoopRenderer::new);
