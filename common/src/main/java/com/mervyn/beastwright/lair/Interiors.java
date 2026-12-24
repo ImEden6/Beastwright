@@ -75,6 +75,10 @@ public class Interiors {
         }
         boolean first = boss.room() == TamedBosses.NO_ROOM;
         BlockPos at = origin(bosses.moveIn(boss));
+        if (first) {
+            // The house can reach the disk minutes before this does, and a crash in between gives its room to another boss
+            player.server.overworld().getDataStorage().save();
+        }
         StructureTemplate house = house(level, boss);
         if (level.getBlockState(at.offset(house.getSize().getX() / 2, 0, house.getSize().getZ() / 2)).isAir()) {
             house.placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);

@@ -41,6 +41,8 @@ import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
+import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -77,6 +79,7 @@ public class HouseGameTests {
                 test("house_leaves_where_the_boss_was_folded", 100, HouseGameTests::folded),
                 test("house_leaves_into_the_bosss_dimension", 200, HouseGameTests::otherDimension),
                 test("house_rooms_are_never_shared", 100, HouseGameTests::roomsApart),
+                test("house_room_survives_a_crash", 100, HouseGameTests::crash),
                 test("house_only_opens_for_others_when_public", 100, HouseGameTests::openToOthers),
                 test("house_keeps_what_you_change", 100, HouseGameTests::keepsChanges),
                 test("house_settles_solid", 200, HouseGameTests::settles),
@@ -291,6 +294,23 @@ public class HouseGameTests {
                         helper.assertTrue(keeper.getUUID().equals(loaded.tenant(room)), "wrong boss in room " + room);
                     }
                     leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void crash(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = lighthouse(helper, owner);
+        MinecraftServer server = owner.server;
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    enter(helper, owner, boss);
+                    leave(helper, owner);
+                })
+                .thenExecuteAfter(20, () -> {
+                    TamedBosses.Boss saved = TamedBosses.get(new DimensionDataStorage(server.getWorldPath(LevelResource.ROOT).resolve("data").toFile(),
+                            server.getFixerUpper(), server.registryAccess())).boss(boss.getUUID());
+                    helper.assertTrue(saved != null && saved.room() == TamedBosses.get(server).boss(boss.getUUID()).room(), "room was never written to disk");
                 })
                 .thenSucceed();
     }
