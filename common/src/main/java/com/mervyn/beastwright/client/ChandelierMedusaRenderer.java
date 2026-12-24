@@ -13,10 +13,8 @@ public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa
             "tip_1", "tip_2", "tip_3", "tip_4", "tip_5", "tip_6"
     };
 
-    private static final float DEAD_TEAL = 0.3f;
-
     public ChandelierMedusaRenderer(EntityRendererProvider.Context context) {
-        super(context, new BossModel<>("chandelier_medusa", DEAD_TEAL));
+        super(context, new BossModel<>("chandelier_medusa"));
         this.shadowRadius = 1.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/chandelier_medusa_glowmask.png")));

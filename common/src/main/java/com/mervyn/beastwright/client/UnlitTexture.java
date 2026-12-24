@@ -20,10 +20,6 @@ public class UnlitTexture extends SimpleTexture {
         this.lampsLeft = lampsLeft;
     }
 
-    public static ResourceLocation of(ResourceLocation texture) {
-        return of(texture, 1.0f);
-    }
-
     public static ResourceLocation of(ResourceLocation texture, float lampsLeft) {
         ResourceLocation unlit = texture.withPrefix("unlit/");
         TextureManager textures = Minecraft.getInstance().getTextureManager();
@@ -36,9 +32,6 @@ public class UnlitTexture extends SimpleTexture {
     @Override
     protected TextureImage getTextureImage(ResourceManager resources) {
         TextureImage image = super.getTextureImage(resources);
-        if (lampsLeft == 1.0f) {
-            return image;
-        }
         try (TextureImage glow = TextureImage.load(resources, location.withPath(path -> path.replace(".png", "_glowmask.png")))) {
             NativeImage skin = image.getImage();
             NativeImage lamps = glow.getImage();

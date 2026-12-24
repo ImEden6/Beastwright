@@ -53,7 +53,7 @@ public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> 
         @Override
         public ResourceLocation getTextureResource(KintsugiSerpent animatable) {
             ResourceLocation texture = animatable.isStage2() ? STAGE2_TEX : STAGE1_TEX;
-            return animatable.lightsOut() ? UnlitTexture.of(texture) : texture;
+            return animatable.lightsOut() ? UnlitTexture.of(texture, animatable.isStage2() ? BossModel.DEAD_TRIM : BossModel.DEAD_LAMPS) : texture;
         }
 
         @Override

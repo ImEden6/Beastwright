@@ -7,10 +7,14 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
 
+    public static final float DEAD_LAMPS = 0.3f;
+    public static final float DEAD_GLASS = 0.42f;
+    public static final float DEAD_TRIM = 0.6f;
+
     private final float lampsLeft;
 
     public BossModel(String name) {
-        this(name, 1.0f);
+        this(name, DEAD_LAMPS);
     }
 
     public BossModel(String name, float lampsLeft) {
