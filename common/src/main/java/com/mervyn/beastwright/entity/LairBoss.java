@@ -78,8 +78,9 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     private void puff(ParticleKeyframeEvent<?> event, int blend, String locator, Supplier<Vec3> aim, boolean attack) {
         double early = event.getKeyframeData().getStartTick() + blend - event.getAnimationTick();
-        int wait = (int) Math.round(early / event.getController().getAnimationSpeed());
-        puffs.add(new Puff(event.getKeyframeData().getEffect(), locator, aim, attack, tickCount + Math.max(0, wait)));
+        double now = getAnimatableInstanceCache().getManagerForId(getId()).getLastUpdateTime();
+        int due = Mth.ceil(now + early / event.getController().getAnimationSpeed());
+        puffs.add(new Puff(event.getKeyframeData().getEffect(), locator, aim, attack, due));
     }
 
     private boolean puffed(Puff puff) {

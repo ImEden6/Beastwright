@@ -35,8 +35,12 @@ public final class BedrockParticleEngine {
     );
     private static final Map<Integer, Map<String, Locator>> LOCATORS = new ConcurrentHashMap<>();
     private static final List<ActiveEmitter> EMITTERS = new ArrayList<>();
+    private static final List<Burst> BURSTS = new ArrayList<>();
 
     private record Locator(Vec3 pos, Quaternionf rotation, int seen) {
+    }
+
+    private record Burst(Entity entity, String locator, BedrockParticleDef def, Supplier<Vec3> aim, int asked) {
     }
 
     private static final class ActiveEmitter {
@@ -69,6 +73,19 @@ public final class BedrockParticleEngine {
                 map.put(name, new Locator(new Vec3(pos.x, pos.y, pos.z), rotation, entity.tickCount));
             });
         }
+        BURSTS.removeIf(burst -> burst.entity() == entity && go(burst));
+    }
+
+    private static boolean go(Burst burst) {
+        Entity entity = burst.entity();
+        if (entity.level() instanceof ClientLevel level && level == Minecraft.getInstance().level) {
+            Vec3 pos = resolvePos(entity, burst.locator());
+            Quaternionf rotation = resolveRotation(entity, burst.locator(), burst.def(), burst.aim().get());
+            for (int i = 0; i < burst.def().instantCount(); i++) {
+                spawnOne(level, pos, rotation, burst.def());
+            }
+        }
+        return true;
     }
 
     @Nullable
@@ -99,12 +116,8 @@ public final class BedrockParticleEngine {
         if (def == null) {
             return;
         }
-        Vec3 pos = resolvePos(entity, locator);
         if (def.instantCount() > 0) {
-            Quaternionf rotation = resolveRotation(entity, locator, def, aim.get());
-            for (int i = 0; i < def.instantCount(); i++) {
-                spawnOne(level, pos, rotation, def);
-            }
+            BURSTS.add(new Burst(entity, locator, def, aim, entity.tickCount));
         }
         if (def.steadyRate() > 0.0f) {
             EMITTERS.add(new ActiveEmitter(entity.getId(), locator, def, aim));
@@ -112,6 +125,7 @@ public final class BedrockParticleEngine {
     }
 
     public static void tick(ClientLevel level) {
+        BURSTS.removeIf(burst -> (burst.entity().tickCount != burst.asked() || burst.entity().isRemoved()) && go(burst));
         Iterator<ActiveEmitter> it = EMITTERS.iterator();
         while (it.hasNext()) {
             ActiveEmitter e = it.next();

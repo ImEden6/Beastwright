@@ -138,7 +138,8 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         double pz = Mth.lerp(partialTicks, this.zo, this.z) - camera.getPosition().z();
 
         Quaternionf quat = new Quaternionf(camera.rotation());
-        if ("emitter_transform_xz".equals(def.facingMode())) {
+        boolean flat = "emitter_transform_xz".equals(def.facingMode());
+        if (flat) {
             quat.rotationX(Mth.HALF_PI);
         } else if ("emitter_transform_xy".equals(def.facingMode())) {
             quat.identity();
@@ -173,10 +174,16 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
             v.rotate(quat).add((float) px, (float) py, (float) pz);
         }
 
-        buffer.addVertex(corners[0].x(), corners[0].y(), corners[0].z()).setUv(u1, v1).setColor(rCol, gCol, bCol, alpha).setLight(light);
-        buffer.addVertex(corners[1].x(), corners[1].y(), corners[1].z()).setUv(u1, v0).setColor(rCol, gCol, bCol, alpha).setLight(light);
-        buffer.addVertex(corners[2].x(), corners[2].y(), corners[2].z()).setUv(u0, v0).setColor(rCol, gCol, bCol, alpha).setLight(light);
-        buffer.addVertex(corners[3].x(), corners[3].y(), corners[3].z()).setUv(u0, v1).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        float[] us = {u1, u1, u0, u0};
+        float[] vs = {v1, v0, v0, v1};
+        for (int i = 0; i < 4; i++) {
+            buffer.addVertex(corners[i].x(), corners[i].y(), corners[i].z()).setUv(us[i], vs[i]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        }
+        if (flat) {
+            for (int i = 3; i >= 0; i--) {
+                buffer.addVertex(corners[i].x(), corners[i].y(), corners[i].z()).setUv(us[i], vs[i]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+            }
+        }
     }
 
     @Override
