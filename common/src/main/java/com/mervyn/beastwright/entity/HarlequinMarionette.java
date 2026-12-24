@@ -419,7 +419,7 @@ public class HarlequinMarionette extends LairBoss {
                         double dist = toTarget.length();
                         Vec3 dir = dist > 1e-4 ? toTarget.scale(1.0 / dist) : flatLook();
                         double speed = Mth.clamp(dist * 0.14, 0.65, 1.55);
-                        setDeltaMovement(dir.x * speed, 0.92, dir.z * speed);
+                        setDeltaMovement(dir.x * speed, 0.82, dir.z * speed);
                         hurtMarked = true;
                     }
                     if (tick == 34) {

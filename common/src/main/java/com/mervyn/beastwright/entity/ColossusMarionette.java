@@ -427,6 +427,10 @@ public class ColossusMarionette extends LairBoss {
                         setDeltaMovement(dir.x * speed, 0.85, dir.z * speed);
                         hurtMarked = true;
                     }
+                    if (tick == 23) {
+                        setDeltaMovement(getDeltaMovement().x, -0.5, getDeltaMovement().z);
+                        hurtMarked = true;
+                    }
                     if (tick == 30) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_LEAP_SLAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), ColossusMarionette.this::strikes)) {
