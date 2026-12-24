@@ -20,6 +20,10 @@
         "chunks": 16
       },
       {
+        "set": "minecraft:villages",
+        "chunks": 7
+      },
+      {
         "set": "#beastwright:lairs",
         "chunks": 8
       }

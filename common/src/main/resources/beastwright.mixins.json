@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mervyn.beastwright.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "${mod_id}.refmap.json",
+  "mixins": [
+    "GeodeFeatureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

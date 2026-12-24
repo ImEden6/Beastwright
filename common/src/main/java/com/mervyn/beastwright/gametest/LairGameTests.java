@@ -36,6 +36,7 @@ import com.mervyn.beastwright.registry.BWItems;
 import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
 import com.mervyn.beastwright.worldgen.LairStructure;
+import com.mervyn.beastwright.worldgen.SpreadPlacement;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,17 +44,23 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -65,8 +72,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -75,14 +85,20 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkPyramid;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
@@ -99,8 +115,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -213,6 +231,8 @@ public class LairGameTests {
         tests.add(test("surface_lair_rejects_steep_ground", 100, LairGameTests::surfaceLairRejectsSteepGround));
         tests.add(test("lighthouse_needs_a_shore", 100, LairGameTests::lighthouseNeedsAShore));
         tests.add(test("lighthouse_bastion_has_room_to_spawn", 100, LairGameTests::lighthouseBastionHasRoom));
+        tests.add(test("surface_lairs_keep_clear_of_villages", 100, LairGameTests::surfaceLairsKeepClearOfVillages));
+        tests.add(test("geodes_stay_out_of_lairs", 100, LairGameTests::geodesStayOutOfLairs));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
         }
@@ -1191,6 +1211,105 @@ public class LairGameTests {
                     helper.assertTrue(aliveStags(helper).size() == 1, "stag should still be up");
                 })
                 .thenSucceed();
+    }
+
+    private static void surfaceLairsKeepClearOfVillages(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        var sets = registries.registryOrThrow(Registries.STRUCTURE_SET);
+        Holder<StructureSet> villages = sets.getHolderOrThrow(BuiltinStructureSets.VILLAGES);
+        long seed = 12345;
+        ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForNormal(level.getChunkSource().randomState(), seed,
+                MultiNoiseBiomeSource.createFromPreset(registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                        .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
+                registries.lookupOrThrow(Registries.STRUCTURE_SET));
+        for (String lair : List.of("stained_glass_moth", "conservatory_stag", "opera_house")) {
+            SpreadPlacement placement = (SpreadPlacement) sets.get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)).placement();
+            int near = 0;
+            int kept = 0;
+            for (int x = -10; x < 10; x++) {
+                for (int z = -10; z < 10; z++) {
+                    ChunkPos spot = placement.getPotentialStructureChunk(seed, x * placement.spacing(), z * placement.spacing());
+                    boolean allowed = placement.applyInteractionsWithOtherStructures(state, spot.x, spot.z);
+                    if (state.hasStructureChunkInRange(villages, spot.x, spot.z, 7)) {
+                        near++;
+                        helper.assertFalse(allowed, lair + " allowed at " + spot + " within 7 chunks of a village");
+                    } else if (allowed) {
+                        kept++;
+                    }
+                }
+            }
+            helper.assertTrue(near > 0 && kept > 0, lair + " had " + near + " spots near villages and kept " + kept);
+        }
+        helper.succeed();
+    }
+
+    private static void geodesStayOutOfLairs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkGenerator generator = landGenerator(level);
+        StructureStart start = generateLair(helper, "orrery_leviathan", generator, new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(-8000, 0, 8000)));
+        helper.assertTrue(start.isValid(), "planetarium did not generate a start");
+        BoundingBox box = start.getBoundingBox();
+        for (ChunkPos c : ChunkPos.rangeClosed(new ChunkPos(new BlockPos(box.minX(), 0, box.minZ())), new ChunkPos(new BlockPos(box.maxX(), 0, box.maxZ()))).toList()) {
+            LevelChunk chunk = level.getChunk(c.x, c.z);
+            chunk.setStartForStructure(start.getStructure(), c.equals(start.getChunkPos()) ? start : StructureStart.INVALID_START);
+            chunk.addReferenceForStructure(start.getStructure(), start.getChunkPos().toLong());
+            start.placeInChunk(level, level.structureManager(), generator, level.getRandom(),
+                    new BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c);
+        }
+        level.getChunk(start.getChunkPos().x, start.getChunkPos().z).setStartForStructure(start.getStructure(), start);
+        LairCavernPiece cavern = (LairCavernPiece) start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).findFirst().orElseThrow();
+        BoundingBox template = BoundingBox.encapsulatingBoxes(start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).map(StructurePiece::getBoundingBox).toList()).orElseThrow();
+
+        BlockPos under = template.getCenter().atY(cavern.floorY() - 9).offset(-5, 0, -5);
+        fillAir(level, under);
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(under.offset(-16, -16, -16), under.offset(16, 16, 16))) {
+            if (cavern.getBoundingBox().isInside(pos)) {
+                before.put(pos.immutable(), level.getBlockState(pos));
+            }
+        }
+        boolean inWorldgen = placeGeodeAsWorldgen(level, under);
+        boolean placed = placeGeode(level, under);
+        before.forEach((pos, state) -> helper.assertTrue(level.getBlockState(pos) == state, "geode changed the lair at " + pos + " from " + state + " to " + level.getBlockState(pos)));
+        helper.assertFalse(placed, "geode under the planetarium should give up");
+        helper.assertFalse(inWorldgen, "geode under the planetarium should give up during worldgen");
+
+        ChunkPos edge = new ChunkPos(start.getChunkPos().x + 8, start.getChunkPos().z);
+        level.getChunk(edge.x, edge.z).addReferenceForStructure(start.getStructure(), start.getChunkPos().toLong());
+        helper.assertFalse(placeGeodeAsWorldgen(level, new ChunkPos(edge.x + 1, edge.z).getMiddleBlockPosition(under.getY())), "geode next to a lair that starts out of reach should give up");
+
+        BlockPos away = new BlockPos(cavern.getBoundingBox().maxX() + 80, under.getY(), under.getZ());
+        fillAir(level, away);
+        helper.assertTrue(placeGeode(level, away), "geode far from any lair should generate");
+        helper.assertTrue(BlockPos.betweenClosedStream(away.offset(-16, -16, -16), away.offset(16, 16, 16))
+                .anyMatch(pos -> level.getBlockState(pos).is(Blocks.BUDDING_AMETHYST)), "far geode left no amethyst");
+        helper.succeed();
+    }
+
+    private static void fillAir(ServerLevel level, BlockPos corner) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(7, 7, 7))) {
+            if (level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static boolean placeGeode(WorldGenLevel level, BlockPos origin) {
+        return level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(CaveFeatures.AMETHYST_GEODE)
+                .place(level, level.getLevel().getChunkSource().getGenerator(), RandomSource.create(7), origin);
+    }
+
+    private static boolean placeGeodeAsWorldgen(ServerLevel level, BlockPos origin) {
+        ChunkPos center = new ChunkPos(origin);
+        ChunkPos.rangeClosed(center, 8).forEach(c -> level.getChunk(c.x, c.z));
+        ChunkMap chunks = level.getChunkSource().chunkMap;
+        StaticCache2D<GenerationChunkHolder> cache = StaticCache2D.create(center.x, center.z, 8, (x, z) -> chunks.acquireGeneration(ChunkPos.asLong(x, z)));
+        try {
+            return placeGeode(new WorldGenRegion(level, cache, ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES), level.getChunk(center.x, center.z)), origin);
+        } finally {
+            cache.forEach(chunks::releaseGeneration);
+        }
     }
 
     private static void lighthouseBastionHasRoom(GameTestHelper helper) {

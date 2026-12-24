@@ -15,6 +15,9 @@
     "license": "${license}",
     "icon": "icon.png",
     "environment": "*",
+    "mixins": [
+        "${mod_id}.mixins.json"
+    ],
     "entrypoints": {
         "main": [
             "com.mervyn.beastwright.BeastwrightFabric"
