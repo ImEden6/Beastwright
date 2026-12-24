@@ -71,10 +71,12 @@ public class PneumaticWyvern extends LairMount {
     private static final RawAnimation GROUNDED_IDLE = RawAnimation.begin().thenLoop("grounded_idle");
     private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("prowl");
     private static final RawAnimation TAKEOFF = RawAnimation.begin().thenPlayAndHold("takeoff");
+    private static final RawAnimation RIDE_TAKEOFF = RawAnimation.begin().thenPlayAndHold("ride_takeoff");
     private static final RawAnimation SOARING_FLIGHT = RawAnimation.begin().thenLoop("soaring_flight");
     private static final RawAnimation RIDE_FLIGHT = RawAnimation.begin().thenLoop("ride_flight");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide");
     private static final RawAnimation LANDING = RawAnimation.begin().thenPlayAndHold("landing");
+    private static final RawAnimation RIDE_LANDING = RawAnimation.begin().thenPlayAndHold("ride_landing");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
 
     private static final RawAnimation BOLT_STRIKE = RawAnimation.begin().thenPlay("bolt_strike");
@@ -271,10 +273,10 @@ public class PneumaticWyvern extends LairMount {
             }
             int flight = flightState();
             if (flight == STATE_TAKING_OFF) {
-                return state.setAndContinue(TAKEOFF);
+                return state.setAndContinue(ridden() ? RIDE_TAKEOFF : TAKEOFF);
             }
             if (flight == STATE_LANDING) {
-                return state.setAndContinue(LANDING);
+                return state.setAndContinue(ridden() ? RIDE_LANDING : LANDING);
             }
             if (flight == STATE_AIRBORNE) {
                 if (ridden() ? getY() - yo < -0.15 : getDeltaMovement().y < -0.05) {
