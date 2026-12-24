@@ -55,7 +55,9 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static com.mervyn.beastwright.gametest.HitboxGameTests.part;
 import static com.mervyn.beastwright.gametest.LairGameTests.leave;
@@ -82,6 +84,7 @@ public class HouseGameTests {
                 test("house_room_survives_a_crash", 100, HouseGameTests::crash),
                 test("house_only_opens_for_others_when_public", 100, HouseGameTests::openToOthers),
                 test("house_keeps_what_you_change", 100, HouseGameTests::keepsChanges),
+                test("house_kitchen_has_food_in_it", 100, HouseGameTests::kitchen),
                 test("house_settles_solid", 200, HouseGameTests::settles),
                 test("house_bed_skips_the_night", 300, HouseGameTests::bed),
                 test("house_ignores_a_small_world_border", 100, HouseGameTests::border),
@@ -354,6 +357,23 @@ public class HouseGameTests {
                     useDoor(helper, owner);
                     enter(helper, owner, boss);
                     helper.assertTrue(rooms.getBlockState(spot).is(Blocks.COBWEB), "the room was built again over the player's changes");
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void kitchen(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = lighthouse(helper, owner);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    enter(helper, owner, boss);
+                    ServerLevel rooms = owner.serverLevel();
+                    BlockPos size = new BlockPos(rooms.getStructureManager().get(EntityType.getKey(boss.getType()).withPrefix("interior/")).orElseThrow().getSize());
+                    Set<Block> found = BlockPos.betweenClosedStream(owner.blockPosition().subtract(size), owner.blockPosition().offset(size))
+                            .map(pos -> rooms.getBlockState(pos).getBlock()).collect(Collectors.toSet());
+                    helper.assertFalse(found.contains(Blocks.OBSERVER) || found.contains(Blocks.TARGET), "the room still has its food stand-ins");
+                    helper.assertTrue(found.contains(Blocks.HAY_BLOCK), "the kitchen has no food");
                     leave(helper, owner);
                 })
                 .thenSucceed();

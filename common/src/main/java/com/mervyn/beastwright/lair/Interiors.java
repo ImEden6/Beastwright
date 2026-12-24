@@ -6,6 +6,7 @@ import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.item.BoundBoss;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWItems;
+import com.mervyn.beastwright.worldgen.PaletteSwapProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -81,7 +82,8 @@ public class Interiors {
         }
         StructureTemplate house = house(level, boss);
         if (level.getBlockState(at.offset(house.getSize().getX() / 2, 0, house.getSize().getZ() / 2)).isAir()) {
-            house.placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
+            StructurePlaceSettings settings = new StructurePlaceSettings().addProcessor(new PaletteSwapProcessor("pantry"));
+            house.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
         }
         creak(player);
         sendInside(player, level, boss);
