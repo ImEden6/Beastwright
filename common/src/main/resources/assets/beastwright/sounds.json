@@ -557,6 +557,14 @@
       }
     ]
   },
+  "chandelier_medusa.collapse": {
+    "subtitle": "subtitles.beastwright.chandelier_medusa.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:chandelier_medusa/collapse"
+      }
+    ]
+  },
   "chandelier_medusa.whip": {
     "subtitle": "subtitles.beastwright.chandelier_medusa.whip",
     "sounds": [
@@ -1825,6 +1833,14 @@
     "sounds": [
       {
         "name": "beastwright:stained_glass_moth/death"
+      }
+    ]
+  },
+  "stained_glass_moth.collapse": {
+    "subtitle": "subtitles.beastwright.stained_glass_moth.collapse",
+    "sounds": [
+      {
+        "name": "beastwright:stained_glass_moth/collapse"
       }
     ]
   },

@@ -285,6 +285,9 @@ public class ChandelierMedusa extends LairKeeper {
     protected void tickDeath() {
         deathTicks++;
         dropDead(17);
+        if (deathTicks == 34) {
+            playSound(BWSounds.CHANDELIER_MEDUSA_COLLAPSE.get(), 1.8f, 1.0f);
+        }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);

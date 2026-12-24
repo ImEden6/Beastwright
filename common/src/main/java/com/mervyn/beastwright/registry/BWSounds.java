@@ -63,6 +63,7 @@ public class BWSounds {
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_IDLE = Services.REGISTRY.registerSound("chandelier_medusa.idle");
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_HURT = Services.REGISTRY.registerSound("chandelier_medusa.hurt");
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_DEATH = Services.REGISTRY.registerSound("chandelier_medusa.death");
+    public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_COLLAPSE = Services.REGISTRY.registerSound("chandelier_medusa.collapse");
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_WHIP = Services.REGISTRY.registerSound("chandelier_medusa.whip");
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_PRISM_CAGE = Services.REGISTRY.registerSound("chandelier_medusa.prism_cage");
     public static final Supplier<SoundEvent> CHANDELIER_MEDUSA_NOVA_CHARGE = Services.REGISTRY.registerSound("chandelier_medusa.nova_charge");
@@ -193,6 +194,7 @@ public class BWSounds {
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_IDLE = Services.REGISTRY.registerSound("stained_glass_moth.idle");
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_HURT = Services.REGISTRY.registerSound("stained_glass_moth.hurt");
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_DEATH = Services.REGISTRY.registerSound("stained_glass_moth.death");
+    public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_COLLAPSE = Services.REGISTRY.registerSound("stained_glass_moth.collapse");
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_GALE_CLAP = Services.REGISTRY.registerSound("stained_glass_moth.gale_clap");
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_PRISM_CHARGE = Services.REGISTRY.registerSound("stained_glass_moth.prism_charge");
     public static final Supplier<SoundEvent> STAINED_GLASS_MOTH_DUST = Services.REGISTRY.registerSound("stained_glass_moth.dust");

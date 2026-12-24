@@ -196,6 +196,9 @@ public class StainedGlassMoth extends LairBoss {
     protected void tickDeath() {
         deathTicks++;
         dropDead(23);
+        if (deathTicks == 40) {
+            playSound(BWSounds.STAINED_GLASS_MOTH_COLLAPSE.get(), 1.8f, 1.0f);
+        }
         if (deathTicks >= 68 && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
