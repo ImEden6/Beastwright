@@ -59,6 +59,10 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return null;
     }
 
+    protected float walkSpeed() {
+        return 1.0f;
+    }
+
     protected void step() {
         if (!isSilent()) {
             level().playLocalSound(getX(), getY(), getZ(), gait().step().get(), getSoundSource(), 1.5f, getVoicePitch(), false);
@@ -67,8 +71,9 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     // GeckoLib only animates bosses on screen, so steps behind the player come from here
     private void stepUnrendered() {
-        int now = tickCount % gait().length();
-        if (isAlive() && onGround() && Math.hypot(getX() - xo, getZ() - zo) > 0.02 && gait().landed(now - 1, now)) {
+        float last = (tickCount - 1) * walkSpeed() % gait().length();
+        float now = tickCount * walkSpeed() % gait().length();
+        if (isAlive() && onGround() && Math.hypot(getX() - xo, getZ() - zo) > 0.02 && gait().landed(last, now)) {
             step();
         }
     }

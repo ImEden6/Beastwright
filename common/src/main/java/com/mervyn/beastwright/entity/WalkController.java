@@ -24,7 +24,7 @@ public class WalkController<T extends LairBoss> extends AnimationController<T> {
     public void process(GeoModel<T> model, AnimationState<T> state, Map<String, GeoBone> bones, Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone) {
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
         boolean walking = animationState == State.RUNNING && walks.contains(currentRawAnimation);
-        double now = walking ? seekTime - tickOffset : -1.0;
+        double now = walking ? getAnimationSpeed() * (seekTime - tickOffset) : -1.0;
         if (walking && last >= 0.0 && !animatable.unrendered() && animatable.gait().landed(last, now)) {
             animatable.step();
         }

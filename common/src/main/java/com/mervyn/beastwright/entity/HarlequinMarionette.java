@@ -67,6 +67,7 @@ public class HarlequinMarionette extends LairBoss {
     private static final RawAnimation VAULT_POUNCE = RawAnimation.begin().thenPlay("wire_vault_pounce");
     private static final RawAnimation SHEAR_TOSS = RawAnimation.begin().thenPlay("tethered_shear_toss");
     private static final Gait GAIT = new Gait(BWSounds.HARLEQUIN_MARIONETTE_STEP, 24, 6, 18);
+    private static final float WALK_SPEED = 2.2f;
 
     private static final List<BossPart.Shape> PARTS = List.of(
             new BossPart.Shape("shoulders", 1.8f, 1.3f, 0.0, 3.1, 0.0),
@@ -89,7 +90,7 @@ public class HarlequinMarionette extends LairBoss {
                 .add(Attributes.MAX_HEALTH, 160.0)
                 .add(Attributes.ARMOR, 5.0)
                 .add(Attributes.ATTACK_DAMAGE, 11.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.38)
+                .add(Attributes.MOVEMENT_SPEED, 0.43)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
                 .add(Attributes.FOLLOW_RANGE, 40.0);
     }
@@ -200,12 +201,19 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
+    protected float walkSpeed() {
+        return WALK_SPEED;
+    }
+
+    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         WalkController<HarlequinMarionette> move = new WalkController<>(this, List.of(WALK), state -> {
+            state.setControllerSpeed(1.0f);
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
             if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+                state.setControllerSpeed(WALK_SPEED);
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
