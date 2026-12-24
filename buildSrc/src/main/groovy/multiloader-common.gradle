@@ -85,6 +85,7 @@ jar {
     from(rootProject.file('LICENSE')) {
         rename { "${it}_${mod_name}" }
     }
+    exclude 'com/mervyn/beastwright/gametest', 'data/beastwright/structure/gametest'
 
     manifest {
         attributes([
