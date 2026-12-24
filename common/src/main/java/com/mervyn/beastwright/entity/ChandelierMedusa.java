@@ -232,7 +232,7 @@ public class ChandelierMedusa extends LairKeeper {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6.0);
+        return getBoundingBox().inflate(7.0);
     }
 
     @Override
