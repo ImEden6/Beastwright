@@ -50,6 +50,7 @@ import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.FileToIdConverter;
@@ -67,6 +68,7 @@ import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
@@ -75,6 +77,7 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -224,6 +227,7 @@ public class LairGameTests {
         tests.add(test("lighthouse_bastion_has_room_to_spawn", 100, LairGameTests::lighthouseBastionHasRoom));
         tests.add(test("surface_lairs_keep_clear_of_villages", 100, LairGameTests::surfaceLairsKeepClearOfVillages));
         tests.add(test("geodes_stay_out_of_lairs", 100, LairGameTests::geodesStayOutOfLairs));
+        tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
         }
@@ -252,6 +256,25 @@ public class LairGameTests {
         }
         helper.assertTrue(bosses.size() > TAMEABLE.size() + UNTAMEABLE.size(), "only found " + bosses.size() + " bosses");
         return bosses;
+    }
+
+    private static void everyBossHasASpawnEgg(GameTestHelper helper) {
+        BlockPos floor = helper.absolutePos(HEART.below());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (LairBoss boss : everyBoss(helper)) {
+            ResourceLocation id = EntityType.getKey(boss.getType()).withSuffix("_spawn_egg");
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), id + " is missing");
+            String art = "/assets/" + id.getNamespace() + "/textures/item/" + id.getPath() + ".png";
+            helper.assertTrue(LairGameTests.class.getResource(art) != null, art + " is missing");
+            ItemStack egg = new ItemStack(BuiltInRegistries.ITEM.get(id));
+            helper.assertTrue(Language.getInstance().has(egg.getDescriptionId()), id + " has no name");
+            player.setItemInHand(InteractionHand.MAIN_HAND, egg);
+            egg.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+            List<? extends Entity> hatched = helper.getEntities(boss.getType());
+            helper.assertTrue(hatched.size() == 1, id + " spawned " + hatched.size());
+            hatched.forEach(Entity::discard);
+        }
+        helper.succeed();
     }
 
     static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {

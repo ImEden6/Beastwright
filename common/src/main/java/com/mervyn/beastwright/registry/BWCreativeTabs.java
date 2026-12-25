@@ -16,6 +16,7 @@ public class BWCreativeTabs {
             (params, output) -> {
                 BWBlocks.allItems().forEach(item -> output.accept(item.get()));
                 output.accept(BWItems.BINDING_LOCKET.get());
+                BWItems.SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
             }
     );
 
