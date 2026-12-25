@@ -1,22 +1,6 @@
 {
   "values": [
     {
-      "id": "#c:crops/cabbage",
-      "required": false
-    },
-    {
-      "id": "#c:crops/onion",
-      "required": false
-    },
-    {
-      "id": "#c:crops/rice",
-      "required": false
-    },
-    {
-      "id": "#c:crops/tomato",
-      "required": false
-    },
-    {
       "id": "#c:almonds",
       "required": false
     },
@@ -29,23 +13,11 @@
       "required": false
     },
     {
-      "id": "#c:asparagus",
-      "required": false
-    },
-    {
       "id": "#c:avocados",
       "required": false
     },
     {
       "id": "#c:bananas",
-      "required": false
-    },
-    {
-      "id": "#c:barley",
-      "required": false
-    },
-    {
-      "id": "#c:basil",
       "required": false
     },
     {
@@ -65,27 +37,11 @@
       "required": false
     },
     {
-      "id": "#c:broccoli",
-      "required": false
-    },
-    {
-      "id": "#c:cabbage",
-      "required": false
-    },
-    {
       "id": "#c:cantaloupes",
       "required": false
     },
     {
       "id": "#c:cashews",
-      "required": false
-    },
-    {
-      "id": "#c:cauliflower",
-      "required": false
-    },
-    {
-      "id": "#c:celery",
       "required": false
     },
     {
@@ -101,15 +57,107 @@
       "required": false
     },
     {
-      "id": "#c:coffee_beans",
-      "required": false
-    },
-    {
-      "id": "#c:corn",
-      "required": false
-    },
-    {
       "id": "#c:cranberries",
+      "required": false
+    },
+    {
+      "id": "#c:crops/asparagus",
+      "required": false
+    },
+    {
+      "id": "#c:crops/barley",
+      "required": false
+    },
+    {
+      "id": "#c:crops/basil",
+      "required": false
+    },
+    {
+      "id": "#c:crops/broccoli",
+      "required": false
+    },
+    {
+      "id": "#c:crops/cabbage",
+      "required": false
+    },
+    {
+      "id": "#c:crops/cauliflower",
+      "required": false
+    },
+    {
+      "id": "#c:crops/celery",
+      "required": false
+    },
+    {
+      "id": "#c:crops/coffee_beans",
+      "required": false
+    },
+    {
+      "id": "#c:crops/corn",
+      "required": false
+    },
+    {
+      "id": "#c:crops/garlic",
+      "required": false
+    },
+    {
+      "id": "#c:crops/honeydew",
+      "required": false
+    },
+    {
+      "id": "#c:crops/hops",
+      "required": false
+    },
+    {
+      "id": "#c:crops/kale",
+      "required": false
+    },
+    {
+      "id": "#c:crops/leek",
+      "required": false
+    },
+    {
+      "id": "#c:crops/lettuce",
+      "required": false
+    },
+    {
+      "id": "#c:crops/mustard",
+      "required": false
+    },
+    {
+      "id": "#c:crops/oat",
+      "required": false
+    },
+    {
+      "id": "#c:crops/onion",
+      "required": false
+    },
+    {
+      "id": "#c:crops/rhubarb",
+      "required": false
+    },
+    {
+      "id": "#c:crops/rice",
+      "required": false
+    },
+    {
+      "id": "#c:crops/spinach",
+      "required": false
+    },
+    {
+      "id": "#c:crops/tea_leaves",
+      "required": false
+    },
+    {
+      "id": "#c:crops/tomato",
+      "required": false
+    },
+    {
+      "id": "#c:crops/turmeric",
+      "required": false
+    },
+    {
+      "id": "#c:crops/zucchini",
       "required": false
     },
     {
@@ -141,10 +189,6 @@
       "required": false
     },
     {
-      "id": "#c:garlic",
-      "required": false
-    },
-    {
       "id": "#c:gingers",
       "required": false
     },
@@ -165,18 +209,6 @@
       "required": false
     },
     {
-      "id": "#c:honeydew",
-      "required": false
-    },
-    {
-      "id": "#c:hops",
-      "required": false
-    },
-    {
-      "id": "#c:kale",
-      "required": false
-    },
-    {
       "id": "#c:kiwis",
       "required": false
     },
@@ -185,15 +217,7 @@
       "required": false
     },
     {
-      "id": "#c:leek",
-      "required": false
-    },
-    {
       "id": "#c:lemons",
-      "required": false
-    },
-    {
-      "id": "#c:lettuce",
       "required": false
     },
     {
@@ -205,15 +229,7 @@
       "required": false
     },
     {
-      "id": "#c:mustard",
-      "required": false
-    },
-    {
       "id": "#c:nectarines",
-      "required": false
-    },
-    {
-      "id": "#c:oat",
       "required": false
     },
     {
@@ -265,14 +281,6 @@
       "required": false
     },
     {
-      "id": "#c:rhubarb",
-      "required": false
-    },
-    {
-      "id": "#c:rice",
-      "required": false
-    },
-    {
       "id": "#c:rutabagas",
       "required": false
     },
@@ -282,10 +290,6 @@
     },
     {
       "id": "#c:soybeans",
-      "required": false
-    },
-    {
-      "id": "#c:spinach",
       "required": false
     },
     {
@@ -305,19 +309,11 @@
       "required": false
     },
     {
-      "id": "#c:tea_leaves",
-      "required": false
-    },
-    {
       "id": "#c:tomatillos",
       "required": false
     },
     {
       "id": "#c:tomatoes",
-      "required": false
-    },
-    {
-      "id": "#c:turmeric",
       "required": false
     },
     {
@@ -330,10 +326,6 @@
     },
     {
       "id": "#c:yams",
-      "required": false
-    },
-    {
-      "id": "#c:zucchini",
       "required": false
     }
   ]

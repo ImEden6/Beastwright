@@ -33,6 +33,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -74,6 +75,7 @@ public class BeastwrightNeoForge {
             BeastwrightNeoForgeClient.register(eventBus);
         }
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());

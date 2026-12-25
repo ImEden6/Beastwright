@@ -92,9 +92,15 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
         synchronized (byTheme) {
             byTheme.clear();
             byTheme.putAll(loaded);
+        }
+        tagsChanged();
+        Constants.LOG.info("Loaded palette fragments for {} themes", loaded.size());
+    }
+
+    public void tagsChanged() {
+        synchronized (byTheme) {
             resolved.clear();
         }
-        Constants.LOG.info("Loaded palette fragments for {} themes", loaded.size());
     }
 
     public static Fragment parse(ResourceLocation id, JsonObject obj) {

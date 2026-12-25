@@ -100,6 +100,10 @@ public class PaletteGameTests {
             helper.assertFalse(barrel.isEmpty(), theme + " has an empty food barrel");
             helper.setBlock(at, Blocks.AIR);
         }
+        for (Block crop : List.of(Blocks.CARROTS, Blocks.POTATOES)) {
+            PaletteFragments.Pool garden = PaletteFragments.INSTANCE.pool("pantry", crop);
+            helper.assertTrue(garden != null && garden.blocks().containsAll(List.of(Blocks.CARROTS, Blocks.POTATOES)), crop + " can't turn into other crops");
+        }
         BlockState carrots = Blocks.CARROTS.defaultBlockState().setValue(CropBlock.AGE, 5);
         StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(helper.absolutePos(at), carrots, null);
         BlockState grown = new PaletteSwapProcessor("pantry").processBlock(level, info.pos(), info.pos(), info, info, new StructurePlaceSettings()).state();
