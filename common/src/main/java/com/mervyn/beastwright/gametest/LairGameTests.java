@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.gametest;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
@@ -67,11 +68,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
@@ -230,6 +233,8 @@ public class LairGameTests {
         tests.add(test("surface_lairs_keep_clear_of_villages", 100, LairGameTests::surfaceLairsKeepClearOfVillages));
         tests.add(test("geodes_stay_out_of_lairs", 100, LairGameTests::geodesStayOutOfLairs));
         tests.add(test("other_mods_leave_bosses_and_lairs_alone", 20, LairGameTests::otherModsLeaveBossesAndLairsAlone));
+        tests.add(alone("config_sets_boss_strength", 20, LairGameTests::configSetsBossStrength));
+        tests.add(alone("config_sets_health_per_player", 20, LairGameTests::configSetsHealthPerPlayer));
         tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
@@ -259,6 +264,81 @@ public class LairGameTests {
         }
         helper.assertTrue(bosses.size() > TAMEABLE.size() + UNTAMEABLE.size(), "only found " + bosses.size() + " bosses");
         return bosses;
+    }
+
+    private static BWConfig strength(BWConfig.Strength all, float perPlayer, Map<ResourceLocation, BWConfig.Strength> bosses) {
+        BWConfig was = BWConfig.get();
+        return new BWConfig(all, perPlayer, bosses, was.wildMothDimensions(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
+    }
+
+    private static float lost(LivingEntity target, DamageSource source, float amount) {
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        target.hurt(source, amount);
+        return target.getMaxHealth() - target.getHealth();
+    }
+
+    private static void near(GameTestHelper helper, float expected, float got, String what) {
+        helper.assertTrue(Math.abs(expected - got) < 0.01f, what + " should be " + expected + ", got " + got);
+    }
+
+    private static void configSetsBossStrength(GameTestHelper helper) {
+        BWConfig was = BWConfig.get();
+        IronGolem golem = EntityType.IRON_GOLEM.create(helper.getLevel());
+        DamageSource plain = helper.getLevel().damageSources().magic();
+        ResourceLocation dragon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "victorian_dragon");
+        try {
+            for (LairBoss boss : everyBoss(helper)) {
+                BWConfig.use(was);
+                String name = boss.getType().toString();
+                float own = EntityType.getKey(boss.getType()).equals(dragon) ? 2.0f : 1.0f;
+                DamageSource hit = helper.getLevel().damageSources().mobAttack(boss);
+                int armour = boss.getArmorValue();
+                float taken = lost(boss, plain, 8.0f);
+                float dealt = lost(golem, hit, 8.0f);
+                helper.assertTrue(taken > 0.0f && dealt > 0.0f, name + " took " + taken + " and dealt " + dealt);
+
+                BWConfig.use(strength(new BWConfig.Strength(4.0f, 2.0f, 3.0f), 0.0f, Map.of(dragon, new BWConfig.Strength(2.0f, 2.0f, 2.0f))));
+                near(helper, taken / 4.0f / own, lost(boss, plain, 8.0f), name + " health lost");
+                near(helper, dealt * 2.0f * own, lost(golem, hit, 8.0f), name + " damage");
+                near(helper, armour * 3.0f * own, boss.getArmorValue(), name + " armour");
+                BWConfig.use(strength(new BWConfig.Strength(0.5f, 0.0f, 0.0f), 0.0f, Map.of()));
+                near(helper, taken * 2.0f, lost(boss, plain, 8.0f), name + " health lost when weak");
+                near(helper, 0.0f, lost(golem, hit, 8.0f), name + " damage when harmless");
+
+                BWConfig.use(strength(new BWConfig.Strength(4.0f, 2.0f, 3.0f), 0.0f, Map.of()));
+                boss.addTag(BindingItem.TAMED);
+                near(helper, taken, lost(boss, plain, 8.0f), name + " health lost when tamed");
+                near(helper, dealt, lost(golem, hit, 8.0f), name + " damage when tamed");
+                near(helper, armour, boss.getArmorValue(), name + " armour when tamed");
+            }
+        } finally {
+            BWConfig.use(was);
+        }
+        helper.succeed();
+    }
+
+    private static void configSetsHealthPerPlayer(GameTestHelper helper) {
+        BWConfig was = BWConfig.get();
+        LairBoss boss = BWEntities.VICTORIAN_DRAGON.get().create(helper.getLevel());
+        boss.setPos(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
+        DamageSource plain = helper.getLevel().damageSources().magic();
+        ServerPlayer first = enter(helper);
+        ServerPlayer second = enter(helper);
+        ServerPlayer third = enter(helper);
+        try {
+            float taken = lost(boss, plain, 9.0f);
+            BWConfig.use(strength(was.bossStrength(), 0.5f, was.bosses()));
+            near(helper, taken / 2.0f, lost(boss, plain, 9.0f), "health lost with three players");
+            third.setHealth(0.0f);
+            near(helper, taken / 1.5f, lost(boss, plain, 9.0f), "health lost with one player dead");
+            second.moveTo(first.position().add(1000.0, 0.0, 0.0));
+            near(helper, taken, lost(boss, plain, 9.0f), "health lost with the others away");
+        } finally {
+            BWConfig.use(was);
+            List.of(first, second, third).forEach(player -> leave(helper, player));
+        }
+        helper.succeed();
     }
 
     private static void otherModsLeaveBossesAndLairsAlone(GameTestHelper helper) {

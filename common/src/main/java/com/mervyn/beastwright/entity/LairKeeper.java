@@ -1,6 +1,5 @@
 package com.mervyn.beastwright.entity;
 
-import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.TamedBosses;
@@ -79,8 +78,9 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         return entityData.get(DATA_OWNER).orElse(null);
     }
 
+    @Override
     public boolean tamed() {
-        return getOwnerUUID() != null || getTags().contains(BindingItem.TAMED) || getTags().contains(LairHeartBlockEntity.VAELITH_TAMED);
+        return getOwnerUUID() != null || super.tamed();
     }
 
     @Override

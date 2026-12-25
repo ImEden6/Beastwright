@@ -109,7 +109,7 @@ public class MothTornado extends Entity implements GeoEntity {
                 entity.push(dx * pull, 0.12, dz * pull);
                 entity.hurtMarked = true;
                 if (tickCount % 10 == 0 && horizDist <= DAMAGE_RADIUS) {
-                    entity.hurt(damageSources().magic(), 4.0f);
+                    entity.hurt(damageSources().magic(), owner instanceof LairBoss boss ? boss.dealt(4.0f) : 4.0f);
                 }
             }
         }

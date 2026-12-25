@@ -36,7 +36,21 @@ class BWConfigTest {
     void missingSettingsKeepTheirDefaults() throws IOException {
         BWConfig fresh = BWConfig.load(folder.resolve("fresh"));
         Files.writeString(folder.resolve("beastwright.json5"), "{\"surface_lair_map_price\": 0}");
-        assertEquals(new BWConfig(fresh.wildMothDimensions(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
+        assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(),
+                fresh.wildMothDimensions(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
+    }
+
+    @Test
+    void theExamplesInTheFileWork() throws IOException {
+        Path file = folder.resolve("beastwright.json5");
+        BWConfig.load(folder);
+        String text = Files.readString(file)
+                .replaceAll("// (\"beastwright:.*})", "$1")
+                .replaceAll("\"(bosses)\": \\{},", "")
+                .replaceFirst("(\"beastwright:victorian_dragon\".*)", "\"bosses\": {$1},");
+        Files.writeString(file, text);
+        BWConfig config = BWConfig.load(folder);
+        assertEquals(new BWConfig.Strength(1.5f, 0.8f, 2.0f), config.bosses().get(ResourceLocation.parse("beastwright:victorian_dragon")));
     }
 
     @Test

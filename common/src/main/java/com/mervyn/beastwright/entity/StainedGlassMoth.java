@@ -413,7 +413,7 @@ public class StainedGlassMoth extends LairBoss {
                     if (tick == 13 || tick == 21 || tick == 29 || tick == 39) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_DUST.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), StainedGlassMoth.this::strikes)) {
-                            e.hurt(damageSources().magic(), 5.0f);
+                            e.hurt(damageSources().magic(), dealt(5.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
                         }

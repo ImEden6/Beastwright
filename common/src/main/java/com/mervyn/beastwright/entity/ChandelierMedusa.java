@@ -469,7 +469,7 @@ public class ChandelierMedusa extends LairKeeper {
                     if (tick == 29) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_PRISM_CAGE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), ChandelierMedusa.this::strikes)) {
-                            e.hurt(damageSources().magic(), 13.0f);
+                            e.hurt(damageSources().magic(), dealt(13.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                         }
@@ -504,7 +504,7 @@ public class ChandelierMedusa extends LairKeeper {
                     if (tick == 36) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_VORTEX_BURST.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.5), ChandelierMedusa.this::strikes)) {
-                            e.hurt(damageSources().magic(), 10.0f);
+                            e.hurt(damageSources().magic(), dealt(10.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0));
                         }
                     }

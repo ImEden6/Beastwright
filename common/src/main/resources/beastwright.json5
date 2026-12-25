@@ -1,6 +1,21 @@
 {
+  // Restart the game or server after changing anything here.
+
+  // How strong the bosses are. 1.0 is normal, 2.0 is double. Tamed bosses stay as they are.
+  // Health from 0.1 to 100, damage and armour from 0 to 100. More health means hits take off less, the number on the boss stays the same.
+  "boss_health": 1.0,
+  "boss_damage": 1.0,
+  "boss_armour": 1.0,
+
+  // Extra health for every player after the first who's near the fight, from 0 to 10. 0.5 is half as much again each.
+  "boss_health_per_extra_player": 0.0,
+
+  // The same for single bosses, on top of the numbers above. Leave out what you don't want to change.
+  // "beastwright:victorian_dragon": { "health": 1.5, "damage": 0.8, "armour": 2.0 }
+  "bosses": {},
+
   // Dimensions where a wild Stained Glass Moth can turn up near lights at night.
-  // Leave the list empty to turn wild moths off. Restart the game or server after a change.
+  // Leave the list empty to turn wild moths off.
   "wild_moth_dimensions": ["minecraft:overworld"],
 
   // What a cartographer charges for a map to a lair, in emeralds. It costs a compass too.

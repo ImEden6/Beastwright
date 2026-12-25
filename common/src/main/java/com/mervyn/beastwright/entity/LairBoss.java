@@ -1,5 +1,8 @@
 package com.mervyn.beastwright.entity;
 
+import com.mervyn.beastwright.BWConfig;
+import com.mervyn.beastwright.block.LairHeartBlockEntity;
+import com.mervyn.beastwright.item.BindingItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -10,9 +13,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -86,6 +91,32 @@ public abstract class LairBoss extends Monster implements GeoEntity {
 
     public Optional<UUID> barId() {
         return entityData.get(DATA_BAR);
+    }
+
+    public boolean tamed() {
+        return getTags().contains(BindingItem.TAMED) || getTags().contains(LairHeartBlockEntity.VAELITH_TAMED);
+    }
+
+    public float dealt(float damage) {
+        return tamed() ? damage : damage * BWConfig.get().strength(getType()).damage();
+    }
+
+    @Override
+    public int getArmorValue() {
+        return tamed() ? super.getArmorValue() : Math.round(super.getArmorValue() * BWConfig.get().strength(getType()).armour());
+    }
+
+    // Minecraft stops max health at 1024, so more health means losing less of it
+    @Override
+    protected float getDamageAfterArmorAbsorb(DamageSource source, float amount) {
+        float taken = super.getDamageAfterArmorAbsorb(source, amount);
+        if (tamed()) {
+            return taken;
+        }
+        BWConfig config = BWConfig.get();
+        double reach = getAttributeValue(Attributes.FOLLOW_RANGE);
+        long players = level().players().stream().filter(p -> p.isAlive() && !p.isSpectator() && distanceToSqr(p) < reach * reach).count();
+        return taken / (config.strength(getType()).health() * (1.0f + config.healthPerExtraPlayer() * Math.max(players - 1, 0)));
     }
 
     public boolean fighting() {
