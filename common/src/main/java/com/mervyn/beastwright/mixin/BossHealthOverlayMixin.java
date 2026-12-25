@@ -28,9 +28,11 @@ public class BossHealthOverlayMixin {
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/BossHealthOverlay;drawBar(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/world/BossEvent;)V"))
-    private void beastwright$drawBar(BossHealthOverlay overlay, GuiGraphics graphics, int x, int y, BossEvent bar, Operation<Void> vanilla, @Share("ours") LocalBooleanRef ours) {
+    private void beastwright$drawBar(BossHealthOverlay overlay, GuiGraphics graphics, int x, int y, BossEvent bar, Operation<Void> vanilla, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
         ours.set(BossBars.draw(graphics, bar, x, y));
-        if (!ours.get()) {
+        if (ours.get()) {
+            next.set(next.get() + BossBars.GAP);
+        } else {
             vanilla.call(overlay, graphics, x, y, bar);
         }
     }

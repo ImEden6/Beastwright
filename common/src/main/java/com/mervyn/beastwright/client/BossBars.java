@@ -21,14 +21,16 @@ public class BossBars {
     private static final int FILL_X = (WIDTH - FILL_WIDTH) / 2;
     private static final int FILL_Y = 12;
     private static final int VANILLA_STEP = 19;
+    public static final int GAP = 3;
     public static final int EXTRA_STEP = HEIGHT - VANILLA_STEP;
     private static final Map<UUID, LairBoss> OWNERS = new HashMap<>();
 
-    public static boolean draw(GuiGraphics graphics, BossEvent bar, int x, int y) {
+    public static boolean draw(GuiGraphics graphics, BossEvent bar, int x, int top) {
         LairBoss boss = OWNERS.get(bar.getId());
         if (boss == null) {
             return false;
         }
+        int y = top + GAP;
         ResourceLocation art = boss.barArt().withPrefix("boss_bar/");
         graphics.blitSprite(art, x - FILL_X, y - FILL_Y, WIDTH, HEIGHT);
         int health = Mth.lerpDiscrete(bar.getProgress(), 0, FILL_WIDTH);
