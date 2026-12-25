@@ -62,6 +62,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StaticCache2D;
@@ -116,6 +117,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -227,6 +229,7 @@ public class LairGameTests {
         tests.add(test("lighthouse_bastion_has_room_to_spawn", 100, LairGameTests::lighthouseBastionHasRoom));
         tests.add(test("surface_lairs_keep_clear_of_villages", 100, LairGameTests::surfaceLairsKeepClearOfVillages));
         tests.add(test("geodes_stay_out_of_lairs", 100, LairGameTests::geodesStayOutOfLairs));
+        tests.add(test("other_mods_leave_bosses_and_lairs_alone", 20, LairGameTests::otherModsLeaveBossesAndLairsAlone));
         tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
@@ -256,6 +259,20 @@ public class LairGameTests {
         }
         helper.assertTrue(bosses.size() > TAMEABLE.size() + UNTAMEABLE.size(), "only found " + bosses.size() + " bosses");
         return bosses;
+    }
+
+    private static void otherModsLeaveBossesAndLairsAlone(GameTestHelper helper) {
+        for (LairBoss boss : everyBoss(helper)) {
+            for (String tag : List.of("bosses", "capturing_not_supported", "teleporting_not_supported")) {
+                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", tag))), boss.getType() + " isn't in #c:" + tag);
+            }
+        }
+        TagKey<Block> stays = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "relocation_not_supported"));
+        for (Block block : BuiltInRegistries.BLOCK) {
+            boolean ours = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Constants.MOD_ID);
+            helper.assertTrue(!ours || block.defaultBlockState().getPistonPushReaction() != PushReaction.BLOCK || block.defaultBlockState().is(stays), block + " can be carried off");
+        }
+        helper.succeed();
     }
 
     private static void everyBossHasASpawnEgg(GameTestHelper helper) {
