@@ -99,6 +99,14 @@
     {
       "id": "cratedelightcroptopia:tea_leaves_bag",
       "required": false
+    },
+    {
+      "id": "quark:berry_sack",
+      "required": false
+    },
+    {
+      "id": "quark:cocoa_beans_sack",
+      "required": false
     }
   ]
 }

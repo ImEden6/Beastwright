@@ -7,6 +7,14 @@
     {
       "id": "cratedelight:golden_carrot_crate",
       "required": false
+    },
+    {
+      "id": "quark:golden_apple_crate",
+      "required": false
+    },
+    {
+      "id": "quark:golden_carrot_crate",
+      "required": false
     }
   ]
 }

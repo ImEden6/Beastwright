@@ -240,7 +240,8 @@ class PaletteFragmentsTest {
     void foodTagsSkipMissingModsAndOddCrates() throws IOException {
         Set<String> odd = Set.of("cratedelight:gunpowder_bag", "cratedelight:glowberry_crate", "cratedelight:poisonous_potato_crate",
                 "cratedelight:carrot_crate", "cratedelight:potato_crate", "cratedelight:beetroot_crate",
-                "cratedelight:peanut_crate", "cratedelight:salt_bag", "cratedelight:ground_cinnamon_bag", "cratedelight:blueberry_crate");
+                "cratedelight:peanut_crate", "cratedelight:salt_bag", "cratedelight:ground_cinnamon_bag", "cratedelight:blueberry_crate",
+                "quark:glowberry_sack", "quark:gunpowder_sack", "quark:nether_wart_sack");
         for (String tag : List.of("block/food_crates", "block/rare_food_crates", "block/food_sacks", "block/garden_crops", "item/pantry_food")) {
             try (InputStream in = PaletteFragmentsTest.class.getClassLoader().getResourceAsStream("data/beastwright/tags/" + tag + ".json")) {
                 for (JsonElement value : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("values")) {
