@@ -75,15 +75,17 @@ repositories {
     }
 }
 
+def licenseName = "LICENSE_${mod_name}"
+
 sourcesJar {
     from(rootProject.file('LICENSE')) {
-        rename { "${it}_${mod_name}" }
+        rename { licenseName }
     }
 }
 
 jar {
     from(rootProject.file('LICENSE')) {
-        rename { "${it}_${mod_name}" }
+        rename { licenseName }
     }
     exclude 'com/mervyn/beastwright/gametest', 'data/beastwright/structure/gametest'
 
