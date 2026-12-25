@@ -24,6 +24,8 @@ import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.neoforged.bus.api.IEventBus;
@@ -78,7 +80,7 @@ public class BeastwrightNeoForge {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
             }
-            LairMap.poolFor(e.getKey()).ifPresent(pool -> e.getTable().addPool(pool.build()));
+            LairMap.poolFor(ResourceKey.create(Registries.LOOT_TABLE, e.getName())).ifPresent(pool -> e.getTable().addPool(pool.build()));
         });
         NeoForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
             if (e.getType() == VillagerProfession.CARTOGRAPHER) {
