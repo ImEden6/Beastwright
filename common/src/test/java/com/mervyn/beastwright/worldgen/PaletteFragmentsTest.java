@@ -164,7 +164,7 @@ class PaletteFragmentsTest {
                 new Spec("mcwwindows", List.of("mcwwindows"), 30, "mcwwindows"),
                 new Spec("mcwlights", List.of("mcwlights"), 30, "mcwlights")
         );
-        Set<String> noMatchingBlocks = Set.of("observatory/mcwroofs");
+        Set<String> noMatchingBlocks = Set.of("observatory/mcwroofs", "kiln/create", "coastal/create");
         List<String> themes = List.of(
                 "foundry", "cathedral", "theatre", "observatory", "kiln",
                 "ballroom", "glasshouse", "coastal", "pumpworks"

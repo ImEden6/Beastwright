@@ -32,24 +32,6 @@
       ]
     },
     {
-      "from": "minecraft:iron_block",
-      "to": [
-        {
-          "block": "create:brass_block",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:gold_block",
-      "to": [
-        {
-          "block": "create:brass_casing",
-          "weight": 1
-        }
-      ]
-    },
-    {
       "from": "minecraft:glass_pane",
       "to": [
         {

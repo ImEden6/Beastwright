@@ -5,28 +5,6 @@
   "priority": 15,
   "rules": [
     {
-      "from": "minecraft:iron_block",
-      "to": [
-        {
-          "block": "create:industrial_iron_block",
-          "weight": 2
-        },
-        {
-          "block": "create:weathered_iron_block",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:gold_block",
-      "to": [
-        {
-          "block": "create:weathered_iron_block",
-          "weight": 1
-        }
-      ]
-    },
-    {
       "from": "minecraft:glass_pane",
       "to": [
         {

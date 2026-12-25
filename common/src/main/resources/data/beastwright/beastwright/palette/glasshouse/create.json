@@ -30,51 +30,6 @@
           "weight": 1
         }
       ]
-    },
-    {
-      "from": "minecraft:light_blue_stained_glass",
-      "to": [
-        {
-          "block": "create:ornate_iron_window",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:light_blue_stained_glass_pane",
-      "to": [
-        {
-          "block": "create:ornate_iron_window_pane",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:iron_block",
-      "to": [
-        {
-          "block": "create:weathered_iron_block",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:gold_block",
-      "to": [
-        {
-          "block": "create:waxed_oxidized_copper_tiles",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:glass_pane",
-      "to": [
-        {
-          "block": "create:copper_bars",
-          "weight": 1
-        }
-      ]
     }
   ]
 }
