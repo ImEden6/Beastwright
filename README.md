@@ -25,7 +25,7 @@ Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each on
 
 Lairs are rare, so look for a map. Journeyman cartographers sell maps to the ones above ground and master cartographers sell maps to the underground ones. They also turn up in chests: dungeons, mineshafts and stronghold libraries for the underground lairs, shipwrecks, pillager outposts and village cartographers for the rest. A map to an underground lair tells you how deep it is.
 
-Every map leads to a different lair. If you have JourneyMap, the lair shows up on it for as long as you carry the map. The prices are in `config/beastwright.json5`, and 0 stops cartographers selling them.
+Every map leads to a different lair. If you have JourneyMap, the lair shows up on it for as long as you carry the map.
 
 With cheats on, `/locate structure beastwright:lair/` and Tab lists them all.
 
@@ -35,7 +35,18 @@ Every lair has a reward vault that stays sealed until you beat its boss or tame 
 
 The flooded ballroom and the bathysphere station are full of water. You get Water Breathing and Dolphin's Grace while you're in there, and you keep them after the fight so you can loot the vault.
 
-On some nights a Stained Glass Moth also turns up near lit places. That one drops less. Which dimensions that can happen in is set by `wild_moth_dimensions` in `config/beastwright.json5`.
+On some nights a Stained Glass Moth also turns up near lit places. That one drops less.
+
+## Settings
+
+`config/beastwright.json5` is written the first time you start the game, with a note on every setting. In there you can change:
+
+- boss health, damage and armour, for all of them or one at a time, and extra health for each extra player in the fight
+- how far apart lairs are, how many of each a world can have, and which biomes they generate in
+- where wild moths turn up and how often
+- what cartographers charge for maps, or whether they sell them at all
+
+Restart the game or server after editing it. Tamed bosses always keep their normal strength. Drops are ordinary loot tables, so a datapack can change those.
 
 ## Taming
 
