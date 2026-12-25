@@ -3,7 +3,10 @@
     "minecraft:jagged_peaks",
     "minecraft:frozen_peaks",
     "minecraft:stony_peaks",
-    "minecraft:windswept_hills",
-    "minecraft:windswept_gravelly_hills"
+    "#minecraft:is_hill",
+    {
+      "id": "#c:is_mountain/peak",
+      "required": false
+    }
   ]
 }

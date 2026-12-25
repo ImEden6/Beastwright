@@ -3,6 +3,14 @@
     "minecraft:forest",
     "minecraft:flower_forest",
     "minecraft:meadow",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    {
+      "id": "#c:is_floral",
+      "required": false
+    },
+    {
+      "id": "#c:is_birch_forest",
+      "required": false
+    }
   ]
 }

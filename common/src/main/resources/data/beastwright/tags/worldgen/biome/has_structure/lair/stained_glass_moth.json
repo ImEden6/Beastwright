@@ -1,8 +1,10 @@
 {
   "values": [
     "minecraft:dark_forest",
-    "minecraft:taiga",
-    "minecraft:old_growth_pine_taiga",
-    "minecraft:old_growth_spruce_taiga"
+    "#minecraft:is_taiga",
+    {
+      "id": "#c:is_dark_forest",
+      "required": false
+    }
   ]
 }
