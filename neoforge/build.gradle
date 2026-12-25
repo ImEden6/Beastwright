@@ -41,7 +41,7 @@ neoForge {
         }
         gameTestServer {
             type = "gameTestServer"
-            gameDirectory = file('runs/gametest')
+            gameDirectory = file(System.getenv('BEASTWRIGHT_RUN') ?: 'runs/gametest')
         }
     }
     mods {

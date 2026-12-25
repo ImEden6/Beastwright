@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.worldgen;
 
+import com.mervyn.beastwright.platform.Services;
 import com.mervyn.beastwright.registry.BWStructures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -23,7 +24,9 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -38,13 +41,24 @@ public class SurfaceLairStructure extends Structure {
             .sorted(Comparator.comparingDouble(p -> p.distSqr(BlockPos.ZERO)))
             .toList();
 
+    public record Addition(List<String> requiredMods, List<Rotation> rotations, Vec3i offset, StructurePoolElement element) {
+
+        public static final Codec<Addition> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.listOf().optionalFieldOf("required_mods", List.of()).forGetter(Addition::requiredMods),
+                Rotation.CODEC.listOf().optionalFieldOf("rotations", List.of(Rotation.values())).forGetter(Addition::rotations),
+                Vec3i.CODEC.fieldOf("offset").forGetter(Addition::offset),
+                StructurePoolElement.CODEC.fieldOf("element").forGetter(Addition::element)
+        ).apply(i, Addition::new));
+    }
+
     public static final MapCodec<SurfaceLairStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
             Vec3i.CODEC.fieldOf("door").forGetter(s -> s.door),
             Codec.intRange(0, 32).fieldOf("max_cut").forGetter(s -> s.maxCut),
             Codec.intRange(0, 32).fieldOf("max_fill").forGetter(s -> s.maxFill),
-            Codec.BOOL.optionalFieldOf("shore", false).forGetter(s -> s.shore)
+            Codec.BOOL.optionalFieldOf("shore", false).forGetter(s -> s.shore),
+            Addition.CODEC.listOf().optionalFieldOf("additions", List.of()).forGetter(s -> s.additions)
     ).apply(i, SurfaceLairStructure::new));
 
     private final Holder<StructureTemplatePool> startPool;
@@ -52,6 +66,7 @@ public class SurfaceLairStructure extends Structure {
     private final int maxCut;
     private final int maxFill;
     private final boolean shore;
+    private final List<Addition> additions;
 
     public SurfaceLairStructure(
             StructureSettings settings,
@@ -59,7 +74,8 @@ public class SurfaceLairStructure extends Structure {
             Vec3i door,
             int maxCut,
             int maxFill,
-            boolean shore
+            boolean shore,
+            List<Addition> additions
     ) {
         super(settings);
         this.startPool = startPool;
@@ -67,6 +83,7 @@ public class SurfaceLairStructure extends Structure {
         this.maxCut = maxCut;
         this.maxFill = maxFill;
         this.shore = shore;
+        this.additions = additions;
     }
 
     @Override
@@ -99,13 +116,29 @@ public class SurfaceLairStructure extends Structure {
                 BlockPos approach = step.relative(Direction.getNearest(step.getX() - site.getX(), 0, step.getZ() - site.getZ()), GRID);
                 if (Math.abs(ground(context, heights, approach) - floor) <= MAX_STEP && fits(context, heights, samples, sea, floor)) {
                     BlockPos pos = corner.atY(floor);
-                    PoolElementStructurePiece piece = new PoolElementStructurePiece(context.structureTemplateManager(), element, pos, element.getGroundLevelDelta(), rotation,
-                            element.getBoundingBox(context.structureTemplateManager(), pos, rotation), LiquidSettings.IGNORE_WATERLOGGING);
-                    return Optional.of(new GenerationStub(middle.atY(ground(context, heights, middle)), builder -> builder.addPiece(piece)));
+                    List<PoolElementStructurePiece> pieces = pieces(context.structureTemplateManager(), element, pos, rotation);
+                    return Optional.of(new GenerationStub(middle.atY(ground(context, heights, middle)), builder -> pieces.forEach(builder::addPiece)));
                 }
             }
         }
         return Optional.empty();
+    }
+
+    public List<PoolElementStructurePiece> pieces(StructureTemplateManager templates, StructurePoolElement element, BlockPos pos, Rotation rotation) {
+        List<PoolElementStructurePiece> pieces = new ArrayList<>();
+        pieces.add(piece(templates, element, pos, rotation));
+        for (Addition addition : additions) {
+            if (addition.rotations().contains(rotation) && addition.requiredMods().stream().allMatch(Services.PLATFORM::isModLoaded)) {
+                BlockPos offset = StructureTemplate.transform(new BlockPos(addition.offset()), Mirror.NONE, rotation, BlockPos.ZERO);
+                pieces.add(piece(templates, addition.element(), pos.offset(offset), rotation));
+            }
+        }
+        return pieces;
+    }
+
+    private static PoolElementStructurePiece piece(StructureTemplateManager templates, StructurePoolElement element, BlockPos pos, Rotation rotation) {
+        return new PoolElementStructurePiece(templates, element, pos, element.getGroundLevelDelta(), rotation,
+                element.getBoundingBox(templates, pos, rotation), LiquidSettings.IGNORE_WATERLOGGING);
     }
 
     private static List<BlockPos> samples(BlockPos site, BoundingBox size) {

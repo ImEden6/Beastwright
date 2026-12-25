@@ -741,7 +741,9 @@ public class LairGameTests {
                 : landGenerator(level);
         StructureStart start = generateLair(helper, lair.structure(), generator);
         helper.assertTrue(start.isValid(), lair.structure() + " did not generate a start");
-        List<StructurePiece> pieces = start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).toList();
+        List<StructurePiece> templates = start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).toList();
+        BoundingBox main = templates.getFirst().getBoundingBox();
+        List<StructurePiece> pieces = templates.stream().filter(p -> p == templates.getFirst() || !main.isInside(p.getBoundingBox().getCenter())).toList();
         helper.assertTrue(pieces.size() == lair.pieces(), lair.structure() + " should have " + lair.pieces() + " template pieces, got " + pieces.size());
         for (int i = 0; i < pieces.size(); i++) {
             for (int j = i + 1; j < pieces.size(); j++) {

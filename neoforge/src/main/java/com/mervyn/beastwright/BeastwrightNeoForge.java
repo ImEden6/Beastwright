@@ -15,6 +15,7 @@ import com.mervyn.beastwright.entity.OrreryLeviathan;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
+import com.mervyn.beastwright.gametest.GateGameTests;
 import com.mervyn.beastwright.gametest.HitboxGameTests;
 import com.mervyn.beastwright.gametest.HouseGameTests;
 import com.mervyn.beastwright.gametest.LairGameTests;
@@ -29,6 +30,7 @@ import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
@@ -46,6 +48,11 @@ public class BeastwrightNeoForge {
         Beastwright.init();
         NeoForgeRegistryHelper.register(eventBus);
         eventBus.addListener((RegisterGameTestsEvent e) -> {
+            e.register(GateGameTests.class);
+            // Create sends packets to every player that joins, and the other tests' mock players can't take them
+            if (ModList.get().isLoaded("create")) {
+                return;
+            }
             e.register(LairGameTests.class);
             e.register(TameGameTests.class);
             e.register(HitboxGameTests.class);

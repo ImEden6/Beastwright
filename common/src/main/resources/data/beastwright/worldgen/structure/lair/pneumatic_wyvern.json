@@ -7,5 +7,29 @@
   "start_pool": "beastwright:lair/pumpworks_mooring",
   "door": [32, 0, 79],
   "max_cut": 8,
-  "max_fill": 24
+  "max_fill": 24,
+  "additions": [
+    {
+      "required_mods": ["create"],
+      "rotations": ["none", "clockwise_90"],
+      "offset": [28, 2, 71],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/pumpworks_portcullis",
+        "processors": "beastwright:lair/pumpworks",
+        "projection": "rigid"
+      }
+    },
+    {
+      "required_mods": ["create"],
+      "rotations": ["180", "counterclockwise_90"],
+      "offset": [28, 2, 71],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/pumpworks_portcullis_turned",
+        "processors": "beastwright:lair/pumpworks",
+        "projection": "rigid"
+      }
+    }
+  ]
 }
