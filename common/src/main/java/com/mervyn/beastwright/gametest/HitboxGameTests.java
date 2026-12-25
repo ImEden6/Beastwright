@@ -227,7 +227,7 @@ public class HitboxGameTests {
     }
 
     private static boolean barShows(LairBoss boss) {
-        return bar(boss, 1).isVisible();
+        return bar(boss, 2).isVisible();
     }
 
     private static ServerBossEvent bar(LairBoss boss, int ticks) {

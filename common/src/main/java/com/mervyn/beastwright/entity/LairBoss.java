@@ -114,6 +114,8 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        // the bar's packet goes out now, DATA_FIGHT_ENDS next tick. Reactive Music starts its own boss track if the bar gets there first
+        boolean known = fighting();
         long ends = level().getGameTime() + CALM_DOWN;
         if (!showsBar()) {
             entityData.set(DATA_FIGHT_ENDS, 0L);
@@ -121,7 +123,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
             entityData.set(DATA_FIGHT_ENDS, ends);
         }
         bossBar.setProgress(barProgress());
-        bossBar.setVisible(fighting());
+        bossBar.setVisible(known && fighting());
     }
 
     public boolean lightsOut() {
