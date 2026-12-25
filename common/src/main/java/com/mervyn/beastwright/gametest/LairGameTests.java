@@ -3,21 +3,18 @@ package com.mervyn.beastwright.gametest;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.block.RewardVaultBlock;
+import com.mervyn.beastwright.block.RewardVaultBlockEntity;
 import com.mervyn.beastwright.entity.AnglerHypnoRing;
 import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
-import com.mervyn.beastwright.entity.CathedralColossus;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
-import com.mervyn.beastwright.entity.ColossusMarionette;
-import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.CupolaMoonbeam;
 import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.HarlequinMarionette;
 import com.mervyn.beastwright.entity.KintsugiKilnShard;
 import com.mervyn.beastwright.entity.KintsugiMoltenBeam;
 import com.mervyn.beastwright.entity.KintsugiSerpent;
-import com.mervyn.beastwright.entity.LairBossStub;
-import com.mervyn.beastwright.entity.LighthouseBastion;
+import com.mervyn.beastwright.entity.LairBoss;
 import com.mervyn.beastwright.entity.MedusaNovaRing;
 import com.mervyn.beastwright.entity.MothPrismBeam;
 import com.mervyn.beastwright.entity.MothTornado;
@@ -36,13 +33,16 @@ import com.mervyn.beastwright.registry.BWItems;
 import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
 import com.mervyn.beastwright.worldgen.LairStructure;
+import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.SpreadPlacement;
+import com.mervyn.beastwright.worldgen.SurfaceLairStructure;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.gametest.framework.GameTestGenerator;
@@ -50,11 +50,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.FluidTags;
@@ -69,9 +70,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -82,6 +85,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -89,17 +93,17 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
-import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -110,6 +114,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -134,25 +139,28 @@ public class LairGameTests {
     private static final BlockPos SPAWN = new BlockPos(0, 1, 0);
     private static final int SEA_LEVEL = 20;
 
-    private record LairCase(String structure, String template, int pieces, boolean seabed) {
+    private record LairCase(String structure, String template, int pieces, boolean seabed, ResourceKey<Biome> biome) {
     }
 
     private static final List<LairCase> LAIRS = List.of(
-            new LairCase("bathysphere_angler", "bathysphere_station", 1, true),
-            new LairCase("belfry_colossus", "ruined_belfry", 1, false),
-            new LairCase("cathedral_colossus", "sunken_cathedral", 1, false),
-            new LairCase("chandelier_medusa", "flooded_ballroom", 1, false),
-            new LairCase("colossus_marionette", "drill_hall", 1, false),
-            new LairCase("conservatory_stag", "conservatory_ruin", 1, false),
-            new LairCase("cupola_orbweaver", "glass_rotunda", 1, false),
-            new LairCase("kintsugi_serpent", "kiln_works", 1, false),
-            new LairCase("lighthouse_bastion", "lighthouse_rock", 1, false),
-            new LairCase("opera_house", "opera_house", 1, false),
-            new LairCase("orrery_leviathan", "planetarium", 5, false),
-            new LairCase("pneumatic_wyvern", "pumpworks_mooring", 1, false),
-            new LairCase("stained_glass_moth", "glass_chapel", 1, false),
-            new LairCase("victorian_dragon", "forge_cavern", 5, false)
+            new LairCase("bathysphere_angler", "bathysphere_station", 1, true, Biomes.DEEP_OCEAN),
+            new LairCase("belfry_colossus", "ruined_belfry", 1, false, Biomes.PLAINS),
+            new LairCase("cathedral_colossus", "sunken_cathedral", 1, false, Biomes.PLAINS),
+            new LairCase("chandelier_medusa", "flooded_ballroom", 1, false, Biomes.PLAINS),
+            new LairCase("colossus_marionette", "drill_hall", 1, false, Biomes.PLAINS),
+            new LairCase("conservatory_stag", "conservatory_ruin", 1, false, Biomes.FOREST),
+            new LairCase("cupola_orbweaver", "glass_rotunda", 1, false, Biomes.PLAINS),
+            new LairCase("kintsugi_serpent", "kiln_works", 1, false, Biomes.PLAINS),
+            new LairCase("lighthouse_bastion", "lighthouse_rock", 1, false, Biomes.STONY_SHORE),
+            new LairCase("opera_house", "opera_house", 1, false, Biomes.PLAINS),
+            new LairCase("orrery_leviathan", "planetarium", 5, false, Biomes.PLAINS),
+            new LairCase("pneumatic_wyvern", "pumpworks_mooring", 1, false, Biomes.STONY_PEAKS),
+            new LairCase("stained_glass_moth", "glass_chapel", 1, false, Biomes.DARK_FOREST),
+            new LairCase("victorian_dragon", "forge_cavern", 5, false, Biomes.PLAINS)
     );
+
+    private static final List<String> TAMEABLE = List.of("bathysphere_angler", "chandelier_medusa", "cupola_orbweaver", "lighthouse_bastion", "pneumatic_wyvern", "victorian_dragon");
+    private static final List<String> UNTAMEABLE = List.of("belfry_colossus", "cathedral_colossus", "colossus_marionette", "conservatory_stag", "kintsugi_serpent", "orrery_leviathan", "stained_glass_moth");
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
@@ -160,30 +168,25 @@ public class LairGameTests {
         tests.add(test("heart_spawns_boss_once", 100, LairGameTests::heartSpawnsBossOnce));
         tests.add(test("fight_resets_after_60s", 1400, LairGameTests::fightResetsAfter60s));
         tests.add(test("kill_defeats_and_opens_vault", 100, LairGameTests::killDefeatsAndOpensVault));
-        tests.add(test("lair_chests_have_loot", 20, LairGameTests::lairChestsHaveLoot));
-        tests.add(test("binding_tame_defeats", 100, LairGameTests::bindingTameDefeats));
+        tests.add(test("every_loot_table_gives_something", 20, LairGameTests::everyLootTableGivesSomething));
+        tests.add(test("sealed_vault_stays_shut", 100, LairGameTests::sealedVaultStaysShut));
+        tests.add(alone("wild_moth_comes_to_lights_at_night", 4000, LairGameTests::wildMothComesToLightsAtNight));
+        tests.add(test("every_lair_is_registered", 20, LairGameTests::everyLairIsRegistered));
+        tests.add(test("only_tameable_bosses_take_the_locket", 20, LairGameTests::onlyTameableBossesTakeTheLocket));
+        for (String boss : TAMEABLE) {
+            tests.add(test(boss + "_tame_defeats", 100, helper -> tameDefeats(helper, boss)));
+        }
+        for (String boss : UNTAMEABLE) {
+            tests.add(test(boss + "_spawns_and_defeats", 130, helper -> spawnsAndDefeats(helper, boss)));
+        }
         tests.add(test("opera_needs_both_marionettes", 100, LairGameTests::operaNeedsBothMarionettes));
         tests.add(test("untameable_ignores_binding", 100, LairGameTests::untameableIgnoresBinding));
         tests.add(new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".rotated_lair_turns_the_arena", LAIR, Rotation.CLOCKWISE_90, 100, 0, true, LairGameTests::rotatedLairTurnsTheArena));
-        tests.add(test("moth_heart_spawns_moth", 100, LairGameTests::mothHeartSpawnsMoth));
-        tests.add(test("moth_untameable_ignores_locket", 100, LairGameTests::mothUntameableIgnoresLocket));
-        tests.add(test("moth_kill_defeats_and_opens_vault", 120, LairGameTests::mothKillDefeatsAndOpensVault));
         tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
         tests.add(test("moth_tornado_lifts_and_damages_target", 100, LairGameTests::mothTornadoLiftsAndDamagesTarget));
-        tests.add(test("colossus_heart_spawns_colossus", 100, LairGameTests::colossusHeartSpawnsColossus));
-        tests.add(test("colossus_untameable_ignores_locket", 100, LairGameTests::colossusUntameableIgnoresLocket));
-        tests.add(test("colossus_kill_defeats_and_opens_vault", 120, LairGameTests::colossusKillDefeatsAndOpensVault));
-        tests.add(test("conservatory_stag_heart_spawns_and_defeats", 120, LairGameTests::conservatoryStagHeartSpawnsAndDefeats));
-        tests.add(test("conservatory_stag_untameable_ignores_locket", 100, LairGameTests::conservatoryStagUntameableIgnoresLocket));
-        tests.add(test("lighthouse_bastion_tameable_defeats", 100, LairGameTests::lighthouseBastionTameableDefeats));
-        tests.add(test("cathedral_colossus_heart_spawns_and_defeats", 120, LairGameTests::cathedralColossusHeartSpawnsAndDefeats));
-        tests.add(test("pneumatic_wyvern_tameable_defeats", 100, LairGameTests::pneumaticWyvernTameableDefeats));
         tests.add(test("pneumatic_air_lance_damages_target", 60, LairGameTests::pneumaticAirLanceDamagesTarget));
-        tests.add(test("kintsugi_serpent_heart_spawns_and_defeats", 120, LairGameTests::kintsugiSerpentHeartSpawnsAndDefeats));
-        tests.add(test("kintsugi_serpent_untameable_ignores_locket", 100, LairGameTests::kintsugiSerpentUntameableIgnoresLocket));
         tests.add(test("kintsugi_kiln_shard_damages_target", 60, LairGameTests::kintsugiKilnShardDamagesTarget));
         tests.add(test("kintsugi_molten_beam_damages_target", 80, LairGameTests::kintsugiMoltenBeamDamagesTarget));
-        tests.add(test("chandelier_medusa_tameable_defeats", 100, LairGameTests::chandelierMedusaTameableDefeats));
         tests.add(test("medusa_nova_ring_damages_target", 60, LairGameTests::medusaNovaRingDamagesTarget));
         tests.add(test("medusa_swims_fast_in_water", 60, LairGameTests::medusaSwimsFastInWater));
         tests.add(test("nova_ring_barely_shoves_graced_swimmer", 60, LairGameTests::novaRingBarelyShovesGracedSwimmer));
@@ -191,28 +194,10 @@ public class LairGameTests {
         tests.add(alone("dry_arena_leaves_swimmers_alone", 100, LairGameTests::dryArenaLeavesSwimmersAlone));
         tests.add(alone("defeated_flooded_lair_still_buffs", 140, LairGameTests::defeatedFloodedLairStillBuffs));
         tests.add(test("lair_buffs_keep_longer_effects", 100, LairGameTests::lairBuffsKeepLongerEffects));
-        tests.add(test("cupola_orbweaver_tameable_defeats", 100, LairGameTests::cupolaOrbweaverTameableDefeats));
         tests.add(test("cupola_moonbeam_damages_target", 80, LairGameTests::cupolaMoonbeamDamagesTarget));
-        tests.add(test("bathysphere_angler_tameable_defeats", 100, LairGameTests::bathysphereAnglerTameableDefeats));
         tests.add(test("angler_hypno_ring_damages_target", 60, LairGameTests::anglerHypnoRingDamagesTarget));
-        tests.add(test("orrery_leviathan_heart_spawns_and_defeats", 130, LairGameTests::orreryLeviathanHeartSpawnsAndDefeats));
-        tests.add(test("orrery_leviathan_untameable_ignores_locket", 100, LairGameTests::orreryLeviathanUntameableIgnoresLocket));
         tests.add(test("orrery_maw_beam_damages_target", 80, LairGameTests::orreryMawBeamDamagesTarget));
         tests.add(test("orrery_nova_ring_damages_target", 60, LairGameTests::orreryNovaRingDamagesTarget));
-        tests.add(test("victorian_dragon_tameable_defeats", 100, LairGameTests::victorianDragonTameableDefeats));
-        tests.add(test("drill_hall_structure_registered", 20, LairGameTests::drillHallStructureRegistered));
-        tests.add(test("opera_house_structure_registered", 20, LairGameTests::operaHouseStructureRegistered));
-        tests.add(test("conservatory_structure_registered", 20, LairGameTests::conservatoryStructureRegistered));
-        tests.add(test("lighthouse_structure_registered", 20, LairGameTests::lighthouseStructureRegistered));
-        tests.add(test("pumpworks_structure_registered", 20, LairGameTests::pumpworksStructureRegistered));
-        tests.add(test("ruined_belfry_structure_registered", 20, LairGameTests::ruinedBelfryStructureRegistered));
-        tests.add(test("sunken_cathedral_structure_registered", 20, LairGameTests::sunkenCathedralStructureRegistered));
-        tests.add(test("kiln_works_structure_registered", 20, LairGameTests::kilnWorksStructureRegistered));
-        tests.add(test("flooded_ballroom_structure_registered", 20, LairGameTests::floodedBallroomStructureRegistered));
-        tests.add(test("glass_rotunda_structure_registered", 20, LairGameTests::glassRotundaStructureRegistered));
-        tests.add(test("bathysphere_station_structure_registered", 20, LairGameTests::bathysphereStationStructureRegistered));
-        tests.add(test("planetarium_structure_registered", 20, LairGameTests::planetariumStructureRegistered));
-        tests.add(test("forge_cavern_structure_registered", 20, LairGameTests::forgeCavernStructureRegistered));
         tests.add(test("lair_cavern_carves_and_seals", 20, LairGameTests::lairCavernCarvesAndSeals));
         tests.add(test("lair_template_base_is_buried_flush", 100, LairGameTests::lairTemplateBaseIsBuriedFlush));
         tests.add(test("seabed_cavern_stops_at_sea_level", 100, LairGameTests::seabedCavernStopsAtSeaLevel));
@@ -247,6 +232,22 @@ public class LairGameTests {
         return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
     }
 
+    private static List<LairBoss> alive(GameTestHelper helper, String boss) {
+        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, boss))).stream()
+                .map(LairBoss.class::cast).filter(LivingEntity::isAlive).toList();
+    }
+
+    static List<LairBoss> everyBoss(GameTestHelper helper) {
+        List<LairBoss> bosses = new ArrayList<>();
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            if (EntityType.getKey(type).getNamespace().equals(Constants.MOD_ID) && type.create(helper.getLevel()) instanceof LairBoss boss) {
+                bosses.add(boss);
+            }
+        }
+        helper.assertTrue(bosses.size() > TAMEABLE.size() + UNTAMEABLE.size(), "only found " + bosses.size() + " bosses");
+        return bosses;
+    }
+
     static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
         helper.setBlock(HEART, BWBlocks.LAIR_HEART.get());
         LairHeartBlockEntity heart = helper.getBlockEntity(HEART);
@@ -265,18 +266,6 @@ public class LairGameTests {
         helper.getLevel().getServer().getPlayerList().remove(player);
     }
 
-    private static List<LairBossStub> alive(GameTestHelper helper, String boss) {
-        return helper.getEntities(BWEntities.boss(boss)).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<StainedGlassMoth> aliveMoths(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.STAINED_GLASS_MOTH.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<ColossusMarionette> aliveColossi(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.COLOSSUS_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
     private static List<PrimaMarionette> alivePrimas(GameTestHelper helper) {
         return helper.getEntities(BWEntities.PRIMA_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
@@ -285,44 +274,12 @@ public class LairGameTests {
         return helper.getEntities(BWEntities.HARLEQUIN_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
-    private static List<ConservatoryStag> aliveStags(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.CONSERVATORY_STAG.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<LighthouseBastion> aliveLighthouseBastions(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.LIGHTHOUSE_BASTION.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
     private static List<BelfryColossus> aliveBelfryColossi(GameTestHelper helper) {
         return helper.getEntities(BWEntities.BELFRY_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
-    private static List<CathedralColossus> aliveCathedralColossi(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.CATHEDRAL_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<PneumaticWyvern> alivePneumaticWyverns(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.PNEUMATIC_WYVERN.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<KintsugiSerpent> aliveKintsugiSerpents(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.KINTSUGI_SERPENT.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
     private static List<ChandelierMedusa> aliveChandelierMedusas(GameTestHelper helper) {
         return helper.getEntities(BWEntities.CHANDELIER_MEDUSA.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<CupolaOrbweaver> aliveCupolaOrbweavers(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.CUPOLA_ORBWEAVER.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<BathysphereAngler> aliveBathysphereAnglers(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.BATHYSPHERE_ANGLER.get()).stream().filter(LivingEntity::isAlive).toList();
-    }
-
-    private static List<OrreryLeviathan> aliveOrreryLeviathans(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.ORRERY_LEVIATHAN.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static List<VictorianDragon> aliveVictorianDragons(GameTestHelper helper) {
@@ -396,8 +353,40 @@ public class LairGameTests {
                 .thenSucceed();
     }
 
-    private static void bindingTameDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "victorian_dragon");
+    private static void spawnsAndDefeats(GameTestHelper helper, String name) {
+        LairHeartBlockEntity heart = heart(helper, name);
+        placeVault(helper);
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertFalse(heart.state().spawned(), name + " heart spawned with nobody in the arena");
+                    helper.assertTrue(alive(helper, name).isEmpty(), name + " showed up with nobody in the arena");
+                    player[0] = enter(helper);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(heart.state().spawned(), name + " heart should be spawned");
+                    List<LairBoss> bosses = alive(helper, name);
+                    helper.assertTrue(bosses.size() == 1, "expected one " + name + ", got " + bosses.size());
+                    LairBoss boss = bosses.getFirst();
+                    helper.assertTrue(boss.getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the uuid of " + name);
+                    helper.assertTrue(boss.isPersistenceRequired(), name + " should be persistent");
+                    helper.assertTrue(boss.hasRestriction(), name + " should be tethered to the arena");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
+                    boss.kill();
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().defeated(), "kill should defeat the " + name + " heart");
+                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
+                })
+                .thenExecuteAfter(80, () -> {
+                    leave(helper, player[0]);
+                    helper.assertTrue(alive(helper, name).isEmpty(), "dormant heart respawned " + name);
+                })
+                .thenSucceed();
+    }
+
+    private static void tameDefeats(GameTestHelper helper, String name) {
+        LairHeartBlockEntity heart = heart(helper, name);
         placeVault(helper);
         ServerPlayer player = enter(helper);
         Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -405,20 +394,142 @@ public class LairGameTests {
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health boss took the locket");
+                    LairBoss boss = alive(helper, name).getFirst();
+                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health " + name + " took the locket");
                     boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened boss refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "boss should carry the tame marker");
+                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened " + name + " refused the locket");
+                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), name + " should carry the tame marker");
                     helper.assertTrue(locket.getCount() == 1, "locket should be used up");
                 })
                 .thenExecuteAfter(5, () -> {
                     leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the heart");
+                    helper.assertTrue(heart.state().defeated(), "tame should defeat the " + name + " heart");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "tamed boss should stay alive");
+                    helper.assertTrue(alive(helper, name).size() == 1, "tamed " + name + " should stay alive");
                 })
                 .thenSucceed();
+    }
+
+    private static void onlyTameableBossesTakeTheLocket(GameTestHelper helper) {
+        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
+        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
+        for (LairBoss boss : everyBoss(helper)) {
+            String name = EntityType.getKey(boss.getType()).getPath();
+            boolean tameable = TAMEABLE.contains(name);
+            helper.assertTrue(boss.getType().is(BWEntities.TAMEABLE_BOSSES) == tameable, name + (tameable ? " can't be tamed any more" : " can be tamed now"));
+            if (!tameable) {
+                boss.setHealth(boss.getMaxHealth() * 0.2f);
+                helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), name + " took the locket");
+                helper.assertFalse(boss.getTags().contains(BindingItem.TAMED), name + " got the tame marker");
+            }
+        }
+        helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
+        helper.succeed();
+    }
+
+    private static void everyLootTableGivesSomething(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                .create(LootContextParamSets.CHEST);
+        FileToIdConverter files = FileToIdConverter.json(Registries.elementsDirPath(Registries.LOOT_TABLE));
+        Set<ResourceLocation> tables = new HashSet<>();
+        for (ResourceLocation file : files.listMatchingResources(level.getServer().getResourceManager()).keySet()) {
+            if (file.getNamespace().equals(Constants.MOD_ID)) {
+                tables.add(files.fileToId(file));
+            }
+        }
+        for (LairBoss boss : everyBoss(helper)) {
+            helper.assertTrue(tables.contains(boss.getLootTable().location()), "no loot table for " + boss.getLootTable().location());
+        }
+        for (ResourceLocation id : tables) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+            for (int i = 0; i < 20; i++) {
+                helper.assertFalse(table.getRandomItems(params).isEmpty(), id + " came up empty");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void sealedVaultStaysShut(GameTestHelper helper) {
+        placeVault(helper);
+        helper.setBlock(VAULT.below(), Blocks.HOPPER);
+        BlockPos pos = helper.absolutePos(VAULT);
+        RewardVaultBlockEntity vault = helper.getBlockEntity(VAULT);
+        HopperBlockEntity hopper = helper.getBlockEntity(VAULT.below());
+        vault.setItem(0, new ItemStack(Items.DIAMOND));
+        Player miner = helper.makeMockPlayer(GameType.SURVIVAL);
+        miner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+        helper.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(hopper.isEmpty(), "a hopper emptied the sealed vault");
+                    helper.assertTrue(helper.getBlockState(VAULT).getDestroyProgress(miner, helper.getLevel(), pos) == 0.0f, "the sealed vault can be mined");
+                    helper.assertFalse(opens(helper), "the sealed vault opened");
+                    helper.setBlock(VAULT, helper.getBlockState(VAULT).setValue(RewardVaultBlock.SEALED, false));
+                    helper.assertTrue(helper.getBlockState(VAULT).getDestroyProgress(miner, helper.getLevel(), pos) > 0.0f, "the open vault can't be mined");
+                    helper.assertTrue(opens(helper), "the unsealed vault didn't open");
+                })
+                .thenExecuteAfter(20, () -> helper.assertFalse(hopper.isEmpty(), "a hopper can't empty the open vault"))
+                .thenSucceed();
+    }
+
+    private static boolean opens(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        BlockPos pos = helper.absolutePos(VAULT);
+        helper.getBlockState(VAULT).useWithoutItem(helper.getLevel(), player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        boolean open = player.containerMenu != player.inventoryMenu;
+        leave(helper, player);
+        return open;
+    }
+
+    private static void wildMothComesToLightsAtNight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long time = level.getDayTime();
+        BlockPos spot = helper.absolutePos(HEART).above(40);
+        BlockPos lamp = spot.below(3);
+        level.setDayTime(6000);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> level.setBlockAndUpdate(lamp, Blocks.GLOWSTONE.defaultBlockState()))
+                .thenWaitUntil(() -> assertLight(helper, spot, 12))
+                .thenExecute(() -> {
+                    helper.assertTrue(MothNightSpawner.spawnAt(level, spot) == null, "a wild moth spawned at noon");
+                    level.setDayTime(18000);
+                    level.removeBlock(lamp, false);
+                })
+                .thenWaitUntil(() -> assertLight(helper, spot, 0))
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(MothNightSpawner.spawnAt(level, spot) == null, "a wild moth spawned with no light around");
+                    level.setBlockAndUpdate(lamp, Blocks.GLOWSTONE.defaultBlockState());
+                })
+                .thenWaitUntil(() -> assertLight(helper, spot, 12))
+                .thenExecute(() -> {
+                    StainedGlassMoth moth = MothNightSpawner.spawnAt(level, spot);
+                    level.removeBlock(lamp, false);
+                    level.setDayTime(time);
+                    helper.assertTrue(moth != null, "no wild moth next to a light at midnight, sky " + level.getBrightness(LightLayer.SKY, spot) + " minus " + level.getSkyDarken());
+                    moth.discard();
+                    helper.assertTrue(moth.isNightSpawn(), "a wild moth thinks it's the chapel's boss");
+                    helper.assertTrue(!moth.getLootTable().equals(BWEntities.STAINED_GLASS_MOTH.get().create(level).getLootTable()), "a wild moth drops the boss's loot");
+                })
+                .thenSucceed();
+    }
+
+    private static void assertLight(GameTestHelper helper, BlockPos pos, int expected) {
+        int light = helper.getLevel().getBrightness(LightLayer.BLOCK, pos);
+        helper.assertTrue(light == expected, "block light is " + light + ", should be " + expected);
+    }
+
+    private static void everyLairIsRegistered(GameTestHelper helper) {
+        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        for (LairCase lair : LAIRS) {
+            Structure structure = lairStructure(helper.getLevel(), lair.structure());
+            helper.assertTrue(structure instanceof LairStructure || structure instanceof SurfaceLairStructure, lair.structure() + " isn't registered as a lair");
+            helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(lair.biome())), lair.structure() + " should allow " + lair.biome().location());
+            ResourceKey<Biome> wrong = lair.seabed() ? Biomes.PLAINS : Biomes.DEEP_DARK;
+            helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(wrong)), lair.structure() + " should exclude " + wrong.location());
+        }
+        helper.succeed();
     }
 
     private static void operaNeedsBothMarionettes(GameTestHelper helper) {
@@ -492,69 +603,6 @@ public class LairGameTests {
                 .thenSucceed();
     }
 
-    private static void mothHeartSpawnsMoth(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "moth heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveMoths(helper).isEmpty(), "moth showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(40, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(heart.state().spawned(), "moth heart should be spawned");
-                    List<StainedGlassMoth> moths = aliveMoths(helper);
-                    helper.assertTrue(moths.size() == 1, "expected one moth, got " + moths.size());
-                    helper.assertTrue(moths.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the moth uuid");
-                    helper.assertTrue(moths.getFirst().isPersistenceRequired(), "moth should be persistent");
-                    helper.assertTrue(moths.getFirst().hasRestriction(), "moth should be tethered to the arena");
-                })
-                .thenSucceed();
-    }
-
-    private static void mothUntameableIgnoresLocket(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    StainedGlassMoth moth = aliveMoths(helper).getFirst();
-                    moth.setHealth(moth.getMaxHealth() * 0.2f);
-                    helper.assertFalse(locket.interactLivingEntity(tamer, moth, InteractionHand.MAIN_HAND).consumesAction(), "moth took the locket");
-                    helper.assertFalse(moth.getTags().contains(BindingItem.TAMED), "moth got the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
-                })
-                .thenExecuteAfter(10, () -> {
-                    leave(helper, player);
-                    helper.assertFalse(heart.state().defeated(), "moth heart defeated by the locket");
-                    helper.assertTrue(aliveMoths(helper).size() == 1, "moth should still be up");
-                })
-                .thenSucceed();
-    }
-
-    private static void mothKillDefeatsAndOpensVault(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "stained_glass_moth");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    aliveMoths(helper).getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the moth heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(75, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(aliveMoths(helper).isEmpty(), "dormant moth heart respawned the moth");
-                })
-                .thenSucceed();
-    }
-
     private static void mothPrismBeamDamagesTarget(GameTestHelper helper) {
         StainedGlassMoth moth = helper.spawnWithNoFreeWill(BWEntities.STAINED_GLASS_MOTH.get(), new BlockPos(1, 2, 1));
         Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
@@ -603,154 +651,6 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "moth tornado should damage target");
                 })
                 .thenSucceed();
-    }
-
-    private static void drillHallStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/colossus_marionette"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "drill hall structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "drill hall should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "drill hall should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "drill hall should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void operaHouseStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/opera_house"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "opera house structure not registered");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "opera house should allow plains");
-        helper.succeed();
-    }
-
-    private static void conservatoryStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/conservatory_stag"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "conservatory structure not registered");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.FOREST)), "conservatory should allow forest");
-        helper.succeed();
-    }
-
-    private static void lighthouseStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/lighthouse_bastion"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "lighthouse structure not registered");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.STONY_SHORE)), "lighthouse should allow stony shore");
-        helper.succeed();
-    }
-
-    private static void pumpworksStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/pneumatic_wyvern"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "pumpworks structure not registered");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.STONY_PEAKS)), "pumpworks should allow stony peaks");
-        helper.succeed();
-    }
-
-    private static void ruinedBelfryStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/belfry_colossus"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "ruined belfry structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "ruined belfry should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "ruined belfry should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "ruined belfry should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void sunkenCathedralStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/cathedral_colossus"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "sunken cathedral structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "sunken cathedral should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "sunken cathedral should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "sunken cathedral should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void kilnWorksStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/kintsugi_serpent"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "kiln works structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "kiln works should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "kiln works should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "kiln works should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void floodedBallroomStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/chandelier_medusa"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "flooded ballroom structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "flooded ballroom should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "flooded ballroom should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "flooded ballroom should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void glassRotundaStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/cupola_orbweaver"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "glass rotunda structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "glass rotunda should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "glass rotunda should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "glass rotunda should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void bathysphereStationStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/bathysphere_angler"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "bathysphere station structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "bathysphere station should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_OCEAN)), "bathysphere station should allow deep ocean");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "bathysphere station should exclude plains");
-        helper.succeed();
-    }
-
-    private static void planetariumStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/orrery_leviathan"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "planetarium structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "planetarium should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "planetarium should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "planetarium should exclude deep dark");
-        helper.succeed();
-    }
-
-    private static void forgeCavernStructureRegistered(GameTestHelper helper) {
-        Registry<Structure> structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/victorian_dragon"));
-        Structure structure = structures.get(key);
-        helper.assertTrue(structure != null, "forge cavern structure not registered");
-        helper.assertTrue(structure instanceof LairStructure, "forge cavern should be a LairStructure");
-        Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        helper.assertTrue(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "forge cavern should allow plains");
-        helper.assertFalse(structure.biomes().contains(biomes.getHolderOrThrow(Biomes.DEEP_DARK)), "forge cavern should exclude deep dark");
-        helper.succeed();
     }
 
     private static void lairCavernCarvesAndSeals(GameTestHelper helper) {
@@ -1097,122 +997,6 @@ public class LairGameTests {
         return ResourceLocation.parse(element.getString("location"));
     }
 
-    private static void colossusHeartSpawnsColossus(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "colossus heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveColossi(helper).isEmpty(), "colossus showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(40, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(heart.state().spawned(), "colossus heart should be spawned");
-                    List<ColossusMarionette> colossi = aliveColossi(helper);
-                    helper.assertTrue(colossi.size() == 1, "expected one colossus, got " + colossi.size());
-                    helper.assertTrue(colossi.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the colossus uuid");
-                    helper.assertTrue(colossi.getFirst().isPersistenceRequired(), "colossus should be persistent");
-                    helper.assertTrue(colossi.getFirst().hasRestriction(), "colossus should be tethered to the arena");
-                })
-                .thenSucceed();
-    }
-
-    private static void colossusUntameableIgnoresLocket(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    ColossusMarionette colossus = aliveColossi(helper).getFirst();
-                    colossus.setHealth(colossus.getMaxHealth() * 0.2f);
-                    helper.assertFalse(locket.interactLivingEntity(tamer, colossus, InteractionHand.MAIN_HAND).consumesAction(), "colossus took the locket");
-                    helper.assertFalse(colossus.getTags().contains(BindingItem.TAMED), "colossus got the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
-                })
-                .thenExecuteAfter(10, () -> {
-                    leave(helper, player);
-                    helper.assertFalse(heart.state().defeated(), "colossus heart defeated by the locket");
-                    helper.assertTrue(aliveColossi(helper).size() == 1, "colossus should still be up");
-                })
-                .thenSucceed();
-    }
-
-    private static void colossusKillDefeatsAndOpensVault(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "colossus_marionette");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    aliveColossi(helper).getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the colossus heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(80, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(aliveColossi(helper).isEmpty(), "dormant colossus heart respawned the colossus");
-                })
-                .thenSucceed();
-    }
-
-    private static void conservatoryStagHeartSpawnsAndDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "conservatory_stag");
-        placeVault(helper);
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "stag heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveStags(helper).isEmpty(), "stag showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(heart.state().spawned(), "stag heart should be spawned");
-                    List<ConservatoryStag> stags = aliveStags(helper);
-                    helper.assertTrue(stags.size() == 1, "expected one stag, got " + stags.size());
-                    helper.assertTrue(stags.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the stag uuid");
-                    helper.assertTrue(stags.getFirst().isPersistenceRequired(), "stag should be persistent");
-                    helper.assertTrue(stags.getFirst().hasRestriction(), "stag should be tethered to the arena");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    stags.getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the stag heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(80, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(aliveStags(helper).isEmpty(), "dormant stag heart respawned the stag");
-                })
-                .thenSucceed();
-    }
-
-    private static void conservatoryStagUntameableIgnoresLocket(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "conservatory_stag");
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    ConservatoryStag stag = aliveStags(helper).getFirst();
-                    stag.setHealth(stag.getMaxHealth() * 0.2f);
-                    helper.assertFalse(locket.interactLivingEntity(tamer, stag, InteractionHand.MAIN_HAND).consumesAction(), "stag took the locket");
-                    helper.assertFalse(stag.getTags().contains(BindingItem.TAMED), "stag got the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
-                })
-                .thenExecuteAfter(10, () -> {
-                    leave(helper, player);
-                    helper.assertFalse(heart.state().defeated(), "stag heart defeated by the locket");
-                    helper.assertTrue(aliveStags(helper).size() == 1, "stag should still be up");
-                })
-                .thenSucceed();
-    }
-
     private static void surfaceLairsKeepClearOfVillages(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var registries = level.registryAccess();
@@ -1327,87 +1111,6 @@ public class LairGameTests {
         helper.succeed();
     }
 
-    private static void lighthouseBastionTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "lighthouse_bastion");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    LighthouseBastion boss = aliveLighthouseBastions(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health bastion took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened bastion refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "bastion should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the bastion heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveLighthouseBastions(helper).size() == 1, "tamed bastion should stay alive");
-                })
-                .thenSucceed();
-    }
-
-    private static void cathedralColossusHeartSpawnsAndDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "cathedral_colossus");
-        placeVault(helper);
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "cathedral colossus heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveCathedralColossi(helper).isEmpty(), "cathedral colossus showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(heart.state().spawned(), "cathedral colossus heart should be spawned");
-                    List<CathedralColossus> bosses = aliveCathedralColossi(helper);
-                    helper.assertTrue(bosses.size() == 1, "expected one cathedral colossus, got " + bosses.size());
-                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the cathedral colossus uuid");
-                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "cathedral colossus should be persistent");
-                    helper.assertTrue(bosses.getFirst().hasRestriction(), "cathedral colossus should be tethered to the arena");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    bosses.getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the cathedral colossus heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(80, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(aliveCathedralColossi(helper).isEmpty(), "dormant cathedral colossus heart respawned the boss");
-                })
-                .thenSucceed();
-    }
-
-    private static void pneumaticWyvernTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "pneumatic_wyvern");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    PneumaticWyvern boss = alivePneumaticWyverns(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health wyvern took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened wyvern refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "wyvern should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the wyvern heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(alivePneumaticWyverns(helper).size() == 1, "tamed wyvern should stay alive");
-                })
-                .thenSucceed();
-    }
-
     private static void pneumaticAirLanceDamagesTarget(GameTestHelper helper) {
         PneumaticWyvern wyvern = helper.spawnWithNoFreeWill(BWEntities.PNEUMATIC_WYVERN.get(), new BlockPos(1, 2, 1));
         Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
@@ -1425,59 +1128,6 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(6, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "pneumatic air lance should damage target");
-                })
-                .thenSucceed();
-    }
-
-    private static void kintsugiSerpentHeartSpawnsAndDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "kintsugi_serpent");
-        placeVault(helper);
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "kintsugi serpent heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveKintsugiSerpents(helper).isEmpty(), "kintsugi serpent showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(heart.state().spawned(), "kintsugi serpent heart should be spawned");
-                    List<KintsugiSerpent> bosses = aliveKintsugiSerpents(helper);
-                    helper.assertTrue(bosses.size() == 1, "expected one kintsugi serpent, got " + bosses.size());
-                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the kintsugi serpent uuid");
-                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "kintsugi serpent should be persistent");
-                    helper.assertTrue(bosses.getFirst().hasRestriction(), "kintsugi serpent should be tethered to the arena");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    bosses.getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the kintsugi serpent heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(80, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(aliveKintsugiSerpents(helper).isEmpty(), "dormant kintsugi serpent heart respawned the boss");
-                })
-                .thenSucceed();
-    }
-
-    private static void kintsugiSerpentUntameableIgnoresLocket(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "kintsugi_serpent");
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    KintsugiSerpent serpent = aliveKintsugiSerpents(helper).getFirst();
-                    serpent.setHealth(serpent.getMaxHealth() * 0.2f);
-                    helper.assertFalse(locket.interactLivingEntity(tamer, serpent, InteractionHand.MAIN_HAND).consumesAction(), "kintsugi serpent took the locket");
-                    helper.assertFalse(serpent.getTags().contains(BindingItem.TAMED), "kintsugi serpent got the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
-                })
-                .thenExecuteAfter(10, () -> {
-                    leave(helper, player);
-                    helper.assertFalse(heart.state().defeated(), "kintsugi serpent heart defeated by the locket");
-                    helper.assertTrue(aliveKintsugiSerpents(helper).size() == 1, "kintsugi serpent should still be up");
                 })
                 .thenSucceed();
     }
@@ -1518,31 +1168,6 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(16, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "kintsugi molten beam should damage target");
-                })
-                .thenSucceed();
-    }
-
-    private static void chandelierMedusaTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "chandelier_medusa");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    ChandelierMedusa boss = aliveChandelierMedusas(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health medusa took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened medusa refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "medusa should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the medusa heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveChandelierMedusas(helper).size() == 1, "tamed medusa should stay alive");
                 })
                 .thenSucceed();
     }
@@ -1680,31 +1305,6 @@ public class LairGameTests {
                 .thenSucceed();
     }
 
-    private static void cupolaOrbweaverTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "cupola_orbweaver");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    CupolaOrbweaver boss = aliveCupolaOrbweavers(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health orbweaver took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened orbweaver refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "orbweaver should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the orbweaver heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveCupolaOrbweavers(helper).size() == 1, "tamed orbweaver should stay alive");
-                })
-                .thenSucceed();
-    }
-
     private static void cupolaMoonbeamDamagesTarget(GameTestHelper helper) {
         CupolaOrbweaver orbweaver = helper.spawnWithNoFreeWill(BWEntities.CUPOLA_ORBWEAVER.get(), new BlockPos(1, 2, 1));
         Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 7, 6));
@@ -1727,31 +1327,6 @@ public class LairGameTests {
                 .thenSucceed();
     }
 
-    private static void bathysphereAnglerTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "bathysphere_angler");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    BathysphereAngler boss = aliveBathysphereAnglers(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health angler took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened angler refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "angler should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the angler heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveBathysphereAnglers(helper).size() == 1, "tamed angler should stay alive");
-                })
-                .thenSucceed();
-    }
-
     private static void anglerHypnoRingDamagesTarget(GameTestHelper helper) {
         BathysphereAngler angler = helper.spawnWithNoFreeWill(BWEntities.BATHYSPHERE_ANGLER.get(), new BlockPos(1, 2, 1));
         Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
@@ -1766,59 +1341,6 @@ public class LairGameTests {
                 .thenExecuteAfter(12, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "angler hypno ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.CONFUSION), "angler hypno ring should apply confusion");
-                })
-                .thenSucceed();
-    }
-
-    private static void orreryLeviathanHeartSpawnsAndDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "orrery_leviathan");
-        placeVault(helper);
-        ServerPlayer[] player = new ServerPlayer[1];
-        helper.startSequence()
-                .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(heart.state().spawned(), "orrery leviathan heart spawned with nobody in the arena");
-                    helper.assertTrue(aliveOrreryLeviathans(helper).isEmpty(), "orrery leviathan showed up with nobody in the arena");
-                    player[0] = enter(helper);
-                })
-                .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(heart.state().spawned(), "orrery leviathan heart should be spawned");
-                    List<OrreryLeviathan> bosses = aliveOrreryLeviathans(helper);
-                    helper.assertTrue(bosses.size() == 1, "expected one orrery leviathan, got " + bosses.size());
-                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the orrery leviathan uuid");
-                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "orrery leviathan should be persistent");
-                    helper.assertTrue(bosses.getFirst().hasRestriction(), "orrery leviathan should be tethered to the arena");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    bosses.getFirst().kill();
-                })
-                .thenExecuteAfter(5, () -> {
-                    helper.assertTrue(heart.state().defeated(), "kill should defeat the orrery leviathan heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                })
-                .thenExecuteAfter(80, () -> {
-                    leave(helper, player[0]);
-                    helper.assertTrue(aliveOrreryLeviathans(helper).isEmpty(), "dormant orrery leviathan heart respawned the boss");
-                })
-                .thenSucceed();
-    }
-
-    private static void orreryLeviathanUntameableIgnoresLocket(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "orrery_leviathan");
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    OrreryLeviathan leviathan = aliveOrreryLeviathans(helper).getFirst();
-                    leviathan.setHealth(leviathan.getMaxHealth() * 0.2f);
-                    helper.assertFalse(locket.interactLivingEntity(tamer, leviathan, InteractionHand.MAIN_HAND).consumesAction(), "orrery leviathan took the locket");
-                    helper.assertFalse(leviathan.getTags().contains(BindingItem.TAMED), "orrery leviathan got the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket shouldn't be used up");
-                })
-                .thenExecuteAfter(10, () -> {
-                    leave(helper, player);
-                    helper.assertFalse(heart.state().defeated(), "orrery leviathan heart defeated by the locket");
-                    helper.assertTrue(aliveOrreryLeviathans(helper).size() == 1, "orrery leviathan should still be up");
                 })
                 .thenSucceed();
     }
@@ -1860,46 +1382,6 @@ public class LairGameTests {
                 .thenExecuteAfter(14, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "orrery nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery nova ring should apply glowing");
-                })
-                .thenSucceed();
-    }
-
-    private static void lairChestsHaveLoot(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
-                .create(LootContextParamSets.CHEST);
-        for (String lair : List.of("belfry_colossus", "colossus_marionette", "kintsugi_serpent", "lighthouse_rock", "pumpworks_mooring", "victorian_dragon")) {
-            LootTable table = level.getServer().reloadableRegistries()
-                    .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair + "/chest")));
-            for (int i = 0; i < 20; i++) {
-                helper.assertFalse(table.getRandomItems(params).isEmpty(), lair + " chest came up empty");
-            }
-        }
-        helper.succeed();
-    }
-
-    private static void victorianDragonTameableDefeats(GameTestHelper helper) {
-        LairHeartBlockEntity heart = heart(helper, "victorian_dragon");
-        placeVault(helper);
-        ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
-        tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
-        helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
-                    helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health dragon took the locket");
-                    boss.setHealth(boss.getMaxHealth() * 0.2f);
-                    helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened dragon refused the locket");
-                    helper.assertTrue(boss.getTags().contains(BindingItem.TAMED), "dragon should carry the tame marker");
-                    helper.assertTrue(locket.getCount() == 1, "locket should be used up");
-                })
-                .thenExecuteAfter(5, () -> {
-                    leave(helper, player);
-                    helper.assertTrue(heart.state().defeated(), "tame should defeat the dragon heart");
-                    helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
-                    helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "tamed dragon should stay alive");
                 })
                 .thenSucceed();
     }

@@ -26,7 +26,6 @@ import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -175,15 +174,9 @@ public class HitboxGameTests {
 
     private static void barOnlyInAFight(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        List<LairBoss> bosses = new ArrayList<>();
-        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (EntityType.getKey(type).getNamespace().equals(Constants.MOD_ID) && type.create(helper.getLevel()) instanceof LairBoss boss) {
-                boss.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(BOSS)));
-                bosses.add(boss);
-            }
-        }
-        helper.assertTrue(bosses.size() > PARTED.size(), "only " + bosses.size() + " bosses were checked");
+        List<LairBoss> bosses = LairGameTests.everyBoss(helper);
         for (LairBoss boss : bosses) {
+            boss.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(BOSS)));
             helper.assertTrue(!barShows(boss), name(boss) + " shows its bar before the fight");
             boss.setTarget(player);
             helper.assertTrue(barShows(boss), name(boss) + " has no bar in a fight");
