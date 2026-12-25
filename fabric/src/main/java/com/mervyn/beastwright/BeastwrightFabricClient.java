@@ -6,6 +6,7 @@ import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BeamRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.BossBars;
+import com.mervyn.beastwright.client.BossMusic;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
@@ -39,6 +40,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 
@@ -78,17 +80,8 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
         EntityRendererRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
         EntityRendererRegistry.register(BWEntities.BOSS_PART.get(), NoopRenderer::new);
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
-            @Override
-            public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bedrock_particles");
-            }
-
-            @Override
-            public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller applyProfiler, Executor bgExecutor, Executor gameExecutor) {
-                return BedrockParticleLoader.INSTANCE.reload(barrier, manager, prepProfiler, applyProfiler, bgExecutor, gameExecutor);
-            }
-        });
+        reload("bedrock_particles", BedrockParticleLoader.INSTANCE);
+        reload("boss_music", BossMusic.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
@@ -99,5 +92,19 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         for (var block : List.of(BWBlocks.REWARD_VAULT, BWBlocks.HOUSE_GLASS)) {
             BlockRenderLayerMap.INSTANCE.putBlock(block.get(), RenderType.cutout());
         }
+    }
+
+    private static void reload(String name, PreparableReloadListener listener) {
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+            }
+
+            @Override
+            public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller applyProfiler, Executor bgExecutor, Executor gameExecutor) {
+                return listener.reload(barrier, manager, prepProfiler, applyProfiler, bgExecutor, gameExecutor);
+            }
+        });
     }
 }

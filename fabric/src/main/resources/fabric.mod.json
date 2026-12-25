@@ -16,7 +16,8 @@
     "icon": "icon.png",
     "environment": "*",
     "mixins": [
-        "${mod_id}.mixins.json"
+        "${mod_id}.mixins.json",
+        "${mod_id}.reactivemusic.mixins.json"
     ],
     "entrypoints": {
         "fabric-gametest": ["com.mervyn.beastwright.gametest.LairGameTests", "com.mervyn.beastwright.gametest.TameGameTests", "com.mervyn.beastwright.gametest.HitboxGameTests", "com.mervyn.beastwright.gametest.HouseGameTests", "com.mervyn.beastwright.gametest.WalkInGameTests", "com.mervyn.beastwright.gametest.PaletteGameTests"],
@@ -33,5 +34,8 @@
         "minecraft": "${minecraft_version}",
         "java": ">=${java_version}",
         "geckolib": ">=${geckolib_version}"
+    },
+    "suggests": {
+        "reactivemusic": ">=1.3.5"
     }
 }

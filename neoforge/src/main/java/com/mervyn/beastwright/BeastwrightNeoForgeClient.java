@@ -6,6 +6,7 @@ import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BeamRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.BossBars;
+import com.mervyn.beastwright.client.BossMusic;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
@@ -69,7 +70,10 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
             e.registerEntityRenderer(BWEntities.BOSS_PART.get(), NoopRenderer::new);
         });
-        eventBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(BedrockParticleLoader.INSTANCE));
+        eventBus.addListener((RegisterClientReloadListenersEvent e) -> {
+            e.registerReloadListener(BedrockParticleLoader.INSTANCE);
+            e.registerReloadListener(BossMusic.INSTANCE);
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && !mc.isPaused()) {

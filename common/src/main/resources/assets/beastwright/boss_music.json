@@ -1,0 +1,54 @@
+{
+  "themes": [
+    {
+      "bosses": [
+        "beastwright:victorian_dragon",
+        "beastwright:pneumatic_wyvern",
+        "beastwright:conservatory_stag"
+      ],
+      "tracks": [
+        "beastwright:brass_beasts"
+      ]
+    },
+    {
+      "bosses": [
+        "beastwright:lighthouse_bastion",
+        "beastwright:belfry_colossus",
+        "beastwright:cathedral_colossus"
+      ],
+      "tracks": [
+        "beastwright:walking_buildings"
+      ]
+    },
+    {
+      "bosses": [
+        "beastwright:colossus_marionette",
+        "beastwright:prima_marionette",
+        "beastwright:harlequin_marionette"
+      ],
+      "tracks": [
+        "beastwright:marionettes"
+      ]
+    },
+    {
+      "bosses": [
+        "beastwright:stained_glass_moth",
+        "beastwright:cupola_orbweaver",
+        "beastwright:kintsugi_serpent"
+      ],
+      "tracks": [
+        "beastwright:glass_and_silk"
+      ]
+    },
+    {
+      "bosses": [
+        "beastwright:chandelier_medusa",
+        "beastwright:bathysphere_angler",
+        "beastwright:orrery_leviathan"
+      ],
+      "tracks": [
+        "beastwright:deep_and_stars"
+      ]
+    }
+  ]
+}

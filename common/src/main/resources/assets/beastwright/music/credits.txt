@@ -1,0 +1,10 @@
+Music in Beastwright
+
+These tracks aren't ours. They're under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Each one has been shortened, had its volume changed and been saved again at a lower bitrate.
+
+brass_beasts.mp3: "Song Of The Forge" by Scott Buckley, https://www.scottbuckley.com.au/library/song-of-the-forge/
+walking_buildings.mp3: "Aphelion" by Scott Buckley, https://www.scottbuckley.com.au/library/aphelion/
+marionettes.mp3: "Waltz of the Carnies" by Kevin MacLeod, https://incompetech.com
+glass_and_silk.mp3: "Katabasis II" by Scott Buckley, https://www.scottbuckley.com.au/library/katabasis-ii/
+deep_and_stars.mp3: "Katabasis I" by Scott Buckley, https://www.scottbuckley.com.au/library/katabasis-i/

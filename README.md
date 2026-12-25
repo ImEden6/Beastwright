@@ -69,10 +69,16 @@ The outer walls can't be broken, but everything inside is yours to change. Beds 
 
 If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks. None of them are required.
 
+If you have [Reactive Music](https://modrinth.com/mod/reactive-music), the fights get their own tracks. It only has to be on your side, not the server's.
+
 ## Building
 
 `./gradlew build` puts the jars in `neoforge/build/libs` and `fabric/build/libs`.
 
+## Credits
+
+The fight music is by Scott Buckley and Kevin MacLeod, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tracks are listed in [`credits.txt`](common/src/main/resources/assets/beastwright/music/credits.txt).
+
 ## License
 
-Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved. See `LICENSE`.
+Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved, except the music. See `LICENSE`.

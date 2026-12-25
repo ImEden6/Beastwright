@@ -11,6 +11,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+    // the fabric jar needs a newer loom to remap, the classes the mixins touch are the same in this one
+    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-neoforge"
 }
 
 loom {

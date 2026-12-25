@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-neoforge"
 }
 
 neoForge {

@@ -11,6 +11,9 @@ Reserved. Don't redistribute or reuse them outside this mod without permission.
 Resource packs that override them are fine, and so is shipping the unmodified
 jar in a modpack.
 
+The music in common/src/main/resources/assets/beastwright/music/ is neither. It
+was made by other people and is under CC BY 4.0, see credits.txt in that folder.
+
 MIT License
 
 Copyright (c) 2026 Mervyn

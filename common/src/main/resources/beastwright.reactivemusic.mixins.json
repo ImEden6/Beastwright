@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mervyn.beastwright.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ReactiveMusicMixin",
+    "SongpackLoaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
