@@ -7,5 +7,29 @@
   "start_pool": "beastwright:lair/conservatory_ruin",
   "door": [25, 0, 68],
   "max_cut": 4,
-  "max_fill": 10
+  "max_fill": 10,
+  "additions": [
+    {
+      "required_mods": ["create"],
+      "rotations": ["none", "clockwise_90"],
+      "offset": [18, -7, 57],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/conservatory_ruin_gate",
+        "processors": "beastwright:lair/glasshouse",
+        "projection": "rigid"
+      }
+    },
+    {
+      "required_mods": ["create"],
+      "rotations": ["180", "counterclockwise_90"],
+      "offset": [18, -7, 57],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/conservatory_ruin_gate_turned",
+        "processors": "beastwright:lair/glasshouse",
+        "projection": "rigid"
+      }
+    }
+  ]
 }

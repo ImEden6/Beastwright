@@ -12,7 +12,7 @@
     {
       "required_mods": ["create"],
       "rotations": ["none", "clockwise_90"],
-      "offset": [28, 2, 71],
+      "offset": [28, 2, 70],
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "beastwright:lair/pumpworks_portcullis",
@@ -23,7 +23,7 @@
     {
       "required_mods": ["create"],
       "rotations": ["180", "counterclockwise_90"],
-      "offset": [28, 2, 71],
+      "offset": [28, 2, 70],
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "beastwright:lair/pumpworks_portcullis_turned",

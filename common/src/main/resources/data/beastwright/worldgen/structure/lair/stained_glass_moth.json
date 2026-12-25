@@ -7,5 +7,29 @@
   "start_pool": "beastwright:lair/glass_chapel",
   "door": [19, 0, 44],
   "max_cut": 4,
-  "max_fill": 10
+  "max_fill": 10,
+  "additions": [
+    {
+      "required_mods": ["create"],
+      "rotations": ["none", "clockwise_90"],
+      "offset": [13, -7, 36],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/glass_chapel_gate",
+        "processors": "beastwright:lair/cathedral",
+        "projection": "rigid"
+      }
+    },
+    {
+      "required_mods": ["create"],
+      "rotations": ["180", "counterclockwise_90"],
+      "offset": [13, -7, 36],
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "beastwright:lair/glass_chapel_gate_turned",
+        "processors": "beastwright:lair/cathedral",
+        "projection": "rigid"
+      }
+    }
+  ]
 }
