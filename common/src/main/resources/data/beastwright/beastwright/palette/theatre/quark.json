@@ -5,15 +5,6 @@
   "priority": 15,
   "rules": [
     {
-      "from": "minecraft:stone_bricks",
-      "to": [
-        {
-          "block": "quark:jasper_bricks",
-          "weight": 1
-        }
-      ]
-    },
-    {
       "from": "minecraft:cobblestone",
       "to": [
         {
@@ -36,33 +27,6 @@
       "to": [
         {
           "block": "quark:limestone_pillar",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:stone_brick_stairs",
-      "to": [
-        {
-          "block": "quark:jasper_bricks_stairs",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:stone_brick_slab",
-      "to": [
-        {
-          "block": "quark:jasper_bricks_slab",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:stone_brick_wall",
-      "to": [
-        {
-          "block": "quark:jasper_bricks_wall",
           "weight": 1
         }
       ]
