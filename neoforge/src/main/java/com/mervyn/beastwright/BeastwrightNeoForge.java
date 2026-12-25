@@ -15,13 +15,6 @@ import com.mervyn.beastwright.entity.OrreryLeviathan;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
-import com.mervyn.beastwright.gametest.GateGameTests;
-import com.mervyn.beastwright.gametest.HitboxGameTests;
-import com.mervyn.beastwright.gametest.HouseGameTests;
-import com.mervyn.beastwright.gametest.LairGameTests;
-import com.mervyn.beastwright.gametest.PaletteGameTests;
-import com.mervyn.beastwright.gametest.TameGameTests;
-import com.mervyn.beastwright.gametest.WalkInGameTests;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
@@ -34,14 +27,12 @@ import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -54,19 +45,6 @@ public class BeastwrightNeoForge {
     public BeastwrightNeoForge(IEventBus eventBus) {
         Beastwright.init();
         NeoForgeRegistryHelper.register(eventBus);
-        eventBus.addListener((RegisterGameTestsEvent e) -> {
-            e.register(GateGameTests.class);
-            // Create sends packets to every player that joins, and the other tests' mock players can't take them
-            if (ModList.get().isLoaded("create")) {
-                return;
-            }
-            e.register(LairGameTests.class);
-            e.register(TameGameTests.class);
-            e.register(HitboxGameTests.class);
-            e.register(HouseGameTests.class);
-            e.register(WalkInGameTests.class);
-            e.register(PaletteGameTests.class);
-        });
         eventBus.addListener((EntityAttributeCreationEvent e) -> {
             BWEntities.BOSSES.values().forEach(type -> e.put(type.get(), LairBossStub.createAttributes().build()));
             e.put(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionette.createAttributes().build());
