@@ -67,7 +67,7 @@ The outer walls can't be broken, but everything inside is yours to change. Beds 
 - NeoForge 21.1.268 or newer, or Fabric Loader 0.20.1 or newer with Fabric API
 - [GeckoLib](https://modrinth.com/mod/geckolib) 4.8.4 or newer
 
-If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks.
+If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks. With Create, the mooring, chapel, conservatory and opera house also get a gate that goes up and down. Pull the lever next to it.
 
 If you have Farmer's Delight, Crate Delight or Quark, food stores in the lairs and walk-in bosses are stacked with their crates and sacks instead of barrels and hay bales. None of them are required.
 
