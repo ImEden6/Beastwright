@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.gametest;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
 import com.mervyn.beastwright.entity.AnglerHypnoRing;
@@ -137,6 +138,8 @@ public class TameGameTests {
         tests.add(test("tame_survives_reload", 40, TameGameTests::survivesReload));
         tests.add(test("tame_uses_one_locket_of_a_stack", 40, helper -> locketTaming(helper, 2)));
         tests.add(test("tame_uses_a_single_locket", 40, helper -> locketTaming(helper, 1)));
+        tests.add(test("config_sets_tame_health", 40, TameGameTests::configSetsTameHealth));
+        tests.add(test("config_sets_repair_time", 40, TameGameTests::configSetsRepairTime));
         tests.add(test("tame_fold_and_release", 60, TameGameTests::foldAndRelease));
         tests.add(test("tame_breaks_down_and_repairs", 300, TameGameTests::breaksDown));
         tests.add(test("tame_copied_locket_makes_one_boss", 60, TameGameTests::copiedLocket));
@@ -154,7 +157,7 @@ public class TameGameTests {
             tests.add(test("tame_dragon_lands" + suffix, 300, helper -> lands(helper, BWEntities.VICTORIAN_DRAGON.get(), staying)));
             tests.add(test("tame_wyvern_lands" + suffix, 300, helper -> lands(helper, BWEntities.PNEUMATIC_WYVERN.get(), staying)));
         }
-        return tests;
+        return PickedTests.of(tests);
     }
 
     static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {
@@ -630,7 +633,7 @@ public class TameGameTests {
         helper.assertTrue(loaded.boss(stored.getUUID()).stored() && loaded.boss(stored.getUUID()).readyAt() == 0, "folded boss loaded wrong");
         helper.assertTrue(loaded.boss(stored.getUUID()).name().getString().equals("Pharos"), "custom name lost");
         helper.assertTrue(loaded.boss(kept[2].getUUID()).stored()
-                && loaded.boss(kept[2].getUUID()).readyAt() == server.overworld().getGameTime() + TamedBosses.REPAIR_TICKS, "repairing boss loaded wrong");
+                && loaded.boss(kept[2].getUUID()).readyAt() == server.overworld().getGameTime() + BWConfig.get().repairMinutes() * 1200L, "repairing boss loaded wrong");
 
         helper.assertTrue(loaded.release(stored.getUUID(), level, helper.absoluteVec(new Vec3(4.5, 2.0, 4.5)), 0.0f), "loaded boss wouldn't come out");
         LairKeeper back = (LairKeeper) level.getEntity(stored.getUUID());
@@ -781,6 +784,53 @@ public class TameGameTests {
         helper.succeed();
     }
 
+    private static boolean takesLocket(GameTestHelper helper, ServerPlayer owner, float health, float config) {
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+        boss.setHealth(boss.getMaxHealth() * health);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BWItems.BINDING_LOCKET.get()));
+        BWConfig was = BWConfig.get();
+        BWConfig.use(LairGameTests.taming(config, was.repairMinutes(), was.lairResetSeconds()));
+        try {
+            owner.interactOn(boss, InteractionHand.MAIN_HAND);
+            return boss.tamed();
+        } finally {
+            BWConfig.use(was);
+            boss.discard();
+        }
+    }
+
+    private static void configSetsTameHealth(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 1.5, 2.0, 1.5);
+        helper.assertTrue(takesLocket(helper, owner, 0.4f, 0.5f), "40% health should be low enough for 0.5");
+        helper.assertFalse(takesLocket(helper, owner, 0.6f, 0.5f), "60% health should be too much for 0.5");
+        helper.assertTrue(takesLocket(helper, owner, 1.0f, 1.0f), "1 should tame at full health");
+        helper.assertFalse(takesLocket(helper, owner, 0.01f, 0.0f), "0 should turn taming off");
+        leave(helper, owner);
+        helper.succeed();
+    }
+
+    private static void configSetsRepairTime(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 1.5, 2.0, 1.5);
+        MinecraftServer server = helper.getLevel().getServer();
+        BWConfig was = BWConfig.get();
+        try {
+            for (int minutes : List.of(0, 3)) {
+                LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
+                ItemStack locket = bind(helper, boss, owner);
+                BWConfig.use(LairGameTests.taming(was.tameAtHealth(), minutes, was.lairResetSeconds()));
+                boss.remove(Entity.RemovalReason.KILLED);
+                long wait = TamedBosses.get(server).boss(boss.getUUID()).readyAt() - server.overworld().getGameTime();
+                helper.assertTrue(wait == minutes * 1200L, minutes + " min repair takes " + wait + " ticks");
+                BoundBoss.Status status = held(helper, locket).status();
+                helper.assertTrue(status == (minutes == 0 ? BoundBoss.Status.STORED : BoundBoss.Status.REPAIRING), minutes + " min repair says " + status);
+            }
+        } finally {
+            BWConfig.use(was);
+        }
+        leave(helper, owner);
+        helper.succeed();
+    }
+
     private static void foldAndRelease(GameTestHelper helper) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         EntityType<? extends LairKeeper> type = BWEntities.LIGHTHOUSE_BASTION.get();
@@ -824,7 +874,7 @@ public class TameGameTests {
                     helper.assertTrue(out(helper, type).isEmpty(), "boss came out before it was repaired");
                     ServerLevelData data = (ServerLevelData) helper.getLevel().getServer().overworld().getLevelData();
                     long now = data.getGameTime();
-                    data.setGameTime(now + TamedBosses.REPAIR_TICKS);
+                    data.setGameTime(now + BWConfig.get().repairMinutes() * 1200L);
                     release(helper, locket, owner, new BlockPos(4, 1, 4));
                     data.setGameTime(now);
                 })

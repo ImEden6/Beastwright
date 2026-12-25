@@ -239,12 +239,13 @@ public class LairGameTests {
         tests.add(test("other_mods_leave_bosses_and_lairs_alone", 20, LairGameTests::otherModsLeaveBossesAndLairsAlone));
         tests.add(alone("config_sets_boss_strength", 20, LairGameTests::configSetsBossStrength));
         tests.add(alone("config_sets_health_per_player", 20, LairGameTests::configSetsHealthPerPlayer));
+        tests.add(alone("config_sets_lair_reset", 40, LairGameTests::configSetsLairReset));
         tests.add(alone("config_sets_lair_placement", 100, LairGameTests::configSetsLairPlacement));
         tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
         }
-        return tests;
+        return PickedTests.of(tests);
     }
 
     private static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {
@@ -273,7 +274,13 @@ public class LairGameTests {
 
     private static BWConfig strength(BWConfig.Strength all, float perPlayer, Map<ResourceLocation, BWConfig.Strength> bosses) {
         BWConfig was = BWConfig.get();
-        return new BWConfig(all, perPlayer, bosses, was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
+        return new BWConfig(all, perPlayer, bosses, was.tameAtHealth(), was.repairMinutes(), was.lairResetSeconds(), was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
+                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
+    }
+
+    static BWConfig taming(float atHealth, int repairMinutes, int resetSeconds) {
+        BWConfig was = BWConfig.get();
+        return new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), atHealth, repairMinutes, resetSeconds, was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
                 was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
     }
 
@@ -347,6 +354,30 @@ public class LairGameTests {
         helper.succeed();
     }
 
+    private static void configSetsLairReset(GameTestHelper helper) {
+        LairHeartBlockEntity heart = heart(helper, "victorian_dragon");
+        ServerPlayer player = enter(helper);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(heart.state().spawned(), "heart should be spawned");
+                    leave(helper, player);
+                    BWConfig was = BWConfig.get();
+                    BWConfig.use(taming(was.tameAtHealth(), was.repairMinutes(), 5));
+                    try {
+                        for (int i = 0; i < 99; i++) {
+                            LairHeartBlockEntity.tick(helper.getLevel(), heart.getBlockPos(), heart.getBlockState(), heart);
+                        }
+                        helper.assertTrue(heart.state().returning() < 0, "boss went home before 5 s");
+                        LairHeartBlockEntity.tick(helper.getLevel(), heart.getBlockPos(), heart.getBlockState(), heart);
+                        helper.assertTrue(heart.state().returning() >= 0, "boss should go home after 5 s");
+                    } finally {
+                        BWConfig.use(was);
+                        aliveVictorianDragons(helper).forEach(Entity::discard);
+                    }
+                })
+                .thenSucceed();
+    }
+
     private static void configSetsLairPlacement(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BWConfig was = BWConfig.get();
@@ -365,7 +396,7 @@ public class LairGameTests {
         try {
             BWConfig.Lair own = new BWConfig.Lair(1.5f, Optional.of(0), Optional.of(List.of(
                     new ExtraCodecs.TagOrElementLocation(Biomes.DESERT.location(), false), new ExtraCodecs.TagOrElementLocation(BiomeTags.IS_NETHER.location(), true))));
-            BWConfig.use(new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), 2.0f, was.maxOfEachLair(), Map.of(chapel, own),
+            BWConfig.use(new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), was.tameAtHealth(), was.repairMinutes(), was.lairResetSeconds(), 2.0f, was.maxOfEachLair(), Map.of(chapel, own),
                     was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice()));
             ConfiguredLair.configure(level.registryAccess());
             helper.assertTrue(chapels.spacing() == chapelSpacing * 3, "chapel spacing should be " + chapelSpacing * 3 + ", got " + chapels.spacing());
@@ -487,7 +518,7 @@ public class LairGameTests {
                     helper.assertTrue(heart.state().spawned(), "heart should be spawned");
                     leave(helper, player);
                 })
-                .thenExecuteAfter(LairHeartBlockEntity.RESET_TICKS - 60, () -> {
+                .thenExecuteAfter(BWConfig.get().lairResetSeconds() * 20 - 60, () -> {
                     helper.assertTrue(heart.state().spawned(), "fight reset before 60 s");
                     helper.assertTrue(aliveVictorianDragons(helper).size() == 1, "boss left before 60 s");
                 })

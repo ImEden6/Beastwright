@@ -169,7 +169,7 @@ public class HitboxGameTests {
         tests.add(pose("prima_rapier", BWEntities.PRIMA_MARIONETTE.get(), PrimaMarionette::triggerAttack, PrimaMarionette.ATK_RAPIER_LUNGE, 3.0, 17));
         tests.add(pose("moth_gale_clap", BWEntities.STAINED_GLASS_MOTH.get(), StainedGlassMoth::triggerAttack, StainedGlassMoth.ATK_GALE_CLAP, 4.0, 20));
         tests.add(pose("dragon_bite", BWEntities.VICTORIAN_DRAGON.get(), VictorianDragon::triggerAttack, VictorianDragon.ATK_BITE, 6.0, 14));
-        return tests;
+        return PickedTests.of(tests);
     }
 
     private static void barOnlyInAFight(GameTestHelper helper) {

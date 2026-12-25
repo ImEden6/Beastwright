@@ -36,7 +36,8 @@ class BWConfigTest {
     void missingSettingsKeepTheirDefaults() throws IOException {
         BWConfig fresh = BWConfig.load(folder.resolve("fresh"));
         Files.writeString(folder.resolve("beastwright.json5"), "{\"surface_lair_map_price\": 0}");
-        assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(), fresh.lairSpacing(), fresh.maxOfEachLair(), fresh.lairs(),
+        assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(),
+                fresh.tameAtHealth(), fresh.repairMinutes(), fresh.lairResetSeconds(), fresh.lairSpacing(), fresh.maxOfEachLair(), fresh.lairs(),
                 fresh.wildMothDimensions(), fresh.wildMothNights(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
     }
 

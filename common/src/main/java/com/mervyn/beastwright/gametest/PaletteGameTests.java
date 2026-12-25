@@ -49,14 +49,14 @@ public class PaletteGameTests {
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
-        return List.of(
+        return PickedTests.of(List.of(
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".default_palettes_cover_every_role", "beastwright:gametest/floor",
                         20, 0, true, PaletteGameTests::defaultPalettesCoverEveryRole),
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".palette_swap_keeps_properties", "beastwright:gametest/floor",
                         20, 0, true, PaletteGameTests::paletteSwapKeepsProperties),
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".food_crates_become_stocked_barrels", "beastwright:gametest/floor",
                         20, 0, true, PaletteGameTests::foodCratesBecomeStockedBarrels)
-        );
+        ));
     }
 
     private static Set<String> properties(Block block) {

@@ -26,8 +26,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<ResourceLocation, Strength> bosses, float lairSpacing, int maxOfEachLair,
-                       Map<ResourceLocation, Lair> lairs, List<ResourceKey<Level>> wildMothDimensions, int wildMothNights, int surfaceLairMapPrice, int undergroundLairMapPrice) {
+public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<ResourceLocation, Strength> bosses, float tameAtHealth, int repairMinutes,
+                       int lairResetSeconds, float lairSpacing, int maxOfEachLair, Map<ResourceLocation, Lair> lairs, List<ResourceKey<Level>> wildMothDimensions, int wildMothNights,
+                       int surfaceLairMapPrice, int undergroundLairMapPrice) {
 
     public static final int NO_LIMIT = -1;
     private static final Codec<Float> HEALTH = Codec.floatRange(0.1f, 100.0f);
@@ -64,6 +65,9 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
             Strength.ALL.forGetter(BWConfig::bossStrength),
             Codec.floatRange(0.0f, 10.0f).fieldOf("boss_health_per_extra_player").forGetter(BWConfig::healthPerExtraPlayer),
             Codec.unboundedMap(ResourceLocation.CODEC, Strength.ONE).fieldOf("bosses").forGetter(BWConfig::bosses),
+            Codec.floatRange(0.0f, 1.0f).fieldOf("tame_at_health").forGetter(BWConfig::tameAtHealth),
+            Codec.intRange(0, 1440).fieldOf("repair_minutes").forGetter(BWConfig::repairMinutes),
+            Codec.intRange(1, 3600).fieldOf("lair_reset_seconds").forGetter(BWConfig::lairResetSeconds),
             SPACING.fieldOf("lair_spacing").forGetter(BWConfig::lairSpacing),
             MOST.fieldOf("max_of_each_lair").forGetter(BWConfig::maxOfEachLair),
             Codec.unboundedMap(ResourceLocation.CODEC, Lair.CODEC).fieldOf("lairs").forGetter(BWConfig::lairs),

@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.item;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.lair.HeartState;
 import com.mervyn.beastwright.lair.TamedBosses;
@@ -31,7 +32,6 @@ public class BindingItem extends Item {
 
     public static final String TAMED = "beastwright:tamed";
     public static final String OWNER_PREFIX = "beastwright:owner=";
-    public static final float TAME_HEALTH = 0.25f;
     private static final int HEART_CHUNKS = 4;
 
     public BindingItem(Properties properties) {
@@ -51,7 +51,7 @@ public class BindingItem extends Item {
                     || player.level() instanceof ServerLevel level && TamedBosses.get(level.getServer()).boss(boss.getUUID()) != null) {
                 return InteractionResult.PASS;
             }
-        } else if (boss.getHealth() > boss.getMaxHealth() * TAME_HEALTH) {
+        } else if (boss.getHealth() > boss.getMaxHealth() * BWConfig.get().tameAtHealth()) {
             return InteractionResult.PASS;
         }
         if (player.level() instanceof ServerLevel level) {

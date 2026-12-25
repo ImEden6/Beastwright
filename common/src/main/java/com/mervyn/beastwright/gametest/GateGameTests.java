@@ -63,7 +63,7 @@ public class GateGameTests {
                         helper -> new Gate(helper, lair, rotation).run(create)));
             }
         }
-        return tests;
+        return PickedTests.of(tests);
     }
 
     private record Gate(GameTestHelper helper, ServerLevel level, LairGate lair, Rotation rotation, BlockPos origin, List<ChunkPos> chunks) {

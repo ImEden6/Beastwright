@@ -74,7 +74,7 @@ public class HouseGameTests {
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
-        return List.of(
+        return PickedTests.of(List.of(
                 test("house_in_and_out", 100, HouseGameTests::inAndOut),
                 test("house_leaves_where_the_boss_has_got_to", 600, HouseGameTests::bossMoved),
                 test("house_leaves_beside_the_locket_holder", 100, HouseGameTests::holderOutside),
@@ -94,7 +94,7 @@ public class HouseGameTests {
                 test("house_can_be_stood_on", 100, HouseGameTests::standing),
                 test("house_wont_hold_a_boss", 100, HouseGameTests::noBossInside),
                 test("house_opens_from_the_deck", 100, HouseGameTests::fromTheDeck)
-        );
+        ));
     }
 
     private static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {

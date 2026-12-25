@@ -1,11 +1,13 @@
 package com.mervyn.beastwright.block;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.lair.HeartState;
 import com.mervyn.beastwright.lair.TamedBosses;
 import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWBlocks;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -39,7 +41,6 @@ import java.util.UUID;
 
 public class LairHeartBlockEntity extends BlockEntity {
 
-    public static final int RESET_TICKS = 1200;
     public static final int RETURN_TICKS = 200;
     public static final int BUFF_INTERVAL = 40;
     public static final int BUFF_TICKS = 300;
@@ -126,7 +127,7 @@ public class LairHeartBlockEntity extends BlockEntity {
             state.setAbsent(0);
         } else {
             state.setAbsent(state.absent() + 1);
-            if (state.absent() >= RESET_TICKS) {
+            if (state.absent() >= BWConfig.get().lairResetSeconds() * SharedConstants.TICKS_PER_SECOND) {
                 startReturn(level);
             }
         }

@@ -83,7 +83,7 @@ public class WalkInGameTests {
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
-        return List.of(
+        return PickedTests.of(List.of(
                 test("walk_in_orbweaver_in_and_out", 100, helper -> inAndOut(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_orbweaver_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_orbweaver_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
@@ -120,7 +120,7 @@ public class WalkInGameTests {
                 test("walk_in_leaves_beside_a_swimming_holder", 100, WalkInGameTests::swimmingHolder),
                 test("walk_in_leaves_where_the_boss_was_unloaded", 100, WalkInGameTests::unloaded),
                 test("walk_in_exit_distance_survives_a_restart", 40, WalkInGameTests::exitSurvives)
-        );
+        ));
     }
 
     private static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {

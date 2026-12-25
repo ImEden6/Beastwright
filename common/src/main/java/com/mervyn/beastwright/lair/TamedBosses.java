@@ -1,7 +1,9 @@
 package com.mervyn.beastwright.lair;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairKeeper;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +30,6 @@ import java.util.UUID;
 
 public class TamedBosses extends SavedData {
 
-    public static final int REPAIR_TICKS = 12000;
     public static final int NO_ROOM = -1;
     private static final String ID = Constants.MOD_ID + "_tamed_bosses";
     private static final SavedData.Factory<TamedBosses> FACTORY = new SavedData.Factory<>(TamedBosses::new, TamedBosses::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
@@ -214,11 +215,12 @@ public class TamedBosses extends SavedData {
         boss.nbt = nbt;
         boss.stored = true;
         ServerLevel overworld = keeper.getServer().overworld();
-        boss.readyAt = overworld.getGameTime() + REPAIR_TICKS;
+        int minutes = BWConfig.get().repairMinutes();
+        boss.readyAt = overworld.getGameTime() + (long) minutes * SharedConstants.TICKS_PER_MINUTE;
         setDirty();
         ServerPlayer owner = keeper.getServer().getPlayerList().getPlayer(boss.owner);
         if (owner != null) {
-            owner.sendSystemMessage(Component.translatable("message.beastwright.keeper.broke_down", boss.name, REPAIR_TICKS / 1200));
+            owner.sendSystemMessage(Component.translatable("message.beastwright.keeper.broke_down", boss.name, minutes));
         }
     }
 

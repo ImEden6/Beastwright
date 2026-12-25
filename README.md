@@ -42,6 +42,8 @@ On some nights a Stained Glass Moth also turns up near lit places. That one drop
 `config/beastwright.json5` is written the first time you start the game, with a note on every setting. In there you can change:
 
 - boss health, damage and armour, for all of them or one at a time, and extra health for each extra player in the fight
+- how weak a boss has to be before you can tame it, and how long a tamed one takes to repair
+- how long a lair has to be empty before its boss heals up
 - how far apart lairs are, how many of each a world can have, and which biomes they generate in
 - where wild moths turn up and how often
 - what cartographers charge for maps, or whether they sell them at all
@@ -52,7 +54,7 @@ Restart the game or server after editing it. Tamed bosses always keep their norm
 
 You need a Binding Locket, and there's one in every vault. Moths sometimes drop one too. You can't craft it.
 
-Get a tameable boss down to a quarter of its health and use the locket on it. The locket is now bound to that boss.
+Get a tameable boss down to a quarter of its health, then use the locket on it. The locket is now bound to that boss.
 
 - Use an empty hand on the boss to tell it to stay or follow. It fights whatever you fight, and its attacks don't hurt other players, pets or villagers unless one of them is the target.
 - Sneak and use the locket on the boss to put it away. Use the locket on the ground to let it out.
