@@ -33,6 +33,13 @@ class BWConfigTest {
     }
 
     @Test
+    void missingSettingsKeepTheirDefaults() throws IOException {
+        BWConfig fresh = BWConfig.load(folder.resolve("fresh"));
+        Files.writeString(folder.resolve("beastwright.json5"), "{\"surface_lair_map_price\": 0}");
+        assertEquals(new BWConfig(fresh.wildMothDimensions(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
+    }
+
+    @Test
     void brokenFileKeepsTheDefaultsAndTheFile() throws IOException {
         Path file = Files.writeString(folder.resolve("beastwright.json5"), "{\"wild_moth_dimensions\": [");
         assertEquals(List.of(Level.OVERWORLD), BWConfig.load(folder).wildMothDimensions());

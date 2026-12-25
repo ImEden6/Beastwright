@@ -20,6 +20,9 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -55,4 +58,8 @@ public interface IRegistryHelper {
     <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, Supplier<EntityType<T>> type);
 
     Supplier<SoundEvent> registerSound(String name);
+
+    Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type);
+
+    <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type);
 }

@@ -23,12 +23,14 @@ import com.mervyn.beastwright.gametest.PaletteGameTests;
 import com.mervyn.beastwright.gametest.TameGameTests;
 import com.mervyn.beastwright.gametest.WalkInGameTests;
 import com.mervyn.beastwright.lair.Interiors;
+import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -40,6 +42,7 @@ import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
 @Mod(Constants.MOD_ID)
 public class BeastwrightNeoForge {
@@ -86,6 +89,14 @@ public class BeastwrightNeoForge {
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
+            }
+            LairMap.poolFor(e.getKey()).ifPresent(pool -> e.getTable().addPool(pool.build()));
+        });
+        NeoForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
+            if (e.getType() == VillagerProfession.CARTOGRAPHER) {
+                for (LairMap map : LairMap.values()) {
+                    e.getTrades().get(map.tradeLevel()).add(map.trade());
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre e) -> {

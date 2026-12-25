@@ -23,6 +23,9 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -42,6 +45,8 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     private static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Constants.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Constants.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Constants.MOD_ID);
+    private static final DeferredRegister<MapDecorationType> MAP_DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, Constants.MOD_ID);
+    private static final DeferredRegister<LootItemFunctionType<?>> LOOT_FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, Constants.MOD_ID);
 
     @Override
     public <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
@@ -110,6 +115,16 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         return SOUNDS.register(name, SoundEvent::createVariableRangeEvent);
     }
 
+    @Override
+    public Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type) {
+        return MAP_DECORATIONS.register(name, type);
+    }
+
+    @Override
+    public <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type) {
+        return LOOT_FUNCTIONS.register(name, type);
+    }
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
         BLOCK_ENTITIES.register(eventBus);
@@ -122,5 +137,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         STRUCTURE_PLACEMENTS.register(eventBus);
         ENTITY_TYPES.register(eventBus);
         SOUNDS.register(eventBus);
+        MAP_DECORATIONS.register(eventBus);
+        LOOT_FUNCTIONS.register(eventBus);
     }
 }

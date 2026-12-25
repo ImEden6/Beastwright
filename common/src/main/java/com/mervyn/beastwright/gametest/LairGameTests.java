@@ -27,6 +27,7 @@ import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.item.BindingItem;
+import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
@@ -36,6 +37,7 @@ import com.mervyn.beastwright.worldgen.LairStructure;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.SpreadPlacement;
 import com.mervyn.beastwright.worldgen.SurfaceLairStructure;
+import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,6 +70,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -109,6 +113,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -169,6 +174,7 @@ public class LairGameTests {
         tests.add(test("fight_resets_after_60s", 1400, LairGameTests::fightResetsAfter60s));
         tests.add(test("kill_defeats_and_opens_vault", 100, LairGameTests::killDefeatsAndOpensVault));
         tests.add(test("every_loot_table_gives_something", 20, LairGameTests::everyLootTableGivesSomething));
+        tests.add(test("lair_maps_are_sold_and_in_chests", 20, LairGameTests::lairMapsAreSoldAndInChests));
         tests.add(test("sealed_vault_stays_shut", 100, LairGameTests::sealedVaultStaysShut));
         tests.add(alone("wild_moth_comes_to_lights_at_night", 4000, LairGameTests::wildMothComesToLightsAtNight));
         tests.add(test("every_lair_is_registered", 20, LairGameTests::everyLairIsRegistered));
@@ -436,7 +442,7 @@ public class LairGameTests {
         FileToIdConverter files = FileToIdConverter.json(Registries.elementsDirPath(Registries.LOOT_TABLE));
         Set<ResourceLocation> tables = new HashSet<>();
         for (ResourceLocation file : files.listMatchingResources(level.getServer().getResourceManager()).keySet()) {
-            if (file.getNamespace().equals(Constants.MOD_ID)) {
+            if (file.getNamespace().equals(Constants.MOD_ID) && !file.getPath().contains("/lair_map/")) {
                 tables.add(files.fileToId(file));
             }
         }
@@ -448,6 +454,22 @@ public class LairGameTests {
             for (int i = 0; i < 20; i++) {
                 helper.assertFalse(table.getRandomItems(params).isEmpty(), id + " came up empty");
             }
+        }
+        helper.succeed();
+    }
+
+    private static void lairMapsAreSoldAndInChests(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Map<ResourceKey<LootTable>, LairMap> chests = Map.of(BuiltInLootTables.VILLAGE_CARTOGRAPHER, LairMap.SURFACE, BuiltInLootTables.SIMPLE_DUNGEON, LairMap.UNDERGROUND);
+        chests.forEach((chest, map) -> {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(chest);
+            String json = LootTable.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), table).getOrThrow().toString();
+            helper.assertTrue(json.contains("beastwright:lair_map/" + map.getSerializedName()), chest.location() + " has no lair maps: " + json);
+        });
+        for (LairMap map : LairMap.values()) {
+            List<VillagerTrades.ItemListing> trades = List.of(VillagerTrades.TRADES.get(VillagerProfession.CARTOGRAPHER).get(map.tradeLevel()));
+            helper.assertTrue(trades.contains(map.trade()), "cartographers don't sell " + map + " maps");
+            helper.assertTrue(map.draw(level, helper.absolutePos(BlockPos.ZERO)).isEmpty(), "drew a map in a world with no lairs");
         }
         helper.succeed();
     }

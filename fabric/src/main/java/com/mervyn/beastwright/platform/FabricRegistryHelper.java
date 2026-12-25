@@ -27,6 +27,9 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -150,6 +153,26 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public Supplier<SoundEvent> registerSound(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
         SoundEvent registered = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+        return () -> registered;
+    }
+
+    @Override
+    public Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type) {
+        MapDecorationType registered = Registry.register(
+                BuiltInRegistries.MAP_DECORATION_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type) {
+        LootItemFunctionType<F> registered = Registry.register(
+                BuiltInRegistries.LOOT_FUNCTION_TYPE,
+                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
         return () -> registered;
     }
 }

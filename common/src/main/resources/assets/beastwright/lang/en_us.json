@@ -235,5 +235,22 @@
   "subtitles.beastwright.stained_glass_moth.dust": "Glass dust sifts down",
   "subtitles.beastwright.stained_glass_moth.tornado": "Prism gale whirls",
   "subtitles.beastwright.mount.takeoff": "Wings lift off",
-  "subtitles.beastwright.mount.land": "Heavy landing"
+  "subtitles.beastwright.mount.land": "Heavy landing",
+
+  "filled_map.beastwright.lair": "%s Map",
+  "filled_map.beastwright.depth": "Underground, around Y %s",
+  "structure.beastwright.lair.victorian_dragon": "Forge Cavern",
+  "structure.beastwright.lair.pneumatic_wyvern": "Pumpworks Mooring",
+  "structure.beastwright.lair.lighthouse_bastion": "Lighthouse Rock",
+  "structure.beastwright.lair.cupola_orbweaver": "Glass Rotunda",
+  "structure.beastwright.lair.chandelier_medusa": "Flooded Ballroom",
+  "structure.beastwright.lair.bathysphere_angler": "Bathysphere Station",
+  "structure.beastwright.lair.orrery_leviathan": "Planetarium",
+  "structure.beastwright.lair.kintsugi_serpent": "Kiln Works",
+  "structure.beastwright.lair.belfry_colossus": "Ruined Belfry",
+  "structure.beastwright.lair.cathedral_colossus": "Sunken Cathedral",
+  "structure.beastwright.lair.colossus_marionette": "Drill Hall",
+  "structure.beastwright.lair.opera_house": "Opera House",
+  "structure.beastwright.lair.conservatory_stag": "Conservatory Ruin",
+  "structure.beastwright.lair.stained_glass_moth": "Glass Chapel"
 }

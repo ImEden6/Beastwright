@@ -23,7 +23,11 @@ Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each on
 | Conservatory Stag | Conservatory ruin | Forests and meadows | No |
 | Stained Glass Moth | Glass chapel | Dark forests and taigas | No |
 
-Lairs are rare. With cheats on, `/locate structure beastwright:lair/` and Tab lists them all.
+Lairs are rare, so look for a map. Journeyman cartographers sell maps to the ones above ground and master cartographers sell maps to the underground ones. They also turn up in chests: dungeons, mineshafts and stronghold libraries for the underground lairs, shipwrecks, pillager outposts and village cartographers for the rest. A map to an underground lair tells you how deep it is.
+
+Every map leads to a different lair. The prices are in `config/beastwright.json5`, and 0 stops cartographers selling them.
+
+With cheats on, `/locate structure beastwright:lair/` and Tab lists them all.
 
 ![Some of the lairs and their bosses, with shaders on](.github/images/lairs.png)
 

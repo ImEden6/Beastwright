@@ -1,5 +1,10 @@
 {
   // Dimensions where a wild Stained Glass Moth can turn up near lights at night.
   // Leave the list empty to turn wild moths off. Restart the game or server after a change.
-  "wild_moth_dimensions": ["minecraft:overworld"]
+  "wild_moth_dimensions": ["minecraft:overworld"],
+
+  // What a cartographer charges for a map to a lair, in emeralds. It costs a compass too.
+  // From 0 to 64, and 0 stops them selling it. Lairs above ground come first, underground ones need a master.
+  "surface_lair_map_price": 14,
+  "underground_lair_map_price": 20
 }

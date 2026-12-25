@@ -16,6 +16,7 @@ import com.mervyn.beastwright.entity.PneumaticWyvern;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.lair.Interiors;
+import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
@@ -25,12 +26,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.npc.VillagerProfession;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -63,7 +66,11 @@ public class BeastwrightFabric implements ModInitializer {
             if (VaelithLoot.isVaelithVault(key.location())) {
                 tableBuilder.withPool(VaelithLoot.bindingLocketPool());
             }
+            LairMap.poolFor(key).ifPresent(tableBuilder::withPool);
         });
+        for (LairMap map : LairMap.values()) {
+            TradeOfferHelper.registerVillagerOffers(VillagerProfession.CARTOGRAPHER, map.tradeLevel(), trades -> trades.add(map.trade()));
+        }
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

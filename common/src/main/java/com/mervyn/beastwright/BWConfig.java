@@ -1,5 +1,6 @@
 package com.mervyn.beastwright;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mervyn.beastwright.platform.Services;
 import com.mojang.serialization.Codec;
@@ -7,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 import java.io.IOException;
@@ -18,10 +20,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-public record BWConfig(List<ResourceKey<Level>> wildMothDimensions) {
+public record BWConfig(List<ResourceKey<Level>> wildMothDimensions, int surfaceLairMapPrice, int undergroundLairMapPrice) {
 
     private static final Codec<BWConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
-            ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("wild_moth_dimensions").forGetter(BWConfig::wildMothDimensions)
+            ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("wild_moth_dimensions").forGetter(BWConfig::wildMothDimensions),
+            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("surface_lair_map_price").forGetter(BWConfig::surfaceLairMapPrice),
+            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice)
     ).apply(i, BWConfig::new));
     private static final String FILE = Constants.MOD_ID + ".json5";
 
@@ -40,28 +44,34 @@ public record BWConfig(List<ResourceKey<Level>> wildMothDimensions) {
         try {
             if (Files.notExists(file)) {
                 Files.createDirectories(folder);
-                try (InputStream in = defaults()) {
+                try (InputStream in = defaultFile()) {
                     Files.copy(in, file);
                 }
             }
+            JsonObject settings = defaults();
             try (Reader reader = Files.newBufferedReader(file)) {
-                return parse(reader);
+                settings.asMap().putAll(JsonParser.parseReader(reader).getAsJsonObject().asMap());
             }
+            return parse(settings);
         } catch (Exception e) {
             Constants.LOG.error("Can't read {}, using the defaults: {}", file, e.getMessage());
         }
-        try (Reader reader = new InputStreamReader(defaults(), StandardCharsets.UTF_8)) {
-            return parse(reader);
+        return parse(defaults());
+    }
+
+    private static BWConfig parse(JsonObject settings) {
+        return CODEC.parse(JsonOps.INSTANCE, settings).getOrThrow();
+    }
+
+    private static JsonObject defaults() {
+        try (Reader reader = new InputStreamReader(defaultFile(), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
 
-    private static BWConfig parse(Reader reader) {
-        return CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).getOrThrow();
-    }
-
-    private static InputStream defaults() {
+    private static InputStream defaultFile() {
         return BWConfig.class.getResourceAsStream("/" + FILE);
     }
 }
