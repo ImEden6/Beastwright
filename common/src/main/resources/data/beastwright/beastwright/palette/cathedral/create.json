@@ -2,7 +2,7 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:iron_block",

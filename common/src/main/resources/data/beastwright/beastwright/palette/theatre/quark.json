@@ -2,7 +2,7 @@
   "required_mods": [
     "quark"
   ],
-  "priority": 15,
+  "priority": 20,
   "rules": [
     {
       "from": "minecraft:cobblestone",
@@ -27,6 +27,33 @@
       "to": [
         {
           "block": "quark:limestone_pillar",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine",
+      "to": [
+        {
+          "block": "quark:light_gray_shingles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine_stairs",
+      "to": [
+        {
+          "block": "quark:light_gray_shingles_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine_slab",
+      "to": [
+        {
+          "block": "quark:light_gray_shingles_slab",
           "weight": 1
         }
       ]

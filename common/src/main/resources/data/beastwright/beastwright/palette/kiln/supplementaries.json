@@ -5,15 +5,6 @@
   "priority": 25,
   "rules": [
     {
-      "from": "minecraft:cobblestone",
-      "to": [
-        {
-          "block": "supplementaries:ash_bricks",
-          "weight": 1
-        }
-      ]
-    },
-    {
       "from": "minecraft:polished_granite",
       "to": [
         {

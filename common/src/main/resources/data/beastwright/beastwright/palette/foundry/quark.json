@@ -2,7 +2,7 @@
   "required_mods": [
     "quark"
   ],
-  "priority": 15,
+  "priority": 20,
   "rules": [
     {
       "from": "minecraft:purpur_pillar",
@@ -36,28 +36,6 @@
       "to": [
         {
           "block": "quark:black_framed_glass_pane",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:iron_block",
-      "to": [
-        {
-          "block": "quark:iron_plate",
-          "weight": 2
-        },
-        {
-          "block": "quark:rusty_iron_plate",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:gold_block",
-      "to": [
-        {
-          "block": "quark:iron_plate",
           "weight": 1
         }
       ]

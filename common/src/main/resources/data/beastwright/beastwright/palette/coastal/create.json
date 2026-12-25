@@ -2,17 +2,13 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:iron_block",
       "to": [
         {
           "block": "create:weathered_iron_block",
-          "weight": 2
-        },
-        {
-          "block": "create:zinc_block",
           "weight": 1
         }
       ]

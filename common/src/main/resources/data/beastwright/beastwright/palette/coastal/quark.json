@@ -2,22 +2,13 @@
   "required_mods": [
     "quark"
   ],
-  "priority": 15,
+  "priority": 20,
   "rules": [
     {
       "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "quark:shale_bricks",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:cobblestone",
-      "to": [
-        {
-          "block": "quark:chiseled_shale_bricks",
           "weight": 1
         }
       ]

@@ -2,7 +2,7 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:light_blue_stained_glass",
@@ -27,10 +27,6 @@
       "to": [
         {
           "block": "create:brass_block",
-          "weight": 3
-        },
-        {
-          "block": "create:brass_casing",
           "weight": 1
         }
       ]
@@ -38,10 +34,6 @@
     {
       "from": "minecraft:gold_block",
       "to": [
-        {
-          "block": "create:industrial_iron_block",
-          "weight": 2
-        },
         {
           "block": "create:brass_casing",
           "weight": 1

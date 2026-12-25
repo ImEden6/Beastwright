@@ -2,17 +2,13 @@
   "required_mods": [
     "quark"
   ],
-  "priority": 15,
+  "priority": 20,
   "rules": [
     {
       "from": "minecraft:stone_bricks",
       "to": [
         {
           "block": "quark:jasper_bricks",
-          "weight": 2
-        },
-        {
-          "block": "quark:soul_sandstone_bricks",
           "weight": 1
         }
       ]
@@ -67,24 +63,6 @@
       "to": [
         {
           "block": "quark:orange_framed_glass_pane",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:iron_block",
-      "to": [
-        {
-          "block": "quark:rusty_iron_plate",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "from": "minecraft:gold_block",
-      "to": [
-        {
-          "block": "quark:iron_plate",
           "weight": 1
         }
       ]

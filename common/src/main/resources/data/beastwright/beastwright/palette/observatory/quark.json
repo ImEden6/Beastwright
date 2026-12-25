@@ -2,7 +2,7 @@
   "required_mods": [
     "quark"
   ],
-  "priority": 15,
+  "priority": 20,
   "rules": [
     {
       "from": "minecraft:stone_bricks",
@@ -36,6 +36,33 @@
       "to": [
         {
           "block": "quark:duskbound_lantern",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine",
+      "to": [
+        {
+          "block": "quark:lime_shingles",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine_stairs",
+      "to": [
+        {
+          "block": "quark:lime_shingles_stairs",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "from": "minecraft:dark_prismarine_slab",
+      "to": [
+        {
+          "block": "quark:lime_shingles_slab",
           "weight": 1
         }
       ]

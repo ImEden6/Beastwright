@@ -2,15 +2,11 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:iron_block",
       "to": [
-        {
-          "block": "create:brass_block",
-          "weight": 3
-        },
         {
           "block": "create:zinc_block",
           "weight": 1

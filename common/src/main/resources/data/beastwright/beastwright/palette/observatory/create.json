@@ -2,7 +2,7 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:dark_prismarine",
@@ -36,10 +36,6 @@
       "to": [
         {
           "block": "create:brass_block",
-          "weight": 3
-        },
-        {
-          "block": "create:brass_casing",
           "weight": 1
         }
       ]

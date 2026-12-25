@@ -2,13 +2,13 @@
   "required_mods": [
     "mcwroofs"
   ],
-  "priority": 30,
+  "priority": 5,
   "rules": [
     {
       "from": "minecraft:dark_prismarine_stairs",
       "to": [
         {
-          "block": "mcwroofs:dark_oak_roof",
+          "block": "mcwroofs:granite_roof",
           "weight": 1
         }
       ]

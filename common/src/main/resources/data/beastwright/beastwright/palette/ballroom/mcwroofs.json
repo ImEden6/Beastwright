@@ -2,7 +2,7 @@
   "required_mods": [
     "mcwroofs"
   ],
-  "priority": 30,
+  "priority": 5,
   "rules": [
     {
       "from": "minecraft:dark_prismarine_stairs",

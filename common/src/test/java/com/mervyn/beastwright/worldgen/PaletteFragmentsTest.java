@@ -157,13 +157,14 @@ class PaletteFragmentsTest {
         List<Spec> specs = List.of(
                 new Spec("default", List.of(), 0, "minecraft"),
                 new Spec("vaelith", List.of("vaelith"), 10, "vaelith"),
-                new Spec("quark", List.of("quark"), 15, "quark"),
-                new Spec("create", List.of("create"), 20, "create"),
+                new Spec("quark", List.of("quark"), 20, "quark"),
+                new Spec("create", List.of("create"), 15, "create"),
                 new Spec("supplementaries", List.of("supplementaries"), 25, "supplementaries"),
-                new Spec("mcwroofs", List.of("mcwroofs"), 30, "mcwroofs"),
+                new Spec("mcwroofs", List.of("mcwroofs"), 5, "mcwroofs"),
                 new Spec("mcwwindows", List.of("mcwwindows"), 30, "mcwwindows"),
                 new Spec("mcwlights", List.of("mcwlights"), 30, "mcwlights")
         );
+        Set<String> noMatchingBlocks = Set.of("observatory/mcwroofs");
         List<String> themes = List.of(
                 "foundry", "cathedral", "theatre", "observatory", "kiln",
                 "ballroom", "glasshouse", "coastal", "pumpworks"
@@ -171,6 +172,9 @@ class PaletteFragmentsTest {
         for (String theme : themes) {
             List<Fragment> fragments = new ArrayList<>();
             for (Spec spec : specs) {
+                if (noMatchingBlocks.contains(theme + "/" + spec.file())) {
+                    continue;
+                }
                 Fragment fragment = loadResource(theme, spec.file());
                 assertEquals(spec.requiredMods(), fragment.requiredMods(), theme + "/" + spec.file());
                 assertEquals(spec.priority(), fragment.priority(), theme + "/" + spec.file());

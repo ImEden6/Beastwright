@@ -2,7 +2,7 @@
   "required_mods": [
     "create"
   ],
-  "priority": 20,
+  "priority": 15,
   "rules": [
     {
       "from": "minecraft:dark_prismarine",
@@ -54,10 +54,6 @@
       "to": [
         {
           "block": "create:weathered_iron_block",
-          "weight": 2
-        },
-        {
-          "block": "create:copper_casing",
           "weight": 1
         }
       ]
@@ -66,7 +62,7 @@
       "from": "minecraft:gold_block",
       "to": [
         {
-          "block": "create:industrial_iron_block",
+          "block": "create:waxed_oxidized_copper_tiles",
           "weight": 1
         }
       ]
