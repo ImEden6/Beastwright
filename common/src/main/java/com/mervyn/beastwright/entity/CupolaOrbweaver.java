@@ -498,7 +498,7 @@ public class CupolaOrbweaver extends LairKeeper {
                             if (diff.lengthSqr() > 1e-4) {
                                 Vec3 dir = diff.normalize();
                                 double leap = Mth.clamp(diff.length() * 0.14, 0.35, 1.25);
-                                setDeltaMovement(dir.x * leap, 0.65, dir.z * leap);
+                                setDeltaMovement(dir.x * leap, 0.6, dir.z * leap);
                                 hurtMarked = true;
                             }
                         }

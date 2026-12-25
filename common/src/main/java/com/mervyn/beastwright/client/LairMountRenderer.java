@@ -17,8 +17,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRenderer<T> {
 
-    protected LairMountRenderer(EntityRendererProvider.Context context, String name, float shadow, String... locators) {
-        super(context, new BossModel<>(name));
+    protected LairMountRenderer(EntityRendererProvider.Context context, String name, float lampsLeft, float shadow, String... locators) {
+        super(context, new BossModel<>(name, lampsLeft));
         this.shadowRadius = shadow;
         addRenderLayer(new LocatorLayer<>(this, locators));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));

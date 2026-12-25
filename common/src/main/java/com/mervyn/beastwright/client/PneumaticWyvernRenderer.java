@@ -17,6 +17,6 @@ public class PneumaticWyvernRenderer extends LairMountRenderer<PneumaticWyvern> 
     };
 
     public PneumaticWyvernRenderer(EntityRendererProvider.Context context) {
-        super(context, "pneumatic_wyvern", 2.4f, LOCATORS);
+        super(context, "pneumatic_wyvern", BossModel.DEAD_TRIM, 2.4f, LOCATORS);
     }
 }

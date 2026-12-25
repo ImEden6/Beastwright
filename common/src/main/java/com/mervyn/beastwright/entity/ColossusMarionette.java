@@ -416,8 +416,8 @@ public class ColossusMarionette extends LairBoss {
                         setDeltaMovement(dir.x * speed, 0.85, dir.z * speed);
                         hurtMarked = true;
                     }
-                    if (tick == 23) {
-                        setDeltaMovement(getDeltaMovement().x, -0.5, getDeltaMovement().z);
+                    if (tick == 20) {
+                        setDeltaMovement(getDeltaMovement().x, -0.8, getDeltaMovement().z);
                         hurtMarked = true;
                     }
                     if (tick == 30) {

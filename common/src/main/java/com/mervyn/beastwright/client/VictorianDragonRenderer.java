@@ -15,6 +15,6 @@ public class VictorianDragonRenderer extends LairMountRenderer<VictorianDragon> 
     };
 
     public VictorianDragonRenderer(EntityRendererProvider.Context context) {
-        super(context, "victorian_dragon", 3.2f, LOCATORS);
+        super(context, "victorian_dragon", BossModel.DEAD_LAMPS, 3.2f, LOCATORS);
     }
 }
