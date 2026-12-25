@@ -36,8 +36,8 @@ class BWConfigTest {
     void missingSettingsKeepTheirDefaults() throws IOException {
         BWConfig fresh = BWConfig.load(folder.resolve("fresh"));
         Files.writeString(folder.resolve("beastwright.json5"), "{\"surface_lair_map_price\": 0}");
-        assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(),
-                fresh.wildMothDimensions(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
+        assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(), fresh.lairSpacing(), fresh.maxOfEachLair(), fresh.lairs(),
+                fresh.wildMothDimensions(), fresh.wildMothNights(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
     }
 
     @Test
@@ -46,11 +46,17 @@ class BWConfigTest {
         BWConfig.load(folder);
         String text = Files.readString(file)
                 .replaceAll("// (\"beastwright:.*})", "$1")
-                .replaceAll("\"(bosses)\": \\{},", "")
-                .replaceFirst("(\"beastwright:victorian_dragon\".*)", "\"bosses\": {$1},");
+                .replaceAll("\"(bosses|lairs)\": \\{},", "")
+                .replaceFirst("(\"beastwright:victorian_dragon\".*)", "\"bosses\": {$1},")
+                .replaceFirst("(\"beastwright:lair/opera_house\".*)", "\"lairs\": {$1},");
         Files.writeString(file, text);
         BWConfig config = BWConfig.load(folder);
+        ResourceLocation opera = ResourceLocation.parse("beastwright:lair/opera_house");
         assertEquals(new BWConfig.Strength(1.5f, 0.8f, 2.0f), config.bosses().get(ResourceLocation.parse("beastwright:victorian_dragon")));
+        assertEquals(1.5f, config.spacing(opera));
+        assertEquals(3, config.most(opera));
+        assertEquals(BWConfig.NO_LIMIT, config.most(ResourceLocation.parse("beastwright:lair/victorian_dragon")));
+        assertEquals(2, config.lairs().get(opera).biomes().orElseThrow().size());
     }
 
     @Test

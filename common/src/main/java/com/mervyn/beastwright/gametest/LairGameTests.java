@@ -32,6 +32,7 @@ import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
+import com.mervyn.beastwright.worldgen.ConfiguredLair;
 import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
 import com.mervyn.beastwright.worldgen.LairStructure;
@@ -43,6 +44,7 @@ import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,8 +64,10 @@ import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StaticCache2D;
@@ -235,6 +239,7 @@ public class LairGameTests {
         tests.add(test("other_mods_leave_bosses_and_lairs_alone", 20, LairGameTests::otherModsLeaveBossesAndLairsAlone));
         tests.add(alone("config_sets_boss_strength", 20, LairGameTests::configSetsBossStrength));
         tests.add(alone("config_sets_health_per_player", 20, LairGameTests::configSetsHealthPerPlayer));
+        tests.add(alone("config_sets_lair_placement", 100, LairGameTests::configSetsLairPlacement));
         tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
@@ -268,7 +273,8 @@ public class LairGameTests {
 
     private static BWConfig strength(BWConfig.Strength all, float perPlayer, Map<ResourceLocation, BWConfig.Strength> bosses) {
         BWConfig was = BWConfig.get();
-        return new BWConfig(all, perPlayer, bosses, was.wildMothDimensions(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
+        return new BWConfig(all, perPlayer, bosses, was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
+                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
     }
 
     private static float lost(LivingEntity target, DamageSource source, float amount) {
@@ -338,6 +344,41 @@ public class LairGameTests {
             BWConfig.use(was);
             List.of(first, second, third).forEach(player -> leave(helper, player));
         }
+        helper.succeed();
+    }
+
+    private static void configSetsLairPlacement(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BWConfig was = BWConfig.get();
+        ResourceLocation chapel = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth");
+        ResourceLocation opera = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/opera_house");
+        Registry<StructureSet> sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        SpreadPlacement chapels = (SpreadPlacement) sets.get(chapel).placement();
+        SpreadPlacement operas = (SpreadPlacement) sets.get(opera).placement();
+        Structure lair = lairStructure(level, "stained_glass_moth");
+        HolderSet<Biome> usual = lair.biomes();
+        int chapelSpacing = chapels.spacing();
+        int operaSpacing = operas.spacing();
+        ChunkGenerator land = landGenerator(level);
+        ChunkPos spot = lairOrigin(helper);
+        helper.assertTrue(generateLair(helper, "stained_glass_moth", land, spot).isValid(), "the chapel should generate with no limit");
+        try {
+            BWConfig.Lair own = new BWConfig.Lair(1.5f, Optional.of(0), Optional.of(List.of(
+                    new ExtraCodecs.TagOrElementLocation(Biomes.DESERT.location(), false), new ExtraCodecs.TagOrElementLocation(BiomeTags.IS_NETHER.location(), true))));
+            BWConfig.use(new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), 2.0f, was.maxOfEachLair(), Map.of(chapel, own),
+                    was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice()));
+            ConfiguredLair.configure(level.registryAccess());
+            helper.assertTrue(chapels.spacing() == chapelSpacing * 3, "chapel spacing should be " + chapelSpacing * 3 + ", got " + chapels.spacing());
+            helper.assertTrue(operas.spacing() == operaSpacing * 2, "opera house spacing should be " + operaSpacing * 2 + ", got " + operas.spacing());
+            Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+            helper.assertTrue(lair.biomes().contains(biomes.getHolderOrThrow(Biomes.DESERT)) && lair.biomes().contains(biomes.getHolderOrThrow(Biomes.NETHER_WASTES)), "the chapel should use the biomes from the config");
+            helper.assertFalse(lair.biomes().contains(biomes.getHolderOrThrow(Biomes.PLAINS)), "the config's biomes should replace the usual ones");
+            helper.assertFalse(generateLair(helper, "stained_glass_moth", land, new ChunkPos(spot.x + 40, spot.z)).isValid(), "a limit of 0 should turn the chapel off");
+        } finally {
+            BWConfig.use(was);
+            ConfiguredLair.configure(level.registryAccess());
+        }
+        helper.assertTrue(lair.biomes() == usual && chapels.spacing() == chapelSpacing, "the chapel should be back to normal");
         helper.succeed();
     }
 

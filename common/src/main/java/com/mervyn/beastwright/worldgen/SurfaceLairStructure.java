@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -31,7 +30,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-public class SurfaceLairStructure extends Structure {
+public class SurfaceLairStructure extends ConfiguredLair {
 
     private static final int GRID = 8;
     private static final int MAX_STEP = 4;
@@ -87,7 +86,7 @@ public class SurfaceLairStructure extends Structure {
     }
 
     @Override
-    protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+    protected Optional<GenerationStub> findSpot(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
         BlockPos middle = new BlockPos(chunk.getMiddleBlockX(), 0, chunk.getMiddleBlockZ());
         if (!context.validBiome().test(context.biomeSource().getNoiseBiome(

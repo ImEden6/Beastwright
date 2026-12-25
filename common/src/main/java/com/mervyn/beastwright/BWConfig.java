@@ -10,6 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -23,12 +24,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<ResourceLocation, Strength> bosses,
-                       List<ResourceKey<Level>> wildMothDimensions, int surfaceLairMapPrice, int undergroundLairMapPrice) {
+public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<ResourceLocation, Strength> bosses, float lairSpacing, int maxOfEachLair,
+                       Map<ResourceLocation, Lair> lairs, List<ResourceKey<Level>> wildMothDimensions, int wildMothNights, int surfaceLairMapPrice, int undergroundLairMapPrice) {
 
+    public static final int NO_LIMIT = -1;
     private static final Codec<Float> HEALTH = Codec.floatRange(0.1f, 100.0f);
     private static final Codec<Float> TIMES = Codec.floatRange(0.0f, 100.0f);
+    private static final Codec<Float> SPACING = Codec.floatRange(0.25f, 20.0f);
+    private static final Codec<Integer> MOST = Codec.intRange(NO_LIMIT, Integer.MAX_VALUE);
 
     public record Strength(float health, float damage, float armour) {
 
@@ -45,11 +50,25 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
         ).apply(i, Strength::new));
     }
 
+    public record Lair(float spacing, Optional<Integer> max, Optional<List<ExtraCodecs.TagOrElementLocation>> biomes) {
+
+        private static final Lair NORMAL = new Lair(1.0f, Optional.empty(), Optional.empty());
+        private static final Codec<Lair> CODEC = RecordCodecBuilder.create(i -> i.group(
+                SPACING.optionalFieldOf("spacing", 1.0f).forGetter(Lair::spacing),
+                MOST.optionalFieldOf("max").forGetter(Lair::max),
+                ExtraCodecs.TAG_OR_ELEMENT_ID.listOf().optionalFieldOf("biomes").forGetter(Lair::biomes)
+        ).apply(i, Lair::new));
+    }
+
     private static final Codec<BWConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Strength.ALL.forGetter(BWConfig::bossStrength),
             Codec.floatRange(0.0f, 10.0f).fieldOf("boss_health_per_extra_player").forGetter(BWConfig::healthPerExtraPlayer),
             Codec.unboundedMap(ResourceLocation.CODEC, Strength.ONE).fieldOf("bosses").forGetter(BWConfig::bosses),
+            SPACING.fieldOf("lair_spacing").forGetter(BWConfig::lairSpacing),
+            MOST.fieldOf("max_of_each_lair").forGetter(BWConfig::maxOfEachLair),
+            Codec.unboundedMap(ResourceLocation.CODEC, Lair.CODEC).fieldOf("lairs").forGetter(BWConfig::lairs),
             ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("wild_moth_dimensions").forGetter(BWConfig::wildMothDimensions),
+            Codec.intRange(1, 1000).fieldOf("wild_moth_nights").forGetter(BWConfig::wildMothNights),
             Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("surface_lair_map_price").forGetter(BWConfig::surfaceLairMapPrice),
             Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice)
     ).apply(i, BWConfig::new));
@@ -72,6 +91,14 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
     public Strength strength(EntityType<?> boss) {
         Strength own = bosses.getOrDefault(EntityType.getKey(boss), Strength.NORMAL);
         return new Strength(bossStrength.health * own.health, bossStrength.damage * own.damage, bossStrength.armour * own.armour);
+    }
+
+    public float spacing(ResourceLocation lair) {
+        return lairSpacing * lairs.getOrDefault(lair, Lair.NORMAL).spacing;
+    }
+
+    public int most(ResourceLocation lair) {
+        return lairs.getOrDefault(lair, Lair.NORMAL).max.orElse(maxOfEachLair);
     }
 
     static BWConfig load(Path folder) {

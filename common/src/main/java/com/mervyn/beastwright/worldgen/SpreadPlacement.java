@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -54,10 +55,30 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
             : DataResult.error(() -> "Spacing has to be larger than separation"));
 
     private final List<Exclude> exclude;
+    private float apart = 1.0f;
 
     public SpreadPlacement(int salt, int spacing, int separation, RandomSpreadType spreadType, List<Exclude> exclude) {
         super(Vec3i.ZERO, FrequencyReductionMethod.DEFAULT, 1.0F, salt, Optional.empty(), spacing, separation, spreadType);
         this.exclude = exclude;
+    }
+
+    void spreadOut(float apart) {
+        this.apart = apart;
+    }
+
+    @Override
+    public int spacing() {
+        return Math.max(Math.round(super.spacing() * apart), separation() + 1);
+    }
+
+    @Override
+    public int separation() {
+        return Math.round(super.separation() * apart);
+    }
+
+    @Override
+    public ChunkPos getPotentialStructureChunk(long seed, int x, int z) {
+        return new RandomSpreadStructurePlacement(spacing(), separation(), spreadType(), salt()).getPotentialStructureChunk(seed, x, z);
     }
 
     @Override

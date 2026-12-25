@@ -14,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 
 public final class MothNightSpawner {
 
-    private static final int NIGHTS_PER_MOTH = 4;
     private static final int DARK_SKY = 7;
     // how long a clear night keeps the open sky at DARK_SKY or below
     private static final int DARK_TICKS = 9625;
@@ -28,7 +27,7 @@ public final class MothNightSpawner {
         if (!BWConfig.get().wildMothDimensions().contains(level.dimension()) || level.isDay() || level.players().isEmpty()) {
             return;
         }
-        if (level.random.nextInt(NIGHTS_PER_MOTH * DARK_TICKS) != 0) {
+        if (level.random.nextInt(BWConfig.get().wildMothNights() * DARK_TICKS) != 0) {
             return;
         }
         ServerPlayer player = level.players().get(level.random.nextInt(level.players().size()));

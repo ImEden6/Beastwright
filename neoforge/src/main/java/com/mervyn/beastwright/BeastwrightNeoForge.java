@@ -26,6 +26,8 @@ import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
+import com.mervyn.beastwright.worldgen.ConfiguredLair;
+import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
@@ -41,6 +43,8 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
@@ -84,6 +88,12 @@ public class BeastwrightNeoForge {
         if (FMLEnvironment.dist.isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);
         }
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> ConfiguredLair.configure(e.getServer().registryAccess()));
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof ServerLevel server) {
+                LairCount.open(server);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {

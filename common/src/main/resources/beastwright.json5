@@ -14,9 +14,24 @@
   // "beastwright:victorian_dragon": { "health": 1.5, "damage": 0.8, "armour": 2.0 }
   "bosses": {},
 
+  // How far apart lairs of the same kind are, from 0.25 to 20. 2.0 is twice as far, so about a quarter as many. Only changes new chunks.
+  "lair_spacing": 1.0,
+
+  // How many lairs of each kind a world can have. The first ones found count, after that no more generate. -1 is no limit.
+  // A lair in chunks you already have stays, even over the limit.
+  "max_of_each_lair": -1,
+
+  // The same for single lairs. The spacing is on top of the one above, the limit replaces it, and 0 turns the lair off.
+  // The biomes replace the lair's own list. Names starting with # are biome tags.
+  // "beastwright:lair/opera_house": { "spacing": 1.5, "max": 3, "biomes": ["minecraft:plains", "#minecraft:is_forest"] }
+  "lairs": {},
+
   // Dimensions where a wild Stained Glass Moth can turn up near lights at night.
   // Leave the list empty to turn wild moths off.
   "wild_moth_dimensions": ["minecraft:overworld"],
+
+  // How many clear nights it takes for one to turn up on average, from 1 to 1000.
+  "wild_moth_nights": 4,
 
   // What a cartographer charges for a map to a lair, in emeralds. It costs a compass too.
   // From 0 to 64, and 0 stops them selling it. Lairs above ground come first, underground ones need a master.

@@ -18,12 +18,16 @@ import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.registry.BWEntities;
+import com.mervyn.beastwright.worldgen.ConfiguredLair;
+import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
@@ -60,6 +64,8 @@ public class BeastwrightFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan.createAttributes());
         FabricDefaultAttributeRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), com.mervyn.beastwright.entity.VictorianDragon.createAttributes());
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> PaletteFragments.INSTANCE.tagsChanged());
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> ConfiguredLair.configure(server.registryAccess()));
+        ServerWorldEvents.LOAD.register((server, level) -> LairCount.open(level));
         ServerTickEvents.START_WORLD_TICK.register(Interiors::tick);
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
