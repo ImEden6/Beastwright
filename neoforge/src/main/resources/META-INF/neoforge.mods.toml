@@ -13,6 +13,8 @@ description = '''${description}''' #mandatory (Supports multiline text)
 [[mixins]]
 config = "${mod_id}.mixins.json"
 [[mixins]]
+config = "${mod_id}.bossbar.mixins.json"
+[[mixins]]
 config = "${mod_id}.reactivemusic.mixins.json"
 [[dependencies.${mod_id}]] #optional
 modId = "neoforge" #mandatory
