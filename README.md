@@ -31,7 +31,7 @@ Every lair has a reward vault that stays sealed until you beat its boss or tame 
 
 The flooded ballroom and the bathysphere station are full of water. You get Water Breathing and Dolphin's Grace while you're in there, and you keep them after the fight so you can loot the vault.
 
-On some nights a Stained Glass Moth also turns up near lit places. That one drops less.
+On some nights a Stained Glass Moth also turns up near lit places. That one drops less. Which dimensions that can happen in is set by `wild_moth_dimensions` in `config/beastwright.json5`.
 
 ## Taming
 

@@ -14,6 +14,7 @@ public class Beastwright {
 
     public static void init() {
         Constants.LOG.info("Initializing {} on {}", Constants.MOD_NAME, Services.PLATFORM.getPlatformName());
+        BWConfig.init();
         BWBlocks.init();
         BWBlockEntities.init();
         BWEntities.init();

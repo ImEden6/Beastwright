@@ -1,0 +1,5 @@
+{
+  // Dimensions where a wild Stained Glass Moth can turn up near lights at night.
+  // Leave the list empty to turn wild moths off. Restart the game or server after a change.
+  "wild_moth_dimensions": ["minecraft:overworld"]
+}

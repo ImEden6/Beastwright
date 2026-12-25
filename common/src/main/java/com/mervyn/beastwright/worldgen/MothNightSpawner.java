@@ -1,12 +1,12 @@
 package com.mervyn.beastwright.worldgen;
 
+import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -25,7 +25,7 @@ public final class MothNightSpawner {
     }
 
     public static void tick(ServerLevel level) {
-        if (!level.dimension().equals(Level.OVERWORLD) || level.isDay() || level.players().isEmpty()) {
+        if (!BWConfig.get().wildMothDimensions().contains(level.dimension()) || level.isDay() || level.players().isEmpty()) {
             return;
         }
         if (level.random.nextInt(NIGHTS_PER_MOTH * DARK_TICKS) != 0) {
