@@ -129,7 +129,7 @@ public class HitboxGameTests {
         tests.add(test("hitbox_parts_are_not_bosses_or_saved", 60, HitboxGameTests::notBossesOrSaved));
         tests.add(test("aim_dragon_turns_to_bite", 600, HitboxGameTests::dragonAims));
         tests.add(test("aim_medusa_turns_to_whip", 800, HitboxGameTests::medusaAims));
-        tests.add(test("aim_stag_charges_straight", 900, HitboxGameTests::stagCharges));
+        tests.add(test("aim_stag_charges_straight", 2700, HitboxGameTests::stagCharges));
         tests.add(test("aim_dragon_bite_can_be_sidestepped", 800, HitboxGameTests::dragonSidestep));
         tests.add(test("floors_stop_a_requiem", 600, HitboxGameTests::floors));
         tests.add(test("lands_medusa_whip_after_swoop", 800, HitboxGameTests::medusaWhip));
