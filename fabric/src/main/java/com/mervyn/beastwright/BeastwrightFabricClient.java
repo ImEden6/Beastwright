@@ -15,6 +15,7 @@ import com.mervyn.beastwright.client.CupolaOrbweaverRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
 import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
+import com.mervyn.beastwright.client.LairMarks;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MedusaNovaRingRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -87,6 +88,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
                 BedrockParticleEngine.tick(mc.level);
                 BossBars.tick(mc.level);
                 BastionTremor.tick(mc);
+                LairMarks.tick(mc);
             }
         });
         for (var block : List.of(BWBlocks.REWARD_VAULT, BWBlocks.HOUSE_GLASS)) {

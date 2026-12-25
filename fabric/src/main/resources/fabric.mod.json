@@ -26,6 +26,9 @@
         ],
         "client": [
             "com.mervyn.beastwright.BeastwrightFabricClient"
+        ],
+        "journeymap": [
+            "com.mervyn.beastwright.client.JourneyMapMarks"
         ]
     },
     "depends": {
@@ -36,6 +39,7 @@
         "geckolib": ">=${geckolib_version}"
     },
     "suggests": {
+        "journeymap": "*",
         "reactivemusic": ">=1.3.5"
     }
 }

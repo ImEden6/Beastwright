@@ -129,6 +129,7 @@ public enum LairMap implements StringRepresentable {
         MapItem.renderBiomePreviewMap(level, map);
         ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(lair.getStructure());
         MapItemSavedData.addTargetDecoration(map, middle, "+", mark(id));
+        map.set(BWMaps.LAIR_DIMENSION.get(), level.dimension());
         map.set(DataComponents.MAP_COLOR, new MapItemColor(color));
         map.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.beastwright.lair", Component.translatable(Util.makeDescriptionId("structure", id))));
         if (showsDepth) {

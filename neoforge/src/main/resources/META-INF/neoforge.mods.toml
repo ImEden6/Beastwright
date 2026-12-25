@@ -33,6 +33,12 @@ versionRange = "[${geckolib_version},)"
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.${mod_id}]]
+modId = "journeymap"
+type = "optional"
+versionRange = "[1.21.1-6.0.0,)"
+ordering = "NONE"
+side = "CLIENT"
+[[dependencies.${mod_id}]]
 modId = "reactivemusic"
 type = "optional"
 versionRange = "[1.3.5,)"

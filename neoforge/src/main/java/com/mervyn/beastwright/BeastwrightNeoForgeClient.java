@@ -15,6 +15,7 @@ import com.mervyn.beastwright.client.CupolaOrbweaverRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
 import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
 import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
+import com.mervyn.beastwright.client.LairMarks;
 import com.mervyn.beastwright.client.LighthouseBastionRenderer;
 import com.mervyn.beastwright.client.MedusaNovaRingRenderer;
 import com.mervyn.beastwright.client.MothTornadoRenderer;
@@ -80,6 +81,7 @@ public class BeastwrightNeoForgeClient {
                 BedrockParticleEngine.tick(mc.level);
                 BossBars.tick(mc.level);
                 BastionTremor.tick(mc);
+                LairMarks.tick(mc);
             }
         });
     }

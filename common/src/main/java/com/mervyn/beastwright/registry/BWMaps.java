@@ -4,7 +4,11 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.lair.LairMapFunction;
 import com.mervyn.beastwright.platform.Services;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
@@ -19,6 +23,10 @@ public class BWMaps {
             "bathysphere_angler", "belfry_colossus", "cathedral_colossus", "chandelier_medusa", "colossus_marionette",
             "conservatory_stag", "cupola_orbweaver", "kintsugi_serpent", "lighthouse_bastion", "opera_house",
             "orrery_leviathan", "pneumatic_wyvern", "stained_glass_moth", "victorian_dragon"
+    );
+    public static final Supplier<DataComponentType<ResourceKey<Level>>> LAIR_DIMENSION = Services.REGISTRY.registerDataComponent(
+            "lair_dimension",
+            () -> DataComponentType.<ResourceKey<Level>>builder().persistent(Level.RESOURCE_KEY_CODEC).networkSynchronized(ResourceKey.streamCodec(Registries.DIMENSION)).build()
     );
     public static final Map<LairMap, Supplier<MapDecorationType>> PLAIN_MARKS = new EnumMap<>(LairMap.class);
 
