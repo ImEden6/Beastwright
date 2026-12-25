@@ -9,23 +9,33 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 public class BWMaps {
 
-    public static final Map<LairMap, Supplier<MapDecorationType>> MARKS = new EnumMap<>(LairMap.class);
+    public static final List<String> LAIRS = List.of(
+            "bathysphere_angler", "belfry_colossus", "cathedral_colossus", "chandelier_medusa", "colossus_marionette",
+            "conservatory_stag", "cupola_orbweaver", "kintsugi_serpent", "lighthouse_bastion", "opera_house",
+            "orrery_leviathan", "pneumatic_wyvern", "stained_glass_moth", "victorian_dragon"
+    );
+    public static final Map<LairMap, Supplier<MapDecorationType>> PLAIN_MARKS = new EnumMap<>(LairMap.class);
 
     static {
+        LAIRS.forEach(lair -> mark("lair/" + lair));
         for (LairMap map : LairMap.values()) {
-            String name = map.getSerializedName() + "_lair";
-            ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
-            MARKS.put(map, Services.REGISTRY.registerMapDecoration(name, () -> new MapDecorationType(icon, true, map.color(), true, false)));
+            PLAIN_MARKS.put(map, mark(map.getSerializedName() + "_lair"));
         }
     }
 
     public static final Supplier<LootItemFunctionType<LairMapFunction>> LAIR_MAP =
             Services.REGISTRY.registerLootFunction("lair_map", () -> new LootItemFunctionType<>(LairMapFunction.CODEC));
+
+    private static Supplier<MapDecorationType> mark(String name) {
+        ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+        return Services.REGISTRY.registerMapDecoration(name, () -> new MapDecorationType(icon, true, MapDecorationType.NO_MAP_COLOR, true, false));
+    }
 
     public static void init() {
     }

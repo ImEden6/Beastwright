@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.MapItemColor;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
@@ -91,10 +92,6 @@ public enum LairMap implements StringRepresentable {
         return name;
     }
 
-    public int color() {
-        return color;
-    }
-
     public int tradeLevel() {
         return tradeLevel;
     }
@@ -130,15 +127,20 @@ public enum LairMap implements StringRepresentable {
         BlockPos middle = lair.getBoundingBox().getCenter();
         ItemStack map = MapItem.create(level, middle.getX(), middle.getZ(), ZOOM, true, true);
         MapItem.renderBiomePreviewMap(level, map);
-        Holder<MapDecorationType> mark = BuiltInRegistries.MAP_DECORATION_TYPE.wrapAsHolder(BWMaps.MARKS.get(this).get());
-        MapItemSavedData.addTargetDecoration(map, middle, "+", mark);
         ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(lair.getStructure());
+        MapItemSavedData.addTargetDecoration(map, middle, "+", mark(id));
+        map.set(DataComponents.MAP_COLOR, new MapItemColor(color));
         map.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.beastwright.lair", Component.translatable(Util.makeDescriptionId("structure", id))));
         if (showsDepth) {
             map.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("filled_map.beastwright.depth", middle.getY())
                     .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
         }
         return map;
+    }
+
+    private Holder<MapDecorationType> mark(ResourceLocation lair) {
+        MapDecorationType own = BuiltInRegistries.MAP_DECORATION_TYPE.get(lair);
+        return BuiltInRegistries.MAP_DECORATION_TYPE.wrapAsHolder(own != null ? own : BWMaps.PLAIN_MARKS.get(this).get());
     }
 
     // vanilla's search marks one lair of every kind as mapped, not just the one it returns, so the rest would never get a map

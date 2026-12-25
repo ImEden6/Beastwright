@@ -466,6 +466,10 @@ public class LairGameTests {
             String json = LootTable.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), table).getOrThrow().toString();
             helper.assertTrue(json.contains("beastwright:lair_map/" + map.getSerializedName()), chest.location() + " has no lair maps: " + json);
         });
+        for (LairCase lair : LAIRS) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.structure());
+            helper.assertTrue(BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(id), id + " has no mark for its map");
+        }
         for (LairMap map : LairMap.values()) {
             List<VillagerTrades.ItemListing> trades = List.of(VillagerTrades.TRADES.get(VillagerProfession.CARTOGRAPHER).get(map.tradeLevel()));
             helper.assertTrue(trades.contains(map.trade()), "cartographers don't sell " + map + " maps");

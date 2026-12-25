@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LairMapTest {
@@ -20,7 +21,7 @@ class LairMapTest {
     private static final String TAGS = "/data/beastwright/tags/worldgen/structure/";
 
     @Test
-    void everyLairIsOnOneKindOfMapAndHasAName() throws IOException {
+    void everyLairIsOnOneKindOfMapAndHasANameAndAMark() throws IOException {
         List<String> mapped = new ArrayList<>(tag("lair_map/surface"));
         mapped.addAll(tag("lair_map/underground"));
         List<String> lairs = tag("lairs");
@@ -29,6 +30,8 @@ class LairMapTest {
         for (String lair : lairs) {
             String key = "structure." + lair.substring(1).replace(':', '.').replace('/', '.');
             assertTrue(lang.has(key), key + " isn't in the lang file");
+            String icon = "/assets/beastwright/textures/map/decorations/" + lair.substring(lair.indexOf(':') + 1) + ".png";
+            assertNotNull(LairMapTest.class.getResource(icon), icon + " is missing");
         }
     }
 
