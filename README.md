@@ -67,7 +67,9 @@ The outer walls can't be broken, but everything inside is yours to change. Beds 
 - NeoForge 21.1.268 or newer, or Fabric Loader 0.20.1 or newer with Fabric API
 - [GeckoLib](https://modrinth.com/mod/geckolib) 4.8.4 or newer
 
-If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks. None of them are required.
+If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks.
+
+If you have Farmer's Delight, Crate Delight or Quark, food stores in the lairs and walk-in bosses are stacked with their crates and sacks instead of barrels and hay bales. None of them are required.
 
 If you have [Reactive Music](https://modrinth.com/mod/reactive-music), the fights get their own tracks. It only has to be on your side, not the server's.
 
