@@ -1,8 +1,1018 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "front": "beastwright:block/reward_vault_front_open",
+    "top": "beastwright:block/reward_vault_top",
     "side": "beastwright:block/reward_vault_side",
-    "top": "beastwright:block/reward_vault_top"
-  }
+    "front": "beastwright:block/reward_vault_front",
+    "back": "beastwright:block/reward_vault_back",
+    "particle": "beastwright:block/reward_vault_side",
+    "bottom": "beastwright:block/lair_heart_bottom",
+    "inside": "beastwright:block/reward_vault_inside",
+    "door": "beastwright:block/reward_vault_door",
+    "loot": "beastwright:block/reward_vault_loot"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bottom",
+          "cullface": "down"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        2,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            14,
+            2,
+            0,
+            14
+          ],
+          "texture": "#inside"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            14,
+            14
+          ],
+          "texture": "#inside"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        14,
+        0
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            2,
+            14,
+            14
+          ],
+          "texture": "#inside",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            2,
+            14,
+            14
+          ],
+          "texture": "#inside",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        14
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#inside"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        2,
+        -12
+      ],
+      "to": [
+        16,
+        14,
+        0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#door"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#front"
+        },
+        "north": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#door"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2,
+            12
+          ],
+          "texture": "#door"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2,
+            12
+          ],
+          "texture": "#door"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        10
+      ],
+      "to": [
+        5,
+        8,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            2,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            2,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            2,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        11
+      ],
+      "to": [
+        9,
+        6,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            4,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            4,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        10
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            1,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            1,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            1,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        6
+      ],
+      "to": [
+        6,
+        5,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            5,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            5,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            5,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2,
+        6
+      ],
+      "to": [
+        14,
+        6,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            4,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            4,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        5,
+        4,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        4,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            8,
+            6,
+            11,
+            8
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        2,
+        1.5
+      ],
+      "to": [
+        9.5,
+        3,
+        4.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        3,
+        2.5
+      ],
+      "to": [
+        8.5,
+        5,
+        3.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            1,
+            8,
+            2,
+            10
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            1,
+            8,
+            2,
+            10
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            1,
+            8,
+            2,
+            10
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5,
+        1.5
+      ],
+      "to": [
+        9.5,
+        6,
+        4.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            4,
+            9
+          ],
+          "texture": "#loot"
+        },
+        "down": {
+          "uv": [
+            2,
+            8,
+            4,
+            10
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        1
+      ],
+      "to": [
+        10,
+        8,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            8,
+            8,
+            12
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            0,
+            8,
+            4,
+            10
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            4,
+            10
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            4,
+            10
+          ],
+          "texture": "#loot"
+        },
+        "down": {
+          "uv": [
+            2,
+            8,
+            4,
+            10
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        5,
+        4
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12,
+            12,
+            14,
+            14
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        6
+      ],
+      "to": [
+        5,
+        6,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12,
+            12,
+            14,
+            14
+          ],
+          "texture": "#loot"
+        },
+        "north": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        },
+        "west": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        },
+        "east": {
+          "uv": [
+            12,
+            12,
+            14,
+            13
+          ],
+          "texture": "#loot"
+        }
+      }
+    }
+  ]
 }

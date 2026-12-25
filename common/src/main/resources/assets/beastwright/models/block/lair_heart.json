@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "beastwright:block/lair_heart"
+    "top": "beastwright:block/lair_heart_top",
+    "side": "beastwright:block/lair_heart_side",
+    "bottom": "beastwright:block/lair_heart_bottom"
   }
 }
