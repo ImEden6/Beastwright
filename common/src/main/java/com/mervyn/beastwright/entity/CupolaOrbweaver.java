@@ -193,7 +193,7 @@ public class CupolaOrbweaver extends LairKeeper {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(5.0);
+        return getBoundingBox().inflate(9.5);
     }
 
     @Override

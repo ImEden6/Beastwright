@@ -140,7 +140,7 @@ public class ColossusMarionette extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(4.0);
+        return getBoundingBox().inflate(8.5);
     }
 
     @Override

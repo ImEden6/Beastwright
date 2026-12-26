@@ -142,7 +142,7 @@ public class PrimaMarionette extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(3.5);
+        return getBoundingBox().inflate(5.5);
     }
 
     @Override
