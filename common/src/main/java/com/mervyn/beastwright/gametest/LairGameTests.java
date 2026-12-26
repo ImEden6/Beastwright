@@ -176,8 +176,8 @@ public class LairGameTests {
             new LairCase("victorian_dragon", "forge_cavern", 5, false, Biomes.PLAINS)
     );
 
-    private static final List<String> TAMEABLE = List.of("bathysphere_angler", "chandelier_medusa", "cupola_orbweaver", "lighthouse_bastion", "pneumatic_wyvern", "victorian_dragon");
-    private static final List<String> UNTAMEABLE = List.of("belfry_colossus", "cathedral_colossus", "colossus_marionette", "conservatory_stag", "kintsugi_serpent", "orrery_leviathan", "stained_glass_moth");
+    private static final List<String> TAMEABLE = List.of("bathysphere_angler", "chandelier_medusa", "conservatory_stag", "cupola_orbweaver", "lighthouse_bastion", "pneumatic_wyvern", "victorian_dragon");
+    private static final List<String> UNTAMEABLE = List.of("belfry_colossus", "cathedral_colossus", "colossus_marionette", "kintsugi_serpent", "orrery_leviathan", "stained_glass_moth");
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {

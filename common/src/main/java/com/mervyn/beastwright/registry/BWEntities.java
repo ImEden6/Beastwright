@@ -79,7 +79,7 @@ public class BWEntities {
     public static final Supplier<EntityType<ConservatoryStag>> CONSERVATORY_STAG = Services.REGISTRY.registerEntity(
             "conservatory_stag",
             () -> EntityType.Builder.of(ConservatoryStag::new, MobCategory.MONSTER)
-                    .sized(2.6f, 4.2f)
+                    .sized(3.6f, 7.4f)
                     .clientTrackingRange(10)
                     .build("conservatory_stag")
     );

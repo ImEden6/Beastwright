@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -9,22 +10,24 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -42,8 +45,9 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
-public class ConservatoryStag extends LairBoss {
+public class ConservatoryStag extends LairKeeper {
 
     public static final int ATK_NONE = 0;
     public static final int ATK_ANTLER_CHARGE = 1;
@@ -53,6 +57,8 @@ public class ConservatoryStag extends LairBoss {
 
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_SHIFTS_UNTIL = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> DATA_OPEN_UNTIL = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.LONG);
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
@@ -60,6 +66,10 @@ public class ConservatoryStag extends LairBoss {
     );
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation LIE_DOWN = RawAnimation.begin().thenPlay("lie_down").thenLoop("resting");
+    private static final RawAnimation RESTING = RawAnimation.begin().thenLoop("resting");
+    private static final RawAnimation GET_UP = RawAnimation.begin().thenPlay("get_up").thenLoop("idle");
+    private static final RawAnimation FLANK_OPEN = RawAnimation.begin().thenPlay("flank_open");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("trot_walk");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("greenhouse_shatter_death");
     private static final RawAnimation ANTLER_CHARGE = RawAnimation.begin().thenLoop("antler_charge");
@@ -67,16 +77,44 @@ public class ConservatoryStag extends LairBoss {
     private static final RawAnimation ANTLER_CLEAVE = RawAnimation.begin().thenPlay("antler_sweep_cleave");
     private static final RawAnimation SOLAR_BEAM = RawAnimation.begin().thenPlay("solarium_bloom_beam");
     private static final Gait GAIT = new Gait(BWSounds.CONSERVATORY_STAG_STEP, 28, 14, 27);
+    private static final float WALK_SPEED = 1.5f;
 
     private static final List<BossPart.Shape> PARTS = List.of(
-            new BossPart.Shape("head", 1.3f, 1.4f, 0.0, 5.0, 2.6),
-            new BossPart.Shape("neck", 1.0f, 1.2f, 0.0, 4.1, 1.9)
+            new BossPart.Shape("head", 2.2f, 1.8f, 0.0, 9.6, 4.8),
+            new BossPart.Shape("neck", 1.8f, 3.2f, 0.0, 6.6, 3.2),
+            new BossPart.Shape("chest", 3.0f, 3.6f, 0.0, 4.1, 1.5),
+            new BossPart.Shape("rump", 3.0f, 3.5f, 0.0, 4.1, -1.3)
     );
+
+    private static final List<BossPart.Shape> LYING_PARTS = List.of(
+            new BossPart.Shape("head", 2.2f, 1.8f, 0.0, 5.4, 4.5),
+            new BossPart.Shape("neck", 1.8f, 3.3f, 0.0, 2.4, 3.2),
+            new BossPart.Shape("chest", 3.0f, 3.6f, 0.0, 0.0, 1.5),
+            new BossPart.Shape("rump", 3.0f, 3.5f, 0.0, 0.0, -1.3),
+            new BossPart.Shape("forelegs", 3.0f, 1.6f, 0.0, 0.0, 4.0),
+            new BossPart.Shape("haunch_left", 1.8f, 2.2f, 1.9, 0.0, -1.2),
+            new BossPart.Shape("haunch_right", 1.8f, 2.2f, -1.9, 0.0, -1.2)
+    );
+    private static final float LYING_HEIGHT = 3.7f;
+
+    private static final BossPart.Shape LEFT_FLANK = new BossPart.Shape("door", 2.4f, 4.4f, 1.3, 2.8, 0.4);
+    private static final BossPart.Shape RIGHT_FLANK = new BossPart.Shape("door", 2.4f, 4.4f, -1.3, 2.8, 0.4);
+    private static final BossPart.Shape LYING_LEFT_FLANK = new BossPart.Shape("door", 2.4f, 3.4f, 1.3, 0.2, 0.4);
+    private static final BossPart.Shape LYING_RIGHT_FLANK = new BossPart.Shape("door", 2.4f, 3.4f, -1.3, 0.2, 0.4);
+
+    private static final int LIE_DOWN_TICKS = 40;
+    private static final int BELLY_LANDS = MOVE_BLEND + 30;
+    private static final int GET_UP_TICKS = 36;
+    private static final int FLANK_TICKS = 48;
+    private static final int FLANK_OPENS = 20;
+    private static final double VISITOR_RANGE = 12.0;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private int attackCooldown = 30;
     private int deathTicks = -MOVE_BLEND;
+    private boolean knockedRight;
+    private final Set<UUID> visitors = new HashSet<>();
 
     public ConservatoryStag(EntityType<? extends ConservatoryStag> type, Level level) {
         super(type, level);
@@ -90,7 +128,8 @@ public class ConservatoryStag extends LairBoss {
                 .add(Attributes.ATTACK_DAMAGE, 13.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.34)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(Attributes.FOLLOW_RANGE, 40.0);
+                .add(Attributes.FOLLOW_RANGE, 40.0)
+                .add(Attributes.STEP_HEIGHT, 1.5);
     }
 
     @Override
@@ -98,6 +137,8 @@ public class ConservatoryStag extends LairBoss {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, ATK_NONE);
         builder.define(DATA_ATTACK_TICK, 0);
+        builder.define(DATA_SHIFTS_UNTIL, 0L);
+        builder.define(DATA_OPEN_UNTIL, 0L);
     }
 
     @Override
@@ -106,8 +147,8 @@ public class ConservatoryStag extends LairBoss {
         goalSelector.addGoal(2, new StagChaseGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 16.0f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        registerTargets();
+        registerCompanionGoals(1.0);
     }
 
     @Override
@@ -117,7 +158,102 @@ public class ConservatoryStag extends LairBoss {
 
     @Override
     protected List<BossPart.Shape> parts() {
-        return PARTS;
+        return settled() ? LYING_PARTS : PARTS;
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions standing = super.getDefaultDimensions(pose);
+        return settled() ? EntityDimensions.scalable(standing.width(), LYING_HEIGHT) : standing;
+    }
+
+    @Override
+    protected BossPart.Shape door() {
+        if (staying()) {
+            return knockedRight ? LYING_RIGHT_FLANK : LYING_LEFT_FLANK;
+        }
+        return knockedRight ? RIGHT_FLANK : LEFT_FLANK;
+    }
+
+    @Override
+    protected boolean atDoor(Player player) {
+        knockedRight = Vec3.directionFromRotation(0.0f, yBodyRot + 90.0f).dot(player.position().subtract(position())) > 0.0;
+        return super.atDoor(player);
+    }
+
+    @Override
+    public void setStaying(boolean staying) {
+        if (staying != staying() && getOwnerUUID() != null) {
+            entityData.set(DATA_SHIFTS_UNTIL, level().getGameTime() + (staying ? LIE_DOWN_TICKS : GET_UP_TICKS));
+        }
+        super.setStaying(staying);
+    }
+
+    private boolean shifting() {
+        return level().getGameTime() < entityData.get(DATA_SHIFTS_UNTIL);
+    }
+
+    public boolean flanksOpen() {
+        return level().getGameTime() < entityData.get(DATA_OPEN_UNTIL);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || shifting() || flanksOpen();
+    }
+
+    @Override
+    protected void letIn(ServerPlayer visitor) {
+        if (activeAttack() != ATK_NONE) {
+            super.letIn(visitor);
+            return;
+        }
+        if (!Interiors.welcomes(visitor, this)) {
+            return;
+        }
+        visitors.add(visitor.getUUID());
+        if (!flanksOpen()) {
+            entityData.set(DATA_OPEN_UNTIL, level().getGameTime() + FLANK_TICKS);
+            playSound(SoundEvents.IRON_DOOR_OPEN, 1.0f, 0.7f);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server) || isRemoved()) {
+            return;
+        }
+        long now = server.getGameTime();
+        if (settled() && now == entityData.get(DATA_SHIFTS_UNTIL) - LIE_DOWN_TICKS + BELLY_LANDS) {
+            playSound(BWSounds.CONSERVATORY_STAG_HOOF_SLAM.get(), 0.5f, 0.8f);
+        }
+        if (!visitors.isEmpty() && now >= entityData.get(DATA_OPEN_UNTIL) - FLANK_TICKS + FLANK_OPENS) {
+            for (UUID id : visitors) {
+                if (server.getPlayerByUUID(id) instanceof ServerPlayer visitor && visitor.isAlive() && visitor.closerThan(this, VISITOR_RANGE)) {
+                    super.letIn(visitor);
+                }
+            }
+            visitors.clear();
+        }
+    }
+
+    // The core reaches the ground but the body starts 4 blocks up when it stands, so only the parts are solid
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
+    }
+
+    @Override
+    public boolean partsSolid() {
+        return settled();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!settled()) {
+            super.pushEntities();
+        }
     }
 
     public void triggerAttack(int attack) {
@@ -142,7 +278,7 @@ public class ConservatoryStag extends LairBoss {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6.0);
+        return getBoundingBox().inflate(12.0);
     }
 
     @Override
@@ -191,15 +327,28 @@ public class ConservatoryStag extends LairBoss {
     }
 
     @Override
+    protected float walkSpeed() {
+        return WALK_SPEED;
+    }
+
+    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         WalkController<ConservatoryStag> move = new WalkController<>(this, List.of(WALK), state -> {
+            state.setControllerSpeed(1.0f);
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
+            if (settled()) {
+                return state.setAndContinue(shifting() || state.isCurrentAnimation(LIE_DOWN) ? LIE_DOWN : RESTING);
+            }
+            if (shifting()) {
+                return state.setAndContinue(GET_UP);
+            }
             if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+                state.setControllerSpeed(WALK_SPEED);
                 return state.setAndContinue(WALK);
             }
-            return state.setAndContinue(IDLE);
+            return state.setAndContinue(state.isCurrentAnimation(GET_UP) ? GET_UP : IDLE);
         });
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
@@ -218,6 +367,9 @@ public class ConservatoryStag extends LairBoss {
         });
         action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
+
+        controllers.add(new AnimationController<>(this, "flanks", 0,
+                state -> flanksOpen() && !isDeadOrDying() ? state.setAndContinue(FLANK_OPEN) : rest(state)));
     }
 
     @Override
@@ -260,7 +412,7 @@ public class ConservatoryStag extends LairBoss {
         @Override
         public boolean canUse() {
             LivingEntity target = getTarget();
-            return target != null && target.isAlive() && attackCooldown <= 0 && activeAttack() == ATK_NONE && distanceTo(target) <= 20.0;
+            return target != null && target.isAlive() && attackCooldown <= 0 && activeAttack() == ATK_NONE && distanceTo(target) <= 24.0;
         }
 
         @Override
@@ -275,7 +427,7 @@ public class ConservatoryStag extends LairBoss {
             LivingEntity target = getTarget();
             double dist = target == null ? 6.0 : distanceTo(target);
             int atk;
-            if (dist > 8.5) {
+            if (dist > 11.0) {
                 if (random.nextFloat() < 0.55f) {
                     atk = ATK_ANTLER_CHARGE;
                     duration = 36;
@@ -356,7 +508,7 @@ public class ConservatoryStag extends LairBoss {
                         setYHeadRot(getYRot());
                         setDeltaMovement(chargeDir.x * 0.92, getDeltaMovement().y, chargeDir.z * 0.92);
                         hurtMarked = true;
-                        AABB trampleBox = getBoundingBox().inflate(1.6, 0.8, 1.6).move(chargeDir.x * 1.2, 0.0, chargeDir.z * 1.2);
+                        AABB trampleBox = getBoundingBox().inflate(2.6, 0.8, 2.6).move(chargeDir.x * 2.2, 0.0, chargeDir.z * 2.2);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, trampleBox, ConservatoryStag.this::strikes)) {
                             if (chargeHits.add(e.getId())) {
                                 e.hurt(damageSources().mobAttack(ConservatoryStag.this), 15.0f);
@@ -372,8 +524,8 @@ public class ConservatoryStag extends LairBoss {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CONSERVATORY_STAG_HOOF_SLAM.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         Vec3 look = new Vec3(getLookAngle().x, 0.0, getLookAngle().z);
                         Vec3 fwd = look.lengthSqr() > 1e-4 ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
-                        Vec3 center = position().add(fwd.x * 2.0, 0.0, fwd.z * 2.0);
-                        AABB box = new AABB(center, center).inflate(6.0, 3.5, 6.0);
+                        Vec3 center = position().add(fwd.x * 3.6, 0.0, fwd.z * 3.6);
+                        AABB box = new AABB(center, center).inflate(8.0, 3.5, 8.0);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, ConservatoryStag.this::strikes)) {
                             e.hurt(damageSources().mobAttack(ConservatoryStag.this), 16.0f);
                             Vec3 diff = e.position().subtract(center);
@@ -393,10 +545,10 @@ public class ConservatoryStag extends LairBoss {
                         } else {
                             look = look.normalize();
                         }
-                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), ConservatoryStag.this::strikes)) {
+                        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), ConservatoryStag.this::strikes)) {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
-                            if (distSqr <= 42.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
+                            if (distSqr <= 100.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
                                 e.hurt(damageSources().mobAttack(ConservatoryStag.this), 14.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.4, 0.4, push.z * 1.4);

@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.gametest;
 
 import com.mervyn.beastwright.entity.BossPart;
+import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.TamedBosses;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -71,6 +73,9 @@ public class WalkInGameTests {
     private static final Aim MEDUSA_LADDER = new Aim(5.0, 0.0, 2.5, 3.35);
     private static final Aim MEDUSA_UNDER_BELL = new Aim(0.0, 0.0, 2.5, 3.35);
     private static final Aim MEDUSA_ON_DOME = new Aim(0.8, 11.7, 7.5, 3.3);
+    private static final Aim STAG_FLANK = new Aim(2.9, 0.0, 5.0, 1.2);
+    private static final Aim STAG_LYING_FLANK = new Aim(4.0, 0.0, 1.9, 1.4);
+    private static final Aim STAG_FORELEGS = new Aim(7.0, 0.0, 1.0, 5.0);
     private static final Aim ANGLER_LADDER = new Aim(7.0, 0.0, 2.5, 5.12);
     private static final Aim ANGLER_HATCH = new Aim(6.9, 5.3, 6.9, 4.6);
     private static final Aim ANGLER_ALONG_HULL = new Aim(4.19, 0.0, 2.5, 5.12, 2.14);
@@ -104,6 +109,10 @@ public class WalkInGameTests {
                 test("walk_in_leaves_into_open_water", 100, helper -> openWater(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER, 8.0)),
                 test("walk_in_leaves_below_a_hovering_boss", 100, WalkInGameTests::hovering),
                 test("walk_in_leaves_onto_the_sea", 100, WalkInGameTests::ontoTheSea),
+                test("walk_in_stag_opens_while_it_follows", 200, helper -> stagLetsIn(helper, false, STAG_FLANK)),
+                test("walk_in_stag_opens_both_sides_lying_down", 200, helper -> stagLetsIn(helper, true, STAG_LYING_FLANK)),
+                test("walk_in_stag_lies_down_and_gets_up", 200, WalkInGameTests::stagLiesDown),
+                test("walk_in_stag_room_is_roofed", 100, WalkInGameTests::stagRoofed),
                 test("walk_in_angler_in_and_out", 100, helper -> inAndOut(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
                 test("walk_in_angler_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
                 test("walk_in_angler_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.BATHYSPHERE_ANGLER.get(), ANGLER_LADDER)),
@@ -263,6 +272,79 @@ public class WalkInGameTests {
                     helper.assertTrue(parts(helper, boss).stream().noneMatch(BossPart::canBeCollidedWith), "still solid after it was told to follow");
                     leave(helper, owner);
                     boss.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static void stagLetsIn(GameTestHelper helper, boolean lying, Aim flank) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        ConservatoryStag stag = (ConservatoryStag) tamed(helper, BWEntities.CONSERVATORY_STAG.get(), owner);
+        float[] yaw = new float[1];
+        GameTestSequence sequence = helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    stag.setStaying(lying);
+                    yaw[0] = stag.doorYaw();
+                })
+                .thenExecuteAfter(45, () -> {
+                    knock(owner, stag, STAG_FORELEGS, stag.yBodyRot);
+                    helper.assertFalse(stag.flanksOpen(), "opened from the front");
+                    stag.setStaying(lying);
+                })
+                .thenIdle(45);
+        for (boolean right : new boolean[]{false, true}) {
+            sequence = sequence
+                    .thenExecute(() -> {
+                        aim(owner, stag, flank, right ? 2.0f * stag.yBodyRot - yaw[0] : yaw[0]);
+                        Entity hit = firstHit(helper, owner, stag);
+                        helper.assertTrue(hit != null, "can't reach the " + (right ? "right" : "left") + " side");
+                        owner.interactOn(hit, InteractionHand.MAIN_HAND);
+                        helper.assertTrue(stag.flanksOpen() && !inside(owner), "didn't open before letting the player in");
+                    })
+                    .thenExecuteAfter(25, () -> {
+                        helper.assertTrue(inside(owner), "the " + (right ? "right" : "left") + " side didn't let the player in");
+                        useDoor(helper, owner);
+                        near(helper, owner, helper.getLevel(), stag.position(), stag.exitDistance() + 1.0);
+                        double side = Vec3.directionFromRotation(0.0f, stag.yBodyRot + 90.0f).dot(owner.position().subtract(stag.position()));
+                        helper.assertTrue(right == side > 0.0, "came out on the other side");
+                        helper.assertTrue(parts(helper, stag).stream().noneMatch(p -> p.getBoundingBox().intersects(owner.getBoundingBox())), "came out inside the boss");
+                    })
+                    .thenExecuteAfter(25, () -> helper.assertFalse(stag.flanksOpen(), "still open"));
+        }
+        sequence.thenExecute(() -> {
+                    leave(helper, owner);
+                    stag.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static void stagLiesDown(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper stag = helper.spawn(BWEntities.CONSERVATORY_STAG.get(), BOSS);
+        bind(helper, stag, owner);
+        Vec3[] at = new Vec3[1];
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(parts(helper, stag).stream().noneMatch(BossPart::canBeCollidedWith), "solid while it follows");
+                    stag.setStaying(true);
+                    at[0] = stag.position();
+                })
+                .thenExecuteAfter(45, () -> {
+                    helper.assertTrue(stag.getBbHeight() < 4.0f, "still stands " + stag.getBbHeight() + " tall");
+                    List<BossPart> parts = parts(helper, stag);
+                    helper.assertTrue(parts.stream().allMatch(BossPart::canBeCollidedWith), "not solid lying down");
+                    helper.assertTrue(parts.stream().anyMatch(p -> p.shape().name().equals("haunch_left")), "still has its standing parts");
+                    move(helper, owner, 4.5, 2.0, 24.5);
+                    stag.setStaying(false);
+                })
+                .thenExecuteAfter(30, () -> {
+                    double moved = stag.position().subtract(at[0]).horizontalDistance();
+                    helper.assertTrue(moved < 0.01, "walked off before it was up, " + moved);
+                    helper.assertTrue(stag.getBbHeight() > 7.0f, "only " + stag.getBbHeight() + " tall once told to follow");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(stag.position().subtract(at[0]).horizontalDistance() > 1.0, "didn't follow after it got up"))
+                .thenExecute(() -> {
+                    leave(helper, owner);
+                    stag.discard();
                 })
                 .thenSucceed();
     }
@@ -624,10 +706,20 @@ public class WalkInGameTests {
     private static void roofed(GameTestHelper helper, EntityType<? extends LairKeeper> type, Aim door) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = tamed(helper, type, owner);
+        roofed(helper, owner, boss, () -> enter(helper, owner, boss, door));
+    }
+
+    private static void stagRoofed(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper stag = tamed(helper, BWEntities.CONSERVATORY_STAG.get(), owner);
+        roofed(helper, owner, stag, () -> Interiors.enter(owner, stag));
+    }
+
+    private static void roofed(GameTestHelper helper, ServerPlayer owner, LairKeeper boss, Runnable enter) {
         Vec3[] in = new Vec3[1];
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    enter(helper, owner, boss, door);
+                    enter.run();
                     in[0] = owner.position();
                 })
                 .thenExecuteAfter(25, () -> {

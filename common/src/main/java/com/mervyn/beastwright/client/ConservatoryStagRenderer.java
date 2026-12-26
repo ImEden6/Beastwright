@@ -19,7 +19,7 @@ public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag
 
     public ConservatoryStagRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("conservatory_stag"));
-        this.shadowRadius = 1.5f;
+        this.shadowRadius = 2.7f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/conservatory_stag_glowmask.png")));
     }
@@ -36,6 +36,6 @@ public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag
             int packedLight,
             int packedOverlay
     ) {
-        super.scaleModelForRender(widthScale * 1.0f, heightScale * 1.0f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+        super.scaleModelForRender(widthScale * 1.8f, heightScale * 1.8f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 }

@@ -7,6 +7,7 @@ import com.mervyn.beastwright.entity.AnglerHypnoRing;
 import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.CupolaMoonbeam;
+import com.mervyn.beastwright.entity.ConservatoryStag;
 import com.mervyn.beastwright.entity.CupolaOrbweaver;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.entity.LairMount;
@@ -103,7 +104,8 @@ public class TameGameTests {
             "lighthouse_bastion", BWEntities.LIGHTHOUSE_BASTION,
             "cupola_orbweaver", BWEntities.CUPOLA_ORBWEAVER,
             "chandelier_medusa", BWEntities.CHANDELIER_MEDUSA,
-            "bathysphere_angler", BWEntities.BATHYSPHERE_ANGLER
+            "bathysphere_angler", BWEntities.BATHYSPHERE_ANGLER,
+            "conservatory_stag", BWEntities.CONSERVATORY_STAG
     );
 
     @GameTestGenerator
@@ -371,6 +373,7 @@ public class TameGameTests {
             case ChandelierMedusa medusa -> medusa.activeAttack();
             case BathysphereAngler angler -> angler.activeAttack();
             case LighthouseBastion bastion -> bastion.activeAttack();
+            case ConservatoryStag stag -> stag.activeAttack();
             default -> ((CupolaOrbweaver) boss).activeAttack();
         };
     }
@@ -382,6 +385,7 @@ public class TameGameTests {
             case ChandelierMedusa medusa -> ChandelierMedusa.ATK_PRISM_CAGE;
             case BathysphereAngler angler -> BathysphereAngler.ATK_VORTEX_MAUL;
             case LighthouseBastion bastion -> LighthouseBastion.ATK_FORTIFY;
+            case ConservatoryStag stag -> ConservatoryStag.ATK_ANTLER_CLEAVE;
             default -> CupolaOrbweaver.ATK_PAVILION_CAGE_DROP;
         };
         if (activeAttack(boss) == 0 || activeAttack(boss) == attack) {
@@ -393,6 +397,7 @@ public class TameGameTests {
             case ChandelierMedusa medusa -> medusa.triggerAttack(attack);
             case BathysphereAngler angler -> angler.triggerAttack(attack);
             case LighthouseBastion bastion -> bastion.triggerAttack(attack);
+            case ConservatoryStag stag -> stag.triggerAttack(attack);
             default -> ((CupolaOrbweaver) boss).triggerAttack(attack);
         }
     }

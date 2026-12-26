@@ -74,6 +74,8 @@ Once it has a saddle on, sneak when you want to tell it to stay or follow. Sneak
 
 The lighthouse, orbweaver, medusa and angler each have a door with a ladder under it. Use either one to go inside.
 
+The stag has no door. Tell it to stay and it lies down, then use either side of it and the whole side opens up. To get it back on its feet, use an empty hand on its head, neck or legs.
+
 ![Inside the walk-in bosses](.github/images/rooms.png)
 
 The outer walls can't be broken, but everything inside is yours to change. Beds work and monsters don't spawn there. When you leave, you come out wherever the boss is now. Only you can open the door until you sneak and use it from inside with empty hands. Do that again to lock it.

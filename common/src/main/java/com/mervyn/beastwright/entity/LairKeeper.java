@@ -104,6 +104,18 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
     }
 
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (data.equals(DATA_STAYING) || data.equals(DATA_OWNER)) {
+            refreshDimensions();
+        }
+    }
+
+    protected void letIn(ServerPlayer visitor) {
+        Interiors.enter(visitor, this);
+    }
+
     @Nullable
     protected BossPart.Shape door() {
         return null;
@@ -310,7 +322,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
         if (hand == InteractionHand.MAIN_HAND && getOwnerUUID() != null && !player.isSecondaryUseActive() && atDoor(player)) {
             if (player instanceof ServerPlayer visitor) {
-                Interiors.enter(visitor, this);
+                letIn(visitor);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

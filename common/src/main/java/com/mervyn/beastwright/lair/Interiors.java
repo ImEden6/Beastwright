@@ -64,16 +64,12 @@ public class Interiors {
     public static void enter(ServerPlayer player, LairKeeper keeper) {
         ServerLevel level = player.server.getLevel(LEVEL);
         TamedBosses bosses = TamedBosses.get(player.server);
-        TamedBosses.Boss boss = bosses.boss(keeper.getUUID());
-        if (level == null || boss == null) {
+        if (level == null || !welcomes(player, keeper)) {
             return;
         }
         bosses.seen(keeper);
+        TamedBosses.Boss boss = bosses.boss(keeper.getUUID());
         boolean owner = player.getUUID().equals(boss.owner());
-        if (!owner && !boss.open()) {
-            say(player, "locked");
-            return;
-        }
         boolean first = boss.room() == TamedBosses.NO_ROOM;
         BlockPos at = origin(bosses.moveIn(boss));
         if (first) {
@@ -90,6 +86,15 @@ public class Interiors {
         if (first && owner) {
             say(player, "hint");
         }
+    }
+
+    public static boolean welcomes(ServerPlayer player, LairKeeper keeper) {
+        TamedBosses.Boss boss = TamedBosses.get(player.server).boss(keeper.getUUID());
+        if (boss != null && !boss.open() && !player.getUUID().equals(boss.owner())) {
+            say(player, "locked");
+            return false;
+        }
+        return boss != null;
     }
 
     private static StructureTemplate house(ServerLevel level, TamedBosses.Boss boss) {
