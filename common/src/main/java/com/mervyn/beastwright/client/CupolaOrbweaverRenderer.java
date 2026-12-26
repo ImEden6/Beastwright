@@ -29,7 +29,7 @@ public class CupolaOrbweaverRenderer extends GeoEntityRenderer<CupolaOrbweaver> 
         super(context, new BossModel<>("cupola_orbweaver"));
         this.shadowRadius = 2.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cupola_orbweaver_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/cupola_orbweaver_glowmask.png")));
     }
 
     @Override

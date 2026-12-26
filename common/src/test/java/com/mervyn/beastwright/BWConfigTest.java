@@ -29,7 +29,7 @@ class BWConfigTest {
     @Test
     void readsWhatTheOwnerWrote() throws IOException {
         Files.writeString(folder.resolve("beastwright.json5"), "{\n// mine\n\"wild_moth_dimensions\": [\"twilightforest:twilight_forest\"]}");
-        assertEquals(List.of(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("twilightforest:twilight_forest"))), BWConfig.load(folder).wildMothDimensions());
+        assertEquals(List.of(ResourceKey.create(Registries.DIMENSION, new ResourceLocation("twilightforest:twilight_forest"))), BWConfig.load(folder).wildMothDimensions());
     }
 
     @Test
@@ -52,11 +52,11 @@ class BWConfigTest {
                 .replaceFirst("(\"beastwright:lair/opera_house\".*)", "\"lairs\": {$1},");
         Files.writeString(file, text);
         BWConfig config = BWConfig.load(folder);
-        ResourceLocation opera = ResourceLocation.parse("beastwright:lair/opera_house");
-        assertEquals(new BWConfig.Strength(1.5f, 0.8f, 2.0f), config.bosses().get(ResourceLocation.parse("beastwright:victorian_dragon")));
+        ResourceLocation opera = new ResourceLocation("beastwright:lair/opera_house");
+        assertEquals(new BWConfig.Strength(1.5f, 0.8f, 2.0f), config.bosses().get(new ResourceLocation("beastwright:victorian_dragon")));
         assertEquals(1.5f, config.spacing(opera));
         assertEquals(3, config.most(opera));
-        assertEquals(BWConfig.NO_LIMIT, config.most(ResourceLocation.parse("beastwright:lair/victorian_dragon")));
+        assertEquals(BWConfig.NO_LIMIT, config.most(new ResourceLocation("beastwright:lair/victorian_dragon")));
         assertEquals(2, config.lairs().get(opera).biomes().orElseThrow().size());
     }
 

@@ -12,9 +12,9 @@ import java.util.Set;
 public final class VaelithLoot {
 
     public static final Set<ResourceLocation> VAULT_TABLES = Set.of(
-            ResourceLocation.parse("vaelith:chests/sealed_vault"),
-            ResourceLocation.parse("vaelith:chests/palace_treasury"),
-            ResourceLocation.parse("vaelith:chests/catacomb_treasury")
+            new ResourceLocation("vaelith:chests/sealed_vault"),
+            new ResourceLocation("vaelith:chests/palace_treasury"),
+            new ResourceLocation("vaelith:chests/catacomb_treasury")
     );
 
     private VaelithLoot() {

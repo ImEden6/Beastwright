@@ -45,7 +45,7 @@ public class BWEntities {
 
     public static final TagKey<EntityType<?>> TAMEABLE_BOSSES = TagKey.create(
             Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "tameable_bosses")
+            new ResourceLocation(Constants.MOD_ID, "tameable_bosses")
     );
 
     public static final List<String> BOSS_NAMES = List.of();

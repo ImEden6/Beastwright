@@ -13,8 +13,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class MothTornadoRenderer extends GeoEntityRenderer<MothTornado> {
 
     public MothTornadoRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "moth_tornado")));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/moth_tornado_glowmask.png")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "moth_tornado")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/moth_tornado_glowmask.png")));
     }
 
     @Override

@@ -257,7 +257,7 @@ public class LairGameTests {
     }
 
     private static List<LairBoss> alive(GameTestHelper helper, String boss) {
-        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, boss))).stream()
+        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(Constants.MOD_ID, boss))).stream()
                 .map(LairBoss.class::cast).filter(LivingEntity::isAlive).toList();
     }
 
@@ -299,7 +299,7 @@ public class LairGameTests {
         BWConfig was = BWConfig.get();
         IronGolem golem = EntityType.IRON_GOLEM.create(helper.getLevel());
         DamageSource plain = helper.getLevel().damageSources().magic();
-        ResourceLocation dragon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "victorian_dragon");
+        ResourceLocation dragon = new ResourceLocation(Constants.MOD_ID, "victorian_dragon");
         try {
             for (LairBoss boss : everyBoss(helper)) {
                 BWConfig.use(was);
@@ -381,8 +381,8 @@ public class LairGameTests {
     private static void configSetsLairPlacement(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BWConfig was = BWConfig.get();
-        ResourceLocation chapel = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth");
-        ResourceLocation opera = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/opera_house");
+        ResourceLocation chapel = new ResourceLocation(Constants.MOD_ID, "lair/stained_glass_moth");
+        ResourceLocation opera = new ResourceLocation(Constants.MOD_ID, "lair/opera_house");
         Registry<StructureSet> sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
         SpreadPlacement chapels = (SpreadPlacement) sets.get(chapel).placement();
         SpreadPlacement operas = (SpreadPlacement) sets.get(opera).placement();
@@ -416,10 +416,10 @@ public class LairGameTests {
     private static void otherModsLeaveBossesAndLairsAlone(GameTestHelper helper) {
         for (LairBoss boss : everyBoss(helper)) {
             for (String tag : List.of("bosses", "capturing_not_supported", "teleporting_not_supported")) {
-                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", tag))), boss.getType() + " isn't in #c:" + tag);
+                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("c", tag))), boss.getType() + " isn't in #c:" + tag);
             }
         }
-        TagKey<Block> stays = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "relocation_not_supported"));
+        TagKey<Block> stays = TagKey.create(Registries.BLOCK, new ResourceLocation("c", "relocation_not_supported"));
         for (Block block : BuiltInRegistries.BLOCK) {
             boolean ours = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Constants.MOD_ID);
             helper.assertTrue(!ours || block.defaultBlockState().getPistonPushReaction() != PushReaction.BLOCK || block.defaultBlockState().is(stays), block + " can be carried off");
@@ -449,7 +449,7 @@ public class LairGameTests {
     static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
         helper.setBlock(HEART, BWBlocks.LAIR_HEART.get());
         LairHeartBlockEntity heart = helper.getBlockEntity(HEART);
-        heart.configure(Arrays.stream(bosses).map(b -> ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, b)).toList(), ARENA, SPAWN);
+        heart.configure(Arrays.stream(bosses).map(b -> new ResourceLocation(Constants.MOD_ID, b)).toList(), ARENA, SPAWN);
         return heart;
     }
 
@@ -659,7 +659,7 @@ public class LairGameTests {
             helper.assertTrue(json.contains("beastwright:lair_map/" + map.getSerializedName()), chest.location() + " has no lair maps: " + json);
         });
         for (LairCase lair : LAIRS) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.structure());
+            ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair/" + lair.structure());
             helper.assertTrue(BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(id), id + " has no mark for its map");
         }
         for (LairMap map : LairMap.values()) {
@@ -939,7 +939,7 @@ public class LairGameTests {
 
     private static Structure lairStructure(ServerLevel level, String lair) {
         return level.registryAccess().registryOrThrow(Registries.STRUCTURE)
-                .get(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)));
+                .get(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Constants.MOD_ID, "lair/" + lair)));
     }
 
     private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator) {
@@ -969,7 +969,7 @@ public class LairGameTests {
             }
         }
         BoundingBox template = BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
-        Vec3i size = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.template())).orElseThrow().getSize();
+        Vec3i size = level.getServer().getStructureManager().get(new ResourceLocation(Constants.MOD_ID, "lair/" + lair.template())).orElseThrow().getSize();
         helper.assertTrue(template.getYSpan() == size.getY()
                         && Math.min(template.getXSpan(), template.getZSpan()) == Math.min(size.getX(), size.getZ())
                         && Math.max(template.getXSpan(), template.getZSpan()) == Math.max(size.getX(), size.getZ()),
@@ -1021,7 +1021,7 @@ public class LairGameTests {
         int z = box.getCenter().getZ();
         BoundingBox slice = new BoundingBox(box.minX() - 4, floor - 30, z - 2, box.maxX() + 4, floor + 1, z + 2);
         placeOnGround(helper, piece, slice, ground, floor - 4);
-        StructureTemplate template = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/glass_chapel")).orElseThrow();
+        StructureTemplate template = level.getServer().getStructureManager().get(new ResourceLocation(Constants.MOD_ID, "lair/glass_chapel")).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(piece.getRotation()).setBoundingBox(slice);
         int deepest = 0;
         for (Block block : List.of(Blocks.COBBLESTONE, Blocks.POLISHED_GRANITE, Blocks.GLOWSTONE)) {
@@ -1165,7 +1165,7 @@ public class LairGameTests {
             part.postProcess(level, level.structureManager(), generator, level.getRandom(), slice, new ChunkPos(center), center);
         }
         String template = LAIRS.stream().filter(l -> l.structure().equals(lair)).findFirst().orElseThrow().template();
-        List<StructureTemplate.StructureBlockInfo> air = level.getServer().getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + template)).orElseThrow()
+        List<StructureTemplate.StructureBlockInfo> air = level.getServer().getStructureManager().get(new ResourceLocation(Constants.MOD_ID, "lair/" + template)).orElseThrow()
                 .filterBlocks(piece.getPosition(), new StructurePlaceSettings().setRotation(piece.getRotation()).setBoundingBox(slice), Blocks.AIR);
         helper.assertFalse(air.isEmpty(), lair + " template has no air in the slice");
         for (StructureTemplate.StructureBlockInfo info : air) {
@@ -1214,7 +1214,7 @@ public class LairGameTests {
     private static ResourceLocation templateOf(ServerLevel level, PoolElementStructurePiece part) {
         CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
                 .encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
-        return ResourceLocation.parse(element.getString("location"));
+        return new ResourceLocation(element.getString("location"));
     }
 
     private static void surfaceLairsKeepClearOfVillages(GameTestHelper helper) {
@@ -1228,7 +1228,7 @@ public class LairGameTests {
                         .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
                 registries.lookupOrThrow(Registries.STRUCTURE_SET));
         for (String lair : List.of("stained_glass_moth", "conservatory_stag", "opera_house")) {
-            SpreadPlacement placement = (SpreadPlacement) sets.get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)).placement();
+            SpreadPlacement placement = (SpreadPlacement) sets.get(new ResourceLocation(Constants.MOD_ID, "lair/" + lair)).placement();
             int near = 0;
             int kept = 0;
             for (int x = -10; x < 10; x++) {
@@ -1318,7 +1318,7 @@ public class LairGameTests {
 
     private static void lighthouseBastionHasRoom(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        StructureTemplate template = level.getStructureManager().get(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/lighthouse_rock")).orElseThrow();
+        StructureTemplate template = level.getStructureManager().get(new ResourceLocation(Constants.MOD_ID, "lair/lighthouse_rock")).orElseThrow();
         BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(-1600, 0, 1600);
         StructurePlaceSettings settings = new StructurePlaceSettings();
         template.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);

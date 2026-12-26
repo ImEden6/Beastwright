@@ -23,7 +23,7 @@ public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
     }
 
     public BossModel(String name, float lampsLeft, float glassLeft) {
-        super(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name));
+        super(new ResourceLocation(Constants.MOD_ID, name));
         this.lampsLeft = lampsLeft;
         this.glassLeft = glassLeft;
     }

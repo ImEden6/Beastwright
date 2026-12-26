@@ -50,7 +50,7 @@ public class GateGameTests {
     private static final int APART = 1600;
     private static final int CELLAR_ROOM = 8;
     private static final int WALKWAY_HEIGHT = 3;
-    private static final ResourceLocation CONTRAPTION = ResourceLocation.fromNamespaceAndPath("create", "stationary_contraption");
+    private static final ResourceLocation CONTRAPTION = new ResourceLocation("create", "stationary_contraption");
 
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
@@ -138,8 +138,8 @@ public class GateGameTests {
         }
 
         private List<PoolElementStructurePiece> pieces(BlockPos corner) {
-            ResourceLocation pool = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.template());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.structure());
+            ResourceLocation pool = new ResourceLocation(Constants.MOD_ID, "lair/" + lair.template());
+            ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair/" + lair.structure());
             StructurePoolElement element = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).get(pool).getRandomTemplate(level.getRandom());
             SurfaceLairStructure structure = (SurfaceLairStructure) level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(id);
             return structure.pieces(level.getStructureManager(), element, corner, rotation);

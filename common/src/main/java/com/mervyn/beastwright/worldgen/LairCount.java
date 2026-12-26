@@ -61,7 +61,7 @@ public class LairCount extends SavedData {
     public static LairCount load(CompoundTag tag, HolderLookup.Provider registries) {
         LairCount count = new LairCount();
         for (String lair : tag.getAllKeys()) {
-            count.spots.put(ResourceLocation.parse(lair), new LongOpenHashSet(tag.getLongArray(lair)));
+            count.spots.put(new ResourceLocation(lair), new LongOpenHashSet(tag.getLongArray(lair)));
         }
         return count;
     }

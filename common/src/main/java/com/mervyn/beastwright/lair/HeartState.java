@@ -156,7 +156,7 @@ public class HeartState {
         for (Tag t : tag.getList("bosses", Tag.TAG_COMPOUND)) {
             CompoundTag b = (CompoundTag) t;
             state.bosses.add(new Boss(
-                    ResourceLocation.parse(b.getString("type")),
+                    new ResourceLocation(b.getString("type")),
                     b.hasUUID("uuid") ? b.getUUID("uuid") : null,
                     b.getBoolean("resolved")
             ));

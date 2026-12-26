@@ -80,7 +80,7 @@ public class BeastwrightFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "palette");
+                return new ResourceLocation(Constants.MOD_ID, "palette");
             }
 
             @Override

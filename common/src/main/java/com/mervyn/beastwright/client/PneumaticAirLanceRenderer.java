@@ -21,9 +21,9 @@ public class PneumaticAirLanceRenderer extends GeoEntityRenderer<PneumaticAirLan
     };
 
     public PneumaticAirLanceRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "pneumatic_air_lance")));
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/pneumatic_air_lance_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/pneumatic_air_lance_glowmask.png")));
     }
 
     @Override

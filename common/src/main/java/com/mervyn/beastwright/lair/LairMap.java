@@ -82,7 +82,7 @@ public enum LairMap implements StringRepresentable {
         this.tradeXp = tradeXp;
         this.price = price;
         this.chests = chests;
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair_map/" + name);
+        ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair_map/" + name);
         this.lairs = TagKey.create(Registries.STRUCTURE, id);
         this.loot = ResourceKey.create(Registries.LOOT_TABLE, id);
     }

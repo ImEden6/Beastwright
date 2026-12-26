@@ -19,7 +19,7 @@ public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> 
         super(context, new BossModel<>("prima_marionette", BossModel.DEAD_TRIM));
         this.shadowRadius = 1.1f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
     }
 
     @Override

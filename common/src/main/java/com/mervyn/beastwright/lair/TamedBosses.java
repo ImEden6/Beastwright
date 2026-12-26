@@ -286,7 +286,7 @@ public class TamedBosses extends SavedData {
             CompoundTag b = (CompoundTag) t;
             Boss boss = new Boss(
                     b.getUUID("owner"),
-                    ResourceLocation.parse(b.getString("type")),
+                    new ResourceLocation(b.getString("type")),
                     Component.Serializer.fromJson(b.getString("name"), registries),
                     b.getCompound("entity"),
                     b.getInt("generation"),
@@ -295,7 +295,7 @@ public class TamedBosses extends SavedData {
             );
             CompoundTag at = b.getCompound("at");
             if (!at.isEmpty()) {
-                boss.level = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(at.getString("level")));
+                boss.level = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(at.getString("level")));
                 boss.pos = new Vec3(at.getDouble("x"), at.getDouble("y"), at.getDouble("z"));
                 boss.yRot = at.getFloat("yRot");
                 if (at.contains("exit")) {

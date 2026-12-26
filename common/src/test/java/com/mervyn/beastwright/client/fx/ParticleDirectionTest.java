@@ -21,7 +21,7 @@ class ParticleDirectionTest {
 
     private static BedrockParticleDef load(Path file) throws IOException {
         String name = file.getFileName().toString().replace(".json", "");
-        return BedrockParticleDef.parse(ResourceLocation.fromNamespaceAndPath("beastwright", name),
+        return BedrockParticleDef.parse(new ResourceLocation("beastwright", name),
                 JsonParser.parseString(Files.readString(file)).getAsJsonObject());
     }
 

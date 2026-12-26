@@ -19,7 +19,7 @@ public class HarlequinMarionetteRenderer extends GeoEntityRenderer<HarlequinMari
         super(context, new BossModel<>("harlequin_marionette", BossModel.DEAD_TRIM));
         this.shadowRadius = 1.0f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/harlequin_marionette_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/harlequin_marionette_glowmask.png")));
     }
 
     @Override

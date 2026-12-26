@@ -109,7 +109,7 @@ public class HouseGameTests {
         if (server.getLevel(Interiors.LEVEL) != null) {
             return;
         }
-        try (Reader reader = server.getResourceManager().openAsReader(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "dimension/interiors.json"))) {
+        try (Reader reader = server.getResourceManager().openAsReader(new ResourceLocation(Constants.MOD_ID, "dimension/interiors.json"))) {
             JsonElement json = GsonHelper.parse(reader);
             LevelStem stem = LevelStem.CODEC.parse(server.registryAccess().createSerializationContext(JsonOps.INSTANCE), json).getOrThrow();
             Field storage = MinecraftServer.class.getDeclaredField("storageSource");

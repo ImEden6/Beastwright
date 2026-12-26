@@ -37,11 +37,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -67,9 +67,9 @@ public class BathysphereAngler extends LairKeeper {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/bathysphere_angler/boss")
+            new ResourceLocation(Constants.MOD_ID, "lair/bathysphere_angler/boss")
     );
-    private static final ResourceLocation HYPNO_RING_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "angler_hypno_ring");
+    private static final ResourceLocation HYPNO_RING_ID = new ResourceLocation(Constants.MOD_ID, "angler_hypno_ring");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_trench_lurk");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("turbine_prowl_swim");

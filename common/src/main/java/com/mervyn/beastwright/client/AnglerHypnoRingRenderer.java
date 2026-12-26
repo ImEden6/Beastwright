@@ -17,8 +17,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class AnglerHypnoRingRenderer extends GeoEntityRenderer<AnglerHypnoRing> {
 
     public AnglerHypnoRingRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "angler_hypno_ring")));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/angler_hypno_ring_glowmask.png")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "angler_hypno_ring")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/angler_hypno_ring_glowmask.png")));
     }
 
     @Override

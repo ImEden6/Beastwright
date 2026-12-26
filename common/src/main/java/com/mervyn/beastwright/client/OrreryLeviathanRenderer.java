@@ -20,7 +20,7 @@ public class OrreryLeviathanRenderer extends GeoEntityRenderer<OrreryLeviathan> 
         super(context, new BossModel<>("orrery_leviathan"));
         this.shadowRadius = 2.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/orrery_leviathan_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/orrery_leviathan_glowmask.png")));
     }
 
     @Override

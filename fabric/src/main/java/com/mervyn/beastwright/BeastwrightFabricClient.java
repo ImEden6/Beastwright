@@ -104,7 +104,7 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+                return new ResourceLocation(Constants.MOD_ID, name);
             }
 
             @Override

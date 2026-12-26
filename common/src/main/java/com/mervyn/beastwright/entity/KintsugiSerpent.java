@@ -37,11 +37,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -72,12 +72,12 @@ public class KintsugiSerpent extends LairBoss {
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(KintsugiSerpent.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_STAGE = SynchedEntityData.defineId(KintsugiSerpent.class, EntityDataSerializers.INT);
 
-    private static final ResourceLocation KILN_SHARD_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "kintsugi_kiln_shard");
-    private static final ResourceLocation MOLTEN_BEAM_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "kintsugi_molten_beam");
+    private static final ResourceLocation KILN_SHARD_ID = new ResourceLocation(Constants.MOD_ID, "kintsugi_kiln_shard");
+    private static final ResourceLocation MOLTEN_BEAM_ID = new ResourceLocation(Constants.MOD_ID, "kintsugi_molten_beam");
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/kintsugi_serpent/boss")
+            new ResourceLocation(Constants.MOD_ID, "lair/kintsugi_serpent/boss")
     );
 
     private static final RawAnimation COILED_IDLE = RawAnimation.begin().thenLoop("coiled_idle");

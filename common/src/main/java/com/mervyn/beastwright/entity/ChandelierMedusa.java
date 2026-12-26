@@ -38,11 +38,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -67,9 +67,9 @@ public class ChandelierMedusa extends LairKeeper {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/chandelier_medusa/boss")
+            new ResourceLocation(Constants.MOD_ID, "lair/chandelier_medusa/boss")
     );
-    private static final ResourceLocation NOVA_RING_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "medusa_nova_ring");
+    private static final ResourceLocation NOVA_RING_ID = new ResourceLocation(Constants.MOD_ID, "medusa_nova_ring");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_abyssal_drift");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("bell_pulse_swim");

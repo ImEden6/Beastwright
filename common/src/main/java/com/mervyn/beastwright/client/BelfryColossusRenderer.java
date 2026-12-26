@@ -19,7 +19,7 @@ public class BelfryColossusRenderer extends GeoEntityRenderer<BelfryColossus> {
         super(context, new BossModel<>("belfry_colossus"));
         this.shadowRadius = 2.2f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
     }
 
     @Override

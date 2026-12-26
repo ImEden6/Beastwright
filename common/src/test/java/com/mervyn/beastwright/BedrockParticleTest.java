@@ -96,7 +96,7 @@ class BedrockParticleTest {
         for (Path file : files) {
             String name = file.getFileName().toString();
             String base = name.substring(0, name.length() - ".json".length());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, base);
+            ResourceLocation id = new ResourceLocation(Constants.MOD_ID, base);
             try {
                 BedrockParticleDef def = BedrockParticleDef.parse(id, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
                 assertNotNull(def.texture());
@@ -125,7 +125,7 @@ class BedrockParticleTest {
         String json = """
                 {"particle_effect": {"description": {"basic_render_parameters": {"texture": "textures/particle/test"}},
                 "components": {"minecraft:emitter_shape_%s": {"radius": 2, %s}}}}""".formatted(kind, body);
-        return BedrockParticleDef.parse(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "test"), JsonParser.parseString(json).getAsJsonObject());
+        return BedrockParticleDef.parse(new ResourceLocation(Constants.MOD_ID, "test"), JsonParser.parseString(json).getAsJsonObject());
     }
 
     @Test

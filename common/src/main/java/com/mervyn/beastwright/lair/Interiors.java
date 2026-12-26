@@ -45,7 +45,7 @@ import java.util.UUID;
 
 public class Interiors {
 
-    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "interiors"));
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(Constants.MOD_ID, "interiors"));
 
     private static final int SPACING = 1024;
     private static final int FLOOR = 96;

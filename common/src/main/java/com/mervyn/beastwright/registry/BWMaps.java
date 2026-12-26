@@ -41,7 +41,7 @@ public class BWMaps {
             Services.REGISTRY.registerLootFunction("lair_map", () -> new LootItemFunctionType<>(LairMapFunction.CODEC));
 
     private static Supplier<MapDecorationType> mark(String name) {
-        ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+        ResourceLocation icon = new ResourceLocation(Constants.MOD_ID, name);
         return Services.REGISTRY.registerMapDecoration(name, () -> new MapDecorationType(icon, true, MapDecorationType.NO_MAP_COLOR, true, false));
     }
 

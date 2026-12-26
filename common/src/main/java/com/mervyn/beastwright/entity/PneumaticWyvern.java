@@ -33,11 +33,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -62,9 +62,9 @@ public class PneumaticWyvern extends LairMount {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/pneumatic_wyvern/boss")
+            new ResourceLocation(Constants.MOD_ID, "lair/pneumatic_wyvern/boss")
     );
-    private static final ResourceLocation AIR_LANCE_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance");
+    private static final ResourceLocation AIR_LANCE_ID = new ResourceLocation(Constants.MOD_ID, "pneumatic_air_lance");
 
     private static final RawAnimation GROUNDED_IDLE = RawAnimation.begin().thenLoop("grounded_idle");
     private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("prowl");

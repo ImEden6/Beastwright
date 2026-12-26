@@ -90,7 +90,7 @@ public record BedrockParticleDef(
         if (!texRaw.endsWith(".png")) {
             texRaw = texRaw + ".png";
         }
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), texRaw);
+        ResourceLocation texture = new ResourceLocation(id.getNamespace(), texRaw);
 
         JsonObject comps = effect.getAsJsonObject("components");
 

@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpreadPlacementTest {
 
-    private static final TagKey<Structure> LAIRS = TagKey.create(Registries.STRUCTURE, ResourceLocation.parse("beastwright:lairs"));
+    private static final TagKey<Structure> LAIRS = TagKey.create(Registries.STRUCTURE, new ResourceLocation("beastwright:lairs"));
     private static final List<Exclude> EXCLUDE = List.of(
             new Exclude("vaelith:dominion_kingdom", 16),
             new Exclude("vaelith:celestial_kingdom", 16),
@@ -67,11 +67,11 @@ class SpreadPlacementTest {
         final List<Holder<Structure>> lairs = new ArrayList<>();
 
         Holder<StructureSet> add(String id, StructurePlacement placement, boolean lair) {
-            Holder<Structure> structure = structures.register(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(id)), structure(), RegistrationInfo.BUILT_IN);
+            Holder<Structure> structure = structures.register(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(id)), structure(), RegistrationInfo.BUILT_IN);
             if (lair) {
                 lairs.add(structure);
             }
-            return sets.register(ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.parse(id)),
+            return sets.register(ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(id)),
                     new StructureSet(structure, placement), RegistrationInfo.BUILT_IN);
         }
 

@@ -169,7 +169,7 @@ public class LairStructure extends ConfiguredLair {
             if (piece instanceof PoolElementStructurePiece part) {
                 CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
                         .encodeStart(context.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
-                context.structureTemplateManager().getOrCreate(ResourceLocation.parse(element.getString("location")))
+                context.structureTemplateManager().getOrCreate(new ResourceLocation(element.getString("location")))
                         .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
                         .forEach(info -> lava.add(info.pos().asLong()));
             }

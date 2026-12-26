@@ -25,7 +25,7 @@ public class BedrockParticleLoader extends SimplePreparableReloadListener<Map<Re
             ResourceLocation file = entry.getKey();
             String path = file.getPath();
             String name = path.substring("bedrock_particles/".length(), path.length() - ".json".length());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name);
+            ResourceLocation id = new ResourceLocation(file.getNamespace(), name);
             try (Reader reader = entry.getValue().openAsReader()) {
                 out.put(id, BedrockParticleDef.parse(id, JsonParser.parseReader(reader).getAsJsonObject()));
             } catch (Exception e) {

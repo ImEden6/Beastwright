@@ -13,8 +13,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class OrreryNovaRingRenderer extends GeoEntityRenderer<OrreryNovaRing> {
 
     public OrreryNovaRingRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "orrery_nova_ring")));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/orrery_nova_ring_glowmask.png")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "orrery_nova_ring")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/orrery_nova_ring_glowmask.png")));
     }
 
     @Override

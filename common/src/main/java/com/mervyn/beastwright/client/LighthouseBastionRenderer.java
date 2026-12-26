@@ -18,7 +18,7 @@ public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBasti
         super(context, new BossModel<>("lighthouse_bastion", BossModel.DEAD_LAMPS, BossModel.DEAD_GLASS));
         this.shadowRadius = 4.2f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
     }
 
     @Override

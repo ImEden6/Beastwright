@@ -24,7 +24,7 @@ public class CathedralColossusRenderer extends GeoEntityRenderer<CathedralColoss
         super(context, new BossModel<>("cathedral_colossus", BossModel.DEAD_GLASS));
         this.shadowRadius = 2.2f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));
     }
 
     @Override

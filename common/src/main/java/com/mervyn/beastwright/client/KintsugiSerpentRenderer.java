@@ -17,14 +17,14 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 
 public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> {
 
-    private static final ResourceLocation STAGE1_GEO = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "geo/entity/kintsugi_serpent_stage1.geo.json");
-    private static final ResourceLocation STAGE2_GEO = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "geo/entity/kintsugi_serpent_stage2.geo.json");
-    private static final ResourceLocation STAGE1_TEX = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage1.png");
-    private static final ResourceLocation STAGE2_TEX = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage2.png");
-    private static final ResourceLocation STAGE1_GLOW = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage1_glowmask.png");
-    private static final ResourceLocation STAGE2_GLOW = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage2_glowmask.png");
-    private static final ResourceLocation STAGE1_ANIM = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "animations/entity/kintsugi_serpent_stage1.animation.json");
-    private static final ResourceLocation STAGE2_ANIM = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "animations/entity/kintsugi_serpent_stage2.animation.json");
+    private static final ResourceLocation STAGE1_GEO = new ResourceLocation(Constants.MOD_ID, "geo/entity/kintsugi_serpent_stage1.geo.json");
+    private static final ResourceLocation STAGE2_GEO = new ResourceLocation(Constants.MOD_ID, "geo/entity/kintsugi_serpent_stage2.geo.json");
+    private static final ResourceLocation STAGE1_TEX = new ResourceLocation(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage1.png");
+    private static final ResourceLocation STAGE2_TEX = new ResourceLocation(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage2.png");
+    private static final ResourceLocation STAGE1_GLOW = new ResourceLocation(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage1_glowmask.png");
+    private static final ResourceLocation STAGE2_GLOW = new ResourceLocation(Constants.MOD_ID, "textures/entity/kintsugi_serpent_stage2_glowmask.png");
+    private static final ResourceLocation STAGE1_ANIM = new ResourceLocation(Constants.MOD_ID, "animations/entity/kintsugi_serpent_stage1.animation.json");
+    private static final ResourceLocation STAGE2_ANIM = new ResourceLocation(Constants.MOD_ID, "animations/entity/kintsugi_serpent_stage2.animation.json");
 
     private static final String[] LOCATORS = {
             "censer_vent_lower",

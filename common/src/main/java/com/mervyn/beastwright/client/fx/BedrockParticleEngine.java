@@ -110,8 +110,8 @@ public final class BedrockParticleEngine {
             }
         }
         ResourceLocation id = effect.contains(":")
-                ? ResourceLocation.parse(effect)
-                : ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, effect);
+                ? new ResourceLocation(effect)
+                : new ResourceLocation(Constants.MOD_ID, effect);
         BedrockParticleDef def = BedrockParticleLoader.INSTANCE.get(id);
         if (def == null) {
             return;

@@ -33,11 +33,11 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
     private float left;
 
     public BeamRenderer(EntityRendererProvider.Context context, String id, float piece, String muzzle) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, id)));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, id)));
         this.piece = piece;
         this.muzzle = muzzle;
         left = piece;
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + id + "_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/" + id + "_glowmask.png")));
     }
 
     @Override

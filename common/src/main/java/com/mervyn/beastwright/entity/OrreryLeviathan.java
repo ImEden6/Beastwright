@@ -38,11 +38,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -69,10 +69,10 @@ public class OrreryLeviathan extends LairBoss {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/orrery_leviathan/boss")
+            new ResourceLocation(Constants.MOD_ID, "lair/orrery_leviathan/boss")
     );
-    private static final ResourceLocation MAW_BEAM_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "orrery_maw_beam");
-    private static final ResourceLocation NOVA_RING_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "orrery_nova_ring");
+    private static final ResourceLocation MAW_BEAM_ID = new ResourceLocation(Constants.MOD_ID, "orrery_maw_beam");
+    private static final ResourceLocation NOVA_RING_ID = new ResourceLocation(Constants.MOD_ID, "orrery_nova_ring");
 
     private static final RawAnimation IDLE_HOVER = RawAnimation.begin().thenLoop("idle_hover");
     private static final RawAnimation GLIDE_SWIM = RawAnimation.begin().thenLoop("glide_swim");

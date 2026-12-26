@@ -16,8 +16,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class KintsugiKilnShardRenderer extends GeoEntityRenderer<KintsugiKilnShard> {
 
     public KintsugiKilnShardRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "kintsugi_kiln_shard")));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/kintsugi_kiln_shard_glowmask.png")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "kintsugi_kiln_shard")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/kintsugi_kiln_shard_glowmask.png")));
     }
 
     @Override

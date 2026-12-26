@@ -27,7 +27,7 @@ import java.util.Optional;
 public class BossMusic extends SimplePreparableReloadListener<List<BossMusic.Theme>> {
 
     public static final BossMusic INSTANCE = new BossMusic();
-    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "boss_music.json");
+    private static final ResourceLocation FILE = new ResourceLocation(Constants.MOD_ID, "boss_music.json");
 
     public record Theme(List<EntityType<?>> bosses, List<ResourceLocation> tracks) {
         public static final Codec<Theme> CODEC = RecordCodecBuilder.create(i -> i.group(

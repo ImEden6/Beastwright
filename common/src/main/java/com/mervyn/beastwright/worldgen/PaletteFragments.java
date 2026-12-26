@@ -117,9 +117,9 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
                 JsonObject target = t.getAsJsonObject();
                 int weight = target.has("weight") ? target.get("weight").getAsInt() : 1;
                 boolean tag = target.has("tag");
-                to.add(new Entry(ResourceLocation.parse(target.get(tag ? "tag" : "block").getAsString()), tag, Math.max(1, weight)));
+                to.add(new Entry(new ResourceLocation(target.get(tag ? "tag" : "block").getAsString()), tag, Math.max(1, weight)));
             }
-            rules.putIfAbsent(ResourceLocation.parse(rule.get("from").getAsString()), List.copyOf(to));
+            rules.putIfAbsent(new ResourceLocation(rule.get("from").getAsString()), List.copyOf(to));
         }
         return new Fragment(id, List.copyOf(mods), priority, rules);
     }

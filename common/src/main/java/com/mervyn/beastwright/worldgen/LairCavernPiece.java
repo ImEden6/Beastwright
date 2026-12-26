@@ -55,7 +55,7 @@ public class LairCavernPiece extends StructurePiece {
         this.centerZ = tag.getInt("CZ");
         this.floorY = tag.getInt("FY");
         this.cavern = new LairCavern(tag.getInt("RX"), tag.getInt("RZ"), tag.getInt("H"), tag.getLong("Seed"));
-        this.fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(tag.getString("Fluid")));
+        this.fluid = BuiltInRegistries.FLUID.get(new ResourceLocation(tag.getString("Fluid")));
         this.seabed = tag.getBoolean("Seabed");
         this.lava = new LongOpenHashSet(tag.getLongArray("Lava"));
     }

@@ -38,11 +38,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
@@ -59,8 +59,8 @@ public class StainedGlassMoth extends LairBoss {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth/boss"));
-    private static final ResourceKey<LootTable> NIGHT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "entities/stained_glass_moth_night"));
+    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(Constants.MOD_ID, "lair/stained_glass_moth/boss"));
+    private static final ResourceKey<LootTable> NIGHT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(Constants.MOD_ID, "entities/stained_glass_moth_night"));
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_nocturnal_hover");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide_prowl");

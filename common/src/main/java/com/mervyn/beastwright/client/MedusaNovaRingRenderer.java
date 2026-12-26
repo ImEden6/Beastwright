@@ -13,8 +13,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class MedusaNovaRingRenderer extends GeoEntityRenderer<MedusaNovaRing> {
 
     public MedusaNovaRingRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "medusa_nova_ring")));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/medusa_nova_ring_glowmask.png")));
+        super(context, new DefaultedEntityGeoModel<>(new ResourceLocation(Constants.MOD_ID, "medusa_nova_ring")));
+        addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/medusa_nova_ring_glowmask.png")));
     }
 
     @Override

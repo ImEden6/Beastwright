@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LairCountTest {
 
-    private static final ResourceLocation OPERA = ResourceLocation.parse("beastwright:lair/opera_house");
-    private static final ResourceLocation CHAPEL = ResourceLocation.parse("beastwright:lair/stained_glass_moth");
+    private static final ResourceLocation OPERA = new ResourceLocation("beastwright:lair/opera_house");
+    private static final ResourceLocation CHAPEL = new ResourceLocation("beastwright:lair/stained_glass_moth");
 
     @Test
     void stopsAtTheLimitAndRemembersIt() {

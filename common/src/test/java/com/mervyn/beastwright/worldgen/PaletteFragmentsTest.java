@@ -30,18 +30,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaletteFragmentsTest {
 
-    private static final ResourceLocation METAL = ResourceLocation.parse("minecraft:iron_block");
-    private static final ResourceLocation WALL = ResourceLocation.parse("minecraft:stone_bricks");
+    private static final ResourceLocation METAL = new ResourceLocation("minecraft:iron_block");
+    private static final ResourceLocation WALL = new ResourceLocation("minecraft:stone_bricks");
     private static final Set<ResourceLocation> BLOCKS = Set.of(
-            ResourceLocation.parse("minecraft:iron_block"),
-            ResourceLocation.parse("minecraft:stone_bricks"),
-            ResourceLocation.parse("vaelith:ancient_stone_bricks"),
-            ResourceLocation.parse("create:brass_block"),
-            ResourceLocation.parse("create:brass_casing")
+            new ResourceLocation("minecraft:iron_block"),
+            new ResourceLocation("minecraft:stone_bricks"),
+            new ResourceLocation("vaelith:ancient_stone_bricks"),
+            new ResourceLocation("create:brass_block"),
+            new ResourceLocation("create:brass_casing")
     );
 
     private static Fragment fragment(String id, String json) {
-        return PaletteFragments.parse(ResourceLocation.parse(id), JsonParser.parseString(json).getAsJsonObject());
+        return PaletteFragments.parse(new ResourceLocation(id), JsonParser.parseString(json).getAsJsonObject());
     }
 
     private static final Fragment DEFAULT = fragment("beastwright:foundry/default", """
@@ -63,7 +63,7 @@ class PaletteFragmentsTest {
     void parsesWeightsModsAndPriority() {
         assertEquals(List.of("create"), CREATE.requiredMods());
         assertEquals(20, CREATE.priority());
-        assertEquals(List.of(new Entry(ResourceLocation.parse("create:brass_block"), false, 3), new Entry(ResourceLocation.parse("create:brass_casing"), false, 1)),
+        assertEquals(List.of(new Entry(new ResourceLocation("create:brass_block"), false, 3), new Entry(new ResourceLocation("create:brass_casing"), false, 1)),
                 CREATE.rules().get(METAL));
         assertEquals(0, fragment("x:foundry/bare", "{ \"rules\": [] }").priority());
     }
@@ -71,9 +71,9 @@ class PaletteFragmentsTest {
     @Test
     void highestPriorityWinsPerStandIn() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, e -> BLOCKS.contains(e.id()));
-        assertEquals(ResourceLocation.parse("create:brass_block"), merged.get(METAL).getFirst().id());
+        assertEquals(new ResourceLocation("create:brass_block"), merged.get(METAL).getFirst().id());
         assertEquals(2, merged.get(METAL).size());
-        assertEquals(ResourceLocation.parse("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
     }
 
     @Test
@@ -87,21 +87,21 @@ class PaletteFragmentsTest {
     @Test
     void missingModSkipsItsFragment() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), "vaelith"::equals, e -> BLOCKS.contains(e.id()));
-        assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:iron_block"), false, 1)), merged.get(METAL));
-        assertEquals(ResourceLocation.parse("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(List.of(new Entry(new ResourceLocation("minecraft:iron_block"), false, 1)), merged.get(METAL));
+        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
     }
 
     @Test
     void missingBlockFallsThroughToNextFragment() {
-        Set<ResourceLocation> noCasing = Set.of(ResourceLocation.parse("minecraft:iron_block"), ResourceLocation.parse("minecraft:stone_bricks"),
-                ResourceLocation.parse("create:brass_block"));
+        Set<ResourceLocation> noCasing = Set.of(new ResourceLocation("minecraft:iron_block"), new ResourceLocation("minecraft:stone_bricks"),
+                new ResourceLocation("create:brass_block"));
         Map<ResourceLocation, List<Entry>> partial = PaletteFragments.merge(List.of(DEFAULT, CREATE), mod -> true, e -> noCasing.contains(e.id()));
-        assertEquals(List.of(new Entry(ResourceLocation.parse("create:brass_block"), false, 3)), partial.get(METAL));
+        assertEquals(List.of(new Entry(new ResourceLocation("create:brass_block"), false, 3)), partial.get(METAL));
 
-        Set<ResourceLocation> noCreate = Set.of(ResourceLocation.parse("minecraft:iron_block"), ResourceLocation.parse("minecraft:stone_bricks"));
+        Set<ResourceLocation> noCreate = Set.of(new ResourceLocation("minecraft:iron_block"), new ResourceLocation("minecraft:stone_bricks"));
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, e -> noCreate.contains(e.id()));
-        assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:iron_block"), false, 1)), merged.get(METAL));
-        assertEquals(ResourceLocation.parse("minecraft:stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(List.of(new Entry(new ResourceLocation("minecraft:iron_block"), false, 1)), merged.get(METAL));
+        assertEquals(new ResourceLocation("minecraft:stone_bricks"), merged.get(WALL).getFirst().id());
     }
 
     @Test
@@ -115,7 +115,7 @@ class PaletteFragmentsTest {
         try (InputStream in = PaletteFragmentsTest.class.getClassLoader().getResourceAsStream(path)) {
             assertNotNull(in, "Missing resource: " + path);
             return PaletteFragments.parse(
-                    ResourceLocation.parse("beastwright:" + theme + "/" + name),
+                    new ResourceLocation("beastwright:" + theme + "/" + name),
                     JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
             );
         }
@@ -127,7 +127,7 @@ class PaletteFragmentsTest {
                 "foundry", "cathedral", "theatre", "observatory", "kiln",
                 "ballroom", "glasshouse", "coastal", "pumpworks"
         );
-        ResourceLocation grate = ResourceLocation.parse("minecraft:glass_pane");
+        ResourceLocation grate = new ResourceLocation("minecraft:glass_pane");
         for (String theme : themes) {
             Fragment defaults = loadResource(theme, "default");
             Fragment vaelith = loadResource(theme, "vaelith");
@@ -199,16 +199,16 @@ class PaletteFragmentsTest {
         }
     }
 
-    private static final ResourceLocation CRATE = ResourceLocation.parse("minecraft:observer");
-    private static final ResourceLocation SACK = ResourceLocation.parse("minecraft:target");
+    private static final ResourceLocation CRATE = new ResourceLocation("minecraft:observer");
+    private static final ResourceLocation SACK = new ResourceLocation("minecraft:target");
 
     @Test
     void foodFallsBackToBarrelsWithoutFoodMods() throws IOException {
         for (String theme : List.of("coastal", "foundry", "glasshouse", "pumpworks", "pantry")) {
             List<Fragment> fragments = List.of(loadResource(theme, "default"), loadResource(theme, "food"));
             Map<ResourceLocation, List<Entry>> plain = PaletteFragments.merge(fragments, mod -> true, e -> !e.tag());
-            assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:barrel"), false, 1)), plain.get(CRATE), theme);
-            assertEquals(List.of(new Entry(ResourceLocation.parse("minecraft:hay_block"), false, 1)), plain.get(SACK), theme);
+            assertEquals(List.of(new Entry(new ResourceLocation("minecraft:barrel"), false, 1)), plain.get(CRATE), theme);
+            assertEquals(List.of(new Entry(new ResourceLocation("minecraft:hay_block"), false, 1)), plain.get(SACK), theme);
 
             Map<ResourceLocation, List<Entry>> modded = PaletteFragments.merge(fragments, mod -> true, e -> true);
             assertEquals(List.of("food_crates", "rare_food_crates"), modded.get(CRATE).stream().map(e -> e.id().getPath()).toList(), theme);
@@ -221,7 +221,7 @@ class PaletteFragmentsTest {
     void tagsAndBlocksShareARule() {
         Fragment mixed = fragment("beastwright:foundry/mixed", """
                 { "rules": [ { "from": "minecraft:observer", "to": [{ "tag": "beastwright:food_crates", "weight": 4 }, { "block": "minecraft:barrel" }] } ] }""");
-        assertEquals(List.of(new Entry(ResourceLocation.parse("beastwright:food_crates"), true, 4), new Entry(ResourceLocation.parse("minecraft:barrel"), false, 1)),
+        assertEquals(List.of(new Entry(new ResourceLocation("beastwright:food_crates"), true, 4), new Entry(new ResourceLocation("minecraft:barrel"), false, 1)),
                 mixed.rules().get(CRATE));
     }
 

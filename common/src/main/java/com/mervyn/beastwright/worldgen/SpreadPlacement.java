@@ -37,7 +37,7 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
         }
 
         ResourceLocation id() {
-            return ResourceLocation.parse(isTag() ? set.substring(1) : set);
+            return new ResourceLocation(isTag() ? set.substring(1) : set);
         }
     }
 
