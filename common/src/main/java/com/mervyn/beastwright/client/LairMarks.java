@@ -1,14 +1,14 @@
 package com.mervyn.beastwright.client;
 
-import com.mervyn.beastwright.registry.BWMaps;
+import com.mervyn.beastwright.lair.LairMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -29,18 +29,20 @@ public class LairMarks {
     }
 
     public static void tick(Minecraft mc) {
-        if (MAP_MODS.isEmpty() || mc.player == null || mc.player.tickCount % 20 != 0) {
+        if (mc.player == null || mc.player.tickCount % 20 != 0) {
             return;
         }
         Set<Mark> carried = new HashSet<>();
         Inventory inventory = mc.player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            ResourceKey<Level> dimension = stack.get(BWMaps.LAIR_DIMENSION.get());
-            if (dimension != null) {
-                for (MapDecorations.Entry entry : stack.getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY).decorations().values()) {
-                    ResourceLocation icon = entry.type().value().assetId().withPath(path -> "textures/map/decorations/" + path + ".png");
-                    carried.add(new Mark(icon, BlockPos.containing(entry.x(), 0, entry.z()), dimension, stack.getHoverName().getString()));
+            LairMapIcons.seen(stack);
+            ResourceKey<Level> dimension = LairMap.dimensionOf(stack);
+            ResourceLocation mark = LairMap.markOf(stack);
+            if (dimension != null && mark != null) {
+                for (Tag entry : stack.getTag().getList("Decorations", Tag.TAG_COMPOUND)) {
+                    CompoundTag spot = (CompoundTag) entry;
+                    carried.add(new Mark(LairMapIcons.texture(mark), BlockPos.containing(spot.getDouble("x"), 0, spot.getDouble("z")), dimension, stack.getHoverName().getString()));
                 }
             }
         }

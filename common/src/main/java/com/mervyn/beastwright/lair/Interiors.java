@@ -10,9 +10,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.PlayerRespawnLogic;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +26,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +35,6 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +112,7 @@ public class Interiors {
     private static void sendBeside(ServerPlayer player, ServerLevel level, StructureTemplate.StructureBlockInfo block, boolean faceIt) {
         Direction facing = block.state().getValue(HorizontalDirectionalBlock.FACING);
         Direction look = faceIt ? facing.getOpposite() : facing;
-        send(player, new DimensionTransition(level, Vec3.atBottomCenterOf(block.pos().relative(facing)), Vec3.ZERO, look.toYRot(), 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, level, Vec3.atBottomCenterOf(block.pos().relative(facing)), look.toYRot());
     }
 
     static Optional<StructureTemplate.StructureBlockInfo> find(ServerLevel level, TamedBosses.Boss boss, Block block) {
@@ -119,7 +121,7 @@ public class Interiors {
     }
 
     static void climb(ServerPlayer player, LairKeeper keeper) {
-        send(player, new DimensionTransition((ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), Vec3.ZERO, keeper.yBodyRot, 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, (ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), keeper.yBodyRot);
         player.startRiding(keeper, true);
     }
 
@@ -221,7 +223,7 @@ public class Interiors {
             }
             Vec3 at = Vec3.atBottomCenterOf(pos);
             AABB body = EntityType.PLAYER.getDimensions().makeBoundingBox(at);
-            if (level.getFluidState(pos).is(FluidTags.WATER) && level.noBlockCollision(null, body) && level.getWorldBorder().isWithinBounds(body)) {
+            if (level.getFluidState(pos).is(FluidTags.WATER) && !level.getBlockCollisions(null, body).iterator().hasNext() && level.getWorldBorder().isWithinBounds(body)) {
                 return at;
             }
             if (!DismountHelper.nonClimbableShape(level, pos).isEmpty() || level.getFluidState(pos).is(FluidTags.LAVA)) {
@@ -241,19 +243,26 @@ public class Interiors {
     }
 
     private static void put(ServerPlayer player, ServerLevel level, Vec3 at, float yRot) {
-        send(player, new DimensionTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, level, at, Mth.wrapDegrees(yRot));
         if (level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER)) {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, BREATHING_TICKS, 0, false, false, true));
         }
     }
 
     private static void sendToSpawn(ServerPlayer player) {
-        send(player, new DimensionTransition(player.server.overworld(), player, DimensionTransition.DO_NOTHING));
+        ServerLevel level = player.server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos safe = PlayerRespawnLogic.getSpawnPosInChunk(level, new ChunkPos(spawn));
+        send(player, level, Vec3.atBottomCenterOf(safe != null ? safe : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn)), 0.0f);
     }
 
-    private static void send(ServerPlayer player, DimensionTransition to) {
+    private static void send(ServerPlayer player, ServerLevel level, Vec3 to, float yRot) {
         player.stopRiding();
-        player.changeDimension(to);
+        player.teleportTo(level, to.x, to.y, to.z, yRot, 0.0f);
+        // Changing dimension this way gives the client a new player without its abilities, effects or bars
+        player.onUpdateAbilities();
+        player.getActiveEffects().forEach(effect -> player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect)));
+        player.resetSentInfo();
         player.resetFallDistance();
         player.setAirSupply(player.getMaxAirSupply());
         creak(player);

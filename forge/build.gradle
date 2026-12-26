@@ -62,9 +62,10 @@ mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
     config "${mod_id}.bossbar.mixins.json"
+    config "${mod_id}.lairmap.mixins.json"
     config "${mod_id}.reactivemusic.mixins.json"
 }
 
 jar {
-    manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json,${mod_id}.bossbar.mixins.json,${mod_id}.reactivemusic.mixins.json"
+    manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json,${mod_id}.bossbar.mixins.json,${mod_id}.lairmap.mixins.json,${mod_id}.reactivemusic.mixins.json"
 }

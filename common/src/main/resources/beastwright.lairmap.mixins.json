@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mervyn.beastwright.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
+  "client": [
+    "ItemFrameRendererMixin",
+    "ItemInHandRendererMixin",
+    "MapInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
