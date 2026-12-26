@@ -78,11 +78,11 @@ public class AnglerHypnoRing extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_OWNER, -1);
-        builder.define(DATA_DURATION, DEFAULT_DURATION);
-        builder.define(DATA_YAW, 0.0f);
-        builder.define(DATA_PITCH, 0.0f);
+    protected void defineSynchedData() {
+        entityData.define(DATA_OWNER, -1);
+        entityData.define(DATA_DURATION, DEFAULT_DURATION);
+        entityData.define(DATA_YAW, 0.0f);
+        entityData.define(DATA_PITCH, 0.0f);
     }
 
     @Override

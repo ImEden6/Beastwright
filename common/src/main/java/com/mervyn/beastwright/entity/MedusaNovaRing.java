@@ -62,9 +62,9 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_OWNER, -1);
-        builder.define(DATA_DURATION, DEFAULT_DURATION);
+    protected void defineSynchedData() {
+        entityData.define(DATA_OWNER, -1);
+        entityData.define(DATA_DURATION, DEFAULT_DURATION);
     }
 
     @Override

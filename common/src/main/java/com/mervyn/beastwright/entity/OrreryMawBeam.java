@@ -90,12 +90,12 @@ public class OrreryMawBeam extends Entity implements GeoEntity, Beam {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_OWNER, -1);
-        builder.define(DATA_YAW, 0.0f);
-        builder.define(DATA_PITCH, 0.0f);
-        builder.define(DATA_LENGTH, MAX_RANGE);
-        builder.define(DATA_DURATION, 40);
+    protected void defineSynchedData() {
+        entityData.define(DATA_OWNER, -1);
+        entityData.define(DATA_YAW, 0.0f);
+        entityData.define(DATA_PITCH, 0.0f);
+        entityData.define(DATA_LENGTH, MAX_RANGE);
+        entityData.define(DATA_DURATION, 40);
     }
 
     @Override

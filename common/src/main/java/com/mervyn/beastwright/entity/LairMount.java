@@ -86,10 +86,10 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     protected abstract void tickRiderAttack(ServerLevel server, Player rider);
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FLIGHT_STATE, STATE_GROUNDED);
-        builder.define(DATA_SADDLED, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_FLIGHT_STATE, STATE_GROUNDED);
+        entityData.define(DATA_SADDLED, false);
     }
 
     @Override

@@ -81,10 +81,10 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_OWNER, Optional.empty());
-        builder.define(DATA_STAYING, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_OWNER, Optional.empty());
+        entityData.define(DATA_STAYING, false);
     }
 
     @Nullable

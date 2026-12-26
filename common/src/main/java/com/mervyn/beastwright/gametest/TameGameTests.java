@@ -366,39 +366,21 @@ public class TameGameTests {
                 .thenSucceed();
     }
 
-    private static int activeAttack(LairKeeper boss) {
-        return switch (boss) {
-            case VictorianDragon dragon -> dragon.activeAttack();
-            case PneumaticWyvern wyvern -> wyvern.activeAttack();
-            case ChandelierMedusa medusa -> medusa.activeAttack();
-            case BathysphereAngler angler -> angler.activeAttack();
-            case LighthouseBastion bastion -> bastion.activeAttack();
-            case ConservatoryStag stag -> stag.activeAttack();
-            default -> ((CupolaOrbweaver) boss).activeAttack();
-        };
-    }
-
     private static void forceAreaAttack(LairKeeper boss) {
-        int attack = switch (boss) {
-            case VictorianDragon dragon -> VictorianDragon.ATK_TAIL_WHIP;
-            case PneumaticWyvern wyvern -> PneumaticWyvern.ATK_TAIL_PILEDRIVER;
-            case ChandelierMedusa medusa -> ChandelierMedusa.ATK_PRISM_CAGE;
-            case BathysphereAngler angler -> BathysphereAngler.ATK_VORTEX_MAUL;
-            case LighthouseBastion bastion -> LighthouseBastion.ATK_FORTIFY;
-            case ConservatoryStag stag -> ConservatoryStag.ATK_ANTLER_CLEAVE;
-            default -> CupolaOrbweaver.ATK_PAVILION_CAGE_DROP;
-        };
-        if (activeAttack(boss) == 0 || activeAttack(boss) == attack) {
+        int attack = boss instanceof VictorianDragon ? VictorianDragon.ATK_TAIL_WHIP
+                : boss instanceof PneumaticWyvern ? PneumaticWyvern.ATK_TAIL_PILEDRIVER
+                : boss instanceof ChandelierMedusa ? ChandelierMedusa.ATK_PRISM_CAGE
+                : boss instanceof BathysphereAngler ? BathysphereAngler.ATK_VORTEX_MAUL
+                : boss instanceof LighthouseBastion ? LighthouseBastion.ATK_FORTIFY
+                : boss instanceof ConservatoryStag ? ConservatoryStag.ATK_ANTLER_CLEAVE
+                : CupolaOrbweaver.ATK_PAVILION_CAGE_DROP;
+        if (boss.activeAttack() == 0 || boss.activeAttack() == attack) {
             return;
         }
-        switch (boss) {
-            case VictorianDragon dragon -> dragon.triggerAttack(attack);
-            case PneumaticWyvern wyvern -> wyvern.triggerAttack(attack);
-            case ChandelierMedusa medusa -> medusa.triggerAttack(attack);
-            case BathysphereAngler angler -> angler.triggerAttack(attack);
-            case LighthouseBastion bastion -> bastion.triggerAttack(attack);
-            case ConservatoryStag stag -> stag.triggerAttack(attack);
-            default -> ((CupolaOrbweaver) boss).triggerAttack(attack);
+        if (boss instanceof CupolaOrbweaver orbweaver) {
+            orbweaver.triggerAttack(attack);
+        } else {
+            ((LairMount) boss).triggerAttack(attack);
         }
     }
 

@@ -136,12 +136,12 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ATTACK, ATK_NONE);
-        builder.define(DATA_ATTACK_TICK, 0);
-        builder.define(DATA_SHIFTS_UNTIL, 0L);
-        builder.define(DATA_OPEN_UNTIL, 0L);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_ATTACK, ATK_NONE);
+        entityData.define(DATA_ATTACK_TICK, 0);
+        entityData.define(DATA_SHIFTS_UNTIL, 0L);
+        entityData.define(DATA_OPEN_UNTIL, 0L);
     }
 
     @Override

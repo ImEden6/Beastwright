@@ -49,9 +49,9 @@ public class BossPart extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_BOSS, 0);
-        builder.define(DATA_INDEX, 0);
+    protected void defineSynchedData() {
+        entityData.define(DATA_BOSS, 0);
+        entityData.define(DATA_INDEX, 0);
     }
 
     @Nullable

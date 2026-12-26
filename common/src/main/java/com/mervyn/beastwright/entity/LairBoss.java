@@ -124,10 +124,10 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FIGHT_ENDS, 0L);
-        builder.define(DATA_BAR, Optional.empty());
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_FIGHT_ENDS, 0L);
+        entityData.define(DATA_BAR, Optional.empty());
     }
 
     @Override

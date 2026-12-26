@@ -263,6 +263,7 @@ public class Interiors {
         player.onUpdateAbilities();
         player.getActiveEffects().forEach(effect -> player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect)));
         player.resetSentInfo();
+        player.setExperienceLevels(player.experienceLevel);
         player.resetFallDistance();
         player.setAirSupply(player.getMaxAirSupply());
         creak(player);
