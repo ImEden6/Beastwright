@@ -21,7 +21,7 @@
         "${mod_id}.reactivemusic.mixins.json"
     ],
     "entrypoints": {
-        "fabric-gametest": ["com.mervyn.beastwright.gametest.LairGameTests", "com.mervyn.beastwright.gametest.TameGameTests", "com.mervyn.beastwright.gametest.HitboxGameTests", "com.mervyn.beastwright.gametest.HouseGameTests", "com.mervyn.beastwright.gametest.WalkInGameTests", "com.mervyn.beastwright.gametest.PaletteGameTests", "com.mervyn.beastwright.gametest.GateGameTests"],
+        "fabric-gametest": ["com.mervyn.beastwright.gametest.LairGameTests", "com.mervyn.beastwright.gametest.TameGameTests", "com.mervyn.beastwright.gametest.HitboxGameTests", "com.mervyn.beastwright.gametest.HouseGameTests", "com.mervyn.beastwright.gametest.WalkInGameTests", "com.mervyn.beastwright.gametest.TravelGameTests", "com.mervyn.beastwright.gametest.PaletteGameTests", "com.mervyn.beastwright.gametest.GateGameTests"],
         "main": [
             "com.mervyn.beastwright.BeastwrightFabric"
         ],

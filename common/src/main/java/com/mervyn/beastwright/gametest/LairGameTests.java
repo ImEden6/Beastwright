@@ -275,13 +275,13 @@ public class LairGameTests {
     private static BWConfig strength(BWConfig.Strength all, float perPlayer, Map<ResourceLocation, BWConfig.Strength> bosses) {
         BWConfig was = BWConfig.get();
         return new BWConfig(all, perPlayer, bosses, was.tameAtHealth(), was.repairMinutes(), was.lairResetSeconds(), was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
-                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
+                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice(), was.tamedBossesTravel(), was.wanderDistance());
     }
 
     static BWConfig taming(float atHealth, int repairMinutes, int resetSeconds) {
         BWConfig was = BWConfig.get();
         return new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), atHealth, repairMinutes, resetSeconds, was.lairSpacing(), was.maxOfEachLair(), was.lairs(),
-                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice());
+                was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice(), was.tamedBossesTravel(), was.wanderDistance());
     }
 
     private static float lost(LivingEntity target, DamageSource source, float amount) {
@@ -397,7 +397,7 @@ public class LairGameTests {
             BWConfig.Lair own = new BWConfig.Lair(1.5f, Optional.of(0), Optional.of(List.of(
                     new ExtraCodecs.TagOrElementLocation(Biomes.DESERT.location(), false), new ExtraCodecs.TagOrElementLocation(BiomeTags.IS_NETHER.location(), true))));
             BWConfig.use(new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), was.tameAtHealth(), was.repairMinutes(), was.lairResetSeconds(), 2.0f, was.maxOfEachLair(), Map.of(chapel, own),
-                    was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice()));
+                    was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice(), was.tamedBossesTravel(), was.wanderDistance()));
             ConfiguredLair.configure(level.registryAccess());
             helper.assertTrue(chapels.spacing() == chapelSpacing * 3, "chapel spacing should be " + chapelSpacing * 3 + ", got " + chapels.spacing());
             helper.assertTrue(operas.spacing() == operaSpacing * 2, "opera house spacing should be " + operaSpacing * 2 + ", got " + operas.spacing());

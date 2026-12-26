@@ -46,6 +46,7 @@ On some nights a Stained Glass Moth also turns up near lit places. That one drop
 - how long a lair has to be empty before its boss heals up
 - how far apart lairs are, how many of each a world can have, and which biomes they generate in
 - where wild moths turn up and how often
+- whether tamed bosses can travel while you're inside, and how far they wander
 - what cartographers charge for maps, or whether they sell them at all
 
 Restart the game or server after editing it. Tamed bosses always keep their normal strength. Drops are ordinary loot tables, so a datapack can change those.
@@ -79,6 +80,8 @@ The stag has no door. Tell it to stay and it lies down, then use either side of 
 ![Inside the walk-in bosses](.github/images/rooms.png)
 
 The outer walls can't be broken, but everything inside is yours to change. Beds work and monsters don't spawn there. When you leave, you come out wherever the boss is now. Only you can open the door until you sneak and use it from inside with empty hands. Do that again to lock it.
+
+Each room has a wheel that moves the boss while you're inside. Use the middle to pick stop, wander or walk, and the left or right side to turn it. The map table next to it shows the land around the boss. Use the spyglass to climb onto its back. You can steer from up there with your movement keys, forward to walk, back to stop, left and right to turn. Sneak to come back in. It stops once everyone has stepped out.
 
 ## Requirements
 

@@ -28,7 +28,7 @@ import java.util.Optional;
 
 public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<ResourceLocation, Strength> bosses, float tameAtHealth, int repairMinutes,
                        int lairResetSeconds, float lairSpacing, int maxOfEachLair, Map<ResourceLocation, Lair> lairs, List<ResourceKey<Level>> wildMothDimensions, int wildMothNights,
-                       int surfaceLairMapPrice, int undergroundLairMapPrice) {
+                       int surfaceLairMapPrice, int undergroundLairMapPrice, boolean tamedBossesTravel, int wanderDistance) {
 
     public static final int NO_LIMIT = -1;
     private static final Codec<Float> HEALTH = Codec.floatRange(0.1f, 100.0f);
@@ -74,7 +74,9 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
             ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("wild_moth_dimensions").forGetter(BWConfig::wildMothDimensions),
             Codec.intRange(1, 1000).fieldOf("wild_moth_nights").forGetter(BWConfig::wildMothNights),
             Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("surface_lair_map_price").forGetter(BWConfig::surfaceLairMapPrice),
-            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice)
+            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice),
+            Codec.BOOL.fieldOf("tamed_bosses_travel").forGetter(BWConfig::tamedBossesTravel),
+            Codec.intRange(16, 1024).fieldOf("wander_distance").forGetter(BWConfig::wanderDistance)
     ).apply(i, BWConfig::new));
     private static final String FILE = Constants.MOD_ID + ".json5";
 

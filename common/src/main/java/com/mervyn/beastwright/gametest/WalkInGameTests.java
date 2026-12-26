@@ -101,6 +101,7 @@ public class WalkInGameTests {
                 test("walk_in_medusa_leaves_where_the_boss_was_folded", 100, helper -> folded(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_door_is_in_reach", 100, helper -> reach(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_door_only_opens_from_outside", 100, helper -> fromOutside(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_UNDER_BELL, MEDUSA_ON_DOME)),
+                test("walk_in_medusa_ladder_comes_with_taming", 100, WalkInGameTests::ladder),
                 test("walk_in_medusa_room_is_roofed", 100, helper -> roofed(helper, BWEntities.CHANDELIER_MEDUSA.get(), MEDUSA_LADDER)),
                 test("walk_in_medusa_comes_down_to_settle", 300, helper -> comesDown(helper, BWEntities.CHANDELIER_MEDUSA.get(), "bell")),
                 test("walk_in_medusa_settles_in_water", 200, helper -> settlesInWater(helper, BWEntities.CHANDELIER_MEDUSA.get())),
@@ -450,6 +451,26 @@ public class WalkInGameTests {
                     boss.discard();
                 })
                 .thenSucceed();
+    }
+
+    private static void ladder(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, -1.5, 2.0, -1.5);
+        LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.CHANDELIER_MEDUSA.get(), BOSS);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertFalse(hasLadder(helper, boss), "a wild medusa has her ladder out");
+                    bind(helper, boss, owner);
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(hasLadder(helper, boss), "no ladder on a tamed medusa");
+                    leave(helper, owner);
+                    boss.discard();
+                })
+                .thenSucceed();
+    }
+
+    private static boolean hasLadder(GameTestHelper helper, LairKeeper boss) {
+        return HitboxGameTests.parts(helper, boss).stream().anyMatch(part -> part.shape().name().equals("ladder"));
     }
 
     private static void holdsStill(GameTestHelper helper, EntityType<? extends LairKeeper> type, Block around) {

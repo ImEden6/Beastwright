@@ -93,6 +93,7 @@ public class BathysphereAngler extends LairKeeper {
     );
 
     private static final BossPart.Shape DOOR = new BossPart.Shape("door", 2.0f, 6.9f, 3.9, 1.1, -3.2);
+    private static final Vec3 LOOKOUT = new Vec3(0.0, 10.7, 1.0);
     private static final double HULL_SIDE = 4.2;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -158,6 +159,11 @@ public class BathysphereAngler extends LairKeeper {
     @Override
     protected BossPart.Shape door() {
         return DOOR;
+    }
+
+    @Override
+    public Vec3 lookout() {
+        return LOOKOUT;
     }
 
     @Override

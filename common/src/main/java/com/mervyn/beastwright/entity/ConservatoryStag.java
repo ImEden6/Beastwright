@@ -102,6 +102,9 @@ public class ConservatoryStag extends LairKeeper {
     private static final BossPart.Shape LYING_LEFT_FLANK = new BossPart.Shape("door", 2.4f, 3.4f, 1.3, 0.2, 0.4);
     private static final BossPart.Shape LYING_RIGHT_FLANK = new BossPart.Shape("door", 2.4f, 3.4f, -1.3, 0.2, 0.4);
 
+    private static final Vec3 LOOKOUT = new Vec3(0.0, 8.2, -0.8);
+    private static final double LYING_DROP = 4.1;
+
     private static final int LIE_DOWN_TICKS = 40;
     private static final int BELLY_LANDS = MOVE_BLEND + 30;
     private static final int GET_UP_TICKS = 36;
@@ -173,6 +176,11 @@ public class ConservatoryStag extends LairKeeper {
             return knockedRight ? LYING_RIGHT_FLANK : LYING_LEFT_FLANK;
         }
         return knockedRight ? RIGHT_FLANK : LEFT_FLANK;
+    }
+
+    @Override
+    public Vec3 lookout() {
+        return settled() ? LOOKOUT.subtract(0.0, LYING_DROP, 0.0) : LOOKOUT;
     }
 
     @Override

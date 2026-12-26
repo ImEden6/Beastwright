@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beastwright:block/house_map_table"
+    },
+    "facing=east": {
+      "model": "beastwright:block/house_map_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beastwright:block/house_map_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beastwright:block/house_map_table",
+      "y": 270
+    }
+  }
+}

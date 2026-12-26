@@ -21,6 +21,7 @@ public class NeoForgeGameTests {
         event.register(HitboxGameTests.class);
         event.register(HouseGameTests.class);
         event.register(WalkInGameTests.class);
+        event.register(TravelGameTests.class);
         event.register(PaletteGameTests.class);
     }
 }

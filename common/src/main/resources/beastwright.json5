@@ -45,5 +45,12 @@
   // What a cartographer charges for a map to a lair, in emeralds. It costs a compass too.
   // From 0 to 64, and 0 stops them selling it. Lairs above ground come first, underground ones need a master.
   "surface_lair_map_price": 14,
-  "underground_lair_map_price": 20
+  "underground_lair_map_price": 20,
+
+  // Whether a tamed boss can travel while somebody's in its rooms, true or false.
+  // The land around it stays loaded until they leave, and walking somewhere new makes new chunks.
+  "tamed_bosses_travel": true,
+
+  // How many blocks a wandering boss can get from where it started, from 16 to 1024.
+  "wander_distance": 64
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beastwright:block/house_spyglass"
+    },
+    "facing=east": {
+      "model": "beastwright:block/house_spyglass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beastwright:block/house_spyglass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beastwright:block/house_spyglass",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,mode=still": {
+      "model": "beastwright:block/house_wheel_still"
+    },
+    "facing=east,mode=still": {
+      "model": "beastwright:block/house_wheel_still",
+      "y": 90
+    },
+    "facing=south,mode=still": {
+      "model": "beastwright:block/house_wheel_still",
+      "y": 180
+    },
+    "facing=west,mode=still": {
+      "model": "beastwright:block/house_wheel_still",
+      "y": 270
+    },
+    "facing=north,mode=wander": {
+      "model": "beastwright:block/house_wheel_wander"
+    },
+    "facing=east,mode=wander": {
+      "model": "beastwright:block/house_wheel_wander",
+      "y": 90
+    },
+    "facing=south,mode=wander": {
+      "model": "beastwright:block/house_wheel_wander",
+      "y": 180
+    },
+    "facing=west,mode=wander": {
+      "model": "beastwright:block/house_wheel_wander",
+      "y": 270
+    },
+    "facing=north,mode=walk": {
+      "model": "beastwright:block/house_wheel_walk"
+    },
+    "facing=east,mode=walk": {
+      "model": "beastwright:block/house_wheel_walk",
+      "y": 90
+    },
+    "facing=south,mode=walk": {
+      "model": "beastwright:block/house_wheel_walk",
+      "y": 180
+    },
+    "facing=west,mode=walk": {
+      "model": "beastwright:block/house_wheel_walk",
+      "y": 270
+    }
+  }
+}

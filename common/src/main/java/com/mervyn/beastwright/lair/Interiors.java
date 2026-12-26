@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.lair;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.block.HouseDoorBlock;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.item.BoundBoss;
 import com.mervyn.beastwright.registry.BWBlocks;
@@ -29,7 +28,7 @@ import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -39,7 +38,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class Interiors {
@@ -51,13 +52,14 @@ public class Interiors {
     private static final float[] TURNS = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f, 180.0f};
     private static final int[] STEPS = {0, 1, -1, 2, -2, 3, -3};
     private static final int DROP = 12;
+    private static final double DISMOUNT_RANGE = 24.0;
     private static final int BREATHING_TICKS = 200;
 
     public static BlockPos origin(int room) {
         return new BlockPos(room * SPACING, FLOOR, 0);
     }
 
-    private static int roomAt(BlockPos pos) {
+    public static int roomAt(BlockPos pos) {
         return Math.floorDiv(pos.getX() + SPACING / 2, SPACING);
     }
 
@@ -82,6 +84,7 @@ public class Interiors {
             house.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
         }
         creak(player);
+        Helm.keepAwake((ServerLevel) keeper.level(), keeper.getUUID(), keeper.blockPosition(), true);
         sendInside(player, level, boss);
         if (first && owner) {
             say(player, "hint");
@@ -102,12 +105,34 @@ public class Interiors {
     }
 
     private static void sendInside(ServerPlayer player, ServerLevel level, TamedBosses.Boss boss) {
-        StructureTemplate.StructureBlockInfo door = house(level, boss)
-                .filterBlocks(origin(boss.room()), new StructurePlaceSettings(), BWBlocks.HOUSE_DOOR.get()).stream()
-                .filter(b -> b.state().getValue(HouseDoorBlock.HALF) == DoubleBlockHalf.LOWER)
-                .findFirst().orElseThrow();
-        Direction facing = door.state().getValue(HouseDoorBlock.FACING);
-        send(player, new DimensionTransition(level, Vec3.atBottomCenterOf(door.pos().relative(facing)), Vec3.ZERO, facing.toYRot(), 0.0f, DimensionTransition.DO_NOTHING));
+        sendBeside(player, level, find(level, boss, BWBlocks.HOUSE_DOOR.get()).orElseThrow(), false);
+    }
+
+    private static void sendBeside(ServerPlayer player, ServerLevel level, StructureTemplate.StructureBlockInfo block, boolean faceIt) {
+        Direction facing = block.state().getValue(HorizontalDirectionalBlock.FACING);
+        Direction look = faceIt ? facing.getOpposite() : facing;
+        send(player, new DimensionTransition(level, Vec3.atBottomCenterOf(block.pos().relative(facing)), Vec3.ZERO, look.toYRot(), 0.0f, DimensionTransition.DO_NOTHING));
+    }
+
+    static Optional<StructureTemplate.StructureBlockInfo> find(ServerLevel level, TamedBosses.Boss boss, Block block) {
+        return house(level, boss).filterBlocks(origin(boss.room()), new StructurePlaceSettings(), block).stream()
+                .min(Comparator.comparingInt(b -> b.pos().getY()));
+    }
+
+    static void climb(ServerPlayer player, LairKeeper keeper) {
+        send(player, new DimensionTransition((ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), Vec3.ZERO, keeper.yBodyRot, 0.0f, DimensionTransition.DO_NOTHING));
+        player.startRiding(keeper, true);
+    }
+
+    public static void climbDown(ServerPlayer player, LairKeeper keeper) {
+        player.removeEffect(MobEffects.SLOW_FALLING);
+        ServerLevel rooms = player.server.getLevel(LEVEL);
+        TamedBosses.Boss boss = TamedBosses.get(player.server).boss(keeper.getUUID());
+        if (rooms == null || boss == null || boss.room() == TamedBosses.NO_ROOM || player.isRemoved() || !player.isAlive() || player.isPassenger()
+                || player.level() != keeper.level() || !player.closerThan(keeper, DISMOUNT_RANGE)) {
+            return;
+        }
+        find(rooms, boss, BWBlocks.HOUSE_SPYGLASS.get()).ifPresentOrElse(spyglass -> sendBeside(player, rooms, spyglass, true), () -> sendInside(player, rooms, boss));
     }
 
     public static void leave(ServerPlayer player, BlockPos door) {
@@ -125,6 +150,7 @@ public class Interiors {
         }
         LairKeeper keeper = TamedBosses.find(id, server);
         if (keeper != null) {
+            Helm.stepOut(player, keeper);
             bosses.seen(keeper);
         }
         ServerLevel level = server.getLevel(boss.level());
@@ -246,6 +272,7 @@ public class Interiors {
         if (!level.dimension().equals(LEVEL) || level.players().isEmpty()) {
             return;
         }
+        Helm.tick(level);
         ServerLevel outside = level.getServer().overworld();
         openBorder(level, outside);
         sleep(level, outside);
@@ -258,7 +285,7 @@ public class Interiors {
 
     // Chorus fruit can put a player on the roof, with the only door inside
     private static void fetch(ServerPlayer player, ServerLevel level) {
-        if (player.isSpectator() || player.getAbilities().flying
+        if (player.isSpectator() || player.getAbilities().flying || !level.hasChunkAt(player.blockPosition())
                 || level.getHeight(Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ()) > player.getBlockY()) {
             return;
         }

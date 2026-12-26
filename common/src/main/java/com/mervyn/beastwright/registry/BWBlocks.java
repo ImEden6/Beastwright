@@ -1,6 +1,9 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.block.HouseDoorBlock;
+import com.mervyn.beastwright.block.HouseMapTableBlock;
+import com.mervyn.beastwright.block.HouseSpyglassBlock;
+import com.mervyn.beastwright.block.HouseWheelBlock;
 import com.mervyn.beastwright.block.LairHeartBlock;
 import com.mervyn.beastwright.block.RewardVaultBlock;
 import com.mervyn.beastwright.platform.Services;
@@ -46,6 +49,9 @@ public class BWBlocks {
             .isSuffocating((state, level, pos) -> false)
             .isViewBlocking((state, level, pos) -> false)));
     public static final Supplier<Block> HOUSE_DOOR = house("house_door", () -> new HouseDoorBlock(houseProps(SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_WHEEL = house("house_wheel", () -> new HouseWheelBlock(houseProps(SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_MAP_TABLE = house("house_map_table", () -> new HouseMapTableBlock(houseProps(SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_SPYGLASS = house("house_spyglass", () -> new HouseSpyglassBlock(houseProps(SoundType.COPPER).noOcclusion()));
 
     private static BlockBehaviour.Properties houseProps(SoundType sound) {
         return BlockBehaviour.Properties.of()

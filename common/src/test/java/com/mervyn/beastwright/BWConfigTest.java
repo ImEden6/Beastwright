@@ -38,7 +38,7 @@ class BWConfigTest {
         Files.writeString(folder.resolve("beastwright.json5"), "{\"surface_lair_map_price\": 0}");
         assertEquals(new BWConfig(fresh.bossStrength(), fresh.healthPerExtraPlayer(), fresh.bosses(),
                 fresh.tameAtHealth(), fresh.repairMinutes(), fresh.lairResetSeconds(), fresh.lairSpacing(), fresh.maxOfEachLair(), fresh.lairs(),
-                fresh.wildMothDimensions(), fresh.wildMothNights(), 0, fresh.undergroundLairMapPrice()), BWConfig.load(folder));
+                fresh.wildMothDimensions(), fresh.wildMothNights(), 0, fresh.undergroundLairMapPrice(), fresh.tamedBossesTravel(), fresh.wanderDistance()), BWConfig.load(folder));
     }
 
     @Test

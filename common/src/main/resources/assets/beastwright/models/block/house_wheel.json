@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "beastwright:block/house_wheel",
+    "particle": "minecraft:block/dark_oak_planks"
+  }
+}

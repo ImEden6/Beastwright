@@ -6,6 +6,9 @@
     "beastwright:house_iron",
     "beastwright:house_copper",
     "beastwright:house_glass",
-    "beastwright:house_door"
+    "beastwright:house_door",
+    "beastwright:house_wheel",
+    "beastwright:house_map_table",
+    "beastwright:house_spyglass"
   ]
 }

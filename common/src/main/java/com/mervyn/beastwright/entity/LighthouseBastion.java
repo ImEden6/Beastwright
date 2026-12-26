@@ -108,6 +108,7 @@ public class LighthouseBastion extends LairKeeper {
     );
 
     private static final BossPart.Shape DOOR = new BossPart.Shape("door", 2.0f, 7.4f, 2.7, 0.8, -0.3);
+    private static final Vec3 LOOKOUT = new Vec3(0.0, 13.0, 0.7);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -173,6 +174,11 @@ public class LighthouseBastion extends LairKeeper {
     @Override
     protected BossPart.Shape door() {
         return DOOR;
+    }
+
+    @Override
+    public Vec3 lookout() {
+        return LOOKOUT;
     }
 
     @Override

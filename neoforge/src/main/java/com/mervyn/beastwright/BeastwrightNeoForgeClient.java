@@ -13,6 +13,7 @@ import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
 import com.mervyn.beastwright.client.ConservatoryStagRenderer;
 import com.mervyn.beastwright.client.CupolaOrbweaverRenderer;
 import com.mervyn.beastwright.client.HarlequinMarionetteRenderer;
+import com.mervyn.beastwright.client.HouseMapTableRenderer;
 import com.mervyn.beastwright.client.KintsugiKilnShardRenderer;
 import com.mervyn.beastwright.client.KintsugiSerpentRenderer;
 import com.mervyn.beastwright.client.LairMarks;
@@ -29,6 +30,7 @@ import com.mervyn.beastwright.client.VictorianDragonRenderer;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
 import com.mervyn.beastwright.entity.ClientFxBridge;
+import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -70,6 +72,7 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.ORRERY_NOVA_RING.get(), OrreryNovaRingRenderer::new);
             e.registerEntityRenderer(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
             e.registerEntityRenderer(BWEntities.BOSS_PART.get(), NoopRenderer::new);
+            e.registerBlockEntityRenderer(BWBlockEntities.HOUSE_MAP_TABLE.get(), HouseMapTableRenderer::new);
         });
         eventBus.addListener((RegisterClientReloadListenersEvent e) -> {
             e.registerReloadListener(BedrockParticleLoader.INSTANCE);

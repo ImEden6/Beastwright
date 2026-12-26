@@ -83,6 +83,7 @@ public class CupolaOrbweaver extends LairKeeper {
     );
 
     private static final BossPart.Shape DOOR = new BossPart.Shape("door", 1.2f, 4.1f, 0.0, 2.3, -1.75);
+    private static final Vec3 LOOKOUT = new Vec3(0.0, 8.9, 0.0);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -135,6 +136,11 @@ public class CupolaOrbweaver extends LairKeeper {
     @Override
     protected BossPart.Shape door() {
         return DOOR;
+    }
+
+    @Override
+    public Vec3 lookout() {
+        return LOOKOUT;
     }
 
     // The core reaches the ground but the body starts 3.5 blocks up, so only the parts are solid

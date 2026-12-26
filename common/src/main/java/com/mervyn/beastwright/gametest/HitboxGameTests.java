@@ -245,7 +245,7 @@ public class HitboxGameTests {
         }
     }
 
-    private static List<BossPart> parts(GameTestHelper helper, LairBoss boss) {
+    static List<BossPart> parts(GameTestHelper helper, LairBoss boss) {
         return new ArrayList<>(helper.getLevel().getEntities(BWEntities.BOSS_PART.get(), new AABB(helper.absolutePos(BOSS)).inflate(48.0), p -> p.boss() == boss && !p.isRemoved()));
     }
 

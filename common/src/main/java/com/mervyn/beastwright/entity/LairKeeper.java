@@ -1,9 +1,12 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.item.BindingItem;
+import com.mervyn.beastwright.lair.Course;
+import com.mervyn.beastwright.lair.Helm;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.TamedBosses;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction8;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,10 +14,13 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.TickTask;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -59,7 +65,16 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     // Positions reach clients in steps of 1/4096, so a flyer sinks by a whole number of them
     private static final double SINK_SPEED = 0.09375;
 
+    private static final int CREW_GONE = 60;
+    private static final int LOOKOUT_EFFECTS = 200;
+    private static final int STEER_EVERY = 8;
+
     private int generation;
+    private Course course = Course.STILL;
+    @Nullable
+    private Direction8 heading;
+    private long crewAt;
+    private int steerCooldown;
 
     protected LairKeeper(EntityType<? extends LairKeeper> type, Level level) {
         super(type, level);
@@ -123,6 +138,80 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     public boolean settled() {
         return door() != null && staying() && getOwnerUUID() != null;
+    }
+
+    public Course course() {
+        return course;
+    }
+
+    public void setCourse(Course course) {
+        this.course = course;
+        heading = heading();
+        crewed();
+        if (course != Course.STILL && staying()) {
+            setStaying(false);
+        }
+    }
+
+    public Direction8 heading() {
+        return heading == null ? Direction8.values()[Math.floorMod(Math.round((yBodyRot - 180.0f) / 45.0f), 8)] : heading;
+    }
+
+    public void setHeading(Direction8 heading) {
+        this.heading = heading;
+    }
+
+    public static float yaw(Direction8 heading) {
+        return 180.0f + heading.ordinal() * 45.0f;
+    }
+
+    public void crewed() {
+        crewAt = level().getGameTime();
+    }
+
+    public Vec3 lookout() {
+        return new Vec3(0.0, getBbHeight(), 0.0);
+    }
+
+    private void tickCrew() {
+        if (course != Course.STILL && !isVehicle() && level().getGameTime() - crewAt > CREW_GONE) {
+            setCourse(Course.STILL);
+        }
+        if (steerCooldown > 0) {
+            steerCooldown--;
+        }
+        if (this instanceof LairMount || !(getFirstPassenger() instanceof ServerPlayer lookout)) {
+            return;
+        }
+        Helm.keepAwake((ServerLevel) level(), getUUID(), blockPosition(), tickCount % Helm.REFRESH == 0);
+        if (tickCount % 20 == 0) {
+            lookout.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, LOOKOUT_EFFECTS, 0, false, false, false));
+            lookout.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, LOOKOUT_EFFECTS, 0, false, false, false));
+        }
+        if (steerCooldown == 0 && (lookout.xxa != 0.0f || lookout.zza != 0.0f)) {
+            steerCooldown = STEER_EVERY;
+            Course next = lookout.zza > 0.0f ? Course.WALK : lookout.zza < 0.0f ? Course.STILL : course;
+            Helm.steer(lookout, this, next, -(int) Math.signum(lookout.xxa));
+        }
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+        return lookout().yRot(-yBodyRot * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!(this instanceof LairMount) && passenger instanceof ServerPlayer lookout) {
+            lookout.server.tell(new TickTask(lookout.server.getTickCount(), () -> Interiors.climbDown(lookout, this)));
+        }
+    }
+
+    // A vehicle with one player on it leaves the world when they log off
+    @Override
+    public boolean hasExactlyOnePlayerPassenger() {
+        return this instanceof LairMount && super.hasExactlyOnePlayerPassenger();
     }
 
     public double exitDistance() {
@@ -307,6 +396,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     protected void registerCompanionGoals(double speed, double start, double stop) {
         goalSelector.addGoal(4, new FollowKeeperGoal(speed, start, stop));
+        goalSelector.addGoal(4, new TravelGoal(this, speed));
     }
 
     protected float footprint() {
@@ -315,6 +405,9 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.getVehicle() == this) {
+            return InteractionResult.PASS;
+        }
         ItemStack stack = player.getItemInHand(hand);
         // Player.interactOn empties the hand after an item's own entity use, which would eat the bound locket
         if (stack.getItem() instanceof BindingItem) {
@@ -358,8 +451,11 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (tickCount % 20 == 0 && getOwnerUUID() != null && level() instanceof ServerLevel server) {
             TamedBosses.get(server.getServer()).seen(this);
         }
-        if (!level().isClientSide && settled()) {
-            holdUp();
+        if (!level().isClientSide) {
+            tickCrew();
+            if (settled()) {
+                holdUp();
+            }
         }
     }
 
@@ -398,6 +494,10 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
         tag.putBoolean("Staying", staying());
         tag.putInt("Generation", generation);
+        tag.putString("Course", course.getSerializedName());
+        if (heading != null) {
+            tag.putInt("Heading", heading.ordinal());
+        }
     }
 
     @Override
@@ -406,6 +506,9 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : taggedOwner());
         entityData.set(DATA_STAYING, tag.getBoolean("Staying"));
         generation = tag.getInt("Generation");
+        course = Course.CODEC.byName(tag.getString("Course"), Course.STILL);
+        heading = tag.contains("Heading") ? Direction8.values()[tag.getInt("Heading")] : null;
+        crewAt = level().getGameTime();
     }
 
     private Optional<UUID> taggedOwner() {
