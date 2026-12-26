@@ -2,8 +2,6 @@
 
 Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
 
-![The bosses](.github/images/bosses.png)
-
 ## Bosses and lairs
 
 | Boss | Lair | Where | Can be tamed |
@@ -20,7 +18,7 @@ Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each on
 | Cathedral Colossus | Sunken cathedral | Underground | No |
 | Colossus Marionette | Drill hall | Underground | No |
 | Prima and Harlequin Marionettes | Opera house | Plains, meadows and forests | No |
-| Conservatory Stag | Conservatory ruin | Forests and meadows | No |
+| Conservatory Stag | Conservatory ruin | Forests and meadows | Yes, has rooms |
 | Stained Glass Moth | Glass chapel | Dark forests and taigas | No |
 
 Lairs are rare, so look for a map. Journeyman cartographers sell maps to the ones above ground and master cartographers sell maps to the underground ones. They also turn up in chests: dungeons, mineshafts and stronghold libraries for the underground lairs, shipwrecks, pillager outposts and village cartographers for the rest. A map to an underground lair tells you how deep it is.
