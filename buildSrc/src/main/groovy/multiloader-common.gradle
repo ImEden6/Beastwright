@@ -87,7 +87,7 @@ jar {
     from(rootProject.file('LICENSE')) {
         rename { licenseName }
     }
-    exclude 'com/mervyn/beastwright/gametest', 'data/beastwright/structure/gametest'
+    exclude 'com/mervyn/beastwright/gametest', 'data/beastwright/structures/gametest'
 
     manifest {
         attributes([
@@ -115,14 +115,14 @@ processResources {
             'mod_id'                       : mod_id,
             'license'                      : license,
             'description'                  : project.description,
-            'neoforge_min_version'         : neoforge_min_version,
-            'neoforge_loader_version_range': neoforge_loader_version_range,
+            'forge_min_version'            : forge_min_version,
+            'forge_loader_version_range'   : forge_loader_version_range,
             'credits'                      : credits,
             'geckolib_version'             : geckolib_version,
             'java_version'                 : java_version
     ]
 
-    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', '*.mixins.json']) {
         expand expandProps
     }
     inputs.properties(expandProps)

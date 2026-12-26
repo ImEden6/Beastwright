@@ -1,17 +1,21 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
 dependencies {
-    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    implementation jarJar("io.github.llamalad7:mixinextras-forge:${mixinextras_version}")
+    modImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
     compileOnly "info.journeymap:journeymap-api-common:${journeymap_api_version}@jar"
-    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-neoforge"
+    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-forge"
 }
 
-neoForge {
-    version = neoforge_version
-    // Automatically enable neoforge AccessTransformers if the file exists
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    // Automatically enable AccessTransformers if the file exists
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
@@ -22,8 +26,8 @@ neoForge {
     }
     runs {
         configureEach {
-            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+            systemProperty('forge.enabledGameTestNamespaces', mod_id)
+            ideName = "Forge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
         client {
             client()
@@ -31,7 +35,7 @@ neoForge {
         data {
             data()
 
-            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // DataGen can be run by - "./gradlew :forge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
 
@@ -53,3 +57,14 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.bossbar.mixins.json"
+    config "${mod_id}.reactivemusic.mixins.json"
+}
+
+jar {
+    manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json,${mod_id}.bossbar.mixins.json,${mod_id}.reactivemusic.mixins.json"
+}
