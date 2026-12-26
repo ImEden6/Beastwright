@@ -31,9 +31,12 @@ public class KintsugiKilnShardRenderer extends GeoEntityRenderer<KintsugiKilnSha
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         if (!isReRender) {
             poseStack.mulPose(Axis.YP.rotationDegrees(-animatable.shardYaw()));
             poseStack.mulPose(Axis.XP.rotationDegrees(animatable.shardPitch()));

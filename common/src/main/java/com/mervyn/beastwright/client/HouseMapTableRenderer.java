@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class HouseMapTableRenderer implements BlockEntityRenderer<HouseMapTableBlockEntity> {
@@ -21,8 +21,8 @@ public class HouseMapTableRenderer implements BlockEntityRenderer<HouseMapTableB
 
     @Override
     public void render(HouseMapTableBlockEntity table, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
-        MapId id = HouseMapTableBlockEntity.mapAt(table.getBlockPos());
-        MapItemSavedData map = table.getLevel().getMapData(id);
+        int id = HouseMapTableBlockEntity.mapAt(table.getBlockPos());
+        MapItemSavedData map = table.getLevel().getMapData(MapItem.makeKey(id));
         if (map == null) {
             return;
         }

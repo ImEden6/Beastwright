@@ -2,10 +2,10 @@ package com.mervyn.beastwright.block;
 
 import com.mervyn.beastwright.lair.Course;
 import com.mervyn.beastwright.lair.Helm;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -22,7 +22,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HouseWheelBlock extends HorizontalDirectionalBlock {
 
-    public static final MapCodec<HouseWheelBlock> CODEC = simpleCodec(HouseWheelBlock::new);
     public static final EnumProperty<Course> MODE = EnumProperty.create("mode", Course.class);
 
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 20.0, 15.0);
@@ -36,22 +35,17 @@ public class HouseWheelBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<HouseWheelBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, MODE);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (player instanceof ServerPlayer server) {
             Direction right = state.getValue(FACING).getCounterClockWise();
             double across = Vec3.atLowerCornerOf(right.getNormal()).dot(hit.getLocation().subtract(pos.getCenter()));

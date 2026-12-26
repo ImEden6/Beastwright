@@ -53,7 +53,7 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         String key = (blend ? "blend:" : "alpha:") + texture;
         return RENDER_TYPES.computeIfAbsent(key, k -> new ParticleRenderType() {
             @Override
-            public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            public void begin(BufferBuilder builder, TextureManager textureManager) {
                 RenderSystem.depthMask(!blend);
                 RenderSystem.setShaderTexture(0, texture);
                 RenderSystem.enableBlend();
@@ -62,7 +62,12 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
                 } else {
                     RenderSystem.disableBlend();
                 }
-                return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+            }
+
+            @Override
+            public void end(Tesselator tesselator) {
+                tesselator.end();
             }
 
             @Override
@@ -137,7 +142,7 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         double py = Mth.lerp(partialTicks, this.yo, this.y) - camera.getPosition().y();
         double pz = Mth.lerp(partialTicks, this.zo, this.z) - camera.getPosition().z();
 
-        Quaternionf quat = new Quaternionf(camera.rotation());
+        Quaternionf quat = new Quaternionf(camera.rotation()).rotateY(Mth.PI);
         boolean flat = "emitter_transform_xz".equals(def.facingMode());
         if (flat) {
             quat.rotationX(Mth.HALF_PI);
@@ -177,13 +182,18 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         float[] us = {u1, u1, u0, u0};
         float[] vs = {v1, v0, v0, v1};
         for (int i = 0; i < 4; i++) {
-            buffer.addVertex(corners[i].x(), corners[i].y(), corners[i].z()).setUv(us[i], vs[i]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+            buffer.vertex(corners[i].x(), corners[i].y(), corners[i].z()).uv(us[i], vs[i]).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
         }
         if (flat) {
             for (int i = 3; i >= 0; i--) {
-                buffer.addVertex(corners[i].x(), corners[i].y(), corners[i].z()).setUv(us[i], vs[i]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+                buffer.vertex(corners[i].x(), corners[i].y(), corners[i].z()).uv(us[i], vs[i]).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
             }
         }
+    }
+
+    // Overrides a method only Forge has, its culling box is smaller than the picture
+    public boolean shouldCull() {
+        return false;
     }
 
     @Override

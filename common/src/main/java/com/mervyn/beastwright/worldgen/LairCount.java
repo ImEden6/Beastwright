@@ -4,11 +4,9 @@ import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -19,8 +17,6 @@ import java.util.Map;
 
 public class LairCount extends SavedData {
 
-    private static final Factory<LairCount> FACTORY = new Factory<>(LairCount::new, LairCount::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-
     // chunks generate on other threads, and those can't ask the level for its saved data
     @Nullable
     private static volatile LairCount current;
@@ -29,7 +25,7 @@ public class LairCount extends SavedData {
 
     public static void open(ServerLevel level) {
         if (level.dimension() == Level.OVERWORLD) {
-            current = level.getDataStorage().computeIfAbsent(FACTORY, Constants.MOD_ID + "_lairs");
+            current = level.getDataStorage().computeIfAbsent(LairCount::load, LairCount::new, Constants.MOD_ID + "_lairs");
         }
     }
 
@@ -58,7 +54,7 @@ public class LairCount extends SavedData {
         return true;
     }
 
-    public static LairCount load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static LairCount load(CompoundTag tag) {
         LairCount count = new LairCount();
         for (String lair : tag.getAllKeys()) {
             count.spots.put(new ResourceLocation(lair), new LongOpenHashSet(tag.getLongArray(lair)));
@@ -67,7 +63,7 @@ public class LairCount extends SavedData {
     }
 
     @Override
-    public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public synchronized CompoundTag save(CompoundTag tag) {
         spots.forEach((lair, chunks) -> tag.putLongArray(lair.toString(), chunks.toLongArray()));
         return tag;
     }

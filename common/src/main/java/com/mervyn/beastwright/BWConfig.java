@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mervyn.beastwright.platform.Services;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -45,9 +46,9 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
                 TIMES.fieldOf("boss_armour").forGetter(Strength::armour)
         ).apply(i, Strength::new));
         private static final Codec<Strength> ONE = RecordCodecBuilder.create(i -> i.group(
-                HEALTH.optionalFieldOf("health", 1.0f).forGetter(Strength::health),
-                TIMES.optionalFieldOf("damage", 1.0f).forGetter(Strength::damage),
-                TIMES.optionalFieldOf("armour", 1.0f).forGetter(Strength::armour)
+                strictOptional("health", HEALTH, 1.0f).forGetter(Strength::health),
+                strictOptional("damage", TIMES, 1.0f).forGetter(Strength::damage),
+                strictOptional("armour", TIMES, 1.0f).forGetter(Strength::armour)
         ).apply(i, Strength::new));
     }
 
@@ -55,9 +56,9 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
 
         private static final Lair NORMAL = new Lair(1.0f, Optional.empty(), Optional.empty());
         private static final Codec<Lair> CODEC = RecordCodecBuilder.create(i -> i.group(
-                SPACING.optionalFieldOf("spacing", 1.0f).forGetter(Lair::spacing),
-                MOST.optionalFieldOf("max").forGetter(Lair::max),
-                ExtraCodecs.TAG_OR_ELEMENT_ID.listOf().optionalFieldOf("biomes").forGetter(Lair::biomes)
+                strictOptional("spacing", SPACING, 1.0f).forGetter(Lair::spacing),
+                strictOptional("max", MOST).forGetter(Lair::max),
+                strictOptional("biomes", ExtraCodecs.TAG_OR_ELEMENT_ID.listOf()).forGetter(Lair::biomes)
         ).apply(i, Lair::new));
     }
 
@@ -73,14 +74,24 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
             Codec.unboundedMap(ResourceLocation.CODEC, Lair.CODEC).fieldOf("lairs").forGetter(BWConfig::lairs),
             ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("wild_moth_dimensions").forGetter(BWConfig::wildMothDimensions),
             Codec.intRange(1, 1000).fieldOf("wild_moth_nights").forGetter(BWConfig::wildMothNights),
-            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("surface_lair_map_price").forGetter(BWConfig::surfaceLairMapPrice),
-            Codec.intRange(0, Item.DEFAULT_MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice),
+            Codec.intRange(0, Item.MAX_STACK_SIZE).fieldOf("surface_lair_map_price").forGetter(BWConfig::surfaceLairMapPrice),
+            Codec.intRange(0, Item.MAX_STACK_SIZE).fieldOf("underground_lair_map_price").forGetter(BWConfig::undergroundLairMapPrice),
             Codec.BOOL.fieldOf("tamed_bosses_travel").forGetter(BWConfig::tamedBossesTravel),
             Codec.intRange(16, 1024).fieldOf("wander_distance").forGetter(BWConfig::wanderDistance)
     ).apply(i, BWConfig::new));
     private static final String FILE = Constants.MOD_ID + ".json5";
 
     private static BWConfig current;
+
+    private static <T> MapCodec<Optional<T>> strictOptional(String name, Codec<T> codec) {
+        return ExtraCodecs.JSON.optionalFieldOf(name).flatXmap(
+                json -> json.map(j -> codec.parse(JsonOps.INSTANCE, j).map(Optional::of)).orElseGet(() -> DataResult.success(Optional.empty())),
+                value -> value.map(v -> codec.encodeStart(JsonOps.INSTANCE, v).map(Optional::of)).orElseGet(() -> DataResult.success(Optional.empty())));
+    }
+
+    private static <T> MapCodec<T> strictOptional(String name, Codec<T> codec, T otherwise) {
+        return strictOptional(name, codec).xmap(value -> value.orElse(otherwise), Optional::of);
+    }
 
     public static void init() {
         current = load(Services.PLATFORM.configDir());
@@ -128,7 +139,7 @@ public record BWConfig(Strength bossStrength, float healthPerExtraPlayer, Map<Re
     }
 
     private static BWConfig parse(JsonObject settings) {
-        return CODEC.parse(JsonOps.INSTANCE, settings).getOrThrow();
+        return CODEC.parse(JsonOps.INSTANCE, settings).getOrThrow(false, error -> {});
     }
 
     private static JsonObject defaults() {

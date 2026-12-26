@@ -6,6 +6,7 @@ import com.mervyn.beastwright.entity.LairBoss;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,7 +49,7 @@ public class BossMusic extends SimplePreparableReloadListener<List<BossMusic.The
     @Override
     protected List<Theme> prepare(ResourceManager manager, ProfilerFiller profiler) {
         try (Reader reader = manager.openAsReader(FILE)) {
-            return Theme.LIST_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).getOrThrow().stream()
+            return Util.getOrThrow(Theme.LIST_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)), IllegalStateException::new).stream()
                     .map(theme -> new Theme(theme.bosses(), theme.tracks().stream().filter(track -> manager.getResource(file(track)).isPresent()).toList()))
                     .filter(theme -> !theme.tracks().isEmpty())
                     .toList();

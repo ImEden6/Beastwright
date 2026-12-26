@@ -6,7 +6,6 @@ import com.mervyn.beastwright.lair.Helm;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.registry.BWBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,16 +17,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
-import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
-import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,8 +44,8 @@ public class HouseMapTableBlockEntity extends BlockEntity {
         super(BWBlockEntities.HOUSE_MAP_TABLE.get(), pos, state);
     }
 
-    public static MapId mapAt(BlockPos pos) {
-        return new MapId(FIRST_ID - Interiors.roomAt(pos));
+    public static int mapAt(BlockPos pos) {
+        return FIRST_ID - Interiors.roomAt(pos);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, HouseMapTableBlockEntity table) {
@@ -82,15 +77,15 @@ public class HouseMapTableBlockEntity extends BlockEntity {
 
     private List<MapDecoration> marks(LairKeeper keeper) {
         List<MapDecoration> marks = new ArrayList<>();
-        marks.add(mark(MapDecorationTypes.PLAYER, (keeper.getX() - centre.x) * 2.0, (keeper.getZ() - centre.z) * 2.0, keeper.yBodyRot));
+        marks.add(mark(MapDecoration.Type.PLAYER, (keeper.getX() - centre.x) * 2.0, (keeper.getZ() - centre.z) * 2.0, keeper.yBodyRot));
         if (keeper.course() == Course.WALK) {
-            marks.add(mark(MapDecorationTypes.TARGET_POINT, keeper.heading().getStepX() * RIM, keeper.heading().getStepZ() * RIM, 180.0f));
+            marks.add(mark(MapDecoration.Type.TARGET_POINT, keeper.heading().getStepX() * RIM, keeper.heading().getStepZ() * RIM, 180.0f));
         }
         return marks;
     }
 
-    private static MapDecoration mark(Holder<MapDecorationType> type, double x, double z, float yaw) {
-        return new MapDecoration(type, (byte) Mth.clamp(x, -RIM, RIM), (byte) Mth.clamp(z, -RIM, RIM), (byte) (Math.round(yaw / 22.5f) & 15), Optional.empty());
+    private static MapDecoration mark(MapDecoration.Type type, double x, double z, float yaw) {
+        return new MapDecoration(type, (byte) Mth.clamp(x, -RIM, RIM), (byte) Mth.clamp(z, -RIM, RIM), (byte) (Math.round(yaw / 22.5f) & 15), null);
     }
 
     private static byte[] draw(ServerLevel level, BlockPos centre) {

@@ -27,6 +27,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntityRenderer<T> {
 
+    private static final float SHEATH_ALPHA = 0.4f;
     private final float piece;
     private final String muzzle;
     private float length;
@@ -56,9 +57,12 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         if (!isReRender) {
             float yaw = animatable.beamYaw();
             float pitch = animatable.beamPitch();
@@ -90,7 +94,10 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
         String name = bone.getName();
         boolean sheath = name.equals("beam_sheath");
@@ -99,10 +106,9 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
         }
         if (!isReRender && (name.startsWith("ring_") || name.startsWith("planet_") || name.startsWith("chip_"))) {
             renderType = RenderType.entityCutoutNoCull(getTextureLocation(animatable));
-            buffer = bufferSource.getBuffer(renderType);
             packedLight = LightTexture.pack(15, 0);
         }
-        int renderColour = sheath ? 0x66FFFFFF : colour;
+        float boneAlpha = sheath ? SHEATH_ALPHA : alpha;
         boolean beam = name.equals("beam");
         int pieces = beam ? Math.max(1, Mth.ceil(length / piece)) : 1;
         for (int i = 0; i < pieces; i++) {
@@ -111,7 +117,7 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
                 poseStack.translate(0.0f, 0.0f, -piece * i);
                 left = length - piece * i;
             }
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColour);
+            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, isReRender ? buffer : bufferSource.getBuffer(renderType), isReRender, partialTick, packedLight, packedOverlay, red, green, blue, boneAlpha);
             poseStack.popPose();
         }
         if (beam) {
@@ -120,9 +126,9 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
     }
 
     @Override
-    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         if (left >= piece || bone.isHidden()) {
-            super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+            super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             return;
         }
         float end = -left - bone.getPosZ() / 16.0f;
@@ -142,7 +148,7 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
                 continue;
             }
             poseStack.pushPose();
-            renderCube(poseStack, spansPiece ? shorten(cube, end) : cube, buffer, packedLight, packedOverlay, colour);
+            renderCube(poseStack, spansPiece ? shorten(cube, end) : cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             poseStack.popPose();
         }
     }

@@ -48,7 +48,10 @@ public class GlowmaskLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
                 partialTick,
                 LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,
-                0xFFFFFFFF
+                1.0f,
+                1.0f,
+                1.0f,
+                1.0f
         );
     }
 }

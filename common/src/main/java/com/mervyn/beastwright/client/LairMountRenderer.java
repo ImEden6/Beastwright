@@ -35,9 +35,12 @@ public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRe
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         model.getBone("saddle").ifPresent(b -> b.setHidden(!animatable.isSaddled()));
     }
 
@@ -52,9 +55,12 @@ public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRe
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         if (!isReRender) {
             animatable.setFreeLook(!Minecraft.getInstance().options.getCameraType().isFirstPerson());
             model.getBone("rider_seat").ifPresent(bone -> {

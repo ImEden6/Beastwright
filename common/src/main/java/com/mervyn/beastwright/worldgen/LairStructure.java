@@ -3,7 +3,6 @@ package com.mervyn.beastwright.worldgen;
 import com.mervyn.beastwright.registry.BWStructures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -14,7 +13,9 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
@@ -26,12 +27,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -60,7 +58,7 @@ public class LairStructure extends ConfiguredLair {
         }
     }
 
-    public static final MapCodec<LairStructure> CODEC = RecordCodecBuilder.<LairStructure>mapCodec(i -> i.group(
+    public static final Codec<LairStructure> CODEC = ExtraCodecs.validate(RecordCodecBuilder.<LairStructure>mapCodec(i -> i.group(
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
             Codec.intRange(0, 20).optionalFieldOf("size", 0).forGetter(s -> s.size),
@@ -69,9 +67,9 @@ public class LairStructure extends ConfiguredLair {
             Codec.intRange(0, 32).optionalFieldOf("margin", 6).forGetter(s -> s.margin),
             BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("fluid", Fluids.EMPTY).forGetter(s -> s.fluid),
             Surface.CODEC.optionalFieldOf("surface", Surface.BURIED).forGetter(s -> s.surface)
-    ).apply(i, LairStructure::new)).validate(s -> s.surface == Surface.BURIED && s.startHeight.isEmpty()
+    ).apply(i, LairStructure::new)), s -> s.surface == Surface.BURIED && s.startHeight.isEmpty()
             ? DataResult.error(() -> "a buried lair needs start_height")
-            : DataResult.success(s));
+            : DataResult.success(s)).codec();
 
     private final Holder<StructureTemplatePool> startPool;
     private final int size;
@@ -109,9 +107,8 @@ public class LairStructure extends ConfiguredLair {
         int y = surface == Surface.OCEAN_FLOOR
                 ? context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState())
                 : startHeight.orElseThrow().sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
-        LiquidSettings liquid = fluid == Fluids.WATER ? LiquidSettings.APPLY_WATERLOGGING : LiquidSettings.IGNORE_WATERLOGGING;
         Optional<GenerationStub> jigsaw = JigsawPlacement.addPieces(context, startPool, Optional.empty(), size, new BlockPos(x, y, z),
-                false, Optional.empty(), 128, PoolAliasLookup.EMPTY, DimensionPadding.ZERO, liquid);
+                false, Optional.empty(), 128);
         if (jigsaw.isEmpty()) {
             return Optional.empty();
         }
@@ -168,7 +165,7 @@ public class LairStructure extends ConfiguredLair {
         for (StructurePiece piece : pieces) {
             if (piece instanceof PoolElementStructurePiece part) {
                 CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
-                        .encodeStart(context.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
+                        .encodeStart(RegistryOps.create(NbtOps.INSTANCE, context.registryAccess()), part.getElement()).getOrThrow(false, error -> {});
                 context.structureTemplateManager().getOrCreate(new ResourceLocation(element.getString("location")))
                         .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
                         .forEach(info -> lava.add(info.pos().asLong()));

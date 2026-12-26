@@ -31,11 +31,11 @@ public class BossBars {
             return false;
         }
         int y = top + GAP;
-        ResourceLocation art = boss.barArt().withPrefix("boss_bar/");
-        graphics.blitSprite(art, x - FILL_X, y - FILL_Y, WIDTH, HEIGHT);
-        int health = Mth.lerpDiscrete(bar.getProgress(), 0, FILL_WIDTH);
-        if (health > 0) {
-            graphics.blitSprite(art.withSuffix("_fill"), FILL_WIDTH, FILL_HEIGHT, 0, 0, x, y, health, FILL_HEIGHT);
+        ResourceLocation art = boss.barArt().withPrefix("textures/gui/sprites/boss_bar/");
+        graphics.blit(art.withSuffix(".png"), x - FILL_X, y - FILL_Y, 0.0f, 0.0f, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        if (bar.getProgress() > 0.0f) {
+            int health = 1 + Mth.floor(bar.getProgress() * (FILL_WIDTH - 1));
+            graphics.blit(art.withSuffix("_fill.png"), x, y, 0.0f, 0.0f, health, FILL_HEIGHT, FILL_WIDTH, FILL_HEIGHT);
         }
         return true;
     }

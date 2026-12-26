@@ -3,7 +3,6 @@ package com.mervyn.beastwright.worldgen;
 import com.mervyn.beastwright.registry.BWStructures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
@@ -44,15 +43,15 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
     public record Exclusion(Holder<StructureSet> set, int chunks) {
     }
 
-    public static final MapCodec<SpreadPlacement> CODEC = RecordCodecBuilder.<SpreadPlacement>mapCodec(i -> i.group(
+    public static final Codec<SpreadPlacement> CODEC = ExtraCodecs.validate(RecordCodecBuilder.<SpreadPlacement>mapCodec(i -> i.group(
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter(p -> p.salt()),
             Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing),
             Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation),
             RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType),
             Exclude.CODEC.listOf().optionalFieldOf("exclude", List.of()).forGetter(p -> p.exclude)
-    ).apply(i, SpreadPlacement::new)).validate(p -> p.spacing() > p.separation()
+    ).apply(i, SpreadPlacement::new)), p -> p.spacing() > p.separation()
             ? DataResult.success(p)
-            : DataResult.error(() -> "Spacing has to be larger than separation"));
+            : DataResult.error(() -> "Spacing has to be larger than separation")).codec();
 
     private final List<Exclude> exclude;
     private float apart = 1.0f;
@@ -82,6 +81,10 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
     }
 
     @Override
+    public boolean isStructureChunk(ChunkGeneratorStructureState structureState, int x, int z) {
+        return super.isStructureChunk(structureState, x, z) && applyInteractionsWithOtherStructures(structureState, x, z);
+    }
+
     public boolean applyInteractionsWithOtherStructures(ChunkGeneratorStructureState structureState, int x, int z) {
         for (Exclusion e : resolve(structureState.possibleStructureSets())) {
             if (structureState.hasStructureChunkInRange(e.set(), x, z, e.chunks())) {

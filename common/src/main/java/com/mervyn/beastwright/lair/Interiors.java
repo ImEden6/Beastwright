@@ -172,7 +172,7 @@ public class Interiors {
     @Nullable
     private static ServerPlayer holder(MinecraftServer server, UUID id, int generation) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (!player.level().dimension().equals(LEVEL) && player.getInventory().contains(stack -> {
+            if (!player.level().dimension().equals(LEVEL) && player.getInventory().hasAnyMatching(stack -> {
                 BoundBoss bound = BoundBoss.on(stack);
                 return bound != null && bound.boss().equals(id) && bound.generation() == generation;
             })) {

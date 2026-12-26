@@ -36,9 +36,12 @@ public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa
             float partialTick,
             int packedLight,
             int packedOverlay,
-            int colour
+            float red,
+            float green,
+            float blue,
+            float alpha
     ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         model.getBone("ladder").ifPresent(b -> b.setHidden(!animatable.tamed()));
     }
 }

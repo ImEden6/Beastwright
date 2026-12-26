@@ -8,6 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
@@ -67,7 +68,7 @@ public abstract class ConfiguredLair extends Structure {
             if (name.tag()) {
                 registry.getTagOrEmpty(TagKey.create(Registries.BIOME, name.id())).forEach(found::add);
             } else {
-                registry.getHolder(name.id()).ifPresent(found::add);
+                registry.getHolder(ResourceKey.create(Registries.BIOME, name.id())).ifPresent(found::add);
             }
             if (found.size() == before) {
                 Constants.LOG.warn("The config names a biome that adds nothing: {}", name);

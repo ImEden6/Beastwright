@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
@@ -58,6 +59,7 @@ public enum LairMap implements StringRepresentable {
     public static final StringRepresentable.EnumCodec<LairMap> CODEC = StringRepresentable.fromEnum(LairMap::values);
     private static final String DIMENSION_TAG = "LairDimension";
     private static final String MARK_TAG = "LairMark";
+    private static final String MAP_COLOR_TAG = "MapColor";
     private static final int SEARCH_CHUNKS = 150;
     private static final byte ZOOM = 2;
     private static final int TRADES_BEFORE_RESTOCK = 12;
@@ -135,7 +137,7 @@ public enum LairMap implements StringRepresentable {
         tag.putString(DIMENSION_TAG, level.dimension().location().toString());
         tag.putString(MARK_TAG, (BWMaps.MARKS.contains(id) ? id : plainMark).toString());
         CompoundTag display = map.getOrCreateTagElement(ItemStack.TAG_DISPLAY);
-        display.putInt(MapItem.MAP_COLOR_TAG, color);
+        display.putInt(MAP_COLOR_TAG, color);
         map.setHoverName(Component.translatable("filled_map.beastwright.lair", Component.translatable(Util.makeDescriptionId("structure", id)))
                 .withStyle(style -> style.withItalic(false)));
         if (showsDepth) {
@@ -180,7 +182,7 @@ public enum LairMap implements StringRepresentable {
                 }
             }
         }
-        spots.sort(Comparator.comparingInt(s -> s.chunk().distanceSquared(from)));
+        spots.sort(Comparator.comparingInt(s -> Mth.square(s.chunk().x - from.x) + Mth.square(s.chunk().z - from.z)));
         StructureManager structures = level.structureManager();
         for (Spot spot : spots) {
             if (structures.checkStructurePresence(spot.chunk(), spot.lair(), true) == StructureCheckResult.START_NOT_PRESENT) {

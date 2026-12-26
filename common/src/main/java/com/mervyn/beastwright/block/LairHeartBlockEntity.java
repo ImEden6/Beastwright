@@ -9,8 +9,6 @@ import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWBlocks;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -147,7 +145,7 @@ public class LairHeartBlockEntity extends BlockEntity {
         }
     }
 
-    private static void refresh(Player player, Holder<MobEffect> effect) {
+    private static void refresh(Player player, MobEffect effect) {
         MobEffectInstance current = player.getEffect(effect);
         if (current == null || current.endsWithin(BUFF_TICKS)) {
             player.addEffect(new MobEffectInstance(effect, BUFF_TICKS, 0, true, false, true));
@@ -310,15 +308,15 @@ public class LairHeartBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         state = HeartState.load(tag.getCompound("lair"));
         tracked.clear();
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.put("lair", state.save());
     }
 }

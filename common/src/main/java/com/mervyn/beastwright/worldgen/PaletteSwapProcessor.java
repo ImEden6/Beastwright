@@ -2,7 +2,6 @@ package com.mervyn.beastwright.worldgen;
 
 import com.mervyn.beastwright.registry.BWProcessors;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -30,7 +30,7 @@ public class PaletteSwapProcessor extends StructureProcessor {
     private static final int LANDING = 4;
     private static final int MAX_STEPS = 8;
 
-    public static final MapCodec<PaletteSwapProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final Codec<PaletteSwapProcessor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("theme").forGetter(p -> p.theme),
             BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("footing").forGetter(p -> p.footing)
     ).apply(instance, PaletteSwapProcessor::new));
@@ -74,6 +74,7 @@ public class PaletteSwapProcessor extends StructureProcessor {
             List<StructureTemplate.StructureBlockInfo> processed,
             StructurePlaceSettings settings
     ) {
+        stayDry(settings);
         PaletteFragments.Pool pool = footing.map(f -> PaletteFragments.INSTANCE.pool(theme, f)).orElse(null);
         BoundingBox box = settings.getBoundingBox();
         if (pool == null || box == null) {
@@ -106,6 +107,12 @@ public class PaletteSwapProcessor extends StructureProcessor {
             }
         }
         return placed;
+    }
+
+    private static void stayDry(StructurePlaceSettings settings) {
+        if (settings.getProcessors().contains(BlockIgnoreProcessor.STRUCTURE_BLOCK)) {
+            settings.setKeepLiquids(false);
+        }
     }
 
     private static void extendSteps(

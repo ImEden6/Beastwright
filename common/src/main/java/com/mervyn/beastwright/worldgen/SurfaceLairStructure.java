@@ -3,7 +3,6 @@ package com.mervyn.beastwright.worldgen;
 import com.mervyn.beastwright.platform.Services;
 import com.mervyn.beastwright.registry.BWStructures;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
@@ -50,7 +48,7 @@ public class SurfaceLairStructure extends ConfiguredLair {
         ).apply(i, Addition::new));
     }
 
-    public static final MapCodec<SurfaceLairStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+    public static final Codec<SurfaceLairStructure> CODEC = RecordCodecBuilder.create(i -> i.group(
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
             Vec3i.CODEC.fieldOf("door").forGetter(s -> s.door),
@@ -137,7 +135,7 @@ public class SurfaceLairStructure extends ConfiguredLair {
 
     private static PoolElementStructurePiece piece(StructureTemplateManager templates, StructurePoolElement element, BlockPos pos, Rotation rotation) {
         return new PoolElementStructurePiece(templates, element, pos, element.getGroundLevelDelta(), rotation,
-                element.getBoundingBox(templates, pos, rotation), LiquidSettings.IGNORE_WATERLOGGING);
+                element.getBoundingBox(templates, pos, rotation));
     }
 
     private static List<BlockPos> samples(BlockPos site, BoundingBox size) {

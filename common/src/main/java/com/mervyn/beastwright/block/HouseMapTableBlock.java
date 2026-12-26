@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.block;
 
 import com.mervyn.beastwright.registry.BWBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -22,7 +21,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class HouseMapTableBlock extends BaseEntityBlock {
 
-    public static final MapCodec<HouseMapTableBlock> CODEC = simpleCodec(HouseMapTableBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);
@@ -33,22 +31,17 @@ public class HouseMapTableBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<HouseMapTableBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 

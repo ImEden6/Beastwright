@@ -4,7 +4,6 @@ import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairKeeper;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -32,7 +30,6 @@ public class TamedBosses extends SavedData {
 
     public static final int NO_ROOM = -1;
     private static final String ID = Constants.MOD_ID + "_tamed_bosses";
-    private static final SavedData.Factory<TamedBosses> FACTORY = new SavedData.Factory<>(TamedBosses::new, TamedBosses::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     public static class Boss {
         private final UUID owner;
@@ -119,7 +116,7 @@ public class TamedBosses extends SavedData {
     }
 
     public static TamedBosses get(DimensionDataStorage storage) {
-        return storage.computeIfAbsent(FACTORY, ID);
+        return storage.computeIfAbsent(TamedBosses::load, TamedBosses::new, ID);
     }
 
     @Nullable
@@ -280,14 +277,14 @@ public class TamedBosses extends SavedData {
         return true;
     }
 
-    private static TamedBosses load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static TamedBosses load(CompoundTag tag) {
         TamedBosses data = new TamedBosses();
         for (Tag t : tag.getList("bosses", Tag.TAG_COMPOUND)) {
             CompoundTag b = (CompoundTag) t;
             Boss boss = new Boss(
                     b.getUUID("owner"),
                     new ResourceLocation(b.getString("type")),
-                    Component.Serializer.fromJson(b.getString("name"), registries),
+                    Component.Serializer.fromJson(b.getString("name")),
                     b.getCompound("entity"),
                     b.getInt("generation"),
                     b.getBoolean("stored"),
@@ -312,14 +309,14 @@ public class TamedBosses extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public CompoundTag save(CompoundTag tag) {
         ListTag list = new ListTag();
         bosses.forEach((id, boss) -> {
             CompoundTag b = new CompoundTag();
             b.putUUID("uuid", id);
             b.putUUID("owner", boss.owner);
             b.putString("type", boss.type.toString());
-            b.putString("name", Component.Serializer.toJson(boss.name, registries));
+            b.putString("name", Component.Serializer.toJson(boss.name));
             b.put("entity", boss.nbt);
             b.putInt("generation", boss.generation);
             b.putBoolean("stored", boss.stored);
