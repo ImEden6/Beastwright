@@ -71,9 +71,9 @@ class PaletteFragmentsTest {
     @Test
     void highestPriorityWinsPerStandIn() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, e -> BLOCKS.contains(e.id()));
-        assertEquals(new ResourceLocation("create:brass_block"), merged.get(METAL).getFirst().id());
+        assertEquals(new ResourceLocation("create:brass_block"), merged.get(METAL).get(0).id());
         assertEquals(2, merged.get(METAL).size());
-        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).get(0).id());
     }
 
     @Test
@@ -88,7 +88,7 @@ class PaletteFragmentsTest {
     void missingModSkipsItsFragment() {
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), "vaelith"::equals, e -> BLOCKS.contains(e.id()));
         assertEquals(List.of(new Entry(new ResourceLocation("minecraft:iron_block"), false, 1)), merged.get(METAL));
-        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(new ResourceLocation("vaelith:ancient_stone_bricks"), merged.get(WALL).get(0).id());
     }
 
     @Test
@@ -101,7 +101,7 @@ class PaletteFragmentsTest {
         Set<ResourceLocation> noCreate = Set.of(new ResourceLocation("minecraft:iron_block"), new ResourceLocation("minecraft:stone_bricks"));
         Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(List.of(DEFAULT, CREATE, VAELITH), mod -> true, e -> noCreate.contains(e.id()));
         assertEquals(List.of(new Entry(new ResourceLocation("minecraft:iron_block"), false, 1)), merged.get(METAL));
-        assertEquals(new ResourceLocation("minecraft:stone_bricks"), merged.get(WALL).getFirst().id());
+        assertEquals(new ResourceLocation("minecraft:stone_bricks"), merged.get(WALL).get(0).id());
     }
 
     @Test
@@ -188,7 +188,7 @@ class PaletteFragmentsTest {
                 fragments.add(fragment);
             }
             Map<ResourceLocation, List<Entry>> merged = PaletteFragments.merge(fragments, mod -> true, id -> true);
-            assertEquals(fragments.getFirst().rules().size(), merged.size(), theme);
+            assertEquals(fragments.get(0).rules().size(), merged.size(), theme);
             for (ResourceLocation standIn : merged.keySet()) {
                 Fragment winner = fragments.stream()
                         .filter(f -> f.rules().containsKey(standIn))

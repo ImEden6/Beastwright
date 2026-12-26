@@ -518,7 +518,7 @@ public class TameGameTests {
         helper.onEachTick(() -> {
             forceRingAttack(boss);
             if (Double.isNaN(height[0]) && !rings(helper).isEmpty()) {
-                height[0] = rings(helper).getFirst().getY() - boss.yo;
+                height[0] = rings(helper).get(0).getY() - boss.yo;
                 double gap = husk.getY(0.5) - boss.yo;
                 helper.assertTrue(above ? gap > expected + 1.0 : gap < expected - 1.0, "husk too close, " + gap);
             }
@@ -657,7 +657,7 @@ public class TameGameTests {
         ServerPlayer stranger = survivor(helper, 0.5, 2.0, 0.5);
         EntityType<? extends LairKeeper> type = BWEntities.LIGHTHOUSE_BASTION.get();
         CompoundTag old = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS).saveWithoutId(new CompoundTag());
-        out(helper, type).getFirst().discard();
+        out(helper, type).get(0).discard();
         ListTag tags = new ListTag();
         tags.add(StringTag.valueOf(BindingItem.TAMED));
         tags.add(StringTag.valueOf(BindingItem.OWNER_PREFIX + owner.getUUID()));
@@ -717,7 +717,7 @@ public class TameGameTests {
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(out(helper, type).size() == 1, "boss didn't come out into the water");
-                    helper.assertTrue(out(helper, type).getFirst().isInWater(), "boss came out dry");
+                    helper.assertTrue(out(helper, type).get(0).isInWater(), "boss came out dry");
                     helper.setBlock(water, Blocks.AIR);
                     leave(helper, owner);
                 })
@@ -783,7 +783,7 @@ public class TameGameTests {
         }
         helper.assertTrue(empty == count - 1, "expected " + (count - 1) + " empty lockets, got " + empty);
         helper.assertTrue(bound.size() == 1, "expected one bound locket, got " + bound.size());
-        helper.assertTrue(held(helper, bound.getFirst()).boss().equals(boss.getUUID()), "bound locket is for another boss");
+        helper.assertTrue(held(helper, bound.get(0)).boss().equals(boss.getUUID()), "bound locket is for another boss");
         helper.assertTrue(owner.getUUID().equals(boss.getOwnerUUID()), "boss has no owner");
         leave(helper, owner);
         helper.succeed();
@@ -854,7 +854,7 @@ public class TameGameTests {
                 .thenExecuteAfter(5, () -> {
                     List<? extends LairKeeper> bosses = out(helper, type);
                     helper.assertTrue(bosses.size() == 1, "expected the boss back, got " + bosses.size());
-                    LairKeeper back = bosses.getFirst();
+                    LairKeeper back = bosses.get(0);
                     helper.assertTrue(back.getUUID().equals(boss.getUUID()), "uuid changed");
                     helper.assertTrue(back.getHealth() == 123.0f, "health changed to " + back.getHealth());
                     helper.assertTrue(back.getCustomName() != null && back.getCustomName().getString().equals("Pharos"), "name lost");
@@ -886,7 +886,7 @@ public class TameGameTests {
                 .thenExecuteAfter(5, () -> {
                     List<? extends LairKeeper> bosses = out(helper, type);
                     helper.assertTrue(bosses.size() == 1, "repaired boss didn't come out");
-                    LairKeeper back = bosses.getFirst();
+                    LairKeeper back = bosses.get(0);
                     helper.assertTrue(back.isAlive() && back.getHealth() == back.getMaxHealth(), "came out with health " + back.getHealth());
                     leave(helper, owner);
                 })
@@ -921,7 +921,7 @@ public class TameGameTests {
         VictorianDragon[] copy = new VictorianDragon[2];
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    VictorianDragon boss = out(helper, type).getFirst();
+                    VictorianDragon boss = out(helper, type).get(0);
                     locket[0] = bind(helper, boss, owner).copy();
                     stale[0] = boss.saveWithoutId(new CompoundTag());
 
@@ -931,7 +931,7 @@ public class TameGameTests {
 
                     useOnVault(helper, owner);
                     locket[1] = owner.getMainHandItem();
-                    helper.assertTrue(heart.state().bosses().getFirst().uuid().equals(boss.getUUID()), "heart lost the boss");
+                    helper.assertTrue(heart.state().bosses().get(0).uuid().equals(boss.getUUID()), "heart lost the boss");
                     helper.assertTrue(locket[1].is(BWItems.BOUND_LOCKET.get()), "no new locket, got " + locket[1]);
                     helper.assertTrue(boss.isRemoved(), "recovered boss is still out");
                     helper.assertTrue(held(helper, locket[0]).status() == BoundBoss.Status.DEAD, "old locket is " + held(helper, locket[0]).status());
@@ -946,7 +946,7 @@ public class TameGameTests {
                     helper.assertTrue(copy[0].isRemoved(), "stale copy of a stored boss stayed");
                     release(helper, locket[1], owner, new BlockPos(4, 1, 4));
                     helper.assertTrue(out(helper, type).size() == 1, "new locket didn't release the boss");
-                    out(helper, type).getFirst().discard();
+                    out(helper, type).get(0).discard();
                     copy[1] = type.create(helper.getLevel());
                     copy[1].load(stale[0].copy());
                     helper.getLevel().addFreshEntity(copy[1]);

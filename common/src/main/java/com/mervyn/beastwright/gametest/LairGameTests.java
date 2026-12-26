@@ -503,9 +503,9 @@ public class LairGameTests {
                     helper.assertTrue(heart.state().spawned(), "heart should be spawned");
                     List<VictorianDragon> bosses = aliveVictorianDragons(helper);
                     helper.assertTrue(bosses.size() == 1, "expected one boss, got " + bosses.size());
-                    helper.assertTrue(bosses.getFirst().getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the boss uuid");
-                    helper.assertTrue(bosses.getFirst().isPersistenceRequired(), "boss should be persistent");
-                    helper.assertTrue(bosses.getFirst().hasRestriction(), "boss should be tethered to the arena");
+                    helper.assertTrue(bosses.get(0).getUUID().equals(heart.state().bosses().get(0).uuid()), "heart lost the boss uuid");
+                    helper.assertTrue(bosses.get(0).isPersistenceRequired(), "boss should be persistent");
+                    helper.assertTrue(bosses.get(0).hasRestriction(), "boss should be tethered to the arena");
                 })
                 .thenSucceed();
     }
@@ -526,7 +526,7 @@ public class LairGameTests {
                     helper.assertFalse(heart.state().spawned(), "fight should reset after 60 s");
                     helper.assertFalse(heart.state().defeated(), "a reset isn't a defeat");
                     helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "boss should despawn into the heart");
-                    helper.assertTrue(heart.state().bosses().getFirst().uuid() == null, "heart kept the old boss uuid");
+                    helper.assertTrue(heart.state().bosses().get(0).uuid() == null, "heart kept the old boss uuid");
                 })
                 .thenSucceed();
     }
@@ -538,7 +538,7 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    aliveVictorianDragons(helper).getFirst().kill();
+                    aliveVictorianDragons(helper).get(0).kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
@@ -565,8 +565,8 @@ public class LairGameTests {
                     helper.assertTrue(heart.state().spawned(), name + " heart should be spawned");
                     List<LairBoss> bosses = alive(helper, name);
                     helper.assertTrue(bosses.size() == 1, "expected one " + name + ", got " + bosses.size());
-                    LairBoss boss = bosses.getFirst();
-                    helper.assertTrue(boss.getUUID().equals(heart.state().bosses().getFirst().uuid()), "heart lost the uuid of " + name);
+                    LairBoss boss = bosses.get(0);
+                    helper.assertTrue(boss.getUUID().equals(heart.state().bosses().get(0).uuid()), "heart lost the uuid of " + name);
                     helper.assertTrue(boss.isPersistenceRequired(), name + " should be persistent");
                     helper.assertTrue(boss.hasRestriction(), name + " should be tethered to the arena");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
@@ -592,7 +592,7 @@ public class LairGameTests {
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    LairBoss boss = alive(helper, name).getFirst();
+                    LairBoss boss = alive(helper, name).get(0);
                     helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "full health " + name + " took the locket");
                     boss.setHealth(boss.getMaxHealth() * 0.2f);
                     helper.assertTrue(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "weakened " + name + " refused the locket");
@@ -758,12 +758,12 @@ public class LairGameTests {
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(alivePrimas(helper).size() == 1, "prima should spawn");
                     helper.assertTrue(aliveHarlequins(helper).size() == 1, "harlequin should spawn with prima");
-                    alivePrimas(helper).getFirst().kill();
+                    alivePrimas(helper).get(0).kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     helper.assertFalse(heart.state().defeated(), "opera defeated with harlequin still up");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, true);
-                    aliveHarlequins(helper).getFirst().kill();
+                    aliveHarlequins(helper).get(0).kill();
                 })
                 .thenExecuteAfter(5, () -> {
                     leave(helper, player);
@@ -781,7 +781,7 @@ public class LairGameTests {
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    BelfryColossus boss = aliveBelfryColossi(helper).getFirst();
+                    BelfryColossus boss = aliveBelfryColossi(helper).get(0);
                     boss.setHealth(boss.getMaxHealth() * 0.2f);
                     helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), "untameable boss took the locket");
                     helper.assertFalse(boss.getTags().contains(BindingItem.TAMED), "untameable boss got the tame marker");
@@ -806,7 +806,7 @@ public class LairGameTests {
                     helper.assertBlockPresent(BWBlocks.LAIR_HEART.get(), heartPos);
                     LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
                     helper.assertTrue(heart.state().spawned(), "heart didn't see a player in the turned arena");
-                    VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
+                    VictorianDragon boss = aliveVictorianDragons(helper).get(0);
                     Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 3)));
                     helper.assertTrue(boss.position().distanceTo(home) < 2.0, "boss spawned at " + boss.position() + ", not the turned spawn " + home);
                     helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, true);
@@ -960,8 +960,8 @@ public class LairGameTests {
         StructureStart start = generateLair(helper, lair.structure(), generator);
         helper.assertTrue(start.isValid(), lair.structure() + " did not generate a start");
         List<StructurePiece> templates = start.getPieces().stream().filter(p -> !(p instanceof LairCavernPiece)).toList();
-        BoundingBox main = templates.getFirst().getBoundingBox();
-        List<StructurePiece> pieces = templates.stream().filter(p -> p == templates.getFirst() || !main.isInside(p.getBoundingBox().getCenter())).toList();
+        BoundingBox main = templates.get(0).getBoundingBox();
+        List<StructurePiece> pieces = templates.stream().filter(p -> p == templates.get(0) || !main.isInside(p.getBoundingBox().getCenter())).toList();
         helper.assertTrue(pieces.size() == lair.pieces(), lair.structure() + " should have " + lair.pieces() + " template pieces, got " + pieces.size());
         for (int i = 0; i < pieces.size(); i++) {
             for (int j = i + 1; j < pieces.size(); j++) {
@@ -977,7 +977,7 @@ public class LairGameTests {
         List<StructurePiece> caverns = start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).toList();
         if (lairStructure(level, lair.structure()) instanceof LairStructure) {
             helper.assertTrue(caverns.size() == 1, lair.structure() + " should have one cavern piece, got " + caverns.size());
-            int floor = ((LairCavernPiece) caverns.getFirst()).floorY();
+            int floor = ((LairCavernPiece) caverns.get(0)).floorY();
             helper.assertTrue(floor == template.minY() + 1, lair.structure() + " cavern floor " + floor + " should be one above template base " + template.minY());
         } else {
             helper.assertTrue(caverns.isEmpty(), lair.structure() + " stands on the surface and shouldn't carve a cavern");
@@ -1060,7 +1060,7 @@ public class LairGameTests {
     private static PoolElementStructurePiece chapelOn(GameTestHelper helper, IntBinaryOperator ground) {
         StructureStart start = generateLair(helper, "stained_glass_moth", terrainGenerator(helper.getLevel(), ground));
         helper.assertTrue(start.isValid(), "chapel did not generate a start");
-        return (PoolElementStructurePiece) start.getPieces().getFirst();
+        return (PoolElementStructurePiece) start.getPieces().get(0);
     }
 
     private static BlockPos chapelDoor(PoolElementStructurePiece piece) {
@@ -1322,7 +1322,7 @@ public class LairGameTests {
         BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(-1600, 0, 1600);
         StructurePlaceSettings settings = new StructurePlaceSettings();
         template.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
-        BlockPos pos = template.filterBlocks(at, settings, BWBlocks.LAIR_HEART.get()).getFirst().pos();
+        BlockPos pos = template.filterBlocks(at, settings, BWBlocks.LAIR_HEART.get()).get(0).pos();
         LairHeartBlockEntity heart = (LairHeartBlockEntity) level.getBlockEntity(pos);
         Vec3 spawn = Vec3.atBottomCenterOf(pos.offset(heart.state().spawn(Rotation.NONE)));
         AABB core = BWEntities.LIGHTHOUSE_BASTION.get().getDimensions().makeBoundingBox(spawn);
@@ -1498,7 +1498,7 @@ public class LairGameTests {
         pool(helper, 4);
         ServerPlayer player = swim(helper);
         helper.startSequence()
-                .thenExecuteAfter(5, () -> aliveChandelierMedusas(helper).getFirst().kill())
+                .thenExecuteAfter(5, () -> aliveChandelierMedusas(helper).get(0).kill())
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the medusa heart");
                     player.removeAllEffects();

@@ -92,7 +92,7 @@ public class GateGameTests {
                 helper.succeed();
                 return;
             }
-            BoundingBox parts = pieces.getLast().getBoundingBox().inflatedBy(1);
+            BoundingBox parts = pieces.get(pieces.size() - 1).getBoundingBox().inflatedBy(1);
             long water = water(parts);
             long gate = filled(corner, lair.opening());
             assertInReach(corner, lair.outerLever());

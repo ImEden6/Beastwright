@@ -306,7 +306,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private void tickParts(ServerLevel server) {
         int count = isAlive() ? parts().size() : 0;
         while (spawnedParts.size() > count) {
-            spawnedParts.removeLast().discard();
+            spawnedParts.remove(spawnedParts.size() - 1).discard();
         }
         for (int i = 0; i < count; i++) {
             if (i < spawnedParts.size() && !spawnedParts.get(i).isRemoved()) {

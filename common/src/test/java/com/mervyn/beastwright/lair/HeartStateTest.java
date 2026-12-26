@@ -68,12 +68,12 @@ class HeartStateTest {
     void defeatedHeartWithoutBossUuidSurvives() throws IOException {
         HeartState state = new HeartState();
         state.configure(List.of(new ResourceLocation("beastwright:victorian_dragon")), HeartState.DEFAULT_ARENA, HeartState.DEFAULT_SPAWN);
-        state.bosses().getFirst().resolve();
+        state.bosses().get(0).resolve();
         state.setDefeated(true);
 
         HeartState loaded = HeartState.load(throughBytes(state.save()));
 
-        assertNull(loaded.bosses().getFirst().uuid());
+        assertNull(loaded.bosses().get(0).uuid());
         assertTrue(loaded.defeated());
         assertTrue(loaded.allResolved());
         assertEquals(-1, loaded.returning());

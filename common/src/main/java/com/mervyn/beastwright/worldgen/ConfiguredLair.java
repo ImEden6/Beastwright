@@ -55,7 +55,7 @@ public abstract class ConfiguredLair extends Structure {
         });
         for (StructureSet set : registries.registryOrThrow(Registries.STRUCTURE_SET)) {
             if (set.placement() instanceof SpreadPlacement placement) {
-                set.structures().getFirst().structure().unwrapKey().ifPresent(key -> placement.spreadOut(config.spacing(key.location())));
+                set.structures().get(0).structure().unwrapKey().ifPresent(key -> placement.spreadOut(config.spacing(key.location())));
             }
         }
     }

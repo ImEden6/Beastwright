@@ -105,13 +105,13 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
     private void updateTint(float t) {
         List<BedrockParticleDef.ColorStop> stops = def.colorStops();
         if (stops.size() == 1) {
-            BedrockParticleDef.ColorStop s = stops.getFirst();
+            BedrockParticleDef.ColorStop s = stops.get(0);
             setColor(s.r(), s.g(), s.b());
             setAlpha(s.a());
             return;
         }
-        BedrockParticleDef.ColorStop prev = stops.getFirst();
-        BedrockParticleDef.ColorStop next = stops.getLast();
+        BedrockParticleDef.ColorStop prev = stops.get(0);
+        BedrockParticleDef.ColorStop next = stops.get(stops.size() - 1);
         for (int i = 0; i < stops.size() - 1; i++) {
             if (t >= stops.get(i).t() && t <= stops.get(i + 1).t()) {
                 prev = stops.get(i);

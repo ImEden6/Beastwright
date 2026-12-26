@@ -43,12 +43,12 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
 
         public Block pick(RandomSource random) {
             List<Block> target = target(random);
-            return target.size() == 1 ? target.getFirst() : target.get(random.nextInt(target.size()));
+            return target.size() == 1 ? target.get(0) : target.get(random.nextInt(target.size()));
         }
 
         private List<Block> target(RandomSource random) {
             if (targets.size() == 1) {
-                return targets.getFirst();
+                return targets.get(0);
             }
             int roll = random.nextInt(total);
             for (int i = 0; i < targets.size(); i++) {
@@ -57,7 +57,7 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
                     return targets.get(i);
                 }
             }
-            return targets.getLast();
+            return targets.get(targets.size() - 1);
         }
 
         public List<Block> blocks() {

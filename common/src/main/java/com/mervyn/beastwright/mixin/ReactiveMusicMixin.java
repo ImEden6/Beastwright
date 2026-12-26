@@ -38,7 +38,7 @@ public class ReactiveMusicMixin {
             return;
         }
         RMRuntimeEntry entry = beastwright$ENTRIES.computeIfAbsent(theme, ReactiveMusicMixin::beastwright$entry);
-        cir.getReturnValue().addFirst(entry);
+        cir.getReturnValue().add(0, entry);
         if (currentSong == null) {
             queuedToPlayMusic = true;
         } else if (!entry.songs.contains(currentSong)) {

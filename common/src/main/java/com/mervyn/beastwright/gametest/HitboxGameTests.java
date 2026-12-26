@@ -668,13 +668,13 @@ public class HitboxGameTests {
                 .thenExecuteAfter(40, () -> {
                     List<ChandelierMedusa> bosses = helper.getLevel().getEntitiesOfClass(ChandelierMedusa.class, new AABB(helper.absolutePos(BOSS)).inflate(48.0));
                     helper.assertTrue(bosses.size() == 1, "heart spawned " + bosses.size());
-                    helper.assertTrue(heart.state().bosses().size() == 1 && heart.state().bosses().getFirst().uuid().equals(bosses.getFirst().getUUID()), "heart tracks " + heart.state().bosses());
-                    List<BossPart> parts = parts(helper, bosses.getFirst());
-                    helper.assertTrue(complete(helper, bosses.getFirst()), "parts missing, got " + parts.size());
+                    helper.assertTrue(heart.state().bosses().size() == 1 && heart.state().bosses().get(0).uuid().equals(bosses.get(0).getUUID()), "heart tracks " + heart.state().bosses());
+                    List<BossPart> parts = parts(helper, bosses.get(0));
+                    helper.assertTrue(complete(helper, bosses.get(0)), "parts missing, got " + parts.size());
                     for (BossPart part : parts) {
                         helper.assertFalse(part.saveAsPassenger(new CompoundTag()), "part would be saved");
                     }
-                    bosses.getFirst().discard();
+                    bosses.get(0).discard();
                     leave(helper, player);
                 })
                 .thenSucceed();
@@ -1072,9 +1072,9 @@ public class HitboxGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(path.size() >= 23, "no full charge yet, " + path.size()))
                 .thenExecute(() -> {
-                    Vec3 start = path.getFirst();
+                    Vec3 start = path.get(0);
                     Vec3 dir = path.get(2).subtract(start).multiply(1.0, 0.0, 1.0).normalize();
-                    helper.assertTrue(path.getLast().subtract(start).horizontalDistance() > 8.0, "charge only covered " + path.getLast().subtract(start));
+                    helper.assertTrue(path.get(path.size() - 1).subtract(start).horizontalDistance() > 8.0, "charge only covered " + path.get(path.size() - 1).subtract(start));
                     for (Vec3 at : path) {
                         Vec3 off = at.subtract(start).multiply(1.0, 0.0, 1.0);
                         double sideways = off.subtract(dir.scale(off.dot(dir))).length();
