@@ -1,10 +1,8 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.item.BindingItem;
-import com.mervyn.beastwright.item.BoundBoss;
 import com.mervyn.beastwright.item.BoundLocketItem;
 import com.mervyn.beastwright.platform.Services;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
@@ -16,11 +14,6 @@ import java.util.function.Supplier;
 public class BWItems {
 
     private static final int UNTINTED = 0xFFFFFF;
-
-    public static final Supplier<DataComponentType<BoundBoss>> BOUND_BOSS = Services.REGISTRY.registerDataComponent(
-            "bound_boss",
-            () -> DataComponentType.<BoundBoss>builder().persistent(BoundBoss.CODEC).networkSynchronized(BoundBoss.STREAM_CODEC).build()
-    );
 
     public static final Supplier<Item> BINDING_LOCKET = Services.REGISTRY.registerItem(
             "binding_locket",

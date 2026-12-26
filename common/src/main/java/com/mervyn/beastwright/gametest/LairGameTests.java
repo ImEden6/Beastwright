@@ -660,7 +660,7 @@ public class LairGameTests {
         });
         for (LairCase lair : LAIRS) {
             ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair/" + lair.structure());
-            helper.assertTrue(BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(id), id + " has no mark for its map");
+            helper.assertTrue(BWMaps.MARKS.contains(id), id + " has no mark for its map");
         }
         for (LairMap map : LairMap.values()) {
             List<VillagerTrades.ItemListing> trades = List.of(VillagerTrades.TRADES.get(VillagerProfession.CARTOGRAPHER).get(map.tradeLevel()));

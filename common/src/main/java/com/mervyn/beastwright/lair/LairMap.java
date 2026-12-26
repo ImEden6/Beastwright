@@ -3,14 +3,14 @@ package com.mervyn.beastwright.lair;
 import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWMaps;
-import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -23,25 +23,23 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.MapItemColor;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
-import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
+import net.minecraft.world.level.storage.loot.entries.LootTableReference;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,7 +55,9 @@ public enum LairMap implements StringRepresentable {
     UNDERGROUND("underground", 0x4F7F78, true, 5, 30, BWConfig::undergroundLairMapPrice,
             Set.of(BuiltInLootTables.SIMPLE_DUNGEON, BuiltInLootTables.ABANDONED_MINESHAFT, BuiltInLootTables.STRONGHOLD_LIBRARY));
 
-    public static final Codec<LairMap> CODEC = StringRepresentable.fromEnum(LairMap::values);
+    public static final StringRepresentable.EnumCodec<LairMap> CODEC = StringRepresentable.fromEnum(LairMap::values);
+    private static final String DIMENSION_TAG = "LairDimension";
+    private static final String MARK_TAG = "LairMark";
     private static final int SEARCH_CHUNKS = 150;
     private static final byte ZOOM = 2;
     private static final int TRADES_BEFORE_RESTOCK = 12;
@@ -69,12 +69,13 @@ public enum LairMap implements StringRepresentable {
     private final int tradeLevel;
     private final int tradeXp;
     private final ToIntFunction<BWConfig> price;
-    private final Set<ResourceKey<LootTable>> chests;
+    private final Set<ResourceLocation> chests;
     private final TagKey<Structure> lairs;
-    private final ResourceKey<LootTable> loot;
+    private final ResourceLocation loot;
+    private final ResourceLocation plainMark;
     private final VillagerTrades.ItemListing trade = this::offer;
 
-    LairMap(String name, int color, boolean showsDepth, int tradeLevel, int tradeXp, ToIntFunction<BWConfig> price, Set<ResourceKey<LootTable>> chests) {
+    LairMap(String name, int color, boolean showsDepth, int tradeLevel, int tradeXp, ToIntFunction<BWConfig> price, Set<ResourceLocation> chests) {
         this.name = name;
         this.color = color;
         this.showsDepth = showsDepth;
@@ -84,7 +85,8 @@ public enum LairMap implements StringRepresentable {
         this.chests = chests;
         ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair_map/" + name);
         this.lairs = TagKey.create(Registries.STRUCTURE, id);
-        this.loot = ResourceKey.create(Registries.LOOT_TABLE, id);
+        this.loot = id;
+        this.plainMark = new ResourceLocation(Constants.MOD_ID, name + "_lair");
     }
 
     @Override
@@ -96,10 +98,10 @@ public enum LairMap implements StringRepresentable {
         return tradeLevel;
     }
 
-    public static Optional<LootPool.Builder> poolFor(ResourceKey<LootTable> chest) {
+    public static Optional<LootPool.Builder> poolFor(ResourceLocation chest) {
         for (LairMap map : values()) {
             if (map.chests.contains(chest)) {
-                return Optional.of(LootPool.lootPool().add(NestedLootTable.lootTableReference(map.loot)));
+                return Optional.of(LootPool.lootPool().add(LootTableReference.lootTableReference(map.loot)));
             }
         }
         return Optional.empty();
@@ -115,7 +117,7 @@ public enum LairMap implements StringRepresentable {
             return null;
         }
         ItemStack map = draw(level, trader.blockPosition());
-        return map.isEmpty() ? null : new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.of(new ItemCost(Items.COMPASS)),
+        return map.isEmpty() ? null : new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), new ItemStack(Items.COMPASS),
                 map, TRADES_BEFORE_RESTOCK, tradeXp, PRICE_MULTIPLIER);
     }
 
@@ -128,20 +130,34 @@ public enum LairMap implements StringRepresentable {
         ItemStack map = MapItem.create(level, middle.getX(), middle.getZ(), ZOOM, true, true);
         MapItem.renderBiomePreviewMap(level, map);
         ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(lair.getStructure());
-        MapItemSavedData.addTargetDecoration(map, middle, "+", mark(id));
-        map.set(BWMaps.LAIR_DIMENSION.get(), level.dimension());
-        map.set(DataComponents.MAP_COLOR, new MapItemColor(color));
-        map.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.beastwright.lair", Component.translatable(Util.makeDescriptionId("structure", id))));
+        MapItemSavedData.addTargetDecoration(map, middle, "+", MapDecoration.Type.TARGET_X);
+        CompoundTag tag = map.getOrCreateTag();
+        tag.putString(DIMENSION_TAG, level.dimension().location().toString());
+        tag.putString(MARK_TAG, (BWMaps.MARKS.contains(id) ? id : plainMark).toString());
+        CompoundTag display = map.getOrCreateTagElement(ItemStack.TAG_DISPLAY);
+        display.putInt(MapItem.MAP_COLOR_TAG, color);
+        map.setHoverName(Component.translatable("filled_map.beastwright.lair", Component.translatable(Util.makeDescriptionId("structure", id)))
+                .withStyle(style -> style.withItalic(false)));
         if (showsDepth) {
-            map.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("filled_map.beastwright.depth", middle.getY())
+            ListTag lore = new ListTag();
+            lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("filled_map.beastwright.depth", middle.getY())
                     .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
+            display.put(ItemStack.TAG_LORE, lore);
         }
         return map;
     }
 
-    private Holder<MapDecorationType> mark(ResourceLocation lair) {
-        MapDecorationType own = BuiltInRegistries.MAP_DECORATION_TYPE.get(lair);
-        return BuiltInRegistries.MAP_DECORATION_TYPE.wrapAsHolder(own != null ? own : BWMaps.PLAIN_MARKS.get(this).get());
+    @Nullable
+    public static ResourceKey<Level> dimensionOf(ItemStack map) {
+        CompoundTag tag = map.getTag();
+        ResourceLocation id = tag == null || !tag.contains(DIMENSION_TAG) ? null : ResourceLocation.tryParse(tag.getString(DIMENSION_TAG));
+        return id == null ? null : ResourceKey.create(Registries.DIMENSION, id);
+    }
+
+    @Nullable
+    public static ResourceLocation markOf(ItemStack map) {
+        CompoundTag tag = map.getTag();
+        return tag == null || !tag.contains(MARK_TAG) ? null : ResourceLocation.tryParse(tag.getString(MARK_TAG));
     }
 
     // vanilla's search marks one lair of every kind as mapped, not just the one it returns, so the rest would never get a map
@@ -167,7 +183,7 @@ public enum LairMap implements StringRepresentable {
         spots.sort(Comparator.comparingInt(s -> s.chunk().distanceSquared(from)));
         StructureManager structures = level.structureManager();
         for (Spot spot : spots) {
-            if (structures.checkStructurePresence(spot.chunk(), spot.lair(), spot.placement(), true) == StructureCheckResult.START_NOT_PRESENT) {
+            if (structures.checkStructurePresence(spot.chunk(), spot.lair(), true) == StructureCheckResult.START_NOT_PRESENT) {
                 continue;
             }
             StructureStart start = level.getChunk(spot.chunk().x, spot.chunk().z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(spot.lair());

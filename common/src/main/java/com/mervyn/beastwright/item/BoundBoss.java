@@ -1,19 +1,20 @@
 package com.mervyn.beastwright.item;
 
+import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.lair.TamedBosses;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -32,23 +33,23 @@ public record BoundBoss(UUID boss, int generation, Component name, ResourceLocat
     public static final Codec<BoundBoss> CODEC = RecordCodecBuilder.create(i -> i.group(
             UUIDUtil.CODEC.fieldOf("boss").forGetter(BoundBoss::boss),
             Codec.INT.fieldOf("generation").forGetter(BoundBoss::generation),
-            ComponentSerialization.CODEC.fieldOf("name").forGetter(BoundBoss::name),
+            ExtraCodecs.COMPONENT.fieldOf("name").forGetter(BoundBoss::name),
             ResourceLocation.CODEC.fieldOf("type").forGetter(BoundBoss::type),
             StringRepresentable.fromEnum(Status::values).fieldOf("status").forGetter(BoundBoss::status),
             Codec.INT.fieldOf("minutes").forGetter(BoundBoss::minutes)
     ).apply(i, BoundBoss::new));
 
-    private static final StreamCodec<ByteBuf, Status> STATUS_STREAM_CODEC = ByteBufCodecs.idMapper(i -> Status.values()[i], Status::ordinal);
+    private static final String TAG = "BoundBoss";
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, BoundBoss> STREAM_CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, BoundBoss::boss,
-            ByteBufCodecs.VAR_INT, BoundBoss::generation,
-            ComponentSerialization.STREAM_CODEC, BoundBoss::name,
-            ResourceLocation.STREAM_CODEC, BoundBoss::type,
-            STATUS_STREAM_CODEC, BoundBoss::status,
-            ByteBufCodecs.VAR_INT, BoundBoss::minutes,
-            BoundBoss::new
-    );
+    @Nullable
+    public static BoundBoss on(ItemStack stack) {
+        CompoundTag tag = stack.getTagElement(TAG);
+        return tag == null ? null : CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(null);
+    }
+
+    public void putOn(ItemStack stack) {
+        CODEC.encodeStart(NbtOps.INSTANCE, this).resultOrPartial(Constants.LOG::error).ifPresent(tag -> stack.addTagElement(TAG, tag));
+    }
 
     public static BoundBoss of(UUID id, MinecraftServer server) {
         TamedBosses.Boss record = TamedBosses.get(server).boss(id);

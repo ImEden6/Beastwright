@@ -254,7 +254,7 @@ public class TameGameTests {
     }
 
     private static BoundBoss held(GameTestHelper helper, ItemStack locket) {
-        return locket.get(BWItems.BOUND_BOSS.get()).refreshed(helper.getLevel().getServer());
+        return BoundBoss.on(locket).refreshed(helper.getLevel().getServer());
     }
 
     static Husk husk(GameTestHelper helper, BlockPos pos) {

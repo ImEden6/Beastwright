@@ -2,7 +2,6 @@ package com.mervyn.beastwright.item;
 
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.lair.TamedBosses;
-import com.mervyn.beastwright.registry.BWItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class BoundLocketItem extends Item {
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        BoundBoss held = stack.get(BWItems.BOUND_BOSS.get());
+        BoundBoss held = BoundBoss.on(stack);
         if (held == null || !player.isSecondaryUseActive() || !(target instanceof LairKeeper keeper)
                 || !keeper.getUUID().equals(held.boss()) || !keeper.isAlive()) {
             return InteractionResult.PASS;
@@ -49,7 +49,7 @@ public class BoundLocketItem extends Item {
             } else {
                 bosses.fold(keeper);
             }
-            stack.set(BWItems.BOUND_BOSS.get(), held.refreshed(level.getServer()));
+            held.refreshed(level.getServer()).putOn(stack);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
@@ -81,7 +81,7 @@ public class BoundLocketItem extends Item {
     }
 
     private static void release(ItemStack stack, ServerLevel level, Player player, Vec3 at) {
-        BoundBoss held = stack.get(BWItems.BOUND_BOSS.get());
+        BoundBoss held = BoundBoss.on(stack);
         if (held == null) {
             return;
         }
@@ -99,7 +99,7 @@ public class BoundLocketItem extends Item {
         } else if (!bosses.release(held.boss(), level, at, player.getYRot() + 180.0f)) {
             say(player, "no_room");
         }
-        stack.set(BWItems.BOUND_BOSS.get(), held.refreshed(level.getServer()));
+        held.refreshed(level.getServer()).putOn(stack);
     }
 
     private static void say(Player player, String reason, Object... args) {
@@ -108,19 +108,22 @@ public class BoundLocketItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        BoundBoss held = stack.get(BWItems.BOUND_BOSS.get());
-        if (held == null || !(level instanceof ServerLevel server) || entity.tickCount % 20 != 0) {
+        if (!(level instanceof ServerLevel server) || entity.tickCount % 20 != 0) {
+            return;
+        }
+        BoundBoss held = BoundBoss.on(stack);
+        if (held == null) {
             return;
         }
         BoundBoss now = held.refreshed(server.getServer());
         if (!now.equals(held)) {
-            stack.set(BWItems.BOUND_BOSS.get(), now);
+            now.putOn(stack);
         }
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        BoundBoss held = stack.get(BWItems.BOUND_BOSS.get());
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        BoundBoss held = BoundBoss.on(stack);
         if (held == null) {
             return;
         }

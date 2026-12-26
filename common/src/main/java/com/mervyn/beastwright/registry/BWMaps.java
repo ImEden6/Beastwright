@@ -1,21 +1,15 @@
 package com.mervyn.beastwright.registry;
 
 import com.mervyn.beastwright.Constants;
-import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.lair.LairMapFunction;
 import com.mervyn.beastwright.platform.Services;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class BWMaps {
 
@@ -24,26 +18,12 @@ public class BWMaps {
             "conservatory_stag", "cupola_orbweaver", "kintsugi_serpent", "lighthouse_bastion", "opera_house",
             "orrery_leviathan", "pneumatic_wyvern", "stained_glass_moth", "victorian_dragon"
     );
-    public static final Supplier<DataComponentType<ResourceKey<Level>>> LAIR_DIMENSION = Services.REGISTRY.registerDataComponent(
-            "lair_dimension",
-            () -> DataComponentType.<ResourceKey<Level>>builder().persistent(Level.RESOURCE_KEY_CODEC).networkSynchronized(ResourceKey.streamCodec(Registries.DIMENSION)).build()
-    );
-    public static final Map<LairMap, Supplier<MapDecorationType>> PLAIN_MARKS = new EnumMap<>(LairMap.class);
+    public static final Set<ResourceLocation> MARKS = LAIRS.stream()
+            .map(lair -> new ResourceLocation(Constants.MOD_ID, "lair/" + lair))
+            .collect(Collectors.toUnmodifiableSet());
 
-    static {
-        LAIRS.forEach(lair -> mark("lair/" + lair));
-        for (LairMap map : LairMap.values()) {
-            PLAIN_MARKS.put(map, mark(map.getSerializedName() + "_lair"));
-        }
-    }
-
-    public static final Supplier<LootItemFunctionType<LairMapFunction>> LAIR_MAP =
-            Services.REGISTRY.registerLootFunction("lair_map", () -> new LootItemFunctionType<>(LairMapFunction.CODEC));
-
-    private static Supplier<MapDecorationType> mark(String name) {
-        ResourceLocation icon = new ResourceLocation(Constants.MOD_ID, name);
-        return Services.REGISTRY.registerMapDecoration(name, () -> new MapDecorationType(icon, true, MapDecorationType.NO_MAP_COLOR, true, false));
-    }
+    public static final Supplier<LootItemFunctionType> LAIR_MAP =
+            Services.REGISTRY.registerLootFunction("lair_map", () -> new LootItemFunctionType(new LairMapFunction.Serializer()));
 
     public static void init() {
     }

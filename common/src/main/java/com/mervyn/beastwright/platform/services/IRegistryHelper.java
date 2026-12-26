@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.platform.services;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
@@ -21,8 +20,6 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.function.BiFunction;
@@ -37,8 +34,6 @@ public interface IRegistryHelper {
     <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item);
 
     Supplier<Item> registerSpawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int tint, Item.Properties properties);
-
-    <T> Supplier<DataComponentType<T>> registerDataComponent(String name, Supplier<DataComponentType<T>> type);
 
     Supplier<CreativeModeTab> registerCreativeTab(
             String name,
@@ -62,7 +57,5 @@ public interface IRegistryHelper {
 
     Supplier<SoundEvent> registerSound(String name);
 
-    Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type);
-
-    <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type);
+    Supplier<LootItemFunctionType> registerLootFunction(String name, Supplier<LootItemFunctionType> type);
 }

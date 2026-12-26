@@ -106,8 +106,10 @@ public class BindingItem extends Item {
 
     private static void give(ItemStack empty, Player player, InteractionHand hand, UUID boss, ServerLevel level) {
         ItemStack bound = new ItemStack(BWItems.BOUND_LOCKET.get());
-        bound.set(BWItems.BOUND_BOSS.get(), BoundBoss.of(boss, level.getServer()));
-        empty.consume(1, player);
+        BoundBoss.of(boss, level.getServer()).putOn(bound);
+        if (!player.getAbilities().instabuild) {
+            empty.shrink(1);
+        }
         if (empty.isEmpty()) {
             player.setItemInHand(hand, bound);
         } else {

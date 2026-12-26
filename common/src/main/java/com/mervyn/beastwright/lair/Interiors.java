@@ -4,7 +4,6 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.item.BoundBoss;
 import com.mervyn.beastwright.registry.BWBlocks;
-import com.mervyn.beastwright.registry.BWItems;
 import com.mervyn.beastwright.worldgen.PaletteSwapProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -172,7 +171,7 @@ public class Interiors {
     private static ServerPlayer holder(MinecraftServer server, UUID id, int generation) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.level().dimension().equals(LEVEL) && player.getInventory().contains(stack -> {
-                BoundBoss bound = stack.get(BWItems.BOUND_BOSS.get());
+                BoundBoss bound = BoundBoss.on(stack);
                 return bound != null && bound.boss().equals(id) && bound.generation() == generation;
             })) {
                 return player;

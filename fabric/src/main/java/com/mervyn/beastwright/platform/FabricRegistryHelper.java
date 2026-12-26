@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,8 +28,6 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.function.BiFunction;
@@ -71,16 +68,6 @@ public class FabricRegistryHelper implements IRegistryHelper {
     @Override
     public Supplier<Item> registerSpawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int tint, Item.Properties properties) {
         return registerItem(name, () -> new SpawnEggItem(type.get(), tint, tint, properties));
-    }
-
-    @Override
-    public <T> Supplier<DataComponentType<T>> registerDataComponent(String name, Supplier<DataComponentType<T>> type) {
-        DataComponentType<T> registered = Registry.register(
-                BuiltInRegistries.DATA_COMPONENT_TYPE,
-                new ResourceLocation(Constants.MOD_ID, name),
-                type.get()
-        );
-        return () -> registered;
     }
 
     @Override
@@ -164,18 +151,8 @@ public class FabricRegistryHelper implements IRegistryHelper {
     }
 
     @Override
-    public Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type) {
-        MapDecorationType registered = Registry.register(
-                BuiltInRegistries.MAP_DECORATION_TYPE,
-                new ResourceLocation(Constants.MOD_ID, name),
-                type.get()
-        );
-        return () -> registered;
-    }
-
-    @Override
-    public <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type) {
-        LootItemFunctionType<F> registered = Registry.register(
+    public Supplier<LootItemFunctionType> registerLootFunction(String name, Supplier<LootItemFunctionType> type) {
+        LootItemFunctionType registered = Registry.register(
                 BuiltInRegistries.LOOT_FUNCTION_TYPE,
                 new ResourceLocation(Constants.MOD_ID, name),
                 type.get()
