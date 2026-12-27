@@ -2,6 +2,8 @@
 
 Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
 
+![The Victorian Dragon roaring in the forge cavern](.github/images/dragon.jpg)
+
 ## Bosses and lairs
 
 | Boss | Lair | Where | Can be tamed |
@@ -27,7 +29,7 @@ Every map leads to a different lair. If you have JourneyMap, the lair shows up o
 
 With cheats on, `/locate structure beastwright:lair/` and Tab lists them all.
 
-![Some of the lairs and their bosses, with shaders on](.github/images/lairs.png)
+![The Orrery Leviathan firing its beam in the planetarium](.github/images/lair.jpg)
 
 Every lair has a reward vault that stays sealed until you beat its boss or tame it. In the opera house you have to beat both marionettes. If everyone leaves the arena for a minute, the fight starts over.
 
@@ -63,6 +65,8 @@ Get a tameable boss down to a quarter of its health, then use the locket on it. 
 
 ### Riding
 
+![Riding a tamed dragon](.github/images/riding.jpg)
+
 The dragon and the wyvern take a normal saddle. Hold jump and let go to take off, then hold forward to fly where you look. Fly into the ground to land.
 
 Left click fires one attack where you're looking, steam breath for the dragon and an air lance for the wyvern. It has a 4 second cooldown. If you get off in mid-air you get Slow Falling until you land.
@@ -75,11 +79,13 @@ The lighthouse, orbweaver, medusa and angler each have a door with a ladder unde
 
 The stag has no door. Tell it to stay and it lies down, then use either side of it and the whole side opens up. To get it back on its feet, use an empty hand on its head, neck or legs.
 
-![Inside the walk-in bosses](.github/images/rooms.png)
+![The treehouse inside the Conservatory Stag](.github/images/treehouse.jpg)
 
 The outer walls can't be broken, but everything inside is yours to change. Beds work and monsters don't spawn there. When you leave, you come out wherever the boss is now. Only you can open the door until you sneak and use it from inside with empty hands. Do that again to lock it.
 
 Each room has a wheel that moves the boss while you're inside. Use the middle to pick stop, wander or walk, and the left or right side to turn it. The map table next to it shows the land around the boss. Use the spyglass to climb onto its back. You can steer from up there with your movement keys, forward to walk, back to stop, left and right to turn. Sneak to come back in. It stops once everyone has stepped out.
+
+![The wheel, the map table and the spyglass](.github/images/wheel.jpg)
 
 ## Requirements
 
