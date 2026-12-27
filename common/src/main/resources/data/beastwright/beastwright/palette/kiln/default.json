@@ -36,7 +36,7 @@
       "from": "minecraft:red_nether_bricks",
       "to": [
         {
-          "block": "minecraft:polished_tuff",
+          "block": "minecraft:polished_andesite",
           "weight": 1
         }
       ]
@@ -117,7 +117,7 @@
       "from": "minecraft:red_nether_brick_stairs",
       "to": [
         {
-          "block": "minecraft:polished_tuff_stairs",
+          "block": "minecraft:polished_andesite_stairs",
           "weight": 1
         }
       ]
@@ -126,7 +126,7 @@
       "from": "minecraft:red_nether_brick_slab",
       "to": [
         {
-          "block": "minecraft:polished_tuff_slab",
+          "block": "minecraft:polished_andesite_slab",
           "weight": 1
         }
       ]

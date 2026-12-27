@@ -5,7 +5,7 @@
       "from": "minecraft:stone_bricks",
       "to": [
         {
-          "block": "minecraft:tuff_bricks",
+          "block": "minecraft:stone_bricks",
           "weight": 1
         }
       ]
@@ -14,7 +14,7 @@
       "from": "minecraft:cobblestone",
       "to": [
         {
-          "block": "minecraft:chiseled_tuff_bricks",
+          "block": "minecraft:chiseled_stone_bricks",
           "weight": 1
         }
       ]
@@ -50,7 +50,7 @@
       "from": "minecraft:stone_brick_stairs",
       "to": [
         {
-          "block": "minecraft:tuff_brick_stairs",
+          "block": "minecraft:stone_brick_stairs",
           "weight": 1
         }
       ]
@@ -59,7 +59,7 @@
       "from": "minecraft:stone_brick_slab",
       "to": [
         {
-          "block": "minecraft:tuff_brick_slab",
+          "block": "minecraft:stone_brick_slab",
           "weight": 1
         }
       ]
@@ -68,7 +68,7 @@
       "from": "minecraft:stone_brick_wall",
       "to": [
         {
-          "block": "minecraft:tuff_brick_wall",
+          "block": "minecraft:stone_brick_wall",
           "weight": 1
         }
       ]

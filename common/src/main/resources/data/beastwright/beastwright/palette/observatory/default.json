@@ -171,7 +171,7 @@
       "from": "minecraft:gold_block",
       "to": [
         {
-          "block": "minecraft:waxed_chiseled_copper",
+          "block": "minecraft:waxed_cut_copper",
           "weight": 1
         }
       ]

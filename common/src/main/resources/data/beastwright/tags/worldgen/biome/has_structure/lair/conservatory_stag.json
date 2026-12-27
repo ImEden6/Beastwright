@@ -4,12 +4,15 @@
     "minecraft:flower_forest",
     "minecraft:meadow",
     "minecraft:birch_forest",
+    "minecraft:sunflower_plains",
+    "minecraft:cherry_grove",
+    "minecraft:old_growth_birch_forest",
     {
-      "id": "#c:is_floral",
+      "id": "#c:floral",
       "required": false
     },
     {
-      "id": "#c:is_birch_forest",
+      "id": "#c:birch_forest",
       "required": false
     }
   ]

@@ -5,7 +5,15 @@
       "required": false
     },
     {
+      "id": "#forge:almonds",
+      "required": false
+    },
+    {
       "id": "#c:apricots",
+      "required": false
+    },
+    {
+      "id": "#forge:apricots",
       "required": false
     },
     {
@@ -13,7 +21,15 @@
       "required": false
     },
     {
+      "id": "#forge:artichokes",
+      "required": false
+    },
+    {
       "id": "#c:avocados",
+      "required": false
+    },
+    {
+      "id": "#forge:avocados",
       "required": false
     },
     {
@@ -21,7 +37,15 @@
       "required": false
     },
     {
+      "id": "#forge:bananas",
+      "required": false
+    },
+    {
       "id": "#c:bellpeppers",
+      "required": false
+    },
+    {
+      "id": "#forge:bellpeppers",
       "required": false
     },
     {
@@ -29,7 +53,15 @@
       "required": false
     },
     {
+      "id": "#forge:blackbeans",
+      "required": false
+    },
+    {
       "id": "#c:blackberries",
+      "required": false
+    },
+    {
+      "id": "#forge:blackberries",
       "required": false
     },
     {
@@ -37,7 +69,15 @@
       "required": false
     },
     {
+      "id": "#forge:blueberries",
+      "required": false
+    },
+    {
       "id": "#c:cantaloupes",
+      "required": false
+    },
+    {
+      "id": "#forge:cantaloupes",
       "required": false
     },
     {
@@ -45,7 +85,15 @@
       "required": false
     },
     {
+      "id": "#forge:cashews",
+      "required": false
+    },
+    {
       "id": "#c:cherries",
+      "required": false
+    },
+    {
+      "id": "#forge:cherries",
       "required": false
     },
     {
@@ -53,7 +101,15 @@
       "required": false
     },
     {
+      "id": "#forge:chile_peppers",
+      "required": false
+    },
+    {
       "id": "#c:coconuts",
+      "required": false
+    },
+    {
+      "id": "#forge:coconuts",
       "required": false
     },
     {
@@ -61,7 +117,15 @@
       "required": false
     },
     {
+      "id": "#forge:cranberries",
+      "required": false
+    },
+    {
       "id": "#c:crops/asparagus",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/asparagus",
       "required": false
     },
     {
@@ -69,7 +133,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/barley",
+      "required": false
+    },
+    {
       "id": "#c:crops/basil",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/basil",
       "required": false
     },
     {
@@ -77,7 +149,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/broccoli",
+      "required": false
+    },
+    {
       "id": "#c:crops/cabbage",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/cabbage",
       "required": false
     },
     {
@@ -85,7 +165,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/cauliflower",
+      "required": false
+    },
+    {
       "id": "#c:crops/celery",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/celery",
       "required": false
     },
     {
@@ -93,7 +181,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/coffee_beans",
+      "required": false
+    },
+    {
       "id": "#c:crops/corn",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/corn",
       "required": false
     },
     {
@@ -101,7 +197,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/garlic",
+      "required": false
+    },
+    {
       "id": "#c:crops/honeydew",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/honeydew",
       "required": false
     },
     {
@@ -109,7 +213,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/hops",
+      "required": false
+    },
+    {
       "id": "#c:crops/kale",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/kale",
       "required": false
     },
     {
@@ -117,7 +229,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/leek",
+      "required": false
+    },
+    {
       "id": "#c:crops/lettuce",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/lettuce",
       "required": false
     },
     {
@@ -125,7 +245,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/mustard",
+      "required": false
+    },
+    {
       "id": "#c:crops/oat",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/oat",
       "required": false
     },
     {
@@ -133,7 +261,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/onion",
+      "required": false
+    },
+    {
       "id": "#c:crops/rhubarb",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/rhubarb",
       "required": false
     },
     {
@@ -141,7 +277,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/rice",
+      "required": false
+    },
+    {
       "id": "#c:crops/spinach",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/spinach",
       "required": false
     },
     {
@@ -149,7 +293,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/tea_leaves",
+      "required": false
+    },
+    {
       "id": "#c:crops/tomato",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/tomato",
       "required": false
     },
     {
@@ -157,7 +309,15 @@
       "required": false
     },
     {
+      "id": "#forge:crops/turmeric",
+      "required": false
+    },
+    {
       "id": "#c:crops/zucchini",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/zucchini",
       "required": false
     },
     {
@@ -165,7 +325,15 @@
       "required": false
     },
     {
+      "id": "#forge:cucumbers",
+      "required": false
+    },
+    {
       "id": "#c:currants",
+      "required": false
+    },
+    {
+      "id": "#forge:currants",
       "required": false
     },
     {
@@ -173,7 +341,15 @@
       "required": false
     },
     {
+      "id": "#forge:dates",
+      "required": false
+    },
+    {
       "id": "#c:dragonfruits",
+      "required": false
+    },
+    {
+      "id": "#forge:dragonfruits",
       "required": false
     },
     {
@@ -181,7 +357,15 @@
       "required": false
     },
     {
+      "id": "#forge:eggplants",
+      "required": false
+    },
+    {
       "id": "#c:elderberries",
+      "required": false
+    },
+    {
+      "id": "#forge:elderberries",
       "required": false
     },
     {
@@ -189,7 +373,15 @@
       "required": false
     },
     {
+      "id": "#forge:figs",
+      "required": false
+    },
+    {
       "id": "#c:gingers",
+      "required": false
+    },
+    {
+      "id": "#forge:gingers",
       "required": false
     },
     {
@@ -197,7 +389,15 @@
       "required": false
     },
     {
+      "id": "#forge:grapefruits",
+      "required": false
+    },
+    {
       "id": "#c:grapes",
+      "required": false
+    },
+    {
+      "id": "#forge:grapes",
       "required": false
     },
     {
@@ -205,7 +405,15 @@
       "required": false
     },
     {
+      "id": "#forge:greenbeans",
+      "required": false
+    },
+    {
       "id": "#c:greenonions",
+      "required": false
+    },
+    {
+      "id": "#forge:greenonions",
       "required": false
     },
     {
@@ -213,7 +421,15 @@
       "required": false
     },
     {
+      "id": "#forge:kiwis",
+      "required": false
+    },
+    {
       "id": "#c:kumquats",
+      "required": false
+    },
+    {
+      "id": "#forge:kumquats",
       "required": false
     },
     {
@@ -221,7 +437,15 @@
       "required": false
     },
     {
+      "id": "#forge:lemons",
+      "required": false
+    },
+    {
       "id": "#c:limes",
+      "required": false
+    },
+    {
+      "id": "#forge:limes",
       "required": false
     },
     {
@@ -229,7 +453,15 @@
       "required": false
     },
     {
+      "id": "#forge:mangos",
+      "required": false
+    },
+    {
       "id": "#c:nectarines",
+      "required": false
+    },
+    {
+      "id": "#forge:nectarines",
       "required": false
     },
     {
@@ -237,7 +469,15 @@
       "required": false
     },
     {
+      "id": "#forge:olives",
+      "required": false
+    },
+    {
       "id": "#c:onions",
+      "required": false
+    },
+    {
+      "id": "#forge:onions",
       "required": false
     },
     {
@@ -245,7 +485,15 @@
       "required": false
     },
     {
+      "id": "#forge:oranges",
+      "required": false
+    },
+    {
       "id": "#c:peaches",
+      "required": false
+    },
+    {
+      "id": "#forge:peaches",
       "required": false
     },
     {
@@ -253,7 +501,15 @@
       "required": false
     },
     {
+      "id": "#forge:peanuts",
+      "required": false
+    },
+    {
       "id": "#c:pears",
+      "required": false
+    },
+    {
+      "id": "#forge:pears",
       "required": false
     },
     {
@@ -261,7 +517,15 @@
       "required": false
     },
     {
+      "id": "#forge:pecans",
+      "required": false
+    },
+    {
       "id": "#c:persimmons",
+      "required": false
+    },
+    {
+      "id": "#forge:persimmons",
       "required": false
     },
     {
@@ -269,7 +533,15 @@
       "required": false
     },
     {
+      "id": "#forge:pineapples",
+      "required": false
+    },
+    {
       "id": "#c:plums",
+      "required": false
+    },
+    {
+      "id": "#forge:plums",
       "required": false
     },
     {
@@ -277,7 +549,15 @@
       "required": false
     },
     {
+      "id": "#forge:radishes",
+      "required": false
+    },
+    {
       "id": "#c:raspberries",
+      "required": false
+    },
+    {
+      "id": "#forge:raspberries",
       "required": false
     },
     {
@@ -285,7 +565,15 @@
       "required": false
     },
     {
+      "id": "#forge:rutabagas",
+      "required": false
+    },
+    {
       "id": "#c:saguaros",
+      "required": false
+    },
+    {
+      "id": "#forge:saguaros",
       "required": false
     },
     {
@@ -293,7 +581,15 @@
       "required": false
     },
     {
+      "id": "#forge:soybeans",
+      "required": false
+    },
+    {
       "id": "#c:squashes",
+      "required": false
+    },
+    {
+      "id": "#forge:squashes",
       "required": false
     },
     {
@@ -301,7 +597,15 @@
       "required": false
     },
     {
+      "id": "#forge:starfruits",
+      "required": false
+    },
+    {
       "id": "#c:strawberries",
+      "required": false
+    },
+    {
+      "id": "#forge:strawberries",
       "required": false
     },
     {
@@ -309,7 +613,15 @@
       "required": false
     },
     {
+      "id": "#forge:sweetpotatos",
+      "required": false
+    },
+    {
       "id": "#c:tomatillos",
+      "required": false
+    },
+    {
+      "id": "#forge:tomatillos",
       "required": false
     },
     {
@@ -317,7 +629,15 @@
       "required": false
     },
     {
+      "id": "#forge:tomatoes",
+      "required": false
+    },
+    {
       "id": "#c:turnips",
+      "required": false
+    },
+    {
+      "id": "#forge:turnips",
       "required": false
     },
     {
@@ -325,7 +645,15 @@
       "required": false
     },
     {
+      "id": "#forge:walnuts",
+      "required": false
+    },
+    {
       "id": "#c:yams",
+      "required": false
+    },
+    {
+      "id": "#forge:yams",
       "required": false
     }
   ]

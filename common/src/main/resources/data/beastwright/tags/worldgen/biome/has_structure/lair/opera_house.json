@@ -6,16 +6,17 @@
     "minecraft:forest",
     "minecraft:flower_forest",
     "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
     {
-      "id": "#c:is_plains",
+      "id": "#c:plains",
       "required": false
     },
     {
-      "id": "#c:is_flower_forest",
+      "id": "#c:flower_forests",
       "required": false
     },
     {
-      "id": "#c:is_birch_forest",
+      "id": "#c:birch_forest",
       "required": false
     }
   ]

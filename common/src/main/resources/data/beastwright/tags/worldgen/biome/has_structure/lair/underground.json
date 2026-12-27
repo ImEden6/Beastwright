@@ -20,30 +20,46 @@
     "minecraft:cherry_grove",
     "minecraft:meadow",
     "minecraft:stony_shore",
+    "#minecraft:is_beach",
     {
-      "id": "#c:is_plains",
+      "id": "#forge:is_plains",
       "required": false
     },
     {
-      "id": "#c:is_snowy_plains",
+      "id": "#c:plains",
       "required": false
     },
     {
-      "id": "#c:is_desert",
+      "id": "#c:snowy_plains",
       "required": false
     },
     {
-      "id": "#c:is_swamp",
+      "id": "#forge:is_desert",
       "required": false
     },
     {
-      "id": "#c:is_mushroom",
+      "id": "#c:desert",
       "required": false
     },
     {
-      "id": "#c:is_stony_shores",
+      "id": "#forge:is_swamp",
       "required": false
     },
-    "#minecraft:is_beach"
+    {
+      "id": "#c:swamp",
+      "required": false
+    },
+    {
+      "id": "#forge:is_mushroom",
+      "required": false
+    },
+    {
+      "id": "#c:mushroom",
+      "required": false
+    },
+    {
+      "id": "#c:stony_shores",
+      "required": false
+    }
   ]
 }
