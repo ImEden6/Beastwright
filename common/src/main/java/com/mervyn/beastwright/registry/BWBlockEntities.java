@@ -18,7 +18,7 @@ public class BWBlockEntities {
 
     public static final Supplier<BlockEntityType<RewardVaultBlockEntity>> REWARD_VAULT = Services.REGISTRY.registerBlockEntity(
             "reward_vault",
-            RewardVaultBlockEntity::new,
+            Services.PLATFORM::rewardVault,
             BWBlocks.REWARD_VAULT
     );
 

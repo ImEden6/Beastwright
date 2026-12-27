@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.block;
 
+import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -98,6 +99,6 @@ public class RewardVaultBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new RewardVaultBlockEntity(pos, state);
+        return Services.PLATFORM.rewardVault(pos, state);
     }
 }
