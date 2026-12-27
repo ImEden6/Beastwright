@@ -119,7 +119,7 @@ public class KintsugiKilnShard extends Entity implements GeoEntity {
         AABB sweep = new AABB(start, next).inflate(0.65);
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, sweep, e -> isValidTarget(e, owner))) {
             target.hurt(owner instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().magic(), 8.0f);
-            target.igniteForTicks(60);
+            target.setSecondsOnFire(3);
             server.playSound(null, target.getX(), target.getY(), target.getZ(), BWSounds.KINTSUGI_SERPENT_SHARD_BREAK.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
             discard();
             return;

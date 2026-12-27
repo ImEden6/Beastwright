@@ -3,11 +3,9 @@ package com.mervyn.beastwright.entity;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.registry.BWSounds;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -60,10 +57,7 @@ public class ConservatoryStag extends LairKeeper {
     private static final EntityDataAccessor<Long> DATA_SHIFTS_UNTIL = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> DATA_OPEN_UNTIL = SynchedEntityData.defineId(ConservatoryStag.class, EntityDataSerializers.LONG);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
-            Registries.LOOT_TABLE,
-            new ResourceLocation(Constants.MOD_ID, "lair/conservatory_stag/boss")
-    );
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/conservatory_stag/boss");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation LIE_DOWN = RawAnimation.begin().thenPlay("lie_down").thenLoop("resting");
@@ -122,6 +116,7 @@ public class ConservatoryStag extends LairKeeper {
     public ConservatoryStag(EntityType<? extends ConservatoryStag> type, Level level) {
         super(type, level);
         this.xpReward = 150;
+        this.setMaxUpStep(1.5f);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -131,8 +126,7 @@ public class ConservatoryStag extends LairKeeper {
                 .add(Attributes.ATTACK_DAMAGE, 13.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.34)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(Attributes.FOLLOW_RANGE, 40.0)
-                .add(Attributes.STEP_HEIGHT, 1.5);
+                .add(Attributes.FOLLOW_RANGE, 40.0);
     }
 
     @Override
@@ -165,9 +159,9 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
-        EntityDimensions standing = super.getDefaultDimensions(pose);
-        return settled() ? EntityDimensions.scalable(standing.width(), LYING_HEIGHT) : standing;
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions standing = super.getDimensions(pose);
+        return settled() ? EntityDimensions.scalable(standing.width, LYING_HEIGHT) : standing;
     }
 
     @Override
@@ -270,7 +264,7 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -584,7 +578,7 @@ public class ConservatoryStag extends LairKeeper {
                             Vec3 closest = origin.add(dir.scale(proj));
                             if (closest.distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
                                 e.hurt(damageSources().mobAttack(ConservatoryStag.this), 5.0f);
-                                e.igniteForSeconds(3.0f);
+                                e.setSecondsOnFire(3);
                                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             }
                         }

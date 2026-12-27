@@ -102,7 +102,7 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
     }
 
     @Override
@@ -161,9 +161,9 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public void igniteForTicks(int ticks) {
+    public void setSecondsOnFire(int seconds) {
         if (boss != null) {
-            boss.igniteForTicks(ticks);
+            boss.setSecondsOnFire(seconds);
         }
     }
 

@@ -65,6 +65,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     // Positions reach clients in steps of 1/4096, so a flyer sinks by a whole number of them
     private static final double SINK_SPEED = 0.09375;
 
+    private static final double PLAYER_SIT = -0.6;
     private static final int CREW_GONE = 60;
     private static final int LOOKOUT_EFFECTS = 200;
     private static final int STEER_EVERY = 8;
@@ -195,9 +196,17 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         }
     }
 
-    @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+    protected Vec3 perch() {
         return lookout().yRot(-yBodyRot * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction callback) {
+        if (hasPassenger(passenger)) {
+            Vec3 at = position().add(perch());
+            double sit = passenger instanceof Player ? PLAYER_SIT : passenger.getMyRidingOffset();
+            callback.accept(passenger, at.x, at.y + sit, at.z);
+        }
     }
 
     @Override
@@ -278,11 +287,15 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             if (level().getBlockStates(layer).anyMatch(state -> state.getFluidState().is(FluidTags.LAVA))) {
                 return false;
             }
-            if (!level().noBlockCollision(this, layer)) {
+            if (!clearOfBlocks(layer)) {
                 return true;
             }
         }
         return false;
+    }
+
+    boolean clearOfBlocks(AABB box) {
+        return !level().getBlockCollisions(this, box).iterator().hasNext();
     }
 
     @Override
@@ -433,7 +446,9 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if ((stack.is(Items.IRON_INGOT) || stack.is(Items.COPPER_INGOT)) && getHealth() < getMaxHealth()) {
             if (!level().isClientSide) {
                 heal(INGOT_HEAL);
-                stack.consume(1, player);
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

@@ -32,7 +32,6 @@ import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
@@ -116,7 +115,6 @@ public class BWEntities {
             "lighthouse_bastion",
             () -> EntityType.Builder.of(LighthouseBastion::new, MobCategory.MONSTER)
                     .sized(4.6f, 9.0f)
-                    .attach(EntityAttachment.NAME_TAG, 0.0f, 16.7f, -0.56f)
                     .clientTrackingRange(10)
                     .build("lighthouse_bastion")
     );

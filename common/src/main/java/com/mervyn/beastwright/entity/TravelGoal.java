@@ -174,14 +174,14 @@ class TravelGoal extends Goal {
     private Vec3 footing(Vec3 to) {
         if (keeper.isNoGravity()) {
             Vec3 at = new Vec3(to.x, cruise(to.x, to.z), to.z);
-            return level().noBlockCollision(keeper, box(at)) ? at : null;
+            return keeper.clearOfBlocks(box(at)) ? at : null;
         }
         int y = ground(to.x, to.z);
         for (int dy = CLIMB; dy >= -CLIMB; dy--) {
             Vec3 at = Vec3.atBottomCenterOf(BlockPos.containing(to.x, y + dy, to.z));
             AABB box = box(at);
-            if (level().noBlockCollision(keeper, box) && !level().containsAnyLiquid(box.expandTowards(0.0, -1.0, 0.0))
-                    && !level().noBlockCollision(keeper, box.move(0.0, -0.1, 0.0))) {
+            if (keeper.clearOfBlocks(box) && !level().containsAnyLiquid(box.expandTowards(0.0, -1.0, 0.0))
+                    && !keeper.clearOfBlocks(box.move(0.0, -0.1, 0.0))) {
                 return at;
             }
         }

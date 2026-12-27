@@ -2,11 +2,9 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -26,7 +24,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -49,10 +46,7 @@ public class PrimaMarionette extends LairBoss {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(PrimaMarionette.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(PrimaMarionette.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
-            Registries.LOOT_TABLE,
-            new ResourceLocation(Constants.MOD_ID, "lair/prima_marionette/boss")
-    );
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/prima_marionette/boss");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_en_pointe");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("parasol_glide");
@@ -121,7 +115,7 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return BOSS_LOOT;
     }
 

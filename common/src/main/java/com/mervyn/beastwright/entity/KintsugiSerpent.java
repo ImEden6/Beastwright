@@ -3,12 +3,10 @@ package com.mervyn.beastwright.entity;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -33,7 +31,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -75,10 +72,7 @@ public class KintsugiSerpent extends LairBoss {
     private static final ResourceLocation KILN_SHARD_ID = new ResourceLocation(Constants.MOD_ID, "kintsugi_kiln_shard");
     private static final ResourceLocation MOLTEN_BEAM_ID = new ResourceLocation(Constants.MOD_ID, "kintsugi_molten_beam");
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
-            Registries.LOOT_TABLE,
-            new ResourceLocation(Constants.MOD_ID, "lair/kintsugi_serpent/boss")
-    );
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/kintsugi_serpent/boss");
 
     private static final RawAnimation COILED_IDLE = RawAnimation.begin().thenLoop("coiled_idle");
     private static final RawAnimation SLITHER = RawAnimation.begin().thenLoop("slither");
@@ -234,7 +228,7 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -296,7 +290,7 @@ public class KintsugiSerpent extends LairBoss {
                 server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_MOLT.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                 for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), this::strikes)) {
                     e.hurt(damageSources().mobAttack(this), 14.0f);
-                    e.igniteForTicks(80);
+                    e.setSecondsOnFire(4);
                     Vec3 diff = e.position().subtract(position());
                     Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                     e.push(push.x * 1.6, 0.55, push.z * 1.6);
@@ -643,7 +637,7 @@ public class KintsugiSerpent extends LairBoss {
                         AABB box = new AABB(center, center).inflate(3.8, 3.0, 3.8);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 15.0f);
-                            e.igniteForTicks(60);
+                            e.setSecondsOnFire(3);
                             e.push(look.x * 1.1, 0.3, look.z * 1.1);
                             e.hurtMarked = true;
                         }
@@ -682,7 +676,7 @@ public class KintsugiSerpent extends LairBoss {
                             double proj = toEntity.dot(dir);
                             if (proj > 0.0 && proj <= range && origin.add(dir.scale(proj)).distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
                                 e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 6.0f);
-                                e.igniteForTicks(60);
+                                e.setSecondsOnFire(3);
                             }
                         }
                     }
@@ -739,7 +733,7 @@ public class KintsugiSerpent extends LairBoss {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_EMERGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 14.0f);
-                            e.igniteForTicks(60);
+                            e.setSecondsOnFire(3);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.3, 0.65, push.z * 1.3);
@@ -758,7 +752,7 @@ public class KintsugiSerpent extends LairBoss {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_NOVA.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.5), KintsugiSerpent.this::strikes)) {
                             e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 18.0f);
-                            e.igniteForTicks(100);
+                            e.setSecondsOnFire(5);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.8, 0.65, push.z * 1.8);
@@ -778,7 +772,7 @@ public class KintsugiSerpent extends LairBoss {
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= radius * radius && (finisher || distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {
                                 e.hurt(damageSources().mobAttack(KintsugiSerpent.this), finisher ? 14.0f : 10.0f);
-                                e.igniteForTicks(60);
+                                e.setSecondsOnFire(3);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * (finisher ? 1.5 : 0.8), finisher ? 0.5 : 0.25, push.z * (finisher ? 1.5 : 0.8));
                                 e.hurtMarked = true;

@@ -136,7 +136,7 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity, Beam {
                 Vec3 center = target.getBoundingBox().getCenter();
                 if (distanceToSegment(center, start, tip) <= 0.95 + target.getBbWidth() * 0.4) {
                     target.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 7.0f);
-                    target.igniteForTicks(80);
+                    target.setSecondsOnFire(4);
                 }
             }
         }

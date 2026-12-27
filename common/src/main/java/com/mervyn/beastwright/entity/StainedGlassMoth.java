@@ -4,12 +4,10 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -35,7 +33,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -59,8 +56,8 @@ public class StainedGlassMoth extends LairBoss {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(Constants.MOD_ID, "lair/stained_glass_moth/boss"));
-    private static final ResourceKey<LootTable> NIGHT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(Constants.MOD_ID, "entities/stained_glass_moth_night"));
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/stained_glass_moth/boss");
+    private static final ResourceLocation NIGHT_LOOT = new ResourceLocation(Constants.MOD_ID, "entities/stained_glass_moth_night");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_nocturnal_hover");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide_prowl");
@@ -141,7 +138,7 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return nightSpawn ? NIGHT_LOOT : BOSS_LOOT;
     }
 
@@ -402,7 +399,7 @@ public class StainedGlassMoth extends LairBoss {
                         if (tick % 4 == 0) {
                             for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.5), StainedGlassMoth.this::strikes)) {
                                 e.hurt(damageSources().mobAttack(StainedGlassMoth.this), 12.0f);
-                                e.igniteForTicks(60);
+                                e.setSecondsOnFire(3);
                             }
                         }
                     } else if (tick == 31) {

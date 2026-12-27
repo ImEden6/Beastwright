@@ -33,7 +33,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -125,7 +124,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     @Override
-    public void equipSaddle(ItemStack stack, @Nullable SoundSource source) {
+    public void equipSaddle(@Nullable SoundSource source) {
         entityData.set(DATA_SADDLED, true);
         if (source != null) {
             level().playSound(null, this, getSaddleSoundEvent(), source, 0.8f, 0.8f);
@@ -158,7 +157,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             if (!level().isClientSide) {
                 entityData.set(DATA_SADDLED, false);
                 player.getInventory().placeItemBackInInventory(new ItemStack(Items.SADDLE));
-                stack.hurtAndBreak(1, player, getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
                 level().playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
@@ -247,10 +246,10 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
-        EntityDimensions own = super.getDefaultDimensions(pose);
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions own = super.getDimensions(pose);
         boolean flying = flightState() == STATE_TAKING_OFF || flightState() == STATE_AIRBORNE;
-        return ridden() ? EntityDimensions.scalable(own.width(), (float) (seat(flying).y + RIDER_HEADROOM)) : own;
+        return ridden() ? EntityDimensions.scalable(own.width, (float) (seat(flying).y + RIDER_HEADROOM)) : own;
     }
 
     @Override
@@ -267,7 +266,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
+    protected Vec3 perch() {
         Vec3 seat = renderedSeat == null ? seat(lifted()) : renderedSeat;
         return seat.yRot(-yBodyRot * Mth.DEG_TO_RAD);
     }
@@ -414,8 +413,12 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     protected Vec3 riderAim(Player rider, double range) {
-        HitResult hit = ProjectileUtil.getHitResultOnViewVector(rider, e -> e instanceof LivingEntity living && strikes(living), range);
-        return hit instanceof EntityHitResult mob ? mob.getEntity().getBoundingBox().getCenter() : hit.getLocation();
+        Vec3 eye = rider.getEyePosition();
+        Vec3 reach = rider.getViewVector(0.0f).scale(range);
+        Vec3 end = level().clip(new ClipContext(eye, eye.add(reach), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider)).getLocation();
+        EntityHitResult mob = ProjectileUtil.getEntityHitResult(level(), rider, eye, end, rider.getBoundingBox().expandTowards(reach).inflate(1.0),
+                e -> e instanceof LivingEntity living && strikes(living), 0.0f);
+        return mob == null ? end : mob.getEntity().getBoundingBox().getCenter();
     }
 
     @Override

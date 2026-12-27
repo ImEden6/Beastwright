@@ -3,11 +3,9 @@ package com.mervyn.beastwright.entity;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -30,7 +28,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -62,10 +59,7 @@ public class LighthouseBastion extends LairKeeper {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(LighthouseBastion.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(LighthouseBastion.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
-            Registries.LOOT_TABLE,
-            new ResourceLocation(Constants.MOD_ID, "lair/lighthouse_bastion/boss")
-    );
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/lighthouse_bastion/boss");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_tidal_watch");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("breakwater_march");
@@ -109,6 +103,7 @@ public class LighthouseBastion extends LairKeeper {
 
     private static final BossPart.Shape DOOR = new BossPart.Shape("door", 2.0f, 7.4f, 2.7, 0.8, -0.3);
     private static final Vec3 LOOKOUT = new Vec3(0.0, 13.0, 0.7);
+    private static final float NAME_TAG_HEIGHT = 17.2f;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -125,6 +120,7 @@ public class LighthouseBastion extends LairKeeper {
     public LighthouseBastion(EntityType<? extends LighthouseBastion> type, Level level) {
         super(type, level);
         this.xpReward = 160;
+        this.setMaxUpStep(2.0f);
         this.moveControl = new MoveControl(this) {
             @Override
             protected float rotlerp(float from, float to, float max) {
@@ -140,8 +136,7 @@ public class LighthouseBastion extends LairKeeper {
                 .add(Attributes.ATTACK_DAMAGE, 14.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.21)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.95)
-                .add(Attributes.FOLLOW_RANGE, 48.0)
-                .add(Attributes.STEP_HEIGHT, 2.0);
+                .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
     @Override
@@ -179,6 +174,11 @@ public class LighthouseBastion extends LairKeeper {
     @Override
     public Vec3 lookout() {
         return LOOKOUT;
+    }
+
+    @Override
+    public float getNameTagOffsetY() {
+        return NAME_TAG_HEIGHT;
     }
 
     @Override
@@ -251,7 +251,7 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -599,7 +599,7 @@ public class LighthouseBastion extends LairKeeper {
                             double distSqr = diff.lengthSqr();
                             if (distSqr < 1e-4 || diff.normalize().dot(beamDir) > 0.92) {
                                 e.hurt(damageSources().mobAttack(LighthouseBastion.this), 8.0f);
-                                e.igniteForSeconds(3.0f);
+                                e.setSecondsOnFire(3);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : beamDir;
                                 e.push(push.x * 0.6, 0.2, push.z * 0.6);
                                 e.hurtMarked = true;

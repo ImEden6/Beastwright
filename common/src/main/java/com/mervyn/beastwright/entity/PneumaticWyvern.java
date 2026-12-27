@@ -4,11 +4,9 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -29,7 +27,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -60,10 +57,7 @@ public class PneumaticWyvern extends LairMount {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(PneumaticWyvern.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(PneumaticWyvern.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
-            Registries.LOOT_TABLE,
-            new ResourceLocation(Constants.MOD_ID, "lair/pneumatic_wyvern/boss")
-    );
+    private static final ResourceLocation BOSS_LOOT = new ResourceLocation(Constants.MOD_ID, "lair/pneumatic_wyvern/boss");
     private static final ResourceLocation AIR_LANCE_ID = new ResourceLocation(Constants.MOD_ID, "pneumatic_air_lance");
 
     private static final RawAnimation GROUNDED_IDLE = RawAnimation.begin().thenLoop("grounded_idle");
@@ -178,7 +172,7 @@ public class PneumaticWyvern extends LairMount {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    protected ResourceLocation getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
