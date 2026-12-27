@@ -74,7 +74,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     private Course course = Course.STILL;
     @Nullable
     private Direction8 heading;
-    private long crewAt;
+    private int crewAt;
     private int steerCooldown;
 
     protected LairKeeper(EntityType<? extends LairKeeper> type, Level level) {
@@ -167,7 +167,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     public void crewed() {
-        crewAt = level().getGameTime();
+        crewAt = tickCount;
     }
 
     public Vec3 lookout() {
@@ -175,7 +175,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     private void tickCrew() {
-        if (course != Course.STILL && !isVehicle() && level().getGameTime() - crewAt > CREW_GONE) {
+        if (course != Course.STILL && !isVehicle() && tickCount - crewAt > CREW_GONE) {
             setCourse(Course.STILL);
         }
         if (steerCooldown > 0) {
@@ -523,7 +523,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         generation = tag.getInt("Generation");
         course = Course.CODEC.byName(tag.getString("Course"), Course.STILL);
         heading = tag.contains("Heading") ? Direction8.values()[tag.getInt("Heading")] : null;
-        crewAt = level().getGameTime();
+        crewAt = tickCount;
     }
 
     private Optional<UUID> taggedOwner() {

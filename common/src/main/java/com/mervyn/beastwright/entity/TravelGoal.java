@@ -5,8 +5,11 @@ import com.mervyn.beastwright.lair.Course;
 import com.mervyn.beastwright.lair.Helm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction8;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
@@ -84,6 +87,10 @@ class TravelGoal extends Goal {
             return;
         }
         lookAgain = LOOK_AGAIN;
+        if (!landReady()) {
+            sinceMoved = 0;
+            return;
+        }
         if (course == Course.WALK) {
             walk();
         } else if (keeper.getNavigation().isDone()) {
@@ -111,11 +118,13 @@ class TravelGoal extends Goal {
         return Vec3.directionFromRotation(0.0f, yaw).scale(distance);
     }
 
+    // hasChunkAt is already true for a chunk that's still loading, and a boss that walks into one is gone until it's done
+    private boolean landReady() {
+        ServerLevel level = (ServerLevel) level();
+        return ChunkPos.rangeClosed(keeper.chunkPosition(), Mth.positiveCeilDiv(HOP, 16)).allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()));
+    }
+
     private void walk() {
-        if (!level().hasChunkAt(BlockPos.containing(keeper.position().add(towards(yaw(), HOP))))) {
-            sinceMoved = 0;
-            return;
-        }
         if (sinceMoved >= STALLED_AFTER) {
             if (leap()) {
                 look();
