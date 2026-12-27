@@ -17,36 +17,36 @@ import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.LairMap;
-import com.mervyn.beastwright.platform.NeoForgeRegistryHelper;
+import com.mervyn.beastwright.platform.ForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.ConfiguredLair;
 import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.VillagerProfession;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.event.LootTableLoadEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.LootTableLoadEvent;
+import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(Constants.MOD_ID)
-public class BeastwrightNeoForge {
+public class BeastwrightForge {
 
-    public BeastwrightNeoForge(IEventBus eventBus) {
+    public BeastwrightForge() {
+        IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         Beastwright.init();
-        NeoForgeRegistryHelper.register(eventBus);
+        ForgeRegistryHelper.register(eventBus);
         eventBus.addListener((EntityAttributeCreationEvent e) -> {
             BWEntities.BOSSES.values().forEach(type -> e.put(type.get(), LairBossStub.createAttributes().build()));
             e.put(BWEntities.COLOSSUS_MARIONETTE.get(), ColossusMarionette.createAttributes().build());
@@ -66,36 +66,36 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.VICTORIAN_DRAGON.get(), com.mervyn.beastwright.entity.VictorianDragon.createAttributes().build());
         });
         if (FMLEnvironment.dist.isClient()) {
-            BeastwrightNeoForgeClient.register(eventBus);
+            BeastwrightForgeClient.register(eventBus);
         }
-        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> ConfiguredLair.configure(e.getServer().registryAccess()));
-        NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
+        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> ConfiguredLair.configure(e.getServer().registryAccess()));
+        MinecraftForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel server) {
                 LairCount.open(server);
             }
         });
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
-        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
-        NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
+        MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
+        MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
+        MinecraftForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
             }
-            LairMap.poolFor(ResourceKey.create(Registries.LOOT_TABLE, e.getName())).ifPresent(pool -> e.getTable().addPool(pool.build()));
+            LairMap.poolFor(e.getName()).ifPresent(pool -> e.getTable().addPool(pool.build()));
         });
-        NeoForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
+        MinecraftForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
             if (e.getType() == VillagerProfession.CARTOGRAPHER) {
                 for (LairMap map : LairMap.values()) {
                     e.getTrades().get(map.tradeLevel()).add(map.trade());
                 }
             }
         });
-        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre e) -> {
-            if (e.getLevel() instanceof ServerLevel server) {
-                Interiors.tick(server);
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent e) -> {
+            if (!(e.level instanceof ServerLevel server)) {
+                return;
             }
-        });
-        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
-            if (e.getLevel() instanceof ServerLevel server) {
+            if (e.phase == TickEvent.Phase.START) {
+                Interiors.tick(server);
+            } else {
                 MothNightSpawner.tick(server);
             }
         });

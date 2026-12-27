@@ -34,13 +34,13 @@ import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 
-public class BeastwrightNeoForgeClient {
+public class BeastwrightForgeClient {
 
     public static void register(IEventBus eventBus) {
         ClientFxBridge.setHandler(BedrockParticleEngine::onKeyframe);
@@ -78,9 +78,9 @@ public class BeastwrightNeoForgeClient {
             e.registerReloadListener(BedrockParticleLoader.INSTANCE);
             e.registerReloadListener(BossMusic.INSTANCE);
         });
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.level != null && !mc.isPaused()) {
+            if (e.phase == TickEvent.Phase.END && mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
                 BossBars.tick(mc.level);
                 BastionTremor.tick(mc);

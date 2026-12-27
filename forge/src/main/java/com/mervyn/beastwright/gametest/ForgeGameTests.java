@@ -1,16 +1,16 @@
 package com.mervyn.beastwright.gametest;
 
 import com.mervyn.beastwright.Constants;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = Constants.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
-public class NeoForgeGameTests {
+@Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public class ForgeGameTests {
 
     @SubscribeEvent
-    static void register(RegisterGameTestsEvent event) {
+    public static void register(RegisterGameTestsEvent event) {
         event.register(GateGameTests.class);
         // Create sends packets to every player that joins, and the other tests' mock players can't take them
         if (ModList.get().isLoaded("create")) {
