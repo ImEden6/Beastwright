@@ -8,6 +8,7 @@ import com.mervyn.beastwright.block.RewardVaultBlockEntity;
 import com.mervyn.beastwright.entity.AnglerHypnoRing;
 import com.mervyn.beastwright.entity.BathysphereAngler;
 import com.mervyn.beastwright.entity.BelfryColossus;
+import com.mervyn.beastwright.entity.BossFlight;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
 import com.mervyn.beastwright.entity.CupolaMoonbeam;
 import com.mervyn.beastwright.entity.CupolaOrbweaver;
@@ -85,6 +86,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -133,6 +135,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -200,6 +203,7 @@ public class LairGameTests {
         tests.add(test("fight_resets_after_60s", 1400, LairGameTests::fightResetsAfter60s));
         tests.add(test("kill_defeats_and_opens_vault", 100, LairGameTests::killDefeatsAndOpensVault));
         tests.add(test("every_loot_table_gives_something", 20, LairGameTests::everyLootTableGivesSomething));
+        tests.add(test("flying_bosses_take_vanilla_paths", 40, LairGameTests::flyingBossesTakeVanillaPaths));
         tests.add(test("lair_maps_are_sold_and_in_chests", 20, LairGameTests::lairMapsAreSoldAndInChests));
         tests.add(test("sealed_vault_stays_shut", 100, LairGameTests::sealedVaultStaysShut));
         tests.add(alone("wild_moth_comes_to_lights_at_night", 4000, LairGameTests::wildMothComesToLightsAtNight));
@@ -767,6 +771,31 @@ public class LairGameTests {
                 helper.assertFalse(table.getRandomItems(params).isEmpty(), id + " came up empty");
             }
         }
+        helper.succeed();
+    }
+
+    private static void flyingBossesTakeVanillaPaths(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.setBlock(4, 2, 4, Blocks.STONE);
+        helper.setBlock(4, 3, 4, Blocks.OAK_FENCE);
+        helper.setBlock(5, 2, 4, Blocks.MAGMA_BLOCK);
+        BlockPos from = helper.absolutePos(new BlockPos(0, 3, 0));
+        int flyers = 0;
+        for (LairBoss boss : everyBoss(helper)) {
+            if (!(boss.getNavigation() instanceof FlyingPathNavigation)) {
+                continue;
+            }
+            flyers++;
+            String name = boss.getType().toString();
+            helper.assertTrue(boss.getNavigation() instanceof BossFlight, name + " flies on vanilla's slow pathfinding");
+            boss.moveTo(Vec3.atBottomCenterOf(from));
+            for (BlockPos to : List.of(from.offset(8, 0, 8), from.offset(12, 5, -6), from.offset(-9, 8, 3))) {
+                Path vanilla = new FlyingPathNavigation(boss, level).createPath(to, 1);
+                Path ours = new BossFlight(boss, level).createPath(to, 1);
+                helper.assertTrue(vanilla != null && ours != null && ours.sameAs(vanilla), name + " takes another path to " + to.subtract(from).toShortString());
+            }
+        }
+        helper.assertTrue(flyers > 0, "no boss flies");
         helper.succeed();
     }
 
