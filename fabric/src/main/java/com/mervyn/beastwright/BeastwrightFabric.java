@@ -28,7 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
@@ -68,11 +68,11 @@ public class BeastwrightFabric implements ModInitializer {
         ServerWorldEvents.LOAD.register((server, level) -> LairCount.open(level));
         ServerTickEvents.START_WORLD_TICK.register(Interiors::tick);
         ServerTickEvents.END_WORLD_TICK.register(MothNightSpawner::tick);
-        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-            if (VaelithLoot.isVaelithVault(key.location())) {
+        LootTableEvents.MODIFY.register((resourceManager, lootManager, id, tableBuilder, source) -> {
+            if (VaelithLoot.isVaelithVault(id)) {
                 tableBuilder.withPool(VaelithLoot.bindingLocketPool());
             }
-            LairMap.poolFor(key).ifPresent(tableBuilder::withPool);
+            LairMap.poolFor(id).ifPresent(tableBuilder::withPool);
         });
         for (LairMap map : LairMap.values()) {
             TradeOfferHelper.registerVillagerOffers(VillagerProfession.CARTOGRAPHER, map.tradeLevel(), trades -> trades.add(map.trade()));
