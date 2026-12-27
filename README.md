@@ -1,6 +1,6 @@
 # Beastwright
 
-Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
+Clockwork and glass bosses for Minecraft 1.20.1, on Forge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
 
 ![The Victorian Dragon roaring in the forge cavern](.github/images/dragon.jpg)
 
@@ -89,9 +89,9 @@ Each room has a wheel that moves the boss while you're inside. Use the middle to
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.150 or newer, or Fabric Loader 0.18.4 or newer with Fabric API
-- [GeckoLib](https://modrinth.com/mod/geckolib) 4.8.4 or newer
+- Minecraft 1.20.1
+- Forge 47.3.0 or newer, or Fabric Loader 0.18.4 or newer with Fabric API
+- [GeckoLib](https://modrinth.com/mod/geckolib) 4.8.6 or newer
 
 If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks. With Create, the mooring, chapel, conservatory and opera house also get a gate that goes up and down. Pull the lever next to it.
 
@@ -101,7 +101,7 @@ If you have [Reactive Music](https://modrinth.com/mod/reactive-music), the fight
 
 ## Building
 
-`./gradlew build` puts the jars in `neoforge/build/libs` and `fabric/build/libs`.
+`./gradlew build` puts the jars in `forge/build/libs` and `fabric/build/libs`.
 
 ## Credits
 
