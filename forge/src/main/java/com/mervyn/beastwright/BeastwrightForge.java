@@ -17,13 +17,13 @@ import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.LairMap;
+import com.mervyn.beastwright.loot.LairLootModifier;
 import com.mervyn.beastwright.platform.ForgeRegistryHelper;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.worldgen.ConfiguredLair;
 import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
-import com.mervyn.beastwright.worldgen.VaelithLoot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraftforge.common.MinecraftForge;
@@ -76,12 +76,7 @@ public class BeastwrightForge {
         });
         MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
-        MinecraftForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
-            if (VaelithLoot.isVaelithVault(e.getName())) {
-                e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
-            }
-            LairMap.poolFor(e.getName()).ifPresent(pool -> e.getTable().addPool(pool.build()));
-        });
+        MinecraftForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> LairLootModifier.poolFor(e.getName()).ifPresent(pool -> e.getTable().addPool(pool.build())));
         MinecraftForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
             if (e.getType() == VillagerProfession.CARTOGRAPHER) {
                 for (LairMap map : LairMap.values()) {

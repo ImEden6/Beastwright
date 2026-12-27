@@ -1,7 +1,9 @@
 package com.mervyn.beastwright.platform;
 
 import com.mervyn.beastwright.Constants;
+import com.mervyn.beastwright.loot.LairLootModifier;
 import com.mervyn.beastwright.platform.services.IRegistryHelper;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -26,8 +28,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -45,6 +49,7 @@ public class ForgeRegistryHelper implements IRegistryHelper {
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Constants.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Constants.MOD_ID);
     private static final DeferredRegister<LootItemFunctionType> LOOT_FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, Constants.MOD_ID);
+    private static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Constants.MOD_ID);
 
     @Override
     public <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
@@ -130,5 +135,7 @@ public class ForgeRegistryHelper implements IRegistryHelper {
         ENTITY_TYPES.register(eventBus);
         SOUNDS.register(eventBus);
         LOOT_FUNCTIONS.register(eventBus);
+        LOOT_MODIFIERS.register("lair_loot", () -> LairLootModifier.CODEC);
+        LOOT_MODIFIERS.register(eventBus);
     }
 }
