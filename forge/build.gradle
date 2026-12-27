@@ -56,6 +56,16 @@ legacyForge {
     }
 }
 
+// forge's test server takes its world from server.properties, the vanilla one that fabric runs always makes this flat world
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def dir = file(System.getenv('BEASTWRIGHT_RUN') ?: 'runs/gametest')
+    doFirst {
+        new File(dir, 'world').deleteDir()
+        dir.mkdirs()
+        new File(dir, 'server.properties').text = 'level-type=minecraft\\:flat\ngenerate-structures=false\nlevel-seed=0\ndifficulty=normal\ngamemode=creative\n'
+    }
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 mixin {

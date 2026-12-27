@@ -79,6 +79,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 import static com.mervyn.beastwright.gametest.LairGameTests.FLOOR;
@@ -370,20 +371,26 @@ public class TameGameTests {
     }
 
     private static void forceAreaAttack(LairKeeper boss) {
-        int attack = boss instanceof VictorianDragon ? VictorianDragon.ATK_TAIL_WHIP
-                : boss instanceof PneumaticWyvern ? PneumaticWyvern.ATK_TAIL_PILEDRIVER
-                : boss instanceof ChandelierMedusa ? ChandelierMedusa.ATK_PRISM_CAGE
-                : boss instanceof BathysphereAngler ? BathysphereAngler.ATK_VORTEX_MAUL
-                : boss instanceof LighthouseBastion ? LighthouseBastion.ATK_FORTIFY
-                : boss instanceof ConservatoryStag ? ConservatoryStag.ATK_ANTLER_CLEAVE
-                : CupolaOrbweaver.ATK_PAVILION_CAGE_DROP;
-        if (boss.activeAttack() == 0 || boss.activeAttack() == attack) {
-            return;
+        if (boss instanceof VictorianDragon dragon) {
+            force(boss, VictorianDragon.ATK_TAIL_WHIP, dragon::triggerAttack);
+        } else if (boss instanceof PneumaticWyvern wyvern) {
+            force(boss, PneumaticWyvern.ATK_TAIL_PILEDRIVER, wyvern::triggerAttack);
+        } else if (boss instanceof ChandelierMedusa medusa) {
+            force(boss, ChandelierMedusa.ATK_PRISM_CAGE, medusa::triggerAttack);
+        } else if (boss instanceof BathysphereAngler angler) {
+            force(boss, BathysphereAngler.ATK_VORTEX_MAUL, angler::triggerAttack);
+        } else if (boss instanceof LighthouseBastion bastion) {
+            force(boss, LighthouseBastion.ATK_FORTIFY, bastion::triggerAttack);
+        } else if (boss instanceof ConservatoryStag stag) {
+            force(boss, ConservatoryStag.ATK_ANTLER_CLEAVE, stag::triggerAttack);
+        } else if (boss instanceof CupolaOrbweaver orbweaver) {
+            force(boss, CupolaOrbweaver.ATK_PAVILION_CAGE_DROP, orbweaver::triggerAttack);
         }
-        if (boss instanceof CupolaOrbweaver orbweaver) {
-            orbweaver.triggerAttack(attack);
-        } else {
-            ((LairMount) boss).triggerAttack(attack);
+    }
+
+    private static void force(LairKeeper boss, int attack, IntConsumer trigger) {
+        if (boss.activeAttack() != 0 && boss.activeAttack() != attack) {
+            trigger.accept(attack);
         }
     }
 

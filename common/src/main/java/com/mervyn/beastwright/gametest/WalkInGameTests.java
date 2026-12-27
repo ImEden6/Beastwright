@@ -638,7 +638,7 @@ public class WalkInGameTests {
                 .thenExecuteAfter(5, () -> {
                     enter(helper, owner, boss, ANGLER_LADDER);
                     boss.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-                    boss.setPos(helper.absoluteVec(new Vec3(-300.5, 2.0, 4.5)));
+                    boss.setPos(helper.absoluteVec(new Vec3(-300.5, 2.0, -300.5)));
                     TamedBosses.get(owner.server).seen(boss);
                     helper.assertFalse(helper.getLevel().isLoaded(boss.blockPosition()), "the chunk is loaded already");
                     useDoor(helper, owner);
