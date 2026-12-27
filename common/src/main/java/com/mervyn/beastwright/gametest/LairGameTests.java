@@ -511,17 +511,23 @@ public class LairGameTests {
     }
 
     private static ServerPlayer mockPlayer(GameTestHelper helper) {
-        return join(new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
+        return join(new MockPlayer(helper));
+    }
 
-            @Override
-            public boolean isCreative() {
-                return true;
-            }
-        });
+    private static class MockPlayer extends ServerPlayer {
+        MockPlayer(GameTestHelper helper) {
+            super(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player"));
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return true;
+        }
     }
 
     static ServerPlayer join(ServerPlayer player) {

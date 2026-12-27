@@ -4,10 +4,7 @@ plugins {
 }
 
 legacyForge {
-    enable {
-        mcpVersion = minecraft_version
-        disableRecompilation = false
-    }
+    mcpVersion = minecraft_version
     // Automatically enable AccessTransformers if the file exists
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {

@@ -14,10 +14,7 @@ dependencies {
 }
 
 legacyForge {
-    enable {
-        forgeVersion = "${minecraft_version}-${forge_version}"
-        disableRecompilation = false
-    }
+    version = "${minecraft_version}-${forge_version}"
     // Automatically enable AccessTransformers if the file exists
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {

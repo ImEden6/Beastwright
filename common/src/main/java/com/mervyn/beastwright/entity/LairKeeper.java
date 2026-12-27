@@ -378,29 +378,8 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         targetSelector.addGoal(1, new OwnerFightGoal(LivingEntity::getLastHurtByMob, LivingEntity::getLastHurtByMobTimestamp));
         targetSelector.addGoal(2, new OwnerFightGoal(LivingEntity::getLastHurtMob, LivingEntity::getLastHurtMobTimestamp));
         targetSelector.addGoal(3, new HurtByTargetGoal(this));
-        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, true) {
-            @Override
-            public boolean canUse() {
-                return !tamed() && super.canUse();
-            }
-
-            @Override
-            public boolean canContinueToUse() {
-                return !tamed() && super.canContinueToUse();
-            }
-        });
-        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-                e -> e instanceof Enemy && distanceToSqr(e) <= GUARD_RANGE * GUARD_RANGE) {
-            @Override
-            public boolean canUse() {
-                return tamed() && super.canUse();
-            }
-
-            @Override
-            protected AABB getTargetSearchArea(double distance) {
-                return getBoundingBox().inflate(GUARD_RANGE);
-            }
-        });
+        targetSelector.addGoal(4, new WildTargetGoal());
+        targetSelector.addGoal(4, new GuardGoal());
     }
 
     protected void registerCompanionGoals(double speed) {
@@ -556,6 +535,38 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     @Override
     public boolean shouldDropExperience() {
         return !tamed() && super.shouldDropExperience();
+    }
+
+    private class WildTargetGoal extends NearestAttackableTargetGoal<Player> {
+        WildTargetGoal() {
+            super(LairKeeper.this, Player.class, true);
+        }
+
+        @Override
+        public boolean canUse() {
+            return !tamed() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !tamed() && super.canContinueToUse();
+        }
+    }
+
+    private class GuardGoal extends NearestAttackableTargetGoal<Mob> {
+        GuardGoal() {
+            super(LairKeeper.this, Mob.class, 10, true, false, e -> e instanceof Enemy && distanceToSqr(e) <= GUARD_RANGE * GUARD_RANGE);
+        }
+
+        @Override
+        public boolean canUse() {
+            return tamed() && super.canUse();
+        }
+
+        @Override
+        protected AABB getTargetSearchArea(double distance) {
+            return LairKeeper.this.getBoundingBox().inflate(GUARD_RANGE);
+        }
     }
 
     private class OwnerFightGoal extends TargetGoal {
