@@ -27,7 +27,7 @@ class HeartStateTest {
     private static CompoundTag throughBytes(CompoundTag tag) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         NbtIo.write(tag, new DataOutputStream(out));
-        return NbtIo.read(new DataInputStream(new ByteArrayInputStream(out.toByteArray())), NbtAccounter.unlimitedHeap());
+        return NbtIo.read(new DataInputStream(new ByteArrayInputStream(out.toByteArray())), NbtAccounter.UNLIMITED);
     }
 
     @Test

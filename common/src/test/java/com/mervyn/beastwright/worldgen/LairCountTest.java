@@ -19,7 +19,7 @@ class LairCountTest {
         LairCount count = new LairCount();
         assertTrue(count.add(OPERA, 2, new ChunkPos(0, 0)));
         assertTrue(count.add(OPERA, 2, new ChunkPos(-50, 7)));
-        count = LairCount.load(count.save(new CompoundTag(), null), null);
+        count = LairCount.load(count.save(new CompoundTag()));
         assertFalse(count.add(OPERA, 2, new ChunkPos(90, 90)));
         assertTrue(count.add(OPERA, 2, new ChunkPos(-50, 7)));
         assertTrue(count.add(CHAPEL, 1, new ChunkPos(90, 90)));

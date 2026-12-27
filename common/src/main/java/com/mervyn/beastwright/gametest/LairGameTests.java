@@ -29,9 +29,11 @@ import com.mervyn.beastwright.entity.StainedGlassMoth;
 import com.mervyn.beastwright.entity.VictorianDragon;
 import com.mervyn.beastwright.item.BindingItem;
 import com.mervyn.beastwright.lair.LairMap;
+import com.mervyn.beastwright.platform.Services;
 import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
+import com.mervyn.beastwright.registry.BWMaps;
 import com.mervyn.beastwright.worldgen.ConfiguredLair;
 import com.mervyn.beastwright.worldgen.LairCavern;
 import com.mervyn.beastwright.worldgen.LairCavernPiece;
@@ -39,7 +41,8 @@ import com.mervyn.beastwright.worldgen.LairStructure;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.SpreadPlacement;
 import com.mervyn.beastwright.worldgen.SurfaceLairStructure;
-import com.mojang.serialization.JsonOps;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,15 +55,17 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.StructureUtils;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ChunkMap;
-import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
@@ -70,7 +75,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -87,7 +91,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
@@ -101,12 +105,13 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -126,6 +131,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -143,6 +149,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntBinaryOperator;
 
@@ -199,7 +206,7 @@ public class LairGameTests {
         }
         tests.add(test("opera_needs_both_marionettes", 100, LairGameTests::operaNeedsBothMarionettes));
         tests.add(test("untameable_ignores_binding", 100, LairGameTests::untameableIgnoresBinding));
-        tests.add(new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".rotated_lair_turns_the_arena", LAIR, Rotation.CLOCKWISE_90, 100, 0, true, LairGameTests::rotatedLairTurnsTheArena));
+        tests.add(new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".rotated_lair_turns_the_arena", LAIR, Rotation.CLOCKWISE_90, 100, 0, true, boxed(LairGameTests::rotatedLairTurnsTheArena)));
         tests.add(test("moth_prism_beam_damages_target", 100, LairGameTests::mothPrismBeamDamagesTarget));
         tests.add(test("moth_tornado_lifts_and_damages_target", 100, LairGameTests::mothTornadoLiftsAndDamagesTarget));
         tests.add(test("pneumatic_air_lance_damages_target", 60, LairGameTests::pneumaticAirLanceDamagesTarget));
@@ -249,15 +256,56 @@ public class LairGameTests {
     }
 
     private static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {
-        return new TestFunction(Constants.MOD_ID, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
+        return new TestFunction(Constants.MOD_ID, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, boxed(body));
     }
 
     private static TestFunction alone(String name, int ticks, Consumer<GameTestHelper> body) {
-        return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, body);
+        return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, boxed(body));
+    }
+
+    // 1.21 puts these barriers round every test by itself, and without them a boss walks off into the next test
+    private static Consumer<GameTestHelper> boxed(Consumer<GameTestHelper> body) {
+        return helper -> {
+            ServerLevel level = helper.getLevel();
+            TameGameTests.tidy(level);
+            BoundingBox inside = inside(helper);
+            BoundingBox walls = inside.inflatedBy(1);
+            for (BlockPos pos : BlockPos.betweenClosed(walls.minX(), inside.minY(), walls.minZ(), walls.maxX(), walls.maxY(), walls.maxZ())) {
+                if (!inside.isInside(pos)) {
+                    level.setBlockAndUpdate(pos, Blocks.BARRIER.defaultBlockState());
+                }
+            }
+            ready(helper);
+            body.accept(helper);
+        };
+    }
+
+    private static BoundingBox inside(GameTestHelper helper) {
+        return StructureUtils.getStructureBoundingBox((StructureBlockEntity) helper.getBlockEntity(BlockPos.ZERO)).moved(0, 1, 0);
+    }
+
+    static void ready(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(0, level.getServer());
+        level.getGameRules().getRule(GameRules.RULE_DOFIRETICK).set(false, level.getServer());
+        BoundingBox inside = inside(helper);
+        ChunkPos.rangeClosed(new ChunkPos(new BlockPos(inside.minX(), 0, inside.minZ())), new ChunkPos(new BlockPos(inside.maxX(), 0, inside.maxZ()))).forEach(chunk -> {
+            while (!level.isPositionEntityTicking(chunk.getWorldPosition())) {
+                level.getChunkSource().pollTask();
+            }
+        });
+    }
+
+    private static void sweep(GameTestHelper helper) {
+        helper.getLevel().getEntitiesOfClass(Entity.class, AABB.of(inside(helper)).inflate(1.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+    }
+
+    private static <T extends Entity> List<T> present(GameTestHelper helper, EntityType<T> type) {
+        return helper.getLevel().getEntities(type, AABB.of(inside(helper)), Entity::isAlive);
     }
 
     private static List<LairBoss> alive(GameTestHelper helper, String boss) {
-        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(Constants.MOD_ID, boss))).stream()
+        return present(helper, BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(Constants.MOD_ID, boss))).stream()
                 .map(LairBoss.class::cast).filter(LivingEntity::isAlive).toList();
     }
 
@@ -375,6 +423,7 @@ public class LairGameTests {
                         aliveVictorianDragons(helper).forEach(Entity::discard);
                     }
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -414,12 +463,13 @@ public class LairGameTests {
     }
 
     private static void otherModsLeaveBossesAndLairsAlone(GameTestHelper helper) {
+        String shared = Services.PLATFORM.isModLoaded("forge") ? "forge" : "c";
         for (LairBoss boss : everyBoss(helper)) {
             for (String tag : List.of("bosses", "capturing_not_supported", "teleporting_not_supported")) {
-                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("c", tag))), boss.getType() + " isn't in #c:" + tag);
+                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(shared, tag))), boss.getType() + " isn't in #" + shared + ":" + tag);
             }
         }
-        TagKey<Block> stays = TagKey.create(Registries.BLOCK, new ResourceLocation("c", "relocation_not_supported"));
+        TagKey<Block> stays = TagKey.create(Registries.BLOCK, new ResourceLocation(shared, "relocation_not_supported"));
         for (Block block : BuiltInRegistries.BLOCK) {
             boolean ours = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Constants.MOD_ID);
             helper.assertTrue(!ours || block.defaultBlockState().getPistonPushReaction() != PushReaction.BLOCK || block.defaultBlockState().is(stays), block + " can be carried off");
@@ -429,7 +479,7 @@ public class LairGameTests {
 
     private static void everyBossHasASpawnEgg(GameTestHelper helper) {
         BlockPos floor = helper.absolutePos(HEART.below());
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = helper.makeMockPlayer();
         for (LairBoss boss : everyBoss(helper)) {
             ResourceLocation id = EntityType.getKey(boss.getType()).withSuffix("_spawn_egg");
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), id + " is missing");
@@ -439,7 +489,7 @@ public class LairGameTests {
             helper.assertTrue(Language.getInstance().has(egg.getDescriptionId()), id + " has no name");
             player.setItemInHand(InteractionHand.MAIN_HAND, egg);
             egg.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
-            List<? extends Entity> hatched = helper.getEntities(boss.getType());
+            List<? extends Entity> hatched = present(helper, boss.getType());
             helper.assertTrue(hatched.size() == 1, id + " spawned " + hatched.size());
             hatched.forEach(Entity::discard);
         }
@@ -448,15 +498,36 @@ public class LairGameTests {
 
     static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
         helper.setBlock(HEART, BWBlocks.LAIR_HEART.get());
-        LairHeartBlockEntity heart = helper.getBlockEntity(HEART);
+        LairHeartBlockEntity heart = (LairHeartBlockEntity) helper.getBlockEntity(HEART);
         heart.configure(Arrays.stream(bosses).map(b -> new ResourceLocation(Constants.MOD_ID, b)).toList(), ARENA, SPAWN);
         return heart;
     }
 
     private static ServerPlayer enter(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = mockPlayer(helper);
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
         player.moveTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        return player;
+    }
+
+    private static ServerPlayer mockPlayer(GameTestHelper helper) {
+        return join(new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        });
+    }
+
+    static ServerPlayer join(ServerPlayer player) {
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        player.server.getPlayerList().placeNewPlayer(connection, player);
         return player;
     }
 
@@ -465,23 +536,23 @@ public class LairGameTests {
     }
 
     private static List<PrimaMarionette> alivePrimas(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.PRIMA_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
+        return present(helper, BWEntities.PRIMA_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static List<HarlequinMarionette> aliveHarlequins(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.HARLEQUIN_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
+        return present(helper, BWEntities.HARLEQUIN_MARIONETTE.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static List<BelfryColossus> aliveBelfryColossi(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.BELFRY_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
+        return present(helper, BWEntities.BELFRY_COLOSSUS.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static List<ChandelierMedusa> aliveChandelierMedusas(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.CHANDELIER_MEDUSA.get()).stream().filter(LivingEntity::isAlive).toList();
+        return present(helper, BWEntities.CHANDELIER_MEDUSA.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     private static List<VictorianDragon> aliveVictorianDragons(GameTestHelper helper) {
-        return helper.getEntities(BWEntities.VICTORIAN_DRAGON.get()).stream().filter(LivingEntity::isAlive).toList();
+        return present(helper, BWEntities.VICTORIAN_DRAGON.get()).stream().filter(LivingEntity::isAlive).toList();
     }
 
     static void placeVault(GameTestHelper helper) {
@@ -507,6 +578,7 @@ public class LairGameTests {
                     helper.assertTrue(bosses.get(0).isPersistenceRequired(), "boss should be persistent");
                     helper.assertTrue(bosses.get(0).hasRestriction(), "boss should be tethered to the arena");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -528,6 +600,7 @@ public class LairGameTests {
                     helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "boss should despawn into the heart");
                     helper.assertTrue(heart.state().bosses().get(0).uuid() == null, "heart kept the old boss uuid");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -548,6 +621,7 @@ public class LairGameTests {
                     leave(helper, player);
                     helper.assertTrue(aliveVictorianDragons(helper).isEmpty(), "dormant heart respawned the boss");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -580,6 +654,7 @@ public class LairGameTests {
                     leave(helper, player[0]);
                     helper.assertTrue(alive(helper, name).isEmpty(), "dormant heart respawned " + name);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -587,7 +662,7 @@ public class LairGameTests {
         LairHeartBlockEntity heart = heart(helper, name);
         placeVault(helper);
         ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player tamer = helper.makeMockSurvivalPlayer();
         ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get(), 2);
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
@@ -605,11 +680,12 @@ public class LairGameTests {
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
                     helper.assertTrue(alive(helper, name).size() == 1, "tamed " + name + " should stay alive");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
     private static void onlyTameableBossesTakeTheLocket(GameTestHelper helper) {
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player tamer = helper.makeMockSurvivalPlayer();
         ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         for (LairBoss boss : everyBoss(helper)) {
@@ -631,7 +707,7 @@ public class LairGameTests {
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
                 .create(LootContextParamSets.CHEST);
-        FileToIdConverter files = FileToIdConverter.json(Registries.elementsDirPath(Registries.LOOT_TABLE));
+        FileToIdConverter files = FileToIdConverter.json(LootDataType.TABLE.directory());
         Set<ResourceLocation> tables = new HashSet<>();
         for (ResourceLocation file : files.listMatchingResources(level.getServer().getResourceManager()).keySet()) {
             if (file.getNamespace().equals(Constants.MOD_ID) && !file.getPath().contains("/lair_map/")) {
@@ -639,10 +715,10 @@ public class LairGameTests {
             }
         }
         for (LairBoss boss : everyBoss(helper)) {
-            helper.assertTrue(tables.contains(boss.getLootTable().location()), "no loot table for " + boss.getLootTable().location());
+            helper.assertTrue(tables.contains(boss.getLootTable()), "no loot table for " + boss.getLootTable());
         }
         for (ResourceLocation id : tables) {
-            LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+            LootTable table = level.getServer().getLootData().getLootTable(id);
             for (int i = 0; i < 20; i++) {
                 helper.assertFalse(table.getRandomItems(params).isEmpty(), id + " came up empty");
             }
@@ -652,11 +728,11 @@ public class LairGameTests {
 
     private static void lairMapsAreSoldAndInChests(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Map<ResourceKey<LootTable>, LairMap> chests = Map.of(BuiltInLootTables.VILLAGE_CARTOGRAPHER, LairMap.SURFACE, BuiltInLootTables.SIMPLE_DUNGEON, LairMap.UNDERGROUND);
+        Map<ResourceLocation, LairMap> chests = Map.of(BuiltInLootTables.VILLAGE_CARTOGRAPHER, LairMap.SURFACE, BuiltInLootTables.SIMPLE_DUNGEON, LairMap.UNDERGROUND);
         chests.forEach((chest, map) -> {
-            LootTable table = level.getServer().reloadableRegistries().getLootTable(chest);
-            String json = LootTable.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), table).getOrThrow().toString();
-            helper.assertTrue(json.contains("beastwright:lair_map/" + map.getSerializedName()), chest.location() + " has no lair maps: " + json);
+            LootTable table = level.getServer().getLootData().getLootTable(chest);
+            String json = LootDataType.TABLE.parser().toJson(table);
+            helper.assertTrue(json.contains("beastwright:lair_map/" + map.getSerializedName()), chest + " has no lair maps: " + json);
         });
         for (LairCase lair : LAIRS) {
             ResourceLocation id = new ResourceLocation(Constants.MOD_ID, "lair/" + lair.structure());
@@ -674,10 +750,10 @@ public class LairGameTests {
         placeVault(helper);
         helper.setBlock(VAULT.below(), Blocks.HOPPER);
         BlockPos pos = helper.absolutePos(VAULT);
-        RewardVaultBlockEntity vault = helper.getBlockEntity(VAULT);
-        HopperBlockEntity hopper = helper.getBlockEntity(VAULT.below());
+        RewardVaultBlockEntity vault = (RewardVaultBlockEntity) helper.getBlockEntity(VAULT);
+        HopperBlockEntity hopper = (HopperBlockEntity) helper.getBlockEntity(VAULT.below());
         vault.setItem(0, new ItemStack(Items.DIAMOND));
-        Player miner = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player miner = helper.makeMockSurvivalPlayer();
         miner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
         helper.startSequence()
                 .thenExecuteAfter(20, () -> {
@@ -689,13 +765,14 @@ public class LairGameTests {
                     helper.assertTrue(opens(helper), "the unsealed vault didn't open");
                 })
                 .thenExecuteAfter(20, () -> helper.assertFalse(hopper.isEmpty(), "a hopper can't empty the open vault"))
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
     private static boolean opens(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
         BlockPos pos = helper.absolutePos(VAULT);
-        helper.getBlockState(VAULT).useWithoutItem(helper.getLevel(), player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.getBlockState(VAULT).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         boolean open = player.containerMenu != player.inventoryMenu;
         leave(helper, player);
         return open;
@@ -730,6 +807,7 @@ public class LairGameTests {
                     helper.assertTrue(moth.isNightSpawn(), "a wild moth thinks it's the chapel's boss");
                     helper.assertTrue(!moth.getLootTable().equals(BWEntities.STAINED_GLASS_MOTH.get().create(level).getLootTable()), "a wild moth drops the boss's loot");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -770,13 +848,14 @@ public class LairGameTests {
                     helper.assertTrue(heart.state().defeated(), "opera should be defeated once both are down");
                     helper.assertBlockProperty(VAULT, RewardVaultBlock.SEALED, false);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
     private static void untameableIgnoresBinding(GameTestHelper helper) {
         LairHeartBlockEntity heart = heart(helper, "belfry_colossus");
         ServerPlayer player = enter(helper);
-        Player tamer = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player tamer = helper.makeMockSurvivalPlayer();
         ItemStack locket = new ItemStack(BWItems.BINDING_LOCKET.get());
         tamer.setItemInHand(InteractionHand.MAIN_HAND, locket);
         helper.startSequence()
@@ -792,19 +871,20 @@ public class LairGameTests {
                     helper.assertFalse(heart.state().defeated(), "untameable boss defeated by the locket");
                     helper.assertTrue(aliveBelfryColossi(helper).size() == 1, "boss should still be up");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
     private static void rotatedLairTurnsTheArena(GameTestHelper helper) {
         BlockPos heartPos = new BlockPos(6, 1, 6);
         BlockPos vault = new BlockPos(3, 2, 2);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = mockPlayer(helper);
         Vec3 at = helper.absoluteVec(new Vec3(8.5, 2.0, 2.5));
         player.moveTo(at.x, at.y, at.z, 0.0f, 0.0f);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertBlockPresent(BWBlocks.LAIR_HEART.get(), heartPos);
-                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    LairHeartBlockEntity heart = (LairHeartBlockEntity) helper.getBlockEntity(heartPos);
                     helper.assertTrue(heart.state().spawned(), "heart didn't see a player in the turned arena");
                     VictorianDragon boss = aliveVictorianDragons(helper).get(0);
                     Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 3)));
@@ -814,10 +894,11 @@ public class LairGameTests {
                 })
                 .thenExecuteAfter(5, () -> {
                     leave(helper, player);
-                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    LairHeartBlockEntity heart = (LairHeartBlockEntity) helper.getBlockEntity(heartPos);
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
                     helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, false);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -840,6 +921,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "prism beam should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "prism beam should apply glowing");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -868,6 +950,7 @@ public class LairGameTests {
                     helper.assertTrue(lifted[0], "moth tornado should lift target");
                     helper.assertTrue(target.getHealth() < initialHealth, "moth tornado should damage target");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1208,12 +1291,13 @@ public class LairGameTests {
                     }
                     chunks.forEach(c -> level.setChunkForced(c.x, c.z, false));
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
     private static ResourceLocation templateOf(ServerLevel level, PoolElementStructurePiece part) {
         CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
-                .encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
+                .encodeStart(RegistryOps.create(NbtOps.INSTANCE, level.registryAccess()), part.getElement()).result().orElseThrow();
         return new ResourceLocation(element.getString("location"));
     }
 
@@ -1305,15 +1389,8 @@ public class LairGameTests {
     }
 
     private static boolean placeGeodeAsWorldgen(ServerLevel level, BlockPos origin) {
-        ChunkPos center = new ChunkPos(origin);
-        ChunkPos.rangeClosed(center, 8).forEach(c -> level.getChunk(c.x, c.z));
-        ChunkMap chunks = level.getChunkSource().chunkMap;
-        StaticCache2D<GenerationChunkHolder> cache = StaticCache2D.create(center.x, center.z, 8, (x, z) -> chunks.acquireGeneration(ChunkPos.asLong(x, z)));
-        try {
-            return placeGeode(new WorldGenRegion(level, cache, ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES), level.getChunk(center.x, center.z)), origin);
-        } finally {
-            cache.forEach(chunks::releaseGeneration);
-        }
+        List<ChunkAccess> chunks = ChunkPos.rangeClosed(new ChunkPos(origin), 8).<ChunkAccess>map(c -> level.getChunk(c.x, c.z)).toList();
+        return placeGeode(new WorldGenRegion(level, chunks, ChunkStatus.FEATURES, 1), origin);
     }
 
     private static void lighthouseBastionHasRoom(GameTestHelper helper) {
@@ -1349,6 +1426,7 @@ public class LairGameTests {
                 .thenExecuteAfter(6, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "pneumatic air lance should damage target");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1368,6 +1446,7 @@ public class LairGameTests {
                 .thenExecuteAfter(12, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "kintsugi kiln shard should damage target");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1389,6 +1468,7 @@ public class LairGameTests {
                 .thenExecuteAfter(16, () -> {
                     helper.assertTrue(target.getHealth() < initialHealth, "kintsugi molten beam should damage target");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1407,6 +1487,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "medusa nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should apply glowing");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1442,6 +1523,7 @@ public class LairGameTests {
                     double swum = medusa.position().subtract(start).horizontalDistance();
                     helper.assertTrue(swum > 2.5, "medusa only swam " + swum + " blocks in 24 ticks");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1462,6 +1544,7 @@ public class LairGameTests {
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "medusa nova ring should hit the swimmer");
                     helper.assertTrue(shove[0] > 0.0 && shove[0] < 0.8, "graced swimmer got shoved at " + shove[0]);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1475,6 +1558,7 @@ public class LairGameTests {
                     helper.assertFalse(heart.state().defeated(), "lair shouldn't be defeated yet");
                     assertSwimBuffs(helper, player, true);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1490,6 +1574,7 @@ public class LairGameTests {
                     leave(helper, player);
                     assertSwimBuffs(helper, player, false);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1507,6 +1592,7 @@ public class LairGameTests {
                     leave(helper, player);
                     assertSwimBuffs(helper, player, true);
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1522,6 +1608,7 @@ public class LairGameTests {
                     helper.assertTrue(breathing.getDuration() > LairHeartBlockEntity.BUFF_TICKS && breathing.isVisible(), "lair replaced a longer potion with " + breathing);
                     helper.assertTrue(player.hasEffect(MobEffects.DOLPHINS_GRACE), "dolphin's grace should still be added");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1544,6 +1631,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "cupola moonbeam should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "cupola moonbeam should apply glowing");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1562,6 +1650,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "angler hypno ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.CONFUSION), "angler hypno ring should apply confusion");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1585,6 +1674,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "orrery maw beam should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery maw beam should apply glowing");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 
@@ -1603,6 +1693,7 @@ public class LairGameTests {
                     helper.assertTrue(target.getHealth() < initialHealth, "orrery nova ring should damage target");
                     helper.assertTrue(target.hasEffect(MobEffects.GLOWING), "orrery nova ring should apply glowing");
                 })
+                .thenExecute(() -> sweep(helper))
                 .thenSucceed();
     }
 }

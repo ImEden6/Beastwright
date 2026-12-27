@@ -86,7 +86,8 @@ public class GateGameTests {
                 pieces.forEach(p -> p.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), slice, c, origin));
             }
             if (!create) {
-                BoundingBox walkway = rows(WALKWAY_HEIGHT).inflatedBy(-1, 0, 0);
+                BoundingBox rows = rows(WALKWAY_HEIGHT);
+                BoundingBox walkway = new BoundingBox(rows.minX() + 1, rows.minY(), rows.minZ(), rows.maxX() - 1, rows.maxY(), rows.maxZ());
                 helper.assertTrue(filled(corner, walkway) == 0, lair.template() + " should be open without create: " + state(corner));
                 force(false);
                 helper.succeed();
@@ -152,7 +153,7 @@ public class GateGameTests {
         private void pull(BlockPos corner, BlockPos local) {
             BlockPos pos = at(corner, local);
             helper.assertTrue(level.getBlockState(pos).getBlock() instanceof LeverBlock, "no lever at " + pos + ": " + level.getBlockState(pos));
-            ((LeverBlock) level.getBlockState(pos).getBlock()).pull(level.getBlockState(pos), level, pos, null);
+            ((LeverBlock) level.getBlockState(pos).getBlock()).pull(level.getBlockState(pos), level, pos);
         }
 
         private void assertInReach(BlockPos corner, BlockPos lever) {
@@ -165,7 +166,7 @@ public class GateGameTests {
 
         private float speed(BlockPos corner, BlockPos local) {
             BlockEntity part = level.getBlockEntity(at(corner, local));
-            return part == null ? 0 : part.saveWithoutMetadata(level.registryAccess()).getFloat("Speed");
+            return part == null ? 0 : part.saveWithoutMetadata().getFloat("Speed");
         }
 
         private List<Entity> contraptions(BlockPos corner) {

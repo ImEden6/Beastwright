@@ -110,7 +110,7 @@ class VaelithDataTest {
 
     @Test
     void kingdomEnginesEntityTagContainsAllTenBosses() throws IOException {
-        JsonObject tag = loadJson("data/vaelith/tags/entity_type/kingdom_engines.json");
+        JsonObject tag = loadJson("data/vaelith/tags/entity_types/kingdom_engines.json");
         assertFalse(tag.get("replace").getAsBoolean());
         JsonArray values = tag.getAsJsonArray("values");
         assertNotNull(values);

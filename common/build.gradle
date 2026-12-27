@@ -31,6 +31,7 @@ dependencies {
     compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-forge"
     modTestImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'com.eliotlash.mclib:mclib:20'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

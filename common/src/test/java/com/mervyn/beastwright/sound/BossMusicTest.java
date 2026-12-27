@@ -27,7 +27,7 @@ class BossMusicTest {
                 theme.getAsJsonObject().getAsJsonArray("bosses").forEach(boss -> themed.add(boss.getAsString()));
             }
         }
-        Path loot = Path.of(getClass().getResource("/data/beastwright/loot_table/lair").toURI());
+        Path loot = Path.of(getClass().getResource("/data/beastwright/loot_tables/lair").toURI());
         try (var lairs = Files.list(loot)) {
             List<String> bosses = lairs.filter(lair -> Files.exists(lair.resolve("boss.json"))).map(lair -> "beastwright:" + lair.getFileName()).sorted().toList();
             assertEquals(bosses, themed.stream().sorted().toList());

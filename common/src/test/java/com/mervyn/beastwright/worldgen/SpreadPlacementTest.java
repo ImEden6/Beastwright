@@ -7,7 +7,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -34,18 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpreadPlacementTest {
 
+    static {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
     private static final TagKey<Structure> LAIRS = TagKey.create(Registries.STRUCTURE, new ResourceLocation("beastwright:lairs"));
     private static final List<Exclude> EXCLUDE = List.of(
             new Exclude("vaelith:dominion_kingdom", 16),
             new Exclude("vaelith:celestial_kingdom", 16),
             new Exclude("#beastwright:lairs", 8)
     );
-
-    @BeforeAll
-    static void boot() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
-    }
 
     private static Structure structure() {
         return new Structure(new Structure.StructureSettings(HolderSet.direct(), Map.of(), GenerationStep.Decoration.UNDERGROUND_STRUCTURES, TerrainAdjustment.NONE)) {
@@ -67,12 +64,12 @@ class SpreadPlacementTest {
         final List<Holder<Structure>> lairs = new ArrayList<>();
 
         Holder<StructureSet> add(String id, StructurePlacement placement, boolean lair) {
-            Holder<Structure> structure = structures.register(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(id)), structure(), RegistrationInfo.BUILT_IN);
+            Holder<Structure> structure = structures.register(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(id)), structure(), Lifecycle.stable());
             if (lair) {
                 lairs.add(structure);
             }
             return sets.register(ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(id)),
-                    new StructureSet(structure, placement), RegistrationInfo.BUILT_IN);
+                    new StructureSet(structure, placement), Lifecycle.stable());
         }
 
         List<Holder<StructureSet>> possible() {
@@ -150,7 +147,7 @@ class SpreadPlacementTest {
                     { "set": "#beastwright:lairs", "chunks": 8 }
                   ]
                 }""");
-        SpreadPlacement placement = SpreadPlacement.CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+        SpreadPlacement placement = SpreadPlacement.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(false, e -> {});
         assertEquals(56, placement.spacing());
         assertEquals(28, placement.separation());
     }

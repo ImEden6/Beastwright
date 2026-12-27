@@ -18,13 +18,13 @@ import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -200,7 +200,7 @@ public class TravelGameTests {
                     helper.assertTrue(boss.course() == Course.WANDER, "the middle went to " + boss.course());
                     BlockState state = owner.level().getBlockState(find(owner, wheel));
                     helper.assertTrue(state.getValue(HouseWheelBlock.MODE) == Course.WANDER, "the pointer shows " + state);
-                    friend.changeDimension(new DimensionTransition(owner.serverLevel(), owner.position(), Vec3.ZERO, 0.0f, 0.0f, DimensionTransition.DO_NOTHING));
+                    friend.teleportTo(owner.serverLevel(), owner.getX(), owner.getY(), owner.getZ(), 0.0f, 0.0f);
                     use(helper, friend, wheel, 0.0);
                     helper.assertTrue(boss.course() == Course.WANDER, "somebody else steered it");
                     leave(helper, friend);
@@ -242,6 +242,6 @@ public class TravelGameTests {
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, pos.getCenter());
         Vec3 side = Vec3.directionFromRotation(0.0f, facing.getOpposite().toYRot() + 90.0f);
-        state.useWithoutItem(player.level(), player, new BlockHitResult(pos.getCenter().add(side.scale(right)), facing, pos, false));
+        state.use(player.level(), player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter().add(side.scale(right)), facing, pos, false));
     }
 }

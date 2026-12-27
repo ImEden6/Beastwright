@@ -20,7 +20,7 @@ class BossBarsTest {
     @Test
     void everyBossHasItsOwnBar() throws IOException, URISyntaxException {
         List<String> bars = new ArrayList<>(List.of("kintsugi_serpent_stage2"));
-        try (var lairs = Files.list(Path.of(getClass().getResource("/data/beastwright/loot_table/lair").toURI()))) {
+        try (var lairs = Files.list(Path.of(getClass().getResource("/data/beastwright/loot_tables/lair").toURI()))) {
             lairs.filter(lair -> Files.exists(lair.resolve("boss.json"))).forEach(lair -> bars.add(lair.getFileName().toString()));
         }
         for (String bar : bars) {

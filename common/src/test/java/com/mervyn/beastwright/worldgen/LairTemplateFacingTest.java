@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.worldgen;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
@@ -25,7 +24,7 @@ class LairTemplateFacingTest {
 
     @Test
     void everyPaletteFacingIsADirection() throws IOException, URISyntaxException {
-        Path lairs = Paths.get(getClass().getClassLoader().getResource("data/beastwright/structure/lair").toURI());
+        Path lairs = Paths.get(getClass().getClassLoader().getResource("data/beastwright/structures/lair").toURI());
         List<Path> templates;
         try (Stream<Path> walk = Files.walk(lairs)) {
             templates = walk.filter(p -> p.toString().endsWith(".nbt")).toList();
@@ -34,7 +33,7 @@ class LairTemplateFacingTest {
         for (Path template : templates) {
             CompoundTag root;
             try (InputStream in = Files.newInputStream(template)) {
-                root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+                root = NbtIo.readCompressed(in);
             }
             for (Tag entry : root.getList("palette", Tag.TAG_COMPOUND)) {
                 CompoundTag state = (CompoundTag) entry;

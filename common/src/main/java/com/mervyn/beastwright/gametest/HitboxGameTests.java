@@ -48,8 +48,6 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -173,7 +171,7 @@ public class HitboxGameTests {
     }
 
     private static void barOnlyInAFight(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
         List<LairBoss> bosses = LairGameTests.everyBoss(helper);
         for (LairBoss boss : bosses) {
             boss.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(BOSS)));
@@ -416,13 +414,19 @@ public class HitboxGameTests {
                     Vec3 aim = part(helper, boss, name).getBoundingBox().getCenter();
                     Vec3 from = aim.add(6.0, 0.0, 0.0);
                     helper.assertTrue(boss.getBoundingBox().inflate(0.5).clip(from, aim.add(-6.0, 0.0, 0.0)).isEmpty(), "the shot would reach the old box anyway");
-                    Arrow arrow = new Arrow(helper.getLevel(), from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+                    Arrow arrow = new Arrow(helper.getLevel(), from.x, from.y, from.z);
                     arrow.setNoGravity(true);
                     arrow.shoot(-1.0, 0.0, 0.0, 2.0f, 0.0f);
                     helper.getLevel().addFreshEntity(arrow);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(boss.getHealth() < boss.getMaxHealth(), "arrow went through the " + name))
                 .thenSucceed();
+    }
+
+    private static float blast(Vec3 at, float power, net.minecraft.world.entity.Entity entity) {
+        double across = power * 2.0;
+        double hit = (1.0 - Math.sqrt(entity.distanceToSqr(at)) / across) * Explosion.getSeenPercent(at, entity);
+        return (int) ((hit * hit + hit) / 2.0 * 7.0 * across + 1.0);
     }
 
     private static void explosion(GameTestHelper helper, EntityType<? extends LairBoss> type, Vec3 offset) {
@@ -433,14 +437,12 @@ public class HitboxGameTests {
                 .thenExecuteAfter(3, () -> {
                     ServerLevel level = helper.getLevel();
                     Vec3 at = boss.position().add(offset);
-                    Explosion blast = new Explosion(level, null, at.x, at.y, at.z, 4.0f, false, Explosion.BlockInteraction.KEEP);
-                    ExplosionDamageCalculator calculator = new ExplosionDamageCalculator();
-                    float most = calculator.getEntityDamageAmount(blast, boss);
+                    float most = blast(at, 4.0f, boss);
                     float sum = most;
                     int touched = 0;
                     for (BossPart part : parts(helper, boss)) {
                         if (part.position().distanceTo(at) < 8.0) {
-                            float amount = calculator.getEntityDamageAmount(blast, part);
+                            float amount = blast(at, 4.0f, part);
                             most = Math.max(most, amount);
                             sum += amount;
                             touched++;

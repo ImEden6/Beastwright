@@ -22,7 +22,6 @@ import com.mervyn.beastwright.lair.TamedBosses;
 import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,9 +33,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -44,7 +41,6 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -53,11 +49,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,7 +62,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
@@ -89,14 +84,17 @@ import java.util.function.Supplier;
 import static com.mervyn.beastwright.gametest.LairGameTests.FLOOR;
 import static com.mervyn.beastwright.gametest.LairGameTests.VAULT;
 import static com.mervyn.beastwright.gametest.LairGameTests.heart;
+import static com.mervyn.beastwright.gametest.LairGameTests.join;
 import static com.mervyn.beastwright.gametest.LairGameTests.leave;
 import static com.mervyn.beastwright.gametest.LairGameTests.placeVault;
+import static com.mervyn.beastwright.gametest.LairGameTests.ready;
 
 public class TameGameTests {
 
     private static final BlockPos BOSS = new BlockPos(4, 2, 4);
     private static final String PLAYER = "tame-test-player";
     private static final List<ChunkPos> FORCED = new ArrayList<>();
+    private static AABB used;
 
     private static final Map<String, Supplier<? extends EntityType<? extends LairKeeper>>> BOSSES = Map.of(
             "victorian_dragon", BWEntities.VICTORIAN_DRAGON,
@@ -163,7 +161,7 @@ public class TameGameTests {
     }
 
     static TestFunction test(String name, int ticks, Consumer<GameTestHelper> body) {
-        return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, Rotation.NONE, ticks, 0, true, false, 1, 1, true, helper -> {
+        return new TestFunction(name, Constants.MOD_ID + "." + name, FLOOR, ticks, 0, true, helper -> {
             clear(helper);
             body.accept(helper);
         });
@@ -174,8 +172,17 @@ public class TameGameTests {
         return test(name, ticks, helper -> body.accept(helper, type.get()));
     }
 
+    static void tidy(ServerLevel level) {
+        if (used != null) {
+            level.getEntitiesOfClass(Entity.class, used, e -> !(e instanceof Player)).forEach(Entity::discard);
+            used = null;
+        }
+    }
+
     static void clear(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        tidy(level);
+        used = around(helper);
         for (ServerPlayer player : List.copyOf(level.getServer().getPlayerList().getPlayers())) {
             leave(helper, player);
         }
@@ -192,6 +199,7 @@ public class TameGameTests {
                 FORCED.add(chunk);
             }
         });
+        ready(helper);
     }
 
     private static AABB around(GameTestHelper helper) {
@@ -200,12 +208,7 @@ public class TameGameTests {
 
     static ServerPlayer survivor(GameTestHelper helper, double x, double y, double z) {
         ServerLevel level = helper.getLevel();
-        MinecraftServer server = level.getServer();
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), PLAYER), false);
-        ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        ServerPlayer player = join(new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), PLAYER)));
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         move(helper, player, x, y, z);
         return player;
@@ -564,7 +567,7 @@ public class TameGameTests {
     }
 
     static TamedBosses reread(MinecraftServer server, TamedBosses bosses) {
-        return reread(server, bosses.save(new CompoundTag(), server.registryAccess()));
+        return reread(server, bosses.save(new CompoundTag()));
     }
 
     static TamedBosses reread(MinecraftServer server, CompoundTag data) {
@@ -574,8 +577,8 @@ public class TameGameTests {
         try {
             Path folder = Files.createTempDirectory("tamed_bosses");
             Path saved = folder.resolve(Constants.MOD_ID + "_tamed_bosses.dat");
-            NbtIo.writeCompressed(file, saved);
-            TamedBosses loaded = TamedBosses.get(new DimensionDataStorage(folder.toFile(), server.getFixerUpper(), server.registryAccess()));
+            NbtIo.writeCompressed(file, saved.toFile());
+            TamedBosses loaded = TamedBosses.get(new DimensionDataStorage(folder.toFile(), server.getFixerUpper()));
             Files.delete(saved);
             Files.delete(folder);
             return loaded;
@@ -980,7 +983,7 @@ public class TameGameTests {
 
     private static LairMount mounted(GameTestHelper helper, EntityType<? extends LairMount> type, ServerPlayer owner) {
         LairMount boss = (LairMount) tamed(helper, type, owner);
-        boss.equipSaddle(new ItemStack(Items.SADDLE), null);
+        boss.equipSaddle(null);
         owner.interactOn(boss, InteractionHand.MAIN_HAND);
         helper.assertTrue(owner.getVehicle() == boss && boss.ridden(), "owner couldn't mount");
         for (int id = 1; id <= 20; id++) {

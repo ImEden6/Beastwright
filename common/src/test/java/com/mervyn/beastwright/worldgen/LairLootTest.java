@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
@@ -32,7 +31,7 @@ class LairLootTest {
 
     @Test
     void everyVaultAndChestHasLoot() throws IOException, URISyntaxException {
-        Path lairs = Paths.get(getClass().getClassLoader().getResource("data/beastwright/structure/lair").toURI());
+        Path lairs = Paths.get(getClass().getClassLoader().getResource("data/beastwright/structures/lair").toURI());
         List<Path> templates;
         try (Stream<Path> walk = Files.walk(lairs)) {
             templates = walk.filter(p -> p.toString().endsWith(".nbt")).toList();
@@ -43,7 +42,7 @@ class LairLootTest {
         for (Path template : templates) {
             CompoundTag root;
             try (InputStream in = Files.newInputStream(template)) {
-                root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+                root = NbtIo.readCompressed(in);
             }
             for (Tag block : root.getList("blocks", Tag.TAG_COMPOUND)) {
                 CompoundTag nbt = ((CompoundTag) block).getCompound("nbt");
@@ -53,7 +52,7 @@ class LairLootTest {
                 }
                 String table = nbt.getString("LootTable");
                 assertTrue(table.startsWith(PREFIX), template.getFileName() + " " + id + " has no loot table, got '" + table + "'");
-                String path = "data/beastwright/loot_table/" + table.substring(PREFIX.length()) + ".json";
+                String path = "data/beastwright/loot_tables/" + table.substring(PREFIX.length()) + ".json";
                 assertNotNull(getClass().getClassLoader().getResource(path), template.getFileName() + " " + id + " loot table has no file: " + path);
                 if (id.equals("minecraft:chest")) {
                     chests++;
@@ -81,14 +80,14 @@ class LairLootTest {
                 }
             }
         }
-        try (Stream<Path> rooms = Files.list(data.resolve("structure/interior"))) {
+        try (Stream<Path> rooms = Files.list(data.resolve("structures/interior"))) {
             rooms.forEach(room -> themes.put("interior/" + room.getFileName().toString().replace(".nbt", ""), "pantry"));
         }
         int stocked = 0;
         for (var template : themes.entrySet()) {
             CompoundTag root;
-            try (InputStream in = Files.newInputStream(data.resolve("structure/" + template.getKey() + ".nbt"))) {
-                root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            try (InputStream in = Files.newInputStream(data.resolve("structures/" + template.getKey() + ".nbt"))) {
+                root = NbtIo.readCompressed(in);
             }
             Set<String> rules = new HashSet<>();
             json(data.resolve("beastwright/palette/" + template.getValue() + "/default.json")).getAsJsonArray("rules")

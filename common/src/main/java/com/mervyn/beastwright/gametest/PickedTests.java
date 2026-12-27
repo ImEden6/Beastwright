@@ -13,6 +13,6 @@ final class PickedTests {
     }
 
     static Collection<TestFunction> of(Collection<TestFunction> tests) {
-        return tests.stream().filter(test -> NAMES.matcher(test.testName()).find()).toList();
+        return tests.stream().filter(test -> NAMES.matcher(test.getTestName()).find()).toList();
     }
 }

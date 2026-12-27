@@ -19,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -111,14 +112,14 @@ public class HouseGameTests {
         }
         try (Reader reader = server.getResourceManager().openAsReader(new ResourceLocation(Constants.MOD_ID, "dimension/interiors.json"))) {
             JsonElement json = GsonHelper.parse(reader);
-            LevelStem stem = LevelStem.CODEC.parse(server.registryAccess().createSerializationContext(JsonOps.INSTANCE), json).getOrThrow();
+            LevelStem stem = LevelStem.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, server.registryAccess()), json).result().orElseThrow();
             Field storage = MinecraftServer.class.getDeclaredField("storageSource");
             Field levels = MinecraftServer.class.getDeclaredField("levels");
             storage.setAccessible(true);
             levels.setAccessible(true);
             ServerLevel rooms = new ServerLevel(server, Util.backgroundExecutor(), (LevelStorageSource.LevelStorageAccess) storage.get(server),
                     new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), Interiors.LEVEL, stem,
-                    LoggerChunkProgressListener.create(0), false, 0L, List.of(), false, null);
+                    new LoggerChunkProgressListener(0), false, 0L, List.of(), false, null);
             server.overworld().getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(rooms.getWorldBorder()));
             ((Map<Object, Object>) levels.get(server)).put(Interiors.LEVEL, rooms);
             for (Method method : MinecraftServer.class.getMethods()) {
@@ -169,7 +170,7 @@ public class HouseGameTests {
 
     static void useDoor(GameTestHelper helper, ServerPlayer player) {
         BlockPos door = door(helper, player);
-        player.level().getBlockState(door).useWithoutItem(player.level(), player, new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false));
+        player.level().getBlockState(door).use(player.level(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false));
     }
 
     static void near(GameTestHelper helper, ServerPlayer player, Level level, Vec3 spot, double distance) {
@@ -312,7 +313,7 @@ public class HouseGameTests {
                 })
                 .thenExecuteAfter(20, () -> {
                     TamedBosses.Boss saved = TamedBosses.get(new DimensionDataStorage(server.getWorldPath(LevelResource.ROOT).resolve("data").toFile(),
-                            server.getFixerUpper(), server.registryAccess())).boss(boss.getUUID());
+                            server.getFixerUpper())).boss(boss.getUUID());
                     helper.assertTrue(saved != null && saved.room() == TamedBosses.get(server).boss(boss.getUUID()).room(), "room was never written to disk");
                 })
                 .thenSucceed();

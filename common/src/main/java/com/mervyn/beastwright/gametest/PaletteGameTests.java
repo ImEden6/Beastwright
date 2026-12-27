@@ -95,7 +95,7 @@ public class PaletteGameTests {
             template.placeInWorld(level, helper.absolutePos(at), helper.absolutePos(at), settings, level.random, Block.UPDATE_CLIENTS);
             helper.assertBlockPresent(Blocks.HAY_BLOCK, at.east());
             helper.assertBlockProperty(at, BarrelBlock.FACING, Direction.EAST);
-            RandomizableContainerBlockEntity barrel = helper.getBlockEntity(at);
+            RandomizableContainerBlockEntity barrel = (RandomizableContainerBlockEntity) helper.getBlockEntity(at);
             barrel.unpackLootTable(null);
             helper.assertFalse(barrel.isEmpty(), theme + " has an empty food barrel");
             helper.setBlock(at, Blocks.AIR);

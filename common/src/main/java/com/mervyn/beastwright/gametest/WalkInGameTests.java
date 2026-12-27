@@ -86,6 +86,8 @@ public class WalkInGameTests {
     private static final Aim ANGLER_ABOVE_HATCH = new Aim(4.69, 7.8, 6.9, 4.8);
     private static final Aim ANGLER_ON_TAIL = new Aim(4.41, 8.6, 6.9, 4.6, -3.49);
 
+    private static final double ENTITY_REACH = 3.0;
+
     @GameTestGenerator
     public static Collection<TestFunction> tests() {
         return PickedTests.of(List.of(
@@ -185,8 +187,7 @@ public class WalkInGameTests {
                     helper.assertTrue(rooms.getBlockState(owner.blockPosition().below()).isSolid(), "nothing under the player");
                     useDoor(helper, owner);
                     near(helper, owner, helper.getLevel(), boss.position(), boss.exitDistance() + 1.0);
-                    double reach = owner.entityInteractionRange();
-                    helper.assertTrue(bodies(helper, boss).stream().anyMatch(b -> b.getBoundingBox().distanceToSqr(owner.getEyePosition()) <= reach * reach), "came out out of reach at " + owner.position());
+                    helper.assertTrue(bodies(helper, boss).stream().anyMatch(b -> b.getBoundingBox().distanceToSqr(owner.getEyePosition()) <= ENTITY_REACH * ENTITY_REACH), "came out out of reach at " + owner.position());
                     List<BossPart> parts = parts(helper, boss);
                     helper.assertFalse(parts.isEmpty(), "boss has no parts");
                     helper.assertTrue(parts.stream().noneMatch(p -> p.getBoundingBox().intersects(owner.getBoundingBox())), "came out inside the boss");
@@ -653,7 +654,7 @@ public class WalkInGameTests {
         TamedBosses bosses = TamedBosses.get(owner.server);
         double exit = reread(owner.server, bosses).boss(boss.getUUID()).exit();
         helper.assertTrue(exit == boss.exitDistance(), "exit distance loaded as " + exit);
-        CompoundTag old = bosses.save(new CompoundTag(), owner.server.registryAccess());
+        CompoundTag old = bosses.save(new CompoundTag());
         old.getList("bosses", Tag.TAG_COMPOUND).forEach(b -> ((CompoundTag) b).getCompound("at").remove("exit"));
         double before = reread(owner.server, old).boss(boss.getUUID()).exit();
         helper.assertTrue(before == 5.0, "a record from before the exit distance loaded as " + before);
@@ -688,7 +689,7 @@ public class WalkInGameTests {
     @Nullable
     private static Entity firstHit(GameTestHelper helper, ServerPlayer player, LairKeeper boss) {
         Vec3 eye = player.getEyePosition();
-        Vec3 end = eye.add(player.getLookAngle().scale(player.entityInteractionRange()));
+        Vec3 end = eye.add(player.getLookAngle().scale(ENTITY_REACH));
         Entity first = null;
         double nearest = Double.MAX_VALUE;
         for (Entity body : bodies(helper, boss)) {
