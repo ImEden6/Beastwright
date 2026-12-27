@@ -161,8 +161,8 @@
         "weight": 2
       },
       {
-        "name": "minecraft:mob/breeze/idle_air3",
-        "pitch": 1.25,
+        "name": "minecraft:random/fizz",
+        "pitch": 0.7,
         "weight": 2
       },
       {
@@ -237,11 +237,11 @@
     "subtitle": "subtitles.beastwright.pneumatic_wyvern.wing_gust",
     "sounds": [
       {
-        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "name": "minecraft:mob/camel/dash2",
         "pitch": 1.25
       },
       {
-        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "name": "minecraft:mob/camel/dash5",
         "pitch": 1.3
       }
     ]
@@ -1376,11 +1376,13 @@
     "subtitle": "subtitles.beastwright.colossus_marionette.overhead_crush",
     "sounds": [
       {
-        "name": "minecraft:item/mace/smash_ground_heavy",
+        "name": "minecraft:random/explode3",
+        "volume": 0.65,
         "pitch": 0.85
       },
       {
-        "name": "minecraft:item/mace/smash_ground4",
+        "name": "minecraft:random/explode2",
+        "volume": 0.65,
         "pitch": 0.85
       }
     ]
@@ -1886,11 +1888,13 @@
     "subtitle": "subtitles.beastwright.mount.takeoff",
     "sounds": [
       {
-        "name": "minecraft:mob/breeze/jump1",
+        "name": "minecraft:mob/camel/dash1",
+        "volume": 0.7,
         "pitch": 0.75
       },
       {
-        "name": "minecraft:mob/breeze/jump2",
+        "name": "minecraft:mob/camel/dash6",
+        "volume": 0.7,
         "pitch": 0.75
       }
     ]
