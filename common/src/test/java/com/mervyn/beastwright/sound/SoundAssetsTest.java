@@ -33,6 +33,10 @@ class SoundAssetsTest {
     @Test
     void everySoundHasItsFilesAndSubtitle() throws IOException {
         JsonObject lang = read("lang/en_us.json");
+        Set<String> vanilla;
+        try (InputStream in = getClass().getResourceAsStream("/vanilla_sounds.txt")) {
+            vanilla = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().collect(Collectors.toSet());
+        }
         for (var event : read("sounds.json").entrySet()) {
             JsonObject body = event.getValue().getAsJsonObject();
             assertTrue(lang.has(body.get("subtitle").getAsString()), event.getKey());
@@ -40,6 +44,8 @@ class SoundAssetsTest {
                 String name = sound.getAsJsonObject().get("name").getAsString();
                 if (name.startsWith("beastwright:")) {
                     assertNotNull(getClass().getResource(ASSETS + "sounds/" + name.substring(12) + ".ogg"), name);
+                } else {
+                    assertTrue(vanilla.contains(name.replace("minecraft:", "")), name);
                 }
             }
         }

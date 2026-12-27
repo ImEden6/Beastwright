@@ -41,6 +41,9 @@ import com.mervyn.beastwright.worldgen.LairStructure;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.SpreadPlacement;
 import com.mervyn.beastwright.worldgen.SurfaceLairStructure;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -140,6 +143,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -152,6 +158,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntBinaryOperator;
+import java.util.stream.Collectors;
 
 public class LairGameTests {
 
@@ -248,6 +255,7 @@ public class LairGameTests {
         tests.add(alone("config_sets_health_per_player", 20, LairGameTests::configSetsHealthPerPlayer));
         tests.add(alone("config_sets_lair_reset", 40, LairGameTests::configSetsLairReset));
         tests.add(alone("config_sets_lair_placement", 100, LairGameTests::configSetsLairPlacement));
+        tests.add(test("biome_tags_of_the_loader_exist", 20, LairGameTests::loaderBiomeTagsExist));
         tests.add(test("every_boss_has_a_spawn_egg", 60, LairGameTests::everyBossHasASpawnEgg));
         for (LairCase lair : LAIRS) {
             tests.add(test("lair_" + lair.structure() + "_generates", 100, helper -> lairGenerates(helper, lair)));
@@ -493,6 +501,36 @@ public class LairGameTests {
             helper.assertTrue(hatched.size() == 1, id + " spawned " + hatched.size());
             hatched.forEach(Entity::discard);
         }
+        helper.succeed();
+    }
+
+    private static void loaderBiomeTagsExist(GameTestHelper helper) {
+        Set<ResourceLocation> tags = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getTagNames().map(TagKey::location).collect(Collectors.toSet());
+        Set<String> namespaces = tags.stream().map(ResourceLocation::getNamespace).collect(Collectors.toSet());
+        Set<ResourceLocation> missing = new HashSet<>();
+        int found = 0;
+        for (var file : helper.getLevel().getServer().getResourceManager().listResources("tags/worldgen/biome", id -> id.getNamespace().equals(Constants.MOD_ID)).entrySet()) {
+            JsonArray values;
+            try (Reader reader = file.getValue().openAsReader()) {
+                values = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("values");
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            for (JsonElement value : values) {
+                if (!value.isJsonObject()) {
+                    continue;
+                }
+                ResourceLocation tag = new ResourceLocation(value.getAsJsonObject().get("id").getAsString().replace("#", ""));
+                if (namespaces.contains(tag.getNamespace())) {
+                    found++;
+                    if (!tags.contains(tag)) {
+                        missing.add(tag);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(found > 0, "no lair uses a biome tag of this loader");
+        helper.assertTrue(missing.isEmpty(), "these biome tags don't exist: " + missing);
         helper.succeed();
     }
 

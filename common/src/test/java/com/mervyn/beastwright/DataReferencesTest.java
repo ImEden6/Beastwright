@@ -54,6 +54,7 @@ class DataReferencesTest {
         data = ours.getParent();
         BuiltInRegistries.BLOCK.keySet().forEach(id -> know("block", id.toString()));
         BuiltInRegistries.ITEM.keySet().forEach(id -> know("item", id.toString()));
+        BuiltInRegistries.BLOCK_ENTITY_TYPE.keySet().forEach(id -> know("block entity", id.toString()));
         BuiltInRegistries.ENTITY_TYPE.keySet().forEach(id -> know("entity type", id.toString()));
         BuiltInRegistries.FLUID.keySet().forEach(id -> know("fluid", id.toString()));
         for (String key : json(ours.resolve("../../assets/beastwright/lang/en_us.json")).keySet()) {
@@ -65,6 +66,7 @@ class DataReferencesTest {
             switch (parts[0]) {
                 case "block" -> {
                     know("block", id);
+                    know("block entity", id);
                     know("item", id);
                 }
                 case "item" -> know("item", id);
@@ -129,6 +131,9 @@ class DataReferencesTest {
             }
             for (Tag entry : root.getList("blocks", Tag.TAG_COMPOUND)) {
                 CompoundTag nbt = ((CompoundTag) entry).getCompound("nbt");
+                if (nbt.contains("id") && !mods.contains(new ResourceLocation(nbt.getString("id")).getNamespace())) {
+                    check("block entity", nbt.getString("id"), file);
+                }
                 if (nbt.contains("LootTable")) {
                     check("loot table", nbt.getString("LootTable"), file);
                 }
@@ -284,7 +289,10 @@ class DataReferencesTest {
                 case "minecraft:item" -> check("item", entry.get("name"), file);
                 case "minecraft:loot_table" -> check("loot table", entry.get("name"), file);
                 case "minecraft:tag" -> checkTag("items", entry.get("name").getAsString(), file);
-                default -> checkEntries(array(entry, "children"), file);
+                case "minecraft:empty" -> {
+                }
+                case "minecraft:alternatives", "minecraft:group", "minecraft:sequence" -> checkEntries(entry.getAsJsonArray("children"), file);
+                default -> missing.add("entry type " + entry.get("type").getAsString() + " in " + path(data, file));
             }
         }
     }
