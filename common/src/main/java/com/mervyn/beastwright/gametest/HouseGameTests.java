@@ -154,7 +154,7 @@ public class HouseGameTests {
         return player.level().dimension().equals(Interiors.LEVEL);
     }
 
-    private static BlockPos door(GameTestHelper helper, ServerPlayer player) {
+    static BlockPos door(GameTestHelper helper, ServerPlayer player) {
         BlockPos feet = player.blockPosition();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos pos = feet.relative(side);

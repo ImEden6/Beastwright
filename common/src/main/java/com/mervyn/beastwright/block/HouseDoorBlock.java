@@ -61,7 +61,8 @@ public class HouseDoorBlock extends HorizontalDirectionalBlock {
             if (player.isSecondaryUseActive()) {
                 Interiors.toggleOpen(server, pos);
             } else {
-                Interiors.leave(server, pos);
+                // The game looks at this spot again once the click is done. If the player has left by then, it generates that chunk in the other world first
+                server.server.execute(() -> Interiors.leave(server, pos));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

@@ -255,6 +255,8 @@ public class Interiors {
     private static void send(ServerPlayer player, DimensionTransition to) {
         player.stopRiding();
         player.changeDimension(to);
+        // The player still remembers the block they stood on in the other world, and would load it in this one
+        player.setOnGround(false);
         player.resetFallDistance();
         player.setAirSupply(player.getMaxAirSupply());
         creak(player);

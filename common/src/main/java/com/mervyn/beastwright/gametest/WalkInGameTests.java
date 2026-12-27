@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,6 +44,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import static com.mervyn.beastwright.gametest.HitboxGameTests.part;
+import static com.mervyn.beastwright.gametest.HouseGameTests.door;
 import static com.mervyn.beastwright.gametest.HouseGameTests.inside;
 import static com.mervyn.beastwright.gametest.HouseGameTests.near;
 import static com.mervyn.beastwright.gametest.HouseGameTests.useDoor;
@@ -129,6 +132,7 @@ public class WalkInGameTests {
                 test("walk_in_angler_leaves_into_a_flooded_cave", 100, WalkInGameTests::floodedCave),
                 test("walk_in_leaves_beside_a_swimming_holder", 100, WalkInGameTests::swimmingHolder),
                 test("walk_in_leaves_where_the_boss_was_unloaded", 100, WalkInGameTests::unloaded),
+                test("walk_in_moves_the_player_after_the_click", 100, WalkInGameTests::afterTheClick),
                 test("walk_in_exit_distance_survives_a_restart", 40, WalkInGameTests::exitSurvives)
         ));
     }
@@ -641,6 +645,31 @@ public class WalkInGameTests {
                     TamedBosses.get(owner.server).seen(boss);
                     helper.assertFalse(helper.getLevel().isLoaded(boss.blockPosition()), "the chunk is loaded already");
                     useDoor(helper, owner);
+                    near(helper, owner, helper.getLevel(), boss.position(), boss.exitDistance() + 1.0);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void afterTheClick(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = tamed(helper, BWEntities.BATHYSPHERE_ANGLER.get(), owner);
+        boolean[] stillInside = new boolean[1];
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    enter(helper, owner, boss, ANGLER_LADDER);
+                    BlockPos door = door(helper, owner);
+                    owner.setOnGround(true);
+                    helper.assertTrue(owner.mainSupportingBlockPos.isPresent(), "nothing under the player inside");
+                    owner.server.tell(new TickTask(owner.server.getTickCount(), () -> {
+                        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false);
+                        owner.gameMode.useItemOn(owner, owner.level(), owner.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+                        stillInside[0] = inside(owner);
+                    }));
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(stillInside[0], "the player left before the click was done");
+                    helper.assertTrue(owner.mainSupportingBlockPos.isEmpty(), "still standing on " + owner.mainSupportingBlockPos + " from the room");
                     near(helper, owner, helper.getLevel(), boss.position(), boss.exitDistance() + 1.0);
                     leave(helper, owner);
                 })
