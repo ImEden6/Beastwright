@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class Interiors {
@@ -257,8 +258,9 @@ public class Interiors {
     }
 
     private static void send(ServerPlayer player, ServerLevel level, Vec3 to, float yRot) {
-        player.stopRiding();
-        player.teleportTo(level, to.x, to.y, to.z, yRot, 0.0f);
+        player.teleportTo(level, to.x, to.y, to.z, Set.of(), yRot, 0.0f);
+        // The player still remembers the block they stood on in the other world, and would load it in this one
+        player.setOnGround(false);
         // Changing dimension this way gives the client a new player without its abilities, effects or bars
         player.onUpdateAbilities();
         player.getActiveEffects().forEach(effect -> player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect)));

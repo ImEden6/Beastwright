@@ -660,6 +660,8 @@ public class WalkInGameTests {
                 .thenExecuteAfter(5, () -> {
                     enter(helper, owner, boss, ANGLER_LADDER);
                     BlockPos door = door(helper, owner);
+                    owner.setOnGround(true);
+                    helper.assertTrue(owner.mainSupportingBlockPos.isPresent(), "nothing under the player inside");
                     owner.server.tell(new TickTask(owner.server.getTickCount(), () -> {
                         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false);
                         owner.gameMode.useItemOn(owner, owner.level(), owner.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
@@ -668,6 +670,7 @@ public class WalkInGameTests {
                 })
                 .thenExecuteAfter(10, () -> {
                     helper.assertTrue(stillInside[0], "the player left before the click was done");
+                    helper.assertTrue(owner.mainSupportingBlockPos.isEmpty(), "still standing on " + owner.mainSupportingBlockPos + " from the room");
                     near(helper, owner, helper.getLevel(), boss.position(), boss.exitDistance() + 1.0);
                     leave(helper, owner);
                 })
