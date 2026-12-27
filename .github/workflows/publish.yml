@@ -1,0 +1,48 @@
+name: publish
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run, build everything without uploading
+        type: boolean
+        default: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: check the tokens
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          for token in MODRINTH_TOKEN CURSEFORGE_TOKEN; do
+            if [ -z "${!token}" ]; then
+              echo "::error::Add a $token secret to the release environment"
+              exit 1
+            fi
+          done
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build and publish
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: ./gradlew build publishMods -Pdry_run=${{ inputs.dry_run }}
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: |
+            forge/build/publishMods/
+            fabric/build/publishMods/

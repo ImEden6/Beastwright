@@ -79,3 +79,7 @@ mixin {
 jar {
     manifest.attributes 'MixinConfigs': "${mod_id}.mixins.json,${mod_id}.bossbar.mixins.json,${mod_id}.lairmap.mixins.json,${mod_id}.reactivemusic.mixins.json"
 }
+
+publishMods {
+    file = tasks.named('reobfJar').flatMap { it.archiveFile }
+}
