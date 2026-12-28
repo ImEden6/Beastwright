@@ -263,7 +263,7 @@ public class WalkInGameTests {
                     pig.setDeltaMovement(Vec3.ZERO);
 
                     boss.push(1.5, 0.0, 1.5);
-                    boss.knockback(4.0, 1.0, 1.0);
+                    boss.knockback(4.0, 1.0, 1.0, helper.getLevel().damageSources().generic(), 1.0f);
                 })
                 .thenExecuteAfter(60, () -> {
                     double moved = boss.position().subtract(at[0]).horizontalDistance();
@@ -368,7 +368,7 @@ public class WalkInGameTests {
 
     private static void shove(LairKeeper boss) {
         boss.push(0.5, 0.5, 0.5);
-        boss.knockback(4.0, 1.0, 1.0);
+        boss.knockback(4.0, 1.0, 1.0, boss.level().damageSources().generic(), 1.0f);
     }
 
     private static double height(GameTestHelper helper, LairKeeper boss) {

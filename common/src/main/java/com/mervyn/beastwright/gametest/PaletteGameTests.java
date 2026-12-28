@@ -41,7 +41,7 @@ public class PaletteGameTests {
             Blocks.POLISHED_GRANITE, Blocks.RED_NETHER_BRICKS, Blocks.RED_NETHER_BRICK_STAIRS,
             Blocks.RED_NETHER_BRICK_SLAB, Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE_STAIRS,
             Blocks.DARK_PRISMARINE_SLAB, Blocks.GLOWSTONE, Blocks.SOUL_LANTERN,
-            Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.MAGENTA_STAINED_GLASS,
+            Blocks.STAINED_GLASS.lightBlue(), Blocks.STAINED_GLASS_PANE.lightBlue(), Blocks.STAINED_GLASS.magenta(),
             Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.GLASS_PANE
     );
 
@@ -103,7 +103,7 @@ public class PaletteGameTests {
         }
         BlockState carrots = Blocks.CARROTS.defaultBlockState().setValue(CropBlock.AGE, 5);
         StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(helper.absolutePos(at), carrots, null);
-        BlockState grown = new PaletteSwapProcessor("pantry").processBlock(level, info.pos(), info.pos(), info, info, new StructurePlaceSettings()).state();
+        BlockState grown = new PaletteSwapProcessor("pantry").processBlock(level, info.pos(), info.pos(), BlockPos.ZERO, info, new StructurePlaceSettings()).state();
         helper.assertTrue(grown.is(Blocks.CARROTS) || grown.is(Blocks.POTATOES), "the garden grew " + grown);
         helper.assertTrue(grown.getValue(CropBlock.AGE) == 5, "the garden lost its age, got " + grown);
         helper.succeed();
@@ -116,14 +116,14 @@ public class PaletteGameTests {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(pos, stairs, null);
         BlockState swapped = new PaletteSwapProcessor("foundry")
-                .processBlock(helper.getLevel(), pos, pos, info, info, new StructurePlaceSettings())
+                .processBlock(helper.getLevel(), pos, pos, BlockPos.ZERO, info, new StructurePlaceSettings())
                 .state();
         helper.assertTrue(BuiltInRegistries.BLOCK.getKey(swapped.getBlock()).toString().equals("minecraft:deepslate_brick_stairs"),
                 "foundry stairs should be deepslate brick stairs, got " + swapped);
         helper.assertTrue(swapped.getValue(StairBlock.FACING) == Direction.EAST && swapped.getValue(StairBlock.HALF) == Half.TOP,
                 "stair facing and half should carry over, got " + swapped);
         BlockState unknown = new PaletteSwapProcessor("no_such_theme")
-                .processBlock(helper.getLevel(), pos, pos, info, info, new StructurePlaceSettings())
+                .processBlock(helper.getLevel(), pos, pos, BlockPos.ZERO, info, new StructurePlaceSettings())
                 .state();
         helper.assertTrue(unknown == stairs, "an unknown theme should leave the stand-in alone");
         helper.succeed();

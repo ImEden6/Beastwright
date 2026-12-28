@@ -401,7 +401,7 @@ public class HouseGameTests {
                     pig.move(MoverType.SELF, new Vec3(0.0, 0.0, 3.0));
                     helper.assertTrue(pig.getZ() < leg.getBoundingBox().minZ && !pig.getBoundingBox().intersects(leg.getBoundingBox()), "walked into a settled leg");
                     boss.push(1.5, 0.0, 1.5);
-                    boss.knockback(4.0, 1.0, 1.0);
+                    boss.knockback(4.0, 1.0, 1.0, helper.getLevel().damageSources().generic(), 1.0f);
                 })
                 .thenExecuteAfter(60, () -> {
                     double moved = boss.position().subtract(at[0]).horizontalDistance();
