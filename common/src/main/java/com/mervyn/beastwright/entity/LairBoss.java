@@ -152,7 +152,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     @Override
     protected void customServerAiStep(ServerLevel server) {
         super.customServerAiStep(server);
-        // the bar's packet goes out now, DATA_FIGHT_ENDS next tick.
+        // the bar's packet goes out now, DATA_FIGHT_ENDS next tick
         boolean known = fighting();
         long ends = level().getGameTime() + CALM_DOWN;
         if (!showsBar()) {
