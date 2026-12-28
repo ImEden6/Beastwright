@@ -1504,7 +1504,16 @@ public class LairGameTests {
                 .thenSucceed();
     }
 
+    private static void removeOldHearts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(HEART)), 3)
+                .flatMap(chunk -> List.copyOf(level.getChunk(chunk.x(), chunk.z()).getBlockEntities().values()).stream())
+                .filter(LairHeartBlockEntity.class::isInstance)
+                .forEach(heart -> level.removeBlock(heart.getBlockPos(), false));
+    }
+
     private static void dryArenaLeavesSwimmersAlone(GameTestHelper helper) {
+        removeOldHearts(helper);
         heart(helper, "victorian_dragon");
         for (BlockPos pos : List.of(new BlockPos(0, 2, 1), new BlockPos(2, 2, 1), new BlockPos(1, 2, 0), new BlockPos(1, 2, 2))) {
             helper.setBlock(pos, Blocks.GLASS);
