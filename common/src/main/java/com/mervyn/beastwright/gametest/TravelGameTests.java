@@ -32,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -53,6 +55,7 @@ public class TravelGameTests {
             "medusa", BWEntities.CHANDELIER_MEDUSA,
             "angler", BWEntities.BATHYSPHERE_ANGLER
     );
+    private static final long LAND_WAIT = TimeUnit.MILLISECONDS.toNanos(2);
     private static int spots;
 
     static Collection<TestFunction> tests() {
@@ -90,10 +93,18 @@ public class TravelGameTests {
         return boss;
     }
 
+    // The test server runs thousands of ticks a second, and all 4000 can be over before a chunk has loaded
+    private static void letLandLoad() {
+        LockSupport.parkNanos(LAND_WAIT);
+    }
+
     private static GameTestSequence awake(GameTestHelper helper, LairKeeper boss) {
         ServerLevel level = helper.getLevel();
         return helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(TamedBosses.find(boss.getUUID(), helper.getLevel().getServer()) == boss, "its land isn't loaded"))
+                .thenWaitUntil(() -> {
+                    letLandLoad();
+                    helper.assertTrue(TamedBosses.find(boss.getUUID(), helper.getLevel().getServer()) == boss, "its land isn't loaded");
+                })
                 .thenExecute(() -> level.setChunkForced(boss.chunkPosition().x(), boss.chunkPosition().z(), false));
     }
 
@@ -105,7 +116,10 @@ public class TravelGameTests {
         boss.setHeading(Direction8.EAST);
         awake(helper, boss)
                 .thenExecute(() -> boss.setCourse(Course.WALK))
-                .thenWaitUntil(() -> helper.assertTrue(boss.getX() - from.x > 40.0, "only got " + (boss.getX() - from.x) + " blocks, " + boss.course() + ", path " + boss.getNavigation().getPath() + ", ticks " + boss.tickCount))
+                .thenWaitUntil(() -> {
+                    letLandLoad();
+                    helper.assertTrue(boss.getX() - from.x > 40.0, "only got " + (boss.getX() - from.x) + " blocks, " + boss.course() + ", path " + boss.getNavigation().getPath() + ", ticks " + boss.tickCount);
+                })
                 .thenExecute(() -> {
                     helper.assertTrue(Math.abs(boss.getZ() - from.z) < 12.0, "drifted " + (boss.getZ() - from.z) + " blocks aside");
                     useDoor(helper, owner);
