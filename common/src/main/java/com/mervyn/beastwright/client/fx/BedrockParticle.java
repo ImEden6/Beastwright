@@ -9,16 +9,23 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.joml.Quaternionf;
 
 import java.util.List;
+import java.util.function.BiFunction;
 
 public class BedrockParticle extends Particle implements MolangExpr.Context {
 
-    public static final ParticleRenderType GROUP = new ParticleRenderType(Constants.MOD_ID + ":bedrock");
+    public static final ParticleRenderType GROUP = new ParticleRenderType(Constants.MOD_ID + ":bedrock", "BW");
+
+    // The particle renderer tells layers apart by identity, so one per particle would shuffle the draw order
+    private static final BiFunction<Identifier, Boolean, SingleQuadParticle.Layer> LAYERS = Util.memoize((texture, blend) ->
+            new SingleQuadParticle.Layer(blend, texture, blend ? BWRenderTypes.PARTICLE : RenderPipelines.OPAQUE_PARTICLE));
 
     private final BedrockParticleDef def;
     private final float random3;
@@ -45,13 +52,8 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         this.spinRate = def.spinRate().eval(this) * Mth.DEG_TO_RAD / 20.0f;
         this.hasPhysics = def.collision();
         this.gravity = 0.0f;
-        this.layer = layerFor(def);
+        this.layer = LAYERS.apply(def.texture(), !"particles_alpha".equals(def.material()));
         updateTint(0.0f);
-    }
-
-    private static SingleQuadParticle.Layer layerFor(BedrockParticleDef def) {
-        boolean blend = !"particles_alpha".equals(def.material());
-        return new SingleQuadParticle.Layer(blend, def.texture(), blend ? BWRenderTypes.PARTICLE : RenderPipelines.OPAQUE_PARTICLE);
     }
 
     @Override

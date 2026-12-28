@@ -24,7 +24,7 @@ public class LighthouseBastionRenderer<R extends LivingEntityRenderState & GeoRe
 
     @Override
     public boolean shouldShowName(LighthouseBastion animatable, double distanceToCameraSq) {
-        return super.shouldShowName(animatable, distanceToCameraSq) || animatable.hasCustomName() && Minecraft.renderNames()
+        return super.shouldShowName(animatable, distanceToCameraSq) || animatable.hasCustomName() && !Minecraft.getInstance().gui.hud.isHidden()
                 && entityRenderDispatcher.crosshairPickEntity instanceof BossPart part && part.boss() == animatable;
     }
 }

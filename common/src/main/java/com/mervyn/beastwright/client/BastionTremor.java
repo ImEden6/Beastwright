@@ -32,7 +32,7 @@ public final class BastionTremor {
         }
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.screen != null || player.isSpectator()) {
+        if (player == null || mc.gui.screen() != null || player.isSpectator()) {
             return;
         }
         double away = Math.hypot(at.x - player.getX(), at.z - player.getZ());
@@ -50,7 +50,7 @@ public final class BastionTremor {
             shaken = player;
             applied = 0.0f;
         }
-        float offset = mc.screen == null ? AHEAD[0] : 0.0f;
+        float offset = mc.gui.screen() == null ? AHEAD[0] : 0.0f;
         System.arraycopy(AHEAD, 1, AHEAD, 0, AHEAD.length - 1);
         if (player != null && offset != applied) {
             float pitch = Mth.clamp(player.getXRot() + offset - applied, -90.0f, 90.0f);
