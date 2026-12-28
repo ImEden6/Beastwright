@@ -55,7 +55,7 @@ public class TravelGameTests {
             "medusa", BWEntities.CHANDELIER_MEDUSA,
             "angler", BWEntities.BATHYSPHERE_ANGLER
     );
-    private static final long LAND_WAIT = TimeUnit.MILLISECONDS.toNanos(2);
+    private static final long THREAD_WAIT = TimeUnit.MILLISECONDS.toNanos(2);
     private static int spots;
 
     static Collection<TestFunction> tests() {
@@ -94,15 +94,15 @@ public class TravelGameTests {
     }
 
     // The test server runs thousands of ticks a second, and all 4000 can be over before a chunk has loaded
-    private static void letLandLoad() {
-        LockSupport.parkNanos(LAND_WAIT);
+    static void letThreadsCatchUp() {
+        LockSupport.parkNanos(THREAD_WAIT);
     }
 
     private static GameTestSequence awake(GameTestHelper helper, LairKeeper boss) {
         ServerLevel level = helper.getLevel();
         return helper.startSequence()
                 .thenWaitUntil(() -> {
-                    letLandLoad();
+                    letThreadsCatchUp();
                     helper.assertTrue(TamedBosses.find(boss.getUUID(), helper.getLevel().getServer()) == boss, "its land isn't loaded");
                 })
                 .thenExecute(() -> level.setChunkForced(boss.chunkPosition().x(), boss.chunkPosition().z(), false));
@@ -117,7 +117,7 @@ public class TravelGameTests {
         awake(helper, boss)
                 .thenExecute(() -> boss.setCourse(Course.WALK))
                 .thenWaitUntil(() -> {
-                    letLandLoad();
+                    letThreadsCatchUp();
                     helper.assertTrue(boss.getX() - from.x > 40.0, "only got " + (boss.getX() - from.x) + " blocks, " + boss.course() + ", path " + boss.getNavigation().getPath() + ", ticks " + boss.tickCount);
                 })
                 .thenExecute(() -> {
@@ -165,7 +165,10 @@ public class TravelGameTests {
         LairKeeper boss = away(helper, BWEntities.CONSERVATORY_STAG.get(), owner);
         Vec3 from = boss.position();
         double[] furthest = new double[1];
-        helper.onEachTick(() -> furthest[0] = Math.max(furthest[0], boss.position().subtract(from).horizontalDistance()));
+        helper.onEachTick(() -> {
+            letThreadsCatchUp();
+            furthest[0] = Math.max(furthest[0], boss.position().subtract(from).horizontalDistance());
+        });
         awake(helper, boss)
                 .thenExecute(() -> boss.setCourse(Course.WANDER))
                 .thenExecuteAfter(800, () -> {
