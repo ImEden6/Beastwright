@@ -757,6 +757,7 @@ public class LairGameTests {
     }
 
     private static void assertLight(GameTestHelper helper, BlockPos pos, int expected) {
+        TravelGameTests.letThreadsCatchUp();
         int light = helper.getLevel().getBrightness(LightLayer.BLOCK, pos);
         helper.assertTrue(light == expected, "block light is " + light + ", should be " + expected);
     }
