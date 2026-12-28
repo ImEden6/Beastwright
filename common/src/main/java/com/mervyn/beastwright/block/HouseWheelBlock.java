@@ -58,6 +58,6 @@ public class HouseWheelBlock extends HorizontalDirectionalBlock {
             double middle = hit.getLocation().y - pos.getY() > DIAL_FROM ? DIAL : HUB;
             Helm.use(server, pos, Math.abs(across) < middle ? 0 : (int) Math.signum(across));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 }

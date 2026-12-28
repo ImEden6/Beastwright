@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -73,7 +73,7 @@ class VaelithDataTest {
 
             assertEquals(expectedDistrict, obj.get("district").getAsString(), rel);
             assertEquals(expectedTheme, obj.get("theme").getAsString(), rel);
-            ResourceLocation focusTag = ResourceLocation.parse(obj.get("focus_item_tag").getAsString());
+            Identifier focusTag = Identifier.parse(obj.get("focus_item_tag").getAsString());
             assertEquals("vaelith", focusTag.getNamespace(), rel);
 
             JsonArray engines = obj.getAsJsonArray("engines");
@@ -85,10 +85,10 @@ class VaelithDataTest {
                 String id = e.get("id").getAsString();
                 assertTrue(ids.add(id), "Duplicate engine id: " + id);
 
-                String entityType = ResourceLocation.parse(e.get("entity_type").getAsString()).toString();
+                String entityType = Identifier.parse(e.get("entity_type").getAsString()).toString();
                 assertFalse(e.get("display_name").getAsString().isBlank(), id);
-                String siteTag = ResourceLocation.parse(e.get("site_structure_tag").getAsString()).toString();
-                ResourceLocation relic = ResourceLocation.parse(e.get("relic_item").getAsString());
+                String siteTag = Identifier.parse(e.get("site_structure_tag").getAsString()).toString();
+                Identifier relic = Identifier.parse(e.get("relic_item").getAsString());
                 assertEquals("vaelith", relic.getNamespace(), id);
                 assertTrue(e.has("tameable"), id);
 
@@ -116,16 +116,16 @@ class VaelithDataTest {
         assertNotNull(values);
         Set<String> bosses = new HashSet<>();
         for (JsonElement el : values) {
-            bosses.add(ResourceLocation.parse(el.getAsString()).toString());
+            bosses.add(Identifier.parse(el.getAsString()).toString());
         }
         assertEquals(EXPECTED_SITE_TAGS.keySet(), bosses);
     }
 
     @Test
     void vaelithVaultMatcherCoversExpectedTables() {
-        assertTrue(VaelithLoot.isVaelithVault(ResourceLocation.parse("vaelith:chests/sealed_vault")));
-        assertTrue(VaelithLoot.isVaelithVault(ResourceLocation.parse("vaelith:chests/palace_treasury")));
-        assertTrue(VaelithLoot.isVaelithVault(ResourceLocation.parse("vaelith:chests/catacomb_treasury")));
-        assertFalse(VaelithLoot.isVaelithVault(ResourceLocation.parse("vaelith:chests/archive")));
+        assertTrue(VaelithLoot.isVaelithVault(Identifier.parse("vaelith:chests/sealed_vault")));
+        assertTrue(VaelithLoot.isVaelithVault(Identifier.parse("vaelith:chests/palace_treasury")));
+        assertTrue(VaelithLoot.isVaelithVault(Identifier.parse("vaelith:chests/catacomb_treasury")));
+        assertFalse(VaelithLoot.isVaelithVault(Identifier.parse("vaelith:chests/archive")));
     }
 }

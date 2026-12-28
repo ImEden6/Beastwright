@@ -10,7 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +19,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,12 +39,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 
@@ -59,8 +60,8 @@ public class StainedGlassMoth extends LairBoss {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(StainedGlassMoth.class, EntityDataSerializers.INT);
 
-    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth/boss"));
-    private static final ResourceKey<LootTable> NIGHT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "entities/stained_glass_moth_night"));
+    private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth/boss"));
+    private static final ResourceKey<LootTable> NIGHT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "entities/stained_glass_moth_night"));
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_nocturnal_hover");
     private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide_prowl");
@@ -375,13 +376,13 @@ public class StainedGlassMoth extends LairBoss {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_PRISM_CHARGE.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                     }
                     if (tick == 19 && target != null) {
-                        MothPrismBeam beam = BWEntities.MOTH_PRISM_BEAM.get().create(server);
+                        MothPrismBeam beam = BWEntities.MOTH_PRISM_BEAM.get().create(server, EntitySpawnReason.TRIGGERED);
                         if (beam != null) {
                             Vec3 origin = MothPrismBeam.anchorFor(StainedGlassMoth.this);
                             Vec3 dir = target.getEyePosition().subtract(origin);
                             float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
                             float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
-                            beam.moveTo(origin.x, origin.y, origin.z);
+                            beam.snapTo(origin.x, origin.y, origin.z);
                             beam.configure(StainedGlassMoth.this, yaw, pitch, 18);
                             server.addFreshEntity(beam);
                             activeBeam = beam;
@@ -430,10 +431,10 @@ public class StainedGlassMoth extends LairBoss {
                             baseDir = new Vec3(0.0, 0.0, 1.0);
                         }
                         Vec3 dir = baseDir.normalize().yRot(fanDeg * Mth.DEG_TO_RAD);
-                        MothTornado tornado = BWEntities.MOTH_TORNADO.get().create(server);
+                        MothTornado tornado = BWEntities.MOTH_TORNADO.get().create(server, EntitySpawnReason.TRIGGERED);
                         if (tornado != null) {
-                            double spawnY = target != null ? target.getY() : Math.max(getY() - 2.0, server.getMinBuildHeight());
-                            tornado.moveTo(getX() + dir.x * 2.0, spawnY, getZ() + dir.z * 2.0);
+                            double spawnY = target != null ? target.getY() : Math.max(getY() - 2.0, server.getMinY());
+                            tornado.snapTo(getX() + dir.x * 2.0, spawnY, getZ() + dir.z * 2.0);
                             tornado.configure(StainedGlassMoth.this, dir.scale(0.24), MothTornado.DEFAULT_DURATION);
                             server.addFreshEntity(tornado);
                         }

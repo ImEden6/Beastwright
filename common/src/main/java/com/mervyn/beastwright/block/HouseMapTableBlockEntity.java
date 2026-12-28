@@ -132,7 +132,7 @@ public class HouseMapTableBlockEntity extends BlockEntity {
             at.setY(chunk.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         }
         MapColor colour = chunk.getBlockState(at).getMapColor(level, at);
-        while (colour == MapColor.NONE && at.getY() > level.getMinBuildHeight()) {
+        while (colour == MapColor.NONE && at.getY() > level.getMinY()) {
             at.move(0, -1, 0);
             colour = chunk.getBlockState(at).getMapColor(level, at);
         }

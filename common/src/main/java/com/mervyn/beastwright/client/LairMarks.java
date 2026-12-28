@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.MapDecorations;
@@ -21,7 +21,7 @@ public class LairMarks {
 
     private static final List<Consumer<Set<Mark>>> MAP_MODS = new ArrayList<>();
 
-    public record Mark(ResourceLocation icon, BlockPos pos, ResourceKey<Level> dimension, String name) {
+    public record Mark(Identifier icon, BlockPos pos, ResourceKey<Level> dimension, String name) {
     }
 
     public static void showOn(Consumer<Set<Mark>> mapMod) {
@@ -39,7 +39,7 @@ public class LairMarks {
             ResourceKey<Level> dimension = stack.get(BWMaps.LAIR_DIMENSION.get());
             if (dimension != null) {
                 for (MapDecorations.Entry entry : stack.getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY).decorations().values()) {
-                    ResourceLocation icon = entry.type().value().assetId().withPath(path -> "textures/map/decorations/" + path + ".png");
+                    Identifier icon = entry.type().value().assetId().withPath(path -> "textures/map/decorations/" + path + ".png");
                     carried.add(new Mark(icon, BlockPos.containing(entry.x(), 0, entry.z()), dimension, stack.getHoverName().getString()));
                 }
             }

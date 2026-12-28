@@ -3,7 +3,7 @@ package com.mervyn.beastwright.client.fx;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.Map;
 
 public record BedrockParticleDef(
-        ResourceLocation id,
+        Identifier id,
         String material,
-        ResourceLocation texture,
+        Identifier texture,
         MolangExpr maxLifetime,
         MolangExpr initialSpeed,
         MolangExpr[] acceleration,
@@ -81,7 +81,7 @@ public record BedrockParticleDef(
     public record ColorStop(float t, float r, float g, float b, float a) {
     }
 
-    public static BedrockParticleDef parse(ResourceLocation id, JsonObject root) {
+    public static BedrockParticleDef parse(Identifier id, JsonObject root) {
         JsonObject effect = root.getAsJsonObject("particle_effect");
         JsonObject desc = effect.getAsJsonObject("description");
         JsonObject renderParams = desc.getAsJsonObject("basic_render_parameters");
@@ -90,7 +90,7 @@ public record BedrockParticleDef(
         if (!texRaw.endsWith(".png")) {
             texRaw = texRaw + ".png";
         }
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), texRaw);
+        Identifier texture = Identifier.fromNamespaceAndPath(id.getNamespace(), texRaw);
 
         JsonObject comps = effect.getAsJsonObject("components");
 

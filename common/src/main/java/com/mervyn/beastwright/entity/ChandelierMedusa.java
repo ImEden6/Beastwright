@@ -10,7 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +19,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,12 +39,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -67,9 +68,9 @@ public class ChandelierMedusa extends LairKeeper {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/chandelier_medusa/boss")
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/chandelier_medusa/boss")
     );
-    private static final ResourceLocation NOVA_RING_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "medusa_nova_ring");
+    private static final Identifier NOVA_RING_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "medusa_nova_ring");
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_abyssal_drift");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("bell_pulse_swim");
@@ -264,7 +265,7 @@ public class ChandelierMedusa extends LairKeeper {
     public void tick() {
         super.tick();
         int attackTick = entityData.get(DATA_ATTACK_TICK);
-        if (!level().isClientSide || !isAlive() || activeAttack() != ATK_VORTEX_PULL || attackTick < 12 || attackTick > 34) {
+        if (!level().isClientSide() || !isAlive() || activeAttack() != ATK_VORTEX_PULL || attackTick < 12 || attackTick > 34) {
             return;
         }
         for (int i = 0; i < 4; i++) {
@@ -342,12 +343,12 @@ public class ChandelierMedusa extends LairKeeper {
 
     private void spawnNovaRing(ServerLevel server) {
         BuiltInRegistries.ENTITY_TYPE.getOptional(NOVA_RING_ID).ifPresent(type -> {
-            Entity entity = type.create(server);
+            Entity entity = type.create(server, EntitySpawnReason.TRIGGERED);
             if (entity instanceof MedusaNovaRing ring) {
                 LivingEntity target = getTarget();
                 double top = getY() + 3.0;
                 double y = target != null ? Mth.clamp(target.getY(0.5), getY() - 8.0, top) : top;
-                ring.moveTo(getX(), y, getZ());
+                ring.snapTo(getX(), y, getZ());
                 ring.configure(this, MedusaNovaRing.DEFAULT_DURATION);
                 server.addFreshEntity(ring);
             }
@@ -478,7 +479,7 @@ public class ChandelierMedusa extends LairKeeper {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_PRISM_CAGE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), ChandelierMedusa.this::strikes)) {
                             e.hurt(damageSources().magic(), dealt(13.0f));
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                         }
                     } else if (tick == 34) {

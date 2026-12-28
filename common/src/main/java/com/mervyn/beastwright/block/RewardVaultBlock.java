@@ -20,14 +20,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class RewardVaultBlock extends BaseEntityBlock {
 
     public static final MapCodec<RewardVaultBlock> CODEC = simpleCodec(RewardVaultBlock::new);
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
 
     public RewardVaultBlock(Properties properties) {
@@ -73,15 +73,15 @@ public class RewardVaultBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(SEALED)) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("block.beastwright.reward_vault.sealed"), true);
+            if (!level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("block.beastwright.reward_vault.sealed"));
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof RewardVaultBlockEntity vault) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof RewardVaultBlockEntity vault) {
             player.openMenu(vault);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

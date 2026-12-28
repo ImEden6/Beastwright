@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -55,7 +55,7 @@ public class LairCavernPiece extends StructurePiece {
         this.centerZ = tag.getInt("CZ");
         this.floorY = tag.getInt("FY");
         this.cavern = new LairCavern(tag.getInt("RX"), tag.getInt("RZ"), tag.getInt("H"), tag.getLong("Seed"));
-        this.fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(tag.getString("Fluid")));
+        this.fluid = BuiltInRegistries.FLUID.get(Identifier.parse(tag.getString("Fluid")));
         this.seabed = tag.getBoolean("Seabed");
         this.lava = new LongOpenHashSet(tag.getLongArray("Lava"));
     }
@@ -160,7 +160,7 @@ public class LairCavernPiece extends StructurePiece {
         int z1 = Math.min(chunk.getMaxBlockZ() + SPILL, boundingBox.maxZ());
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
-                if (chunk.x == SectionPos.blockToSectionCoord(x) && chunk.z == SectionPos.blockToSectionCoord(z)) {
+                if (chunk.x() == SectionPos.blockToSectionCoord(x) && chunk.z() == SectionPos.blockToSectionCoord(z)) {
                     continue;
                 }
                 int dx = x - centerX;

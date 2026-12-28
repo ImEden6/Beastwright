@@ -3,7 +3,7 @@ package com.mervyn.beastwright.client.fx;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -21,7 +21,7 @@ class ParticleDirectionTest {
 
     private static BedrockParticleDef load(Path file) throws IOException {
         String name = file.getFileName().toString().replace(".json", "");
-        return BedrockParticleDef.parse(ResourceLocation.fromNamespaceAndPath("beastwright", name),
+        return BedrockParticleDef.parse(Identifier.fromNamespaceAndPath("beastwright", name),
                 JsonParser.parseString(Files.readString(file)).getAsJsonObject());
     }
 

@@ -4,9 +4,9 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.ColossusMarionette;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class ColossusMarionetteRenderer extends GeoEntityRenderer<ColossusMarionette> {
 
@@ -18,7 +18,7 @@ public class ColossusMarionetteRenderer extends GeoEntityRenderer<ColossusMarion
         super(context, new BossModel<>("colossus_marionette"));
         this.shadowRadius = 1.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/colossus_marionette_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/colossus_marionette_glowmask.png")));
     }
 
     @Override

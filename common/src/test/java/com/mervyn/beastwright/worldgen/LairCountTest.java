@@ -2,7 +2,7 @@ package com.mervyn.beastwright.worldgen;
 
 import com.mervyn.beastwright.BWConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LairCountTest {
 
-    private static final ResourceLocation OPERA = ResourceLocation.parse("beastwright:lair/opera_house");
-    private static final ResourceLocation CHAPEL = ResourceLocation.parse("beastwright:lair/stained_glass_moth");
+    private static final Identifier OPERA = Identifier.parse("beastwright:lair/opera_house");
+    private static final Identifier CHAPEL = Identifier.parse("beastwright:lair/stained_glass_moth");
 
     @Test
     void stopsAtTheLimitAndRemembersIt() {

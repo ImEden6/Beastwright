@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,10 +25,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.KeyFrameEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +81,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return true;
     }
 
-    public ResourceLocation barArt() {
+    public Identifier barArt() {
         return EntityType.getKey(getType());
     }
 
@@ -162,7 +162,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     protected void dropDead(int from) {
-        if (!level().isClientSide && dyingTicks > from) {
+        if (!level().isClientSide() && dyingTicks > from) {
             move(MoverType.SELF, new Vec3(0.0, (from - dyingTicks) * DEAD_FALL, 0.0));
         }
     }
@@ -250,7 +250,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return 200;
     }
 
-    public static PlayState rest(AnimationState<?> state) {
+    public static PlayState rest(AnimationTest<?> state) {
         state.resetCurrentAnimation();
         return PlayState.STOP;
     }
@@ -274,7 +274,7 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide && activeAttack() != 0) {
+        if (!level().isClientSide() && activeAttack() != 0) {
             setYRot(getYHeadRot());
         }
     }

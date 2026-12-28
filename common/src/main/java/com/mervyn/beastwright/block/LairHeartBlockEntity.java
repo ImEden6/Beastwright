@@ -13,12 +13,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -58,7 +59,7 @@ public class LairHeartBlockEntity extends BlockEntity {
         return state;
     }
 
-    public void configure(List<ResourceLocation> bosses, BoundingBox arena, BlockPos spawn) {
+    public void configure(List<Identifier> bosses, BoundingBox arena, BlockPos spawn) {
         state.configure(bosses, arena, spawn);
         tracked.clear();
         setChanged();
@@ -189,12 +190,12 @@ public class LairHeartBlockEntity extends BlockEntity {
                 Constants.LOG.warn("lair heart at {} names unknown boss {}", worldPosition, boss.type());
                 continue;
             }
-            Entity entity = type.get().create(level);
+            Entity entity = type.get().create(level, EntitySpawnReason.TRIGGERED);
             if (entity == null) {
                 continue;
             }
             double spread = (i - (waiting.size() - 1) / 2.0) * 3.0;
-            entity.moveTo(home.x + spread, home.y, home.z, level.random.nextFloat() * 360.0f, 0.0f);
+            entity.snapTo(home.x + spread, home.y, home.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
             if (entity instanceof Mob mob) {
                 mob.setPersistenceRequired();
                 tether(mob);
@@ -211,7 +212,7 @@ public class LairHeartBlockEntity extends BlockEntity {
     private void tether(Mob mob) {
         AABB arena = arena();
         BlockPos center = BlockPos.containing(arena.getCenter());
-        mob.restrictTo(center, (int) Math.ceil(Math.max(arena.getXsize(), arena.getZsize()) / 2.0));
+        mob.setHomeTo(center, (int) Math.ceil(Math.max(arena.getXsize(), arena.getZsize()) / 2.0));
     }
 
     @Nullable
@@ -233,7 +234,7 @@ public class LairHeartBlockEntity extends BlockEntity {
     }
 
     private static boolean gone(Entity entity) {
-        if (entity.getTags().contains(BindingItem.TAMED) || entity.getTags().contains(VAELITH_TAMED)) {
+        if (entity.entityTags().contains(BindingItem.TAMED) || entity.entityTags().contains(VAELITH_TAMED)) {
             return true;
         }
         if (entity.isRemoved() && entity.getRemovalReason() == Entity.RemovalReason.KILLED) {

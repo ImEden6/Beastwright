@@ -51,7 +51,7 @@ public class BoundLocketItem extends Item {
             }
             stack.set(BWItems.BOUND_BOSS.get(), held.refreshed(level.getServer()));
         }
-        return InteractionResult.sidedSuccess(player.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -64,7 +64,7 @@ public class BoundLocketItem extends Item {
             }
             release(context.getItemInHand(), server, context.getPlayer(), Vec3.atBottomCenterOf(at));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -77,7 +77,7 @@ public class BoundLocketItem extends Item {
         if (level instanceof ServerLevel server) {
             release(stack, server, player, Vec3.atBottomCenterOf(hit.getBlockPos()));
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     private static void release(ItemStack stack, ServerLevel level, Player player, Vec3 at) {
@@ -103,7 +103,7 @@ public class BoundLocketItem extends Item {
     }
 
     private static void say(Player player, String reason, Object... args) {
-        player.displayClientMessage(Component.translatable("message.beastwright.locket." + reason, args), true);
+        player.sendOverlayMessage(Component.translatable("message.beastwright.locket." + reason, args));
     }
 
     @Override

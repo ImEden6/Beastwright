@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 
 public abstract class ConfiguredLair extends Structure {
 
-    private ResourceLocation id;
+    private Identifier id;
     private int most = BWConfig.NO_LIMIT;
     private HolderSet<Biome> biomes;
 
@@ -40,7 +40,7 @@ public abstract class ConfiguredLair extends Structure {
 
     public static void configure(RegistryAccess registries) {
         BWConfig config = BWConfig.get();
-        Registry<Structure> structures = registries.registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> structures = registries.lookupOrThrow(Registries.STRUCTURE);
         config.lairs().keySet().stream().filter(id -> !(structures.get(id) instanceof ConfiguredLair))
                 .forEach(id -> Constants.LOG.warn("The config names a lair that doesn't exist: {}", id));
         config.bosses().keySet().stream().filter(id -> !BuiltInRegistries.ENTITY_TYPE.containsKey(id))
@@ -50,12 +50,12 @@ public abstract class ConfiguredLair extends Structure {
                 lair.id = holder.key().location();
                 lair.most = config.most(lair.id);
                 BWConfig.Lair own = config.lairs().get(lair.id);
-                lair.biomes = own == null ? null : own.biomes().map(names -> find(registries.registryOrThrow(Registries.BIOME), names)).orElse(null);
+                lair.biomes = own == null ? null : own.biomes().map(names -> find(registries.lookupOrThrow(Registries.BIOME), names)).orElse(null);
             }
         });
-        for (StructureSet set : registries.registryOrThrow(Registries.STRUCTURE_SET)) {
+        for (StructureSet set : registries.lookupOrThrow(Registries.STRUCTURE_SET)) {
             if (set.placement() instanceof SpreadPlacement placement) {
-                set.structures().getFirst().structure().unwrapKey().ifPresent(key -> placement.spreadOut(config.spacing(key.location())));
+                set.structures().getFirst().structure().unwrapKey().ifPresent(key -> placement.spreadOut(config.spacing(key.identifier())));
             }
         }
     }

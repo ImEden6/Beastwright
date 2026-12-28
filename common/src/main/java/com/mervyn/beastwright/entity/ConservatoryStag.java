@@ -8,7 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -34,12 +34,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -62,7 +62,7 @@ public class ConservatoryStag extends LairKeeper {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/conservatory_stag/boss")
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/conservatory_stag/boss")
     );
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
@@ -539,7 +539,7 @@ public class ConservatoryStag extends LairKeeper {
                             Vec3 diff = e.position().subtract(center);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : fwd;
                             e.push(push.x * 1.45, 0.6, push.z * 1.45);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
                             e.hurtMarked = true;
                         }
                     }

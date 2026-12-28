@@ -9,7 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +18,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,12 +39,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -69,10 +70,10 @@ public class OrreryLeviathan extends LairBoss {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/orrery_leviathan/boss")
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/orrery_leviathan/boss")
     );
-    private static final ResourceLocation MAW_BEAM_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "orrery_maw_beam");
-    private static final ResourceLocation NOVA_RING_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "orrery_nova_ring");
+    private static final Identifier MAW_BEAM_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "orrery_maw_beam");
+    private static final Identifier NOVA_RING_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "orrery_nova_ring");
 
     private static final RawAnimation IDLE_HOVER = RawAnimation.begin().thenLoop("idle_hover");
     private static final RawAnimation GLIDE_SWIM = RawAnimation.begin().thenLoop("glide_swim");
@@ -298,12 +299,12 @@ public class OrreryLeviathan extends LairBoss {
 
     private void spawnNovaRing(ServerLevel server) {
         BuiltInRegistries.ENTITY_TYPE.getOptional(NOVA_RING_ID).ifPresent(type -> {
-            Entity entity = type.create(server);
+            Entity entity = type.create(server, EntitySpawnReason.TRIGGERED);
             if (entity instanceof OrreryNovaRing ring) {
                 LivingEntity target = getTarget();
                 double top = getY() + 2.5;
                 double y = target != null ? Mth.clamp(target.getY(0.5), getY() - 8.0, top) : top;
-                ring.moveTo(getX(), y, getZ());
+                ring.snapTo(getX(), y, getZ());
                 ring.configure(this, OrreryNovaRing.DEFAULT_DURATION);
                 server.addFreshEntity(ring);
             }
@@ -315,7 +316,7 @@ public class OrreryLeviathan extends LairBoss {
         if (opt.isEmpty()) {
             return null;
         }
-        Entity created = opt.get().create(server);
+        Entity created = opt.get().create(server, EntitySpawnReason.TRIGGERED);
         if (created instanceof OrreryMawBeam beam) {
             Vec3 origin = OrreryMawBeam.anchorFor(this);
             Vec3 dir = target != null ? target.getEyePosition().subtract(origin) : getLookAngle();
@@ -324,7 +325,7 @@ public class OrreryLeviathan extends LairBoss {
             }
             float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
             float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
-            beam.moveTo(origin.x, origin.y, origin.z);
+            beam.snapTo(origin.x, origin.y, origin.z);
             beam.configure(this, yaw, pitch, durationTicks);
             server.addFreshEntity(beam);
             return beam;

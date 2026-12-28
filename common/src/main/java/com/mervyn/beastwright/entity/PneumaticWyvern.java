@@ -9,7 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +18,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -33,12 +34,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -62,9 +63,9 @@ public class PneumaticWyvern extends LairMount {
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/pneumatic_wyvern/boss")
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/pneumatic_wyvern/boss")
     );
-    private static final ResourceLocation AIR_LANCE_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance");
+    private static final Identifier AIR_LANCE_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance");
 
     private static final RawAnimation GROUNDED_IDLE = RawAnimation.begin().thenLoop("grounded_idle");
     private static final RawAnimation PROWL = RawAnimation.begin().thenLoop("prowl");
@@ -312,12 +313,12 @@ public class PneumaticWyvern extends LairMount {
 
     private void fireAirLance(ServerLevel server, @Nullable Vec3 at) {
         BuiltInRegistries.ENTITY_TYPE.getOptional(AIR_LANCE_ID).ifPresent(type -> {
-            if (type.create(server) instanceof PneumaticAirLance lance) {
+            if (type.create(server, EntitySpawnReason.TRIGGERED) instanceof PneumaticAirLance lance) {
                 Vec3 origin = PneumaticAirLance.anchorFor(this);
                 Vec3 aim = at != null ? at.subtract(origin) : getLookAngle();
                 float yaw = (float) (Mth.atan2(aim.z, aim.x) * Mth.RAD_TO_DEG) - 90.0f;
                 float pitch = (float) -(Mth.atan2(aim.y, Math.sqrt(aim.x * aim.x + aim.z * aim.z)) * Mth.RAD_TO_DEG);
-                lance.moveTo(origin.x, origin.y, origin.z);
+                lance.snapTo(origin.x, origin.y, origin.z);
                 lance.configure(this, yaw, pitch, PneumaticAirLance.DEFAULT_DURATION);
                 server.addFreshEntity(lance);
             }
@@ -522,7 +523,7 @@ public class PneumaticWyvern extends LairMount {
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.65, push.z * 1.5);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
                             e.hurtMarked = true;
                         }
                     }

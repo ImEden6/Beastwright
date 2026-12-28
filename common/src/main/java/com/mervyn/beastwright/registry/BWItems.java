@@ -15,8 +15,6 @@ import java.util.function.Supplier;
 
 public class BWItems {
 
-    private static final int UNTINTED = 0xFFFFFF;
-
     public static final Supplier<DataComponentType<BoundBoss>> BOUND_BOSS = Services.REGISTRY.registerDataComponent(
             "bound_boss",
             () -> DataComponentType.<BoundBoss>builder().persistent(BoundBoss.CODEC).networkSynchronized(BoundBoss.STREAM_CODEC).build()
@@ -24,12 +22,12 @@ public class BWItems {
 
     public static final Supplier<Item> BINDING_LOCKET = Services.REGISTRY.registerItem(
             "binding_locket",
-            () -> new BindingItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC))
+            properties -> new BindingItem(properties.stacksTo(16).rarity(Rarity.EPIC))
     );
 
     public static final Supplier<Item> BOUND_LOCKET = Services.REGISTRY.registerItem(
             "bound_locket",
-            () -> new BoundLocketItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
+            properties -> new BoundLocketItem(properties.stacksTo(1).rarity(Rarity.EPIC))
     );
 
     public static final List<Supplier<Item>> SPAWN_EGGS = List.of(
@@ -51,7 +49,7 @@ public class BWItems {
     );
 
     private static Supplier<Item> spawnEgg(String boss, Supplier<? extends EntityType<? extends Mob>> type) {
-        return Services.REGISTRY.registerSpawnEgg(boss + "_spawn_egg", type, UNTINTED, new Item.Properties());
+        return Services.REGISTRY.registerSpawnEgg(boss + "_spawn_egg", type);
     }
 
     public static void init() {

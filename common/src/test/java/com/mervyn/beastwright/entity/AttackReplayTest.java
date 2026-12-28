@@ -1,23 +1,23 @@
 package com.mervyn.beastwright.entity;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.Animation;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.keyframe.BoneAnimation;
-import software.bernie.geckolib.animation.keyframe.event.data.CustomInstructionKeyframeData;
-import software.bernie.geckolib.animation.keyframe.event.data.ParticleKeyframeData;
-import software.bernie.geckolib.animation.keyframe.event.data.SoundKeyframeData;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.cache.animation.Animation;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.cache.animation.BoneAnimation;
+import com.geckolib.cache.animation.keyframeevent.CustomInstructionKeyframeData;
+import com.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
+import com.geckolib.cache.animation.keyframeevent.SoundKeyframeData;
+import com.geckolib.model.GeoModel;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Map;
 
@@ -47,17 +47,17 @@ class AttackReplayTest {
 
     private static final class Model extends GeoModel<Boss> {
         @Override
-        public ResourceLocation getModelResource(Boss boss) {
+        public Identifier getModelResource(Boss boss) {
             return null;
         }
 
         @Override
-        public ResourceLocation getTextureResource(Boss boss) {
+        public Identifier getTextureResource(Boss boss) {
             return null;
         }
 
         @Override
-        public ResourceLocation getAnimationResource(Boss boss) {
+        public Identifier getAnimationResource(Boss boss) {
             return null;
         }
 
@@ -85,7 +85,7 @@ class AttackReplayTest {
         action.setParticleKeyframeHandler(e -> jets[0]++);
         for (int tick = 0; tick < 240; tick++) {
             attacking[0] = tick % 80 >= 32;
-            AnimationState<Boss> state = new AnimationState<>(boss, 0.0f, 0.0f, 0.0f, false).withController(action);
+            AnimationTest<Boss> state = new AnimationTest<>(boss, 0.0f, 0.0f, 0.0f, false).withController(action);
             action.process(model, state, Map.of(), Map.of(), tick, false);
         }
         return jets[0];

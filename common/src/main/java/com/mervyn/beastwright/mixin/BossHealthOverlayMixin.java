@@ -8,7 +8,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.mervyn.beastwright.client.BossBars;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.world.BossEvent;
@@ -27,8 +27,8 @@ public class BossHealthOverlayMixin {
         return bars.stream().filter(BossBars::shows).toList();
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/BossHealthOverlay;drawBar(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/world/BossEvent;)V"))
-    private void beastwright$drawBar(BossHealthOverlay overlay, GuiGraphics graphics, int x, int y, BossEvent bar, Operation<Void> vanilla, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/BossHealthOverlay;drawBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;)V"))
+    private void beastwright$drawBar(BossHealthOverlay overlay, GuiGraphicsExtractor graphics, int x, int y, BossEvent bar, Operation<Void> vanilla, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
         ours.set(BossBars.draw(graphics, bar, x, y));
         if (ours.get()) {
             next.set(next.get() + BossBars.GAP);
@@ -37,8 +37,8 @@ public class BossHealthOverlayMixin {
         }
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I", shift = At.Shift.AFTER))
-    private void beastwright$makeRoom(GuiGraphics graphics, CallbackInfo ci, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I", shift = At.Shift.AFTER))
+    private void beastwright$makeRoom(GuiGraphicsExtractor graphics, CallbackInfo ci, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
         if (ours.get()) {
             next.set(next.get() + BossBars.EXTRA_STEP);
         }

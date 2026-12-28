@@ -4,9 +4,9 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.PrimaMarionette;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> {
 
@@ -19,7 +19,7 @@ public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> 
         super(context, new BossModel<>("prima_marionette", BossModel.DEAD_TRIM));
         this.shadowRadius = 1.1f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
     }
 
     @Override

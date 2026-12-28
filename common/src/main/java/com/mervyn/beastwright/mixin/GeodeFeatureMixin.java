@@ -37,10 +37,10 @@ public class GeodeFeatureMixin {
             structures = structures.forWorldGenRegion(region);
             // a region can't be written past its neighbour chunks, and asking it for their structures there throws
             ChunkPos center = region.getCenter();
-            x0 = Math.max(x0, center.x - 1);
-            x1 = Math.min(x1, center.x + 1);
-            z0 = Math.max(z0, center.z - 1);
-            z1 = Math.min(z1, center.z + 1);
+            x0 = Math.max(x0, center.x() - 1);
+            x1 = Math.min(x1, center.x() + 1);
+            z0 = Math.max(z0, center.z() - 1);
+            z1 = Math.min(z1, center.z() + 1);
         }
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {

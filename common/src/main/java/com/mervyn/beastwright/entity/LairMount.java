@@ -155,13 +155,13 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             if (!stack.is(Items.SHEARS)) {
                 return super.mobInteract(player, hand);
             }
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 entityData.set(DATA_SADDLED, false);
                 player.getInventory().placeItemBackInInventory(new ItemStack(Items.SADDLE));
                 stack.hurtAndBreak(1, player, getSlotForHand(hand));
                 level().playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (!stack.isEmpty()) {
             InteractionResult used = super.mobInteract(player, hand);
@@ -172,17 +172,17 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
         if (isVehicle()) {
             return InteractionResult.PASS;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             player.startRiding(this);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         refreshDimensions();
-        if (!level().isClientSide && ridden()) {
+        if (!level().isClientSide() && ridden()) {
             calmDown();
             goalSelector.getAvailableGoals().forEach(WrappedGoal::stop);
             updateControlFlags();
@@ -200,7 +200,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         refreshDimensions();
-        if (!level().isClientSide && passenger instanceof Player player) {
+        if (!level().isClientSide() && passenger instanceof Player player) {
             triggerAttack(0);
             updateControlFlags();
             if (!onGround() && !player.hasEffect(MobEffects.SLOW_FALLING)) {
@@ -255,7 +255,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
 
     @Override
     public boolean isPickable() {
-        return super.isPickable() && !(level().isClientSide && isControlledByLocalInstance());
+        return super.isPickable() && !(level().isClientSide() && isControlledByLocalInstance());
     }
 
     public void setRenderedSeat(Vec3 seat) {

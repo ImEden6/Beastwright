@@ -3,8 +3,8 @@ package com.mervyn.beastwright.client;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth> {
 
@@ -17,6 +17,6 @@ public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth
         super(context, new BossModel<>("stained_glass_moth", BossModel.DEAD_GLASS));
         this.shadowRadius = 1.1f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));
     }
 }

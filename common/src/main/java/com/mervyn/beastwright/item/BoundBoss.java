@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
@@ -18,7 +18,7 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Locale;
 import java.util.UUID;
 
-public record BoundBoss(UUID boss, int generation, Component name, ResourceLocation type, Status status, int minutes) {
+public record BoundBoss(UUID boss, int generation, Component name, Identifier type, Status status, int minutes) {
 
     public enum Status implements StringRepresentable {
         STORED, OUT, REPAIRING, DEAD;
@@ -33,7 +33,7 @@ public record BoundBoss(UUID boss, int generation, Component name, ResourceLocat
             UUIDUtil.CODEC.fieldOf("boss").forGetter(BoundBoss::boss),
             Codec.INT.fieldOf("generation").forGetter(BoundBoss::generation),
             ComponentSerialization.CODEC.fieldOf("name").forGetter(BoundBoss::name),
-            ResourceLocation.CODEC.fieldOf("type").forGetter(BoundBoss::type),
+            Identifier.CODEC.fieldOf("type").forGetter(BoundBoss::type),
             StringRepresentable.fromEnum(Status::values).fieldOf("status").forGetter(BoundBoss::status),
             Codec.INT.fieldOf("minutes").forGetter(BoundBoss::minutes)
     ).apply(i, BoundBoss::new));
@@ -44,7 +44,7 @@ public record BoundBoss(UUID boss, int generation, Component name, ResourceLocat
             UUIDUtil.STREAM_CODEC, BoundBoss::boss,
             ByteBufCodecs.VAR_INT, BoundBoss::generation,
             ComponentSerialization.STREAM_CODEC, BoundBoss::name,
-            ResourceLocation.STREAM_CODEC, BoundBoss::type,
+            Identifier.STREAM_CODEC, BoundBoss::type,
             STATUS_STREAM_CODEC, BoundBoss::status,
             ByteBufCodecs.VAR_INT, BoundBoss::minutes,
             BoundBoss::new

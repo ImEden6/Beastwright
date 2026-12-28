@@ -19,18 +19,19 @@ import net.minecraft.world.level.material.PushReaction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class BWBlocks {
 
     private static final List<Supplier<? extends Item>> BLOCK_ITEMS = new ArrayList<>();
 
-    public static final Supplier<Block> LAIR_HEART = register("lair_heart", () -> new LairHeartBlock(BlockBehaviour.Properties.of()
+    public static final Supplier<Block> LAIR_HEART = register("lair_heart", properties -> new LairHeartBlock(properties
             .strength(-1.0f, 3600000.0f)
             .sound(SoundType.METAL)
             .noLootTable()
             .pushReaction(PushReaction.BLOCK)));
-    public static final Supplier<Block> REWARD_VAULT = register("reward_vault", () -> new RewardVaultBlock(BlockBehaviour.Properties.of()
+    public static final Supplier<Block> REWARD_VAULT = register("reward_vault", properties -> new RewardVaultBlock(properties
             .requiresCorrectToolForDrops()
             .strength(3.5f, 1200.0f)
             .sound(SoundType.METAL)
@@ -38,36 +39,36 @@ public class BWBlocks {
             .pushReaction(PushReaction.BLOCK)
             .lightLevel(state -> state.getValue(RewardVaultBlock.SEALED) ? 0 : 7)));
 
-    public static final Supplier<Block> HOUSE_PLASTER = house("house_plaster", () -> new Block(houseProps(SoundType.CALCITE)));
-    public static final Supplier<Block> HOUSE_STONE = house("house_stone", () -> new Block(houseProps(SoundType.DEEPSLATE_TILES)));
-    public static final Supplier<Block> HOUSE_TIMBER = house("house_timber", () -> new Block(houseProps(SoundType.WOOD)));
-    public static final Supplier<Block> HOUSE_IRON = house("house_iron", () -> new Block(houseProps(SoundType.METAL)));
-    public static final Supplier<Block> HOUSE_COPPER = house("house_copper", () -> new Block(houseProps(SoundType.COPPER)));
-    public static final Supplier<Block> HOUSE_GLASS = house("house_glass", () -> new StainedGlassBlock(DyeColor.WHITE, houseProps(SoundType.GLASS)
+    public static final Supplier<Block> HOUSE_PLASTER = house("house_plaster", properties -> new Block(houseProps(properties, SoundType.CALCITE)));
+    public static final Supplier<Block> HOUSE_STONE = house("house_stone", properties -> new Block(houseProps(properties, SoundType.DEEPSLATE_TILES)));
+    public static final Supplier<Block> HOUSE_TIMBER = house("house_timber", properties -> new Block(houseProps(properties, SoundType.WOOD)));
+    public static final Supplier<Block> HOUSE_IRON = house("house_iron", properties -> new Block(houseProps(properties, SoundType.METAL)));
+    public static final Supplier<Block> HOUSE_COPPER = house("house_copper", properties -> new Block(houseProps(properties, SoundType.COPPER)));
+    public static final Supplier<Block> HOUSE_GLASS = house("house_glass", properties -> new StainedGlassBlock(DyeColor.WHITE, houseProps(properties, SoundType.GLASS)
             .noOcclusion()
             .isRedstoneConductor((state, level, pos) -> false)
             .isSuffocating((state, level, pos) -> false)
             .isViewBlocking((state, level, pos) -> false)));
-    public static final Supplier<Block> HOUSE_DOOR = house("house_door", () -> new HouseDoorBlock(houseProps(SoundType.WOOD).noOcclusion()));
-    public static final Supplier<Block> HOUSE_WHEEL = house("house_wheel", () -> new HouseWheelBlock(houseProps(SoundType.WOOD).noOcclusion()));
-    public static final Supplier<Block> HOUSE_MAP_TABLE = house("house_map_table", () -> new HouseMapTableBlock(houseProps(SoundType.WOOD).noOcclusion()));
-    public static final Supplier<Block> HOUSE_SPYGLASS = house("house_spyglass", () -> new HouseSpyglassBlock(houseProps(SoundType.COPPER).noOcclusion()));
+    public static final Supplier<Block> HOUSE_DOOR = house("house_door", properties -> new HouseDoorBlock(houseProps(properties, SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_WHEEL = house("house_wheel", properties -> new HouseWheelBlock(houseProps(properties, SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_MAP_TABLE = house("house_map_table", properties -> new HouseMapTableBlock(houseProps(properties, SoundType.WOOD).noOcclusion()));
+    public static final Supplier<Block> HOUSE_SPYGLASS = house("house_spyglass", properties -> new HouseSpyglassBlock(houseProps(properties, SoundType.COPPER).noOcclusion()));
 
-    private static BlockBehaviour.Properties houseProps(SoundType sound) {
-        return BlockBehaviour.Properties.of()
+    private static BlockBehaviour.Properties houseProps(BlockBehaviour.Properties properties, SoundType sound) {
+        return properties
                 .strength(-1.0f, 3600000.0f)
                 .sound(sound)
                 .noLootTable()
                 .pushReaction(PushReaction.BLOCK);
     }
 
-    private static Supplier<Block> house(String name, Supplier<Block> factory) {
+    private static Supplier<Block> house(String name, Function<BlockBehaviour.Properties, Block> factory) {
         return Services.REGISTRY.registerBlock(name, factory);
     }
 
-    private static <T extends Block> Supplier<T> register(String name, Supplier<T> factory) {
+    private static <T extends Block> Supplier<T> register(String name, Function<BlockBehaviour.Properties, T> factory) {
         Supplier<T> block = Services.REGISTRY.registerBlock(name, factory);
-        Supplier<Item> item = Services.REGISTRY.registerItem(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        Supplier<Item> item = Services.REGISTRY.registerItem(name, properties -> new BlockItem(block.get(), properties.useBlockDescriptionPrefix()));
         BLOCK_ITEMS.add(item);
         return block;
     }

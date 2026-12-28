@@ -1,9 +1,9 @@
 package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.entity.LairBoss;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
@@ -25,13 +25,13 @@ public class BossBars {
     public static final int EXTRA_STEP = HEIGHT - VANILLA_STEP;
     private static final Map<UUID, LairBoss> OWNERS = new HashMap<>();
 
-    public static boolean draw(GuiGraphics graphics, BossEvent bar, int x, int top) {
+    public static boolean draw(GuiGraphicsExtractor graphics, BossEvent bar, int x, int top) {
         LairBoss boss = OWNERS.get(bar.getId());
         if (boss == null) {
             return false;
         }
         int y = top + GAP;
-        ResourceLocation art = boss.barArt().withPrefix("boss_bar/");
+        Identifier art = boss.barArt().withPrefix("boss_bar/");
         graphics.blitSprite(art, x - FILL_X, y - FILL_Y, WIDTH, HEIGHT);
         int health = Mth.lerpDiscrete(bar.getProgress(), 0, FILL_WIDTH);
         if (health > 0) {

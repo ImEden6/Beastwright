@@ -2,6 +2,7 @@ package com.mervyn.beastwright.platform;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.platform.services.IRegistryHelper;
+import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +24,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -31,20 +35,17 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class FabricRegistryHelper implements IRegistryHelper {
 
     @Override
-    public <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
-        T registered = Registry.register(
-                BuiltInRegistries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
-                block.get()
-        );
+    public <T extends Block> Supplier<T> registerBlock(String name, Function<BlockBehaviour.Properties, T> block) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
+        T registered = Registry.register(BuiltInRegistries.BLOCK, key, block.apply(BlockBehaviour.Properties.of().setId(key)));
         return () -> registered;
     }
 
@@ -52,32 +53,29 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public <T extends BlockEntity> Supplier<BlockEntityType<T>> registerBlockEntity(String name, BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block) {
         BlockEntityType<T> registered = Registry.register(
                 BuiltInRegistries.BLOCK_ENTITY_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 FabricBlockEntityTypeBuilder.create(factory::apply, block.get()).build()
         );
         return () -> registered;
     }
 
     @Override
-    public <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item) {
-        T registered = Registry.register(
-                BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
-                item.get()
-        );
+    public <T extends Item> Supplier<T> registerItem(String name, Function<Item.Properties, T> item) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
+        T registered = Registry.register(BuiltInRegistries.ITEM, key, item.apply(new Item.Properties().setId(key)));
         return () -> registered;
     }
 
     @Override
-    public Supplier<Item> registerSpawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int tint, Item.Properties properties) {
-        return registerItem(name, () -> new SpawnEggItem(type.get(), tint, tint, properties));
+    public Supplier<Item> registerSpawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type) {
+        return registerItem(name, properties -> new SpawnEggItem(properties.spawnEgg(type.get())));
     }
 
     @Override
     public <T> Supplier<DataComponentType<T>> registerDataComponent(String name, Supplier<DataComponentType<T>> type) {
         DataComponentType<T> registered = Registry.register(
                 BuiltInRegistries.DATA_COMPONENT_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
@@ -97,7 +95,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
                 .build();
         CreativeModeTab registered = Registry.register(
                 BuiltInRegistries.CREATIVE_MODE_TAB,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 tab
         );
         return () -> registered;
@@ -110,7 +108,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
     ) {
         StructureProcessorType<P> registered = Registry.register(
                 BuiltInRegistries.STRUCTURE_PROCESSOR,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
@@ -120,7 +118,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public <S extends Structure> Supplier<StructureType<S>> registerStructureType(String name, Supplier<StructureType<S>> type) {
         StructureType<S> registered = Registry.register(
                 BuiltInRegistries.STRUCTURE_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
@@ -130,7 +128,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public <P extends StructurePlacement> Supplier<StructurePlacementType<P>> registerStructurePlacement(String name, Supplier<StructurePlacementType<P>> type) {
         StructurePlacementType<P> registered = Registry.register(
                 BuiltInRegistries.STRUCTURE_PLACEMENT,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
@@ -140,25 +138,22 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public Supplier<StructurePieceType> registerStructurePiece(String name, Supplier<StructurePieceType> type) {
         StructurePieceType registered = Registry.register(
                 BuiltInRegistries.STRUCTURE_PIECE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
     }
 
     @Override
-    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, Supplier<EntityType<T>> type) {
-        EntityType<T> registered = Registry.register(
-                BuiltInRegistries.ENTITY_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
-                type.get()
-        );
+    public <T extends Entity> Supplier<EntityType<T>> registerEntity(String name, Supplier<EntityType.Builder<T>> type) {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
+        EntityType<T> registered = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type.get().build(key));
         return () -> registered;
     }
 
     @Override
     public Supplier<SoundEvent> registerSound(String name) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);
         SoundEvent registered = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
         return () -> registered;
     }
@@ -167,17 +162,17 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type) {
         MapDecorationType registered = Registry.register(
                 BuiltInRegistries.MAP_DECORATION_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;
     }
 
     @Override
-    public <F extends LootItemFunction> Supplier<LootItemFunctionType<F>> registerLootFunction(String name, Supplier<LootItemFunctionType<F>> type) {
-        LootItemFunctionType<F> registered = Registry.register(
+    public <F extends LootItemFunction> Supplier<MapCodec<F>> registerLootFunction(String name, Supplier<MapCodec<F>> type) {
+        MapCodec<F> registered = Registry.register(
                 BuiltInRegistries.LOOT_FUNCTION_TYPE,
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
         return () -> registered;

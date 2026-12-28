@@ -3,8 +3,8 @@ package com.mervyn.beastwright.client;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.BathysphereAngler;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngler> {
 
@@ -18,6 +18,6 @@ public class BathysphereAnglerRenderer extends GeoEntityRenderer<BathysphereAngl
         super(context, new BossModel<>("bathysphere_angler", DEAD_EYES));
         this.shadowRadius = 2.4f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));
     }
 }

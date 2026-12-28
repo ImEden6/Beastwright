@@ -4,9 +4,9 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.BelfryColossus;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class BelfryColossusRenderer extends GeoEntityRenderer<BelfryColossus> {
 
@@ -19,7 +19,7 @@ public class BelfryColossusRenderer extends GeoEntityRenderer<BelfryColossus> {
         super(context, new BossModel<>("belfry_colossus"));
         this.shadowRadius = 2.2f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
     }
 
     @Override

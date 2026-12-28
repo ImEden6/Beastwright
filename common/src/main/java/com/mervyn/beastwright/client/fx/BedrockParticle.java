@@ -12,7 +12,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,7 +33,7 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
     public BedrockParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, BedrockParticleDef def) {
         super(level, x, y, z, vx, vy, vz);
         this.def = def;
-        this.random3 = level.random.nextFloat();
+        this.random3 = level.getRandom().nextFloat();
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
@@ -48,7 +48,7 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
         updateTint(0.0f);
     }
 
-    private static ParticleRenderType renderTypeFor(ResourceLocation texture, String material) {
+    private static ParticleRenderType renderTypeFor(Identifier texture, String material) {
         boolean blend = !"particles_alpha".equals(material);
         String key = (blend ? "blend:" : "alpha:") + texture;
         return RENDER_TYPES.computeIfAbsent(key, k -> new ParticleRenderType() {
@@ -193,7 +193,7 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
 
     @Override
     public float random(float min, float max) {
-        return min >= max ? min : min + level.random.nextFloat() * (max - min);
+        return min >= max ? min : min + level.getRandom().nextFloat() * (max - min);
     }
 
     @Override

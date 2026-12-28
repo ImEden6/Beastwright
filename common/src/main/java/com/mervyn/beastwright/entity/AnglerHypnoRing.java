@@ -16,12 +16,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -92,7 +92,7 @@ public class AnglerHypnoRing extends Entity implements GeoEntity {
         double progress = Mth.clamp((double) tickCount / Math.max(1, duration - 1), 0.0, 1.0);
         double radius = Mth.lerp(progress, START_RADIUS, END_RADIUS);
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             spawnClientParticles(radius);
             return;
         }
@@ -117,7 +117,7 @@ public class AnglerHypnoRing extends Entity implements GeoEntity {
             if (dy <= VERTICAL_BAND && Math.abs(horizDist - radius) <= RING_THICKNESS) {
                 hitEntities.add(entity.getId());
                 entity.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 10.0f);
-                entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+                entity.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0));
                 entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0));
                 entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                 if (horizDist > 0.1) {

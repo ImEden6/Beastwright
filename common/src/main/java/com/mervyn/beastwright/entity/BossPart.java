@@ -66,7 +66,7 @@ public class BossPart extends Entity {
 
     @Override
     public void tick() {
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             boss = level().getEntity(entityData.get(DATA_BOSS)) instanceof LairBoss found ? found : null;
             if (boss != null) {
                 follow();
@@ -107,7 +107,7 @@ public class BossPart extends Entity {
 
     @Override
     public boolean isAlwaysTicking() {
-        return level().isClientSide;
+        return level().isClientSide();
     }
 
     @Override
@@ -157,7 +157,7 @@ public class BossPart extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        return boss == null ? InteractionResult.PASS : player.interactOn(boss, hand);
+        return boss == null ? InteractionResult.PASS : player.interactOn(boss, hand, boss.position());
     }
 
     @Override

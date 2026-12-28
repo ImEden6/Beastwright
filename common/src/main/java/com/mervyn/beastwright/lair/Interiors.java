@@ -12,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +25,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -33,7 +33,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +45,7 @@ import java.util.UUID;
 
 public class Interiors {
 
-    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "interiors"));
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "interiors"));
 
     private static final int SPACING = 1024;
     private static final int FLOOR = 96;
@@ -64,8 +64,8 @@ public class Interiors {
     }
 
     public static void enter(ServerPlayer player, LairKeeper keeper) {
-        ServerLevel level = player.server.getLevel(LEVEL);
-        TamedBosses bosses = TamedBosses.get(player.server);
+        ServerLevel level = player.level().getServer().getLevel(LEVEL);
+        TamedBosses bosses = TamedBosses.get(player.level().getServer());
         if (level == null || !welcomes(player, keeper)) {
             return;
         }
@@ -76,12 +76,12 @@ public class Interiors {
         BlockPos at = origin(bosses.moveIn(boss));
         if (first) {
             // The house can reach the disk minutes before this does, and a crash in between gives its room to another boss
-            player.server.overworld().getDataStorage().save();
+            player.level().getServer().overworld().getDataStorage().save();
         }
         StructureTemplate house = house(level, boss);
         if (level.getBlockState(at.offset(house.getSize().getX() / 2, 0, house.getSize().getZ() / 2)).isAir()) {
             StructurePlaceSettings settings = new StructurePlaceSettings().addProcessor(new PaletteSwapProcessor("pantry"));
-            house.placeInWorld(level, at, at, settings, level.random, Block.UPDATE_CLIENTS);
+            house.placeInWorld(level, at, at, settings, level.getRandom(), Block.UPDATE_CLIENTS);
         }
         creak(player);
         Helm.keepAwake((ServerLevel) keeper.level(), keeper.getUUID(), keeper.blockPosition(), true);
@@ -92,7 +92,7 @@ public class Interiors {
     }
 
     public static boolean welcomes(ServerPlayer player, LairKeeper keeper) {
-        TamedBosses.Boss boss = TamedBosses.get(player.server).boss(keeper.getUUID());
+        TamedBosses.Boss boss = TamedBosses.get(player.level().getServer()).boss(keeper.getUUID());
         if (boss != null && !boss.open() && !player.getUUID().equals(boss.owner())) {
             say(player, "locked");
             return false;
@@ -111,7 +111,7 @@ public class Interiors {
     private static void sendBeside(ServerPlayer player, ServerLevel level, StructureTemplate.StructureBlockInfo block, boolean faceIt) {
         Direction facing = block.state().getValue(HorizontalDirectionalBlock.FACING);
         Direction look = faceIt ? facing.getOpposite() : facing;
-        send(player, new DimensionTransition(level, Vec3.atBottomCenterOf(block.pos().relative(facing)), Vec3.ZERO, look.toYRot(), 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, new TeleportTransition(level, Vec3.atBottomCenterOf(block.pos().relative(facing)), Vec3.ZERO, look.toYRot(), 0.0f, TeleportTransition.DO_NOTHING));
     }
 
     static Optional<StructureTemplate.StructureBlockInfo> find(ServerLevel level, TamedBosses.Boss boss, Block block) {
@@ -120,14 +120,14 @@ public class Interiors {
     }
 
     static void climb(ServerPlayer player, LairKeeper keeper) {
-        send(player, new DimensionTransition((ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), Vec3.ZERO, keeper.yBodyRot, 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, new TeleportTransition((ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), Vec3.ZERO, keeper.yBodyRot, 0.0f, TeleportTransition.DO_NOTHING));
         player.startRiding(keeper, true);
     }
 
     public static void climbDown(ServerPlayer player, LairKeeper keeper) {
         player.removeEffect(MobEffects.SLOW_FALLING);
-        ServerLevel rooms = player.server.getLevel(LEVEL);
-        TamedBosses.Boss boss = TamedBosses.get(player.server).boss(keeper.getUUID());
+        ServerLevel rooms = player.level().getServer().getLevel(LEVEL);
+        TamedBosses.Boss boss = TamedBosses.get(player.level().getServer()).boss(keeper.getUUID());
         if (rooms == null || boss == null || boss.room() == TamedBosses.NO_ROOM || player.isRemoved() || !player.isAlive() || player.isPassenger()
                 || player.level() != keeper.level() || !player.closerThan(keeper, DISMOUNT_RANGE)) {
             return;
@@ -136,7 +136,7 @@ public class Interiors {
     }
 
     public static void leave(ServerPlayer player, BlockPos door) {
-        MinecraftServer server = player.server;
+        MinecraftServer server = player.level().getServer();
         TamedBosses bosses = TamedBosses.get(server);
         UUID id = bosses.tenant(roomAt(door));
         if (id == null) {
@@ -145,7 +145,7 @@ public class Interiors {
         }
         TamedBosses.Boss boss = bosses.boss(id);
         ServerPlayer holder = boss.stored() ? holder(server, id, boss.generation()) : null;
-        if (holder != null && arrive(player, holder.serverLevel(), holder.position(), holder.getYRot(), 1.5)) {
+        if (holder != null && arrive(player, holder.level(), holder.position(), holder.getYRot(), 1.5)) {
             return;
         }
         LairKeeper keeper = TamedBosses.find(id, server);
@@ -160,7 +160,7 @@ public class Interiors {
     }
 
     public static void toggleOpen(ServerPlayer player, BlockPos door) {
-        TamedBosses bosses = TamedBosses.get(player.server);
+        TamedBosses bosses = TamedBosses.get(player.level().getServer());
         UUID id = bosses.tenant(roomAt(door));
         if (id == null || !player.getUUID().equals(bosses.boss(id).owner())) {
             return;
@@ -242,17 +242,17 @@ public class Interiors {
     }
 
     private static void put(ServerPlayer player, ServerLevel level, Vec3 at, float yRot) {
-        send(player, new DimensionTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, DimensionTransition.DO_NOTHING));
+        send(player, new TeleportTransition(level, at, Vec3.ZERO, Mth.wrapDegrees(yRot), 0.0f, TeleportTransition.DO_NOTHING));
         if (level.getFluidState(BlockPos.containing(player.getEyePosition())).is(FluidTags.WATER)) {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, BREATHING_TICKS, 0, false, false, true));
         }
     }
 
     private static void sendToSpawn(ServerPlayer player) {
-        send(player, new DimensionTransition(player.server.overworld(), player, DimensionTransition.DO_NOTHING));
+        send(player, new TeleportTransition(player.level().getServer().overworld(), player, TeleportTransition.DO_NOTHING));
     }
 
-    private static void send(ServerPlayer player, DimensionTransition to) {
+    private static void send(ServerPlayer player, TeleportTransition to) {
         player.stopRiding();
         player.changeDimension(to);
         // The player still remembers the block they stood on in the other world, and would load it in this one
@@ -267,7 +267,7 @@ public class Interiors {
     }
 
     private static void say(Player player, String key) {
-        player.displayClientMessage(Component.translatable("message.beastwright.house." + key), true);
+        player.sendOverlayMessage(Component.translatable("message.beastwright.house." + key));
     }
 
     public static void tick(ServerLevel level) {
@@ -291,7 +291,7 @@ public class Interiors {
                 || level.getHeight(Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ()) > player.getBlockY()) {
             return;
         }
-        TamedBosses bosses = TamedBosses.get(player.server);
+        TamedBosses bosses = TamedBosses.get(player.level().getServer());
         UUID id = bosses.tenant(roomAt(player.blockPosition()));
         if (id == null) {
             sendToSpawn(player);

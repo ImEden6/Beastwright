@@ -9,7 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -27,12 +27,12 @@ import java.util.Optional;
 public class BossMusic extends SimplePreparableReloadListener<List<BossMusic.Theme>> {
 
     public static final BossMusic INSTANCE = new BossMusic();
-    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "boss_music.json");
+    private static final Identifier FILE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "boss_music.json");
 
-    public record Theme(List<EntityType<?>> bosses, List<ResourceLocation> tracks) {
+    public record Theme(List<EntityType<?>> bosses, List<Identifier> tracks) {
         public static final Codec<Theme> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BuiltInRegistries.ENTITY_TYPE.byNameCodec().listOf().fieldOf("bosses").forGetter(Theme::bosses),
-                ResourceLocation.CODEC.listOf().fieldOf("tracks").forGetter(Theme::tracks)
+                Identifier.CODEC.listOf().fieldOf("tracks").forGetter(Theme::tracks)
         ).apply(i, Theme::new));
         public static final Codec<List<Theme>> LIST_CODEC = CODEC.listOf().fieldOf("themes").codec();
     }
@@ -41,7 +41,7 @@ public class BossMusic extends SimplePreparableReloadListener<List<BossMusic.The
     @Nullable
     private LairBoss boss;
 
-    public static ResourceLocation file(ResourceLocation track) {
+    public static Identifier file(Identifier track) {
         return track.withPath(path -> "music/" + path + ".mp3");
     }
 
@@ -90,11 +90,11 @@ public class BossMusic extends SimplePreparableReloadListener<List<BossMusic.The
         return boss.fighting() && boss.isAlive();
     }
 
-    public static Optional<ResourceLocation> track(String song) {
+    public static Optional<Identifier> track(String song) {
         return INSTANCE.themes.stream().flatMap(theme -> theme.tracks().stream()).filter(track -> song.equals("music/" + track + ".mp3")).findFirst();
     }
 
-    public static InputStream open(ResourceLocation track) throws IOException {
+    public static InputStream open(Identifier track) throws IOException {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(file(track))) {
             return new ByteArrayInputStream(in.readAllBytes());
         }

@@ -63,7 +63,7 @@ public class Helm {
         }
         outside.resetEmptyTime();
         if (refresh) {
-            outside.getChunkSource().addRegionTicket(CREW, new ChunkPos(at), CREW_CHUNKS, id);
+            outside.getChunkSource().addRegionTicket(CREW, ChunkPos.containing(at), CREW_CHUNKS, id);
         }
     }
 
@@ -88,7 +88,7 @@ public class Helm {
     }
 
     public static void use(ServerPlayer player, BlockPos wheel, int turn) {
-        LairKeeper keeper = keeper(player.serverLevel(), wheel);
+        LairKeeper keeper = keeper(player.level(), wheel);
         if (keeper == null) {
             say(player, "not_out");
             return;
@@ -99,7 +99,7 @@ public class Helm {
             steer(player, keeper, keeper.course(), turn);
         }
         player.level().playSound(null, wheel, SoundEvents.WOODEN_TRAPDOOR_OPEN, player.getSoundSource(), 0.6f, 1.4f);
-        showCourse(player.serverLevel(), TamedBosses.get(player.server).boss(keeper.getUUID()), keeper.course());
+        showCourse(player.level(), TamedBosses.get(player.level().getServer()).boss(keeper.getUUID()), keeper.course());
     }
 
     public static void steer(ServerPlayer player, LairKeeper keeper, Course course, int turn) {
@@ -116,7 +116,7 @@ public class Helm {
         if (course != keeper.course()) {
             keeper.setCourse(course);
         }
-        player.displayClientMessage(status(keeper), true);
+        player.sendOverlayMessage(status(keeper));
     }
 
     static void stepOut(ServerPlayer player, LairKeeper keeper) {
@@ -147,7 +147,7 @@ public class Helm {
     }
 
     public static void lookOut(ServerPlayer player, BlockPos spyglass) {
-        LairKeeper keeper = keeper(player.serverLevel(), spyglass);
+        LairKeeper keeper = keeper(player.level(), spyglass);
         if (keeper == null) {
             say(player, "not_out");
         } else if (keeper.isVehicle()) {
@@ -158,6 +158,6 @@ public class Helm {
     }
 
     private static void say(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable("message.beastwright.helm." + key), true);
+        player.sendOverlayMessage(Component.translatable("message.beastwright.helm." + key));
     }
 }

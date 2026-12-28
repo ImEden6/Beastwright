@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ class HeartStateTest {
     void roundTripKeepsEveryField() throws IOException {
         HeartState state = new HeartState();
         state.configure(
-                List.of(ResourceLocation.parse("beastwright:prima_marionette"), ResourceLocation.parse("beastwright:harlequin_marionette")),
+                List.of(Identifier.parse("beastwright:prima_marionette"), Identifier.parse("beastwright:harlequin_marionette")),
                 new BoundingBox(-18, 1, -22, 17, 21, 21),
                 new BlockPos(0, 2, 6)
         );
@@ -50,7 +50,7 @@ class HeartStateTest {
         HeartState loaded = HeartState.load(throughBytes(state.save()));
 
         assertEquals(2, loaded.bosses().size());
-        assertEquals(ResourceLocation.parse("beastwright:prima_marionette"), loaded.bosses().get(0).type());
+        assertEquals(Identifier.parse("beastwright:prima_marionette"), loaded.bosses().get(0).type());
         assertEquals(prima, loaded.bosses().get(0).uuid());
         assertTrue(loaded.bosses().get(0).resolved());
         assertEquals(harlequin, loaded.bosses().get(1).uuid());
@@ -67,7 +67,7 @@ class HeartStateTest {
     @Test
     void defeatedHeartWithoutBossUuidSurvives() throws IOException {
         HeartState state = new HeartState();
-        state.configure(List.of(ResourceLocation.parse("beastwright:victorian_dragon")), HeartState.DEFAULT_ARENA, HeartState.DEFAULT_SPAWN);
+        state.configure(List.of(Identifier.parse("beastwright:victorian_dragon")), HeartState.DEFAULT_ARENA, HeartState.DEFAULT_SPAWN);
         state.bosses().getFirst().resolve();
         state.setDefeated(true);
 
@@ -92,7 +92,7 @@ class HeartStateTest {
     @Test
     void arenaAndSpawnTurnWithTheTemplate() {
         HeartState state = new HeartState();
-        state.configure(List.of(ResourceLocation.parse("beastwright:victorian_dragon")), new BoundingBox(-18, 1, -22, 17, 21, 21), new BlockPos(0, 2, 6));
+        state.configure(List.of(Identifier.parse("beastwright:victorian_dragon")), new BoundingBox(-18, 1, -22, 17, 21, 21), new BlockPos(0, 2, 6));
         assertEquals(new BoundingBox(-18, 1, -22, 17, 21, 21), state.arena(Rotation.NONE));
         assertEquals(new BoundingBox(-21, 1, -18, 22, 21, 17), state.arena(Rotation.CLOCKWISE_90));
         assertEquals(new BoundingBox(-17, 1, -21, 18, 21, 22), state.arena(Rotation.CLOCKWISE_180));

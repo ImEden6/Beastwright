@@ -204,7 +204,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!(this instanceof LairMount) && passenger instanceof ServerPlayer lookout) {
-            lookout.server.tell(new TickTask(lookout.server.getTickCount(), () -> Interiors.climbDown(lookout, this)));
+            lookout.level().getServer().tell(new TickTask(lookout.level().getServer().getTickCount(), () -> Interiors.climbDown(lookout, this)));
         }
     }
 
@@ -417,25 +417,25 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             if (player instanceof ServerPlayer visitor) {
                 letIn(visitor);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (!player.getUUID().equals(getOwnerUUID())) {
             return super.mobInteract(player, hand);
         }
         if (hand == InteractionHand.MAIN_HAND && stack.isEmpty()) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 setStaying(!staying());
                 String key = staying() ? "message.beastwright.keeper.stay" : "message.beastwright.keeper.follow";
-                player.displayClientMessage(Component.translatable(key, getName()), true);
+                player.sendOverlayMessage(Component.translatable(key, getName()));
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if ((stack.is(Items.IRON_INGOT) || stack.is(Items.COPPER_INGOT)) && getHealth() < getMaxHealth()) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 heal(INGOT_HEAL);
                 stack.consume(1, player);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }
@@ -451,7 +451,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (tickCount % 20 == 0 && getOwnerUUID() != null && level() instanceof ServerLevel server) {
             TamedBosses.get(server.getServer()).seen(this);
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             tickCrew();
             if (settled()) {
                 holdUp();
@@ -648,7 +648,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
                     AABB box = getDimensions(getPose()).makeBoundingBox(at);
                     if (level().noCollision(LairKeeper.this, box)
                             && (isNoGravity() || !level().noCollision(LairKeeper.this, box.move(0.0, -1.0, 0.0)))) {
-                        moveTo(at.x, at.y, at.z, getYRot(), getXRot());
+                        snapTo(at.x, at.y, at.z, getYRot(), getXRot());
                         getNavigation().stop();
                         return;
                     }

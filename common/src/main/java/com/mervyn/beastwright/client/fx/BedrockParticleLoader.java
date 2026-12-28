@@ -2,7 +2,7 @@ package com.mervyn.beastwright.client.fx;
 
 import com.google.gson.JsonParser;
 import com.mervyn.beastwright.Constants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -12,20 +12,20 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 
-public class BedrockParticleLoader extends SimplePreparableReloadListener<Map<ResourceLocation, BedrockParticleDef>> {
+public class BedrockParticleLoader extends SimplePreparableReloadListener<Map<Identifier, BedrockParticleDef>> {
 
     public static final BedrockParticleLoader INSTANCE = new BedrockParticleLoader();
-    private Map<ResourceLocation, BedrockParticleDef> defs = Map.of();
+    private Map<Identifier, BedrockParticleDef> defs = Map.of();
 
     @Override
-    protected Map<ResourceLocation, BedrockParticleDef> prepare(ResourceManager manager, ProfilerFiller profiler) {
-        Map<ResourceLocation, BedrockParticleDef> out = new HashMap<>();
+    protected Map<Identifier, BedrockParticleDef> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<Identifier, BedrockParticleDef> out = new HashMap<>();
         var resources = manager.listResources("bedrock_particles", p -> p.getPath().endsWith(".json"));
         for (var entry : resources.entrySet()) {
-            ResourceLocation file = entry.getKey();
+            Identifier file = entry.getKey();
             String path = file.getPath();
             String name = path.substring("bedrock_particles/".length(), path.length() - ".json".length());
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name);
+            Identifier id = Identifier.fromNamespaceAndPath(file.getNamespace(), name);
             try (Reader reader = entry.getValue().openAsReader()) {
                 out.put(id, BedrockParticleDef.parse(id, JsonParser.parseReader(reader).getAsJsonObject()));
             } catch (Exception e) {
@@ -36,12 +36,12 @@ public class BedrockParticleLoader extends SimplePreparableReloadListener<Map<Re
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, BedrockParticleDef> prepared, ResourceManager manager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, BedrockParticleDef> prepared, ResourceManager manager, ProfilerFiller profiler) {
         defs = Map.copyOf(prepared);
     }
 
     @Nullable
-    public BedrockParticleDef get(ResourceLocation id) {
+    public BedrockParticleDef get(Identifier id) {
         return defs.get(id);
     }
 

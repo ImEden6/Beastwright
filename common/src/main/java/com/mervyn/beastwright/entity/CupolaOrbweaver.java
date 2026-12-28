@@ -8,7 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +17,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,12 +32,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -59,11 +60,11 @@ public class CupolaOrbweaver extends LairKeeper {
     private static final EntityDataAccessor<Integer> DATA_ATTACK = SynchedEntityData.defineId(CupolaOrbweaver.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(CupolaOrbweaver.class, EntityDataSerializers.INT);
 
-    private static final ResourceLocation MOONBEAM_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "cupola_moonbeam");
+    private static final Identifier MOONBEAM_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "cupola_moonbeam");
 
     private static final ResourceKey<LootTable> BOSS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "lair/cupola_orbweaver/boss")
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/cupola_orbweaver/boss")
     );
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle_pavilion_sway");
@@ -305,7 +306,7 @@ public class CupolaOrbweaver extends LairKeeper {
         if (opt.isEmpty()) {
             return null;
         }
-        Entity created = opt.get().create(server);
+        Entity created = opt.get().create(server, EntitySpawnReason.TRIGGERED);
         if (created instanceof CupolaMoonbeam beam) {
             Vec3 origin = CupolaMoonbeam.anchorFor(this);
             Vec3 dir = target != null ? target.getEyePosition().subtract(origin) : getLookAngle();
@@ -314,7 +315,7 @@ public class CupolaOrbweaver extends LairKeeper {
             }
             float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
             float pitch = (float) -(Mth.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z)) * Mth.RAD_TO_DEG);
-            beam.moveTo(origin.x, origin.y, origin.z);
+            beam.snapTo(origin.x, origin.y, origin.z);
             beam.configure(this, yaw, pitch, durationTicks);
             server.addFreshEntity(beam);
             return beam;
@@ -516,7 +517,7 @@ public class CupolaOrbweaver extends LairKeeper {
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.6, push.z * 1.5);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 1));
+                            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 1));
                             e.hurtMarked = true;
                         }
                     }

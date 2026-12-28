@@ -5,8 +5,8 @@ import com.mervyn.beastwright.entity.BossPart;
 import com.mervyn.beastwright.entity.LighthouseBastion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.resources.Identifier;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBastion> {
 
@@ -18,7 +18,7 @@ public class LighthouseBastionRenderer extends GeoEntityRenderer<LighthouseBasti
         super(context, new BossModel<>("lighthouse_bastion", BossModel.DEAD_LAMPS, BossModel.DEAD_GLASS));
         this.shadowRadius = 4.2f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
+        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));
     }
 
     @Override

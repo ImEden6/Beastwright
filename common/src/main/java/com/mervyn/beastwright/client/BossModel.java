@@ -2,8 +2,8 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairBoss;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.model.DefaultedEntityGeoModel;
 
 public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
 
@@ -23,14 +23,14 @@ public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
     }
 
     public BossModel(String name, float lampsLeft, float glassLeft) {
-        super(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name));
+        super(Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
         this.lampsLeft = lampsLeft;
         this.glassLeft = glassLeft;
     }
 
     @Override
-    public ResourceLocation getTextureResource(T boss) {
-        ResourceLocation texture = super.getTextureResource(boss);
+    public Identifier getTextureResource(T boss) {
+        Identifier texture = super.getTextureResource(boss);
         return boss.lightsOut() ? UnlitTexture.of(texture, lampsLeft, glassLeft) : texture;
     }
 }

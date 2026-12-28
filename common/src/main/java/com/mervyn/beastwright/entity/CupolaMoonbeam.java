@@ -17,12 +17,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 public class CupolaMoonbeam extends Entity implements GeoEntity, Beam {
 
@@ -103,7 +103,7 @@ public class CupolaMoonbeam extends Entity implements GeoEntity, Beam {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             return;
         }
         int duration = Math.min(entityData.get(DATA_DURATION), MAX_DURATION_TICKS);
@@ -141,7 +141,7 @@ public class CupolaMoonbeam extends Entity implements GeoEntity, Beam {
                 if (distanceToSegment(center, start, tip) <= 0.95 + target.getBbWidth() * 0.4) {
                     target.hurt(owner instanceof LivingEntity l ? damageSources().indirectMagic(this, l) : damageSources().magic(), 6.5f);
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0));
                 }
             }
         }

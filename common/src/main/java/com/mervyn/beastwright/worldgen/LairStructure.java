@@ -14,7 +14,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
@@ -121,7 +121,7 @@ public class LairStructure extends ConfiguredLair {
                 Math.max(cavern.getX(), bounds.getXSpan() + 2 * margin),
                 Math.max(cavern.getY(), bounds.getYSpan() + margin),
                 Math.max(cavern.getZ(), bounds.getZSpan() + 2 * margin),
-                context.seed() ^ chunk.toLong()
+                context.seed() ^ chunk.pack()
         );
         int cx = (bounds.minX() + bounds.maxX() + 1) / 2;
         int cz = (bounds.minZ() + bounds.maxZ() + 1) / 2;
@@ -141,7 +141,7 @@ public class LairStructure extends ConfiguredLair {
                 pieces.forEach(p -> p.move(0, -drop, 0));
                 floor -= drop;
             }
-            if (floor < context.heightAccessor().getMinBuildHeight() + 8) {
+            if (floor < context.heightAccessor().getMinY() + 8) {
                 return Optional.empty();
             }
             int biomeY = QuartPos.fromBlock(floor + 4);
@@ -169,7 +169,7 @@ public class LairStructure extends ConfiguredLair {
             if (piece instanceof PoolElementStructurePiece part) {
                 CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
                         .encodeStart(context.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
-                context.structureTemplateManager().getOrCreate(ResourceLocation.parse(element.getString("location")))
+                context.structureTemplateManager().getOrCreate(Identifier.parse(element.getString("location")))
                         .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
                         .forEach(info -> lava.add(info.pos().asLong()));
             }

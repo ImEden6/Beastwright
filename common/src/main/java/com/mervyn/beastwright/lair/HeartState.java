@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.Nullable;
@@ -19,18 +19,18 @@ public class HeartState {
     public static final BlockPos DEFAULT_SPAWN = new BlockPos(0, 2, 0);
 
     public static class Boss {
-        private final ResourceLocation type;
+        private final Identifier type;
         @Nullable
         private UUID uuid;
         private boolean resolved;
 
-        public Boss(ResourceLocation type, @Nullable UUID uuid, boolean resolved) {
+        public Boss(Identifier type, @Nullable UUID uuid, boolean resolved) {
             this.type = type;
             this.uuid = uuid;
             this.resolved = resolved;
         }
 
-        public ResourceLocation type() {
+        public Identifier type() {
             return type;
         }
 
@@ -82,7 +82,7 @@ public class HeartState {
         return spawn.rotate(rotation);
     }
 
-    public void configure(List<ResourceLocation> types, BoundingBox arena, BlockPos spawn) {
+    public void configure(List<Identifier> types, BoundingBox arena, BlockPos spawn) {
         bosses.clear();
         types.forEach(type -> bosses.add(new Boss(type, null, false)));
         this.arena = arena;
@@ -156,7 +156,7 @@ public class HeartState {
         for (Tag t : tag.getList("bosses", Tag.TAG_COMPOUND)) {
             CompoundTag b = (CompoundTag) t;
             state.bosses.add(new Boss(
-                    ResourceLocation.parse(b.getString("type")),
+                    Identifier.parse(b.getString("type")),
                     b.hasUUID("uuid") ? b.getUUID("uuid") : null,
                     b.getBoolean("resolved")
             ));

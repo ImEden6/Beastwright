@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.registry;
 
+import com.mojang.serialization.MapCodec;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.lair.LairMap;
 import com.mervyn.beastwright.lair.LairMapFunction;
@@ -7,10 +8,9 @@ import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -37,11 +37,11 @@ public class BWMaps {
         }
     }
 
-    public static final Supplier<LootItemFunctionType<LairMapFunction>> LAIR_MAP =
-            Services.REGISTRY.registerLootFunction("lair_map", () -> new LootItemFunctionType<>(LairMapFunction.CODEC));
+    public static final Supplier<MapCodec<LairMapFunction>> LAIR_MAP =
+            Services.REGISTRY.registerLootFunction("lair_map", () -> LairMapFunction.CODEC);
 
     private static Supplier<MapDecorationType> mark(String name) {
-        ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
+        Identifier icon = Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);
         return Services.REGISTRY.registerMapDecoration(name, () -> new MapDecorationType(icon, true, MapDecorationType.NO_MAP_COLOR, true, false));
     }
 

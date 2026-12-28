@@ -152,7 +152,7 @@ public class SurfaceLairStructure extends ConfiguredLair {
     private boolean canFit(Long2IntMap heights, List<BlockPos> samples, int sea, int lowest, int highest) {
         int dry = 0;
         for (BlockPos pos : samples) {
-            long key = ChunkPos.asLong(pos.getX(), pos.getZ());
+            long key = ChunkPos.pack(pos.getX(), pos.getZ());
             if (heights.containsKey(key)) {
                 int ground = heights.get(key);
                 lowest = Math.max(lowest, ground - maxCut);
@@ -176,7 +176,7 @@ public class SurfaceLairStructure extends ConfiguredLair {
     }
 
     private static int ground(GenerationContext context, Long2IntMap heights, BlockPos pos) {
-        return heights.computeIfAbsent(ChunkPos.asLong(pos.getX(), pos.getZ()), k -> context.chunkGenerator().getFirstOccupiedHeight(
+        return heights.computeIfAbsent(ChunkPos.pack(pos.getX(), pos.getZ()), k -> context.chunkGenerator().getFirstOccupiedHeight(
                 pos.getX(), pos.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()));
     }
 

@@ -9,7 +9,7 @@ import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
@@ -33,10 +33,10 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     public static final String FOLDER = "beastwright/palette";
     public static final PaletteFragments INSTANCE = new PaletteFragments();
 
-    public record Entry(ResourceLocation id, boolean tag, int weight) {
+    public record Entry(Identifier id, boolean tag, int weight) {
     }
 
-    public record Fragment(ResourceLocation id, List<String> requiredMods, int priority, Map<ResourceLocation, List<Entry>> rules) {
+    public record Fragment(Identifier id, List<String> requiredMods, int priority, Map<Identifier, List<Entry>> rules) {
     }
 
     public record Pool(List<List<Block>> targets, int[] weights, int total) {
@@ -73,10 +73,10 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
         Map<String, List<Fragment>> loaded = new HashMap<>();
         for (var entry : objects.entrySet()) {
-            ResourceLocation id = entry.getKey();
+            Identifier id = entry.getKey();
             int slash = id.getPath().indexOf('/');
             if (slash <= 0 || !entry.getValue().isJsonObject()) {
                 Constants.LOG.warn("palette fragment {} isn't under a theme folder, skipping", id);
@@ -103,13 +103,13 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
         }
     }
 
-    public static Fragment parse(ResourceLocation id, JsonObject obj) {
+    public static Fragment parse(Identifier id, JsonObject obj) {
         List<String> mods = new ArrayList<>();
         if (obj.has("required_mods")) {
             obj.getAsJsonArray("required_mods").forEach(e -> mods.add(e.getAsString()));
         }
         int priority = obj.has("priority") ? obj.get("priority").getAsInt() : 0;
-        Map<ResourceLocation, List<Entry>> rules = new LinkedHashMap<>();
+        Map<Identifier, List<Entry>> rules = new LinkedHashMap<>();
         for (JsonElement el : obj.getAsJsonArray("rules")) {
             JsonObject rule = el.getAsJsonObject();
             List<Entry> to = new ArrayList<>();
@@ -117,19 +117,19 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
                 JsonObject target = t.getAsJsonObject();
                 int weight = target.has("weight") ? target.get("weight").getAsInt() : 1;
                 boolean tag = target.has("tag");
-                to.add(new Entry(ResourceLocation.parse(target.get(tag ? "tag" : "block").getAsString()), tag, Math.max(1, weight)));
+                to.add(new Entry(Identifier.parse(target.get(tag ? "tag" : "block").getAsString()), tag, Math.max(1, weight)));
             }
-            rules.putIfAbsent(ResourceLocation.parse(rule.get("from").getAsString()), List.copyOf(to));
+            rules.putIfAbsent(Identifier.parse(rule.get("from").getAsString()), List.copyOf(to));
         }
         return new Fragment(id, List.copyOf(mods), priority, rules);
     }
 
-    public static Map<ResourceLocation, List<Entry>> merge(List<Fragment> fragments, Predicate<String> modLoaded, Predicate<Entry> exists) {
+    public static Map<Identifier, List<Entry>> merge(List<Fragment> fragments, Predicate<String> modLoaded, Predicate<Entry> exists) {
         List<Fragment> live = fragments.stream()
                 .filter(f -> f.requiredMods().stream().allMatch(modLoaded))
                 .sorted(Comparator.comparingInt(Fragment::priority).reversed().thenComparing(f -> f.id().toString()))
                 .toList();
-        Map<ResourceLocation, List<Entry>> merged = new LinkedHashMap<>();
+        Map<Identifier, List<Entry>> merged = new LinkedHashMap<>();
         for (Fragment fragment : live) {
             for (var rule : fragment.rules().entrySet()) {
                 if (merged.containsKey(rule.getKey())) {
@@ -156,7 +156,7 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     }
 
     private Map<Block, Pool> resolve(String theme) {
-        Map<ResourceLocation, List<Entry>> merged = merge(byTheme.getOrDefault(theme, List.of()),
+        Map<Identifier, List<Entry>> merged = merge(byTheme.getOrDefault(theme, List.of()),
                 Services.PLATFORM::isModLoaded, entry -> !blocks(entry).isEmpty());
         Map<Block, Pool> pools = new HashMap<>();
         for (var rule : merged.entrySet()) {

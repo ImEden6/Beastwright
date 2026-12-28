@@ -6,7 +6,7 @@ import com.mervyn.beastwright.entity.LighthouseBastion;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -109,9 +109,9 @@ public final class BedrockParticleEngine {
                 return;
             }
         }
-        ResourceLocation id = effect.contains(":")
-                ? ResourceLocation.parse(effect)
-                : ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, effect);
+        Identifier id = effect.contains(":")
+                ? Identifier.parse(effect)
+                : Identifier.fromNamespaceAndPath(Constants.MOD_ID, effect);
         BedrockParticleDef def = BedrockParticleLoader.INSTANCE.get(id);
         if (def == null) {
             return;
@@ -182,7 +182,7 @@ public final class BedrockParticleEngine {
     }
 
     private static void spawnOne(ClientLevel level, Vec3 origin, Quaternionf rotation, BedrockParticleDef def) {
-        RandomSource rng = level.random;
+        RandomSource rng = level.getRandom();
         Vector3d spawn = def.spawnPoint(rng);
         MolangExpr.Context ctx = new MolangExpr.Context() {
             final float r3 = rng.nextFloat();

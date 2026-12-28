@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
@@ -36,8 +36,8 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
             return set.startsWith("#");
         }
 
-        ResourceLocation id() {
-            return ResourceLocation.parse(isTag() ? set.substring(1) : set);
+        Identifier id() {
+            return Identifier.parse(isTag() ? set.substring(1) : set);
         }
     }
 
@@ -98,7 +98,7 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
                 .filter(h -> h.value().placement() == this)
                 .findFirst()
                 .flatMap(Holder::unwrapKey)
-                .map(k -> k.location().toString())
+                .map(k -> k.identifier().toString())
                 .orElse(null);
         List<Exclusion> out = new ArrayList<>();
         for (Exclude e : exclude) {
@@ -111,12 +111,12 @@ public class SpreadPlacement extends RandomSpreadStructurePlacement {
                 Optional<ResourceKey<StructureSet>> key = set.unwrapKey();
                 boolean hit = tag != null
                         ? value.structures().stream().anyMatch(s -> s.structure().is(tag))
-                        : key.isPresent() && key.get().location().equals(e.id());
+                        : key.isPresent() && key.get().identifier().equals(e.id());
                 if (!hit) {
                     continue;
                 }
                 if (value.placement() instanceof SpreadPlacement && (own == null
-                        || key.map(k -> k.location().toString().compareTo(own) > 0).orElse(true))) {
+                        || key.map(k -> k.identifier().toString().compareTo(own) > 0).orElse(true))) {
                     continue;
                 }
                 out.add(new Exclusion(set, e.chunks()));

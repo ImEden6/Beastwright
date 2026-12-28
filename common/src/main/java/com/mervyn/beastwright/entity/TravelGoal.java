@@ -171,7 +171,7 @@ class TravelGoal extends Goal {
                 Vec3 to = keeper.position().add(towards(yaw() + swerve, distance));
                 Vec3 at = level().hasChunkAt(BlockPos.containing(to)) ? footing(to) : null;
                 if (at != null) {
-                    keeper.moveTo(at.x, at.y, at.z, yaw(), keeper.getXRot());
+                    keeper.snapTo(at.x, at.y, at.z, yaw(), keeper.getXRot());
                     return true;
                 }
             }

@@ -43,7 +43,7 @@ public class BindingItem extends Item {
         if (!(target instanceof LairKeeper boss)
                 || !target.getType().is(BWEntities.TAMEABLE_BOSSES)
                 || !target.isAlive()
-                || target.getTags().contains(LairHeartBlockEntity.VAELITH_TAMED)) {
+                || target.entityTags().contains(LairHeartBlockEntity.VAELITH_TAMED)) {
             return InteractionResult.PASS;
         }
         if (boss.tamed()) {
@@ -59,7 +59,7 @@ public class BindingItem extends Item {
             TamedBosses.get(level.getServer()).bind(boss);
             give(stack, player, hand, boss.getUUID(), level);
         }
-        return InteractionResult.sidedSuccess(player.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -83,14 +83,14 @@ public class BindingItem extends Item {
                     }
                 }
             }
-            player.displayClientMessage(Component.translatable("message.beastwright.locket.nothing_here"), true);
+            player.sendOverlayMessage(Component.translatable("message.beastwright.locket.nothing_here"));
         }
-        return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private static List<LairHeartBlockEntity> lairsAround(ServerLevel level, BlockPos vault) {
         List<LairHeartBlockEntity> lairs = new ArrayList<>();
-        ChunkPos.rangeClosed(new ChunkPos(vault), HEART_CHUNKS).forEach(at -> {
+        ChunkPos.rangeClosed(ChunkPos.containing(vault), HEART_CHUNKS).forEach(at -> {
             LevelChunk chunk = level.getChunkSource().getChunkNow(at.x, at.z);
             if (chunk == null) {
                 return;

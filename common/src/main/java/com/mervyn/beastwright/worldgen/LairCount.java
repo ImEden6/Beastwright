@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
@@ -25,7 +25,7 @@ public class LairCount extends SavedData {
     @Nullable
     private static volatile LairCount current;
 
-    private final Map<ResourceLocation, LongSet> spots = new HashMap<>();
+    private final Map<Identifier, LongSet> spots = new HashMap<>();
 
     public static void open(ServerLevel level) {
         if (level.dimension() == Level.OVERWORLD) {
@@ -33,26 +33,26 @@ public class LairCount extends SavedData {
         }
     }
 
-    static boolean hasRoom(ResourceLocation lair, int most, ChunkPos chunk) {
+    static boolean hasRoom(Identifier lair, int most, ChunkPos chunk) {
         LairCount count = current;
         return most == BWConfig.NO_LIMIT || (count == null ? most > 0 : count.room(lair, most, chunk));
     }
 
-    static boolean take(ResourceLocation lair, int most, ChunkPos chunk) {
+    static boolean take(Identifier lair, int most, ChunkPos chunk) {
         LairCount count = current;
         return count == null || count.add(lair, most, chunk);
     }
 
-    public synchronized boolean room(ResourceLocation lair, int most, ChunkPos chunk) {
+    public synchronized boolean room(Identifier lair, int most, ChunkPos chunk) {
         LongSet taken = spots.getOrDefault(lair, LongSet.of());
-        return most == BWConfig.NO_LIMIT || taken.contains(chunk.toLong()) || taken.size() < most;
+        return most == BWConfig.NO_LIMIT || taken.contains(chunk.pack()) || taken.size() < most;
     }
 
-    public synchronized boolean add(ResourceLocation lair, int most, ChunkPos chunk) {
+    public synchronized boolean add(Identifier lair, int most, ChunkPos chunk) {
         if (!room(lair, most, chunk)) {
             return false;
         }
-        if (spots.computeIfAbsent(lair, l -> new LongOpenHashSet()).add(chunk.toLong())) {
+        if (spots.computeIfAbsent(lair, l -> new LongOpenHashSet()).add(chunk.pack())) {
             setDirty();
         }
         return true;
@@ -61,7 +61,7 @@ public class LairCount extends SavedData {
     public static LairCount load(CompoundTag tag, HolderLookup.Provider registries) {
         LairCount count = new LairCount();
         for (String lair : tag.getAllKeys()) {
-            count.spots.put(ResourceLocation.parse(lair), new LongOpenHashSet(tag.getLongArray(lair)));
+            count.spots.put(Identifier.parse(lair), new LongOpenHashSet(tag.getLongArray(lair)));
         }
         return count;
     }

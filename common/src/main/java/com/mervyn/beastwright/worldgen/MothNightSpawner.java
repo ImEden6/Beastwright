@@ -27,10 +27,10 @@ public final class MothNightSpawner {
         if (!BWConfig.get().wildMothDimensions().contains(level.dimension()) || level.isDay() || level.players().isEmpty()) {
             return;
         }
-        if (level.random.nextInt(BWConfig.get().wildMothNights() * DARK_TICKS) != 0) {
+        if (level.getRandom().nextInt(BWConfig.get().wildMothNights() * DARK_TICKS) != 0) {
             return;
         }
-        ServerPlayer player = level.players().get(level.random.nextInt(level.players().size()));
+        ServerPlayer player = level.players().get(level.getRandom().nextInt(level.players().size()));
         if (player.isSpectator()) {
             return;
         }
@@ -38,8 +38,8 @@ public final class MothNightSpawner {
         if (!level.getEntitiesOfClass(StainedGlassMoth.class, box).isEmpty()) {
             return;
         }
-        double angle = level.random.nextDouble() * Mth.TWO_PI;
-        double distance = Mth.lerp(level.random.nextDouble(), MIN_DISTANCE, MAX_DISTANCE);
+        double angle = level.getRandom().nextDouble() * Mth.TWO_PI;
+        double distance = Mth.lerp(level.getRandom().nextDouble(), MIN_DISTANCE, MAX_DISTANCE);
         int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
         int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
         spawnAt(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
@@ -50,12 +50,12 @@ public final class MothNightSpawner {
         if (!level.isLoaded(pos) || level.getBrightness(LightLayer.SKY, pos) - level.getSkyDarken() > DARK_SKY || !hasNearbyBlockLight(level, pos, 8, 10)) {
             return null;
         }
-        StainedGlassMoth moth = BWEntities.STAINED_GLASS_MOTH.get().create(level);
+        StainedGlassMoth moth = BWEntities.STAINED_GLASS_MOTH.get().create(level, EntitySpawnReason.TRIGGERED);
         if (moth == null) {
             return null;
         }
         moth.setNightSpawn(true);
-        moth.moveTo(pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5, level.random.nextFloat() * 360.0f, 0.0f);
+        moth.snapTo(pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0f, 0.0f);
         level.addFreshEntity(moth);
         return moth;
     }

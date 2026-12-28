@@ -12,7 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +20,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +36,7 @@ public class TamedBosses extends SavedData {
 
     public static class Boss {
         private final UUID owner;
-        private final ResourceLocation type;
+        private final Identifier type;
         private Component name;
         private CompoundTag nbt;
         private int generation;
@@ -49,7 +49,7 @@ public class TamedBosses extends SavedData {
         private int room = NO_ROOM;
         private boolean open;
 
-        private Boss(UUID owner, ResourceLocation type, Component name, CompoundTag nbt, int generation, boolean stored, long readyAt) {
+        private Boss(UUID owner, Identifier type, Component name, CompoundTag nbt, int generation, boolean stored, long readyAt) {
             this.owner = owner;
             this.type = type;
             this.name = name;
@@ -63,7 +63,7 @@ public class TamedBosses extends SavedData {
             return owner;
         }
 
-        public ResourceLocation type() {
+        public Identifier type() {
             return type;
         }
 
@@ -118,7 +118,7 @@ public class TamedBosses extends SavedData {
         return get(server.overworld().getDataStorage());
     }
 
-    public static TamedBosses get(DimensionDataStorage storage) {
+    public static TamedBosses get(SavedDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, ID);
     }
 
@@ -129,7 +129,7 @@ public class TamedBosses extends SavedData {
 
     public void bind(LairKeeper keeper) {
         CompoundTag nbt = keeper.saveWithoutId(new CompoundTag());
-        ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(keeper.getType());
+        Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(keeper.getType());
         bosses.put(keeper.getUUID(), new Boss(keeper.getOwnerUUID(), type, keeper.getName(), nbt, keeper.generation(), false, 0));
         seen(keeper);
         setDirty();
@@ -232,7 +232,7 @@ public class TamedBosses extends SavedData {
         CompoundTag nbt = boss.nbt.copy();
         nbt.remove("Flying");
         keeper.load(nbt);
-        keeper.moveTo(pos.x, pos.y, pos.z, yRot, 0.0f);
+        keeper.snapTo(pos.x, pos.y, pos.z, yRot, 0.0f);
         keeper.setYBodyRot(yRot);
         keeper.setYHeadRot(yRot);
         if (level.dimension().equals(Interiors.LEVEL) || !level.noCollision(keeper)) {
@@ -286,7 +286,7 @@ public class TamedBosses extends SavedData {
             CompoundTag b = (CompoundTag) t;
             Boss boss = new Boss(
                     b.getUUID("owner"),
-                    ResourceLocation.parse(b.getString("type")),
+                    Identifier.parse(b.getString("type")),
                     Component.Serializer.fromJson(b.getString("name"), registries),
                     b.getCompound("entity"),
                     b.getInt("generation"),
@@ -295,7 +295,7 @@ public class TamedBosses extends SavedData {
             );
             CompoundTag at = b.getCompound("at");
             if (!at.isEmpty()) {
-                boss.level = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(at.getString("level")));
+                boss.level = ResourceKey.create(Registries.DIMENSION, Identifier.parse(at.getString("level")));
                 boss.pos = new Vec3(at.getDouble("x"), at.getDouble("y"), at.getDouble("z"));
                 boss.yRot = at.getFloat("yRot");
                 if (at.contains("exit")) {
@@ -325,7 +325,7 @@ public class TamedBosses extends SavedData {
             b.putBoolean("stored", boss.stored);
             b.putLong("readyAt", boss.readyAt);
             CompoundTag at = new CompoundTag();
-            at.putString("level", boss.level.location().toString());
+            at.putString("level", boss.level.identifier().toString());
             at.putDouble("x", boss.pos.x);
             at.putDouble("y", boss.pos.y);
             at.putDouble("z", boss.pos.z);

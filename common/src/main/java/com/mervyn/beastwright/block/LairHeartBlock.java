@@ -16,14 +16,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.Nullable;
 
 public class LairHeartBlock extends BaseEntityBlock {
 
     public static final MapCodec<LairHeartBlock> CODEC = simpleCodec(LairHeartBlock::new);
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public LairHeartBlock(Properties properties) {
         super(properties);
@@ -64,6 +64,6 @@ public class LairHeartBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, BWBlockEntities.LAIR_HEART.get(), LairHeartBlockEntity::tick);
+        return level.isClientSide() ? null : createTickerHelper(type, BWBlockEntities.LAIR_HEART.get(), LairHeartBlockEntity::tick);
     }
 }

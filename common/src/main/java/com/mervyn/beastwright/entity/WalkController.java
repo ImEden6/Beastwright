@@ -1,11 +1,11 @@
 package com.mervyn.beastwright.entity;
 
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.state.BoneSnapshot;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.state.BoneSnapshot;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +21,7 @@ public class WalkController<T extends LairBoss> extends AnimationController<T> {
     }
 
     @Override
-    public void process(GeoModel<T> model, AnimationState<T> state, Map<String, GeoBone> bones, Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone) {
+    public void process(GeoModel<T> model, AnimationTest<T> state, Map<String, GeoBone> bones, Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone) {
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
         boolean walking = animationState == State.RUNNING && walks.contains(currentRawAnimation);
         double now = walking ? getAnimationSpeed() * (seekTime - tickOffset) : -1.0;

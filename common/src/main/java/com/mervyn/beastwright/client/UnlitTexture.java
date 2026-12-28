@@ -4,9 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 
 import java.io.IOException;
 
@@ -17,14 +17,14 @@ public class UnlitTexture extends SimpleTexture {
     private final float lampsLeft;
     private final float glassLeft;
 
-    private UnlitTexture(ResourceLocation texture, float lampsLeft, float glassLeft) {
+    private UnlitTexture(Identifier texture, float lampsLeft, float glassLeft) {
         super(texture);
         this.lampsLeft = lampsLeft;
         this.glassLeft = glassLeft;
     }
 
-    public static ResourceLocation of(ResourceLocation texture, float lampsLeft, float glassLeft) {
-        ResourceLocation unlit = texture.withPrefix("unlit/");
+    public static Identifier of(Identifier texture, float lampsLeft, float glassLeft) {
+        Identifier unlit = texture.withPrefix("unlit/");
         TextureManager textures = Minecraft.getInstance().getTextureManager();
         if (textures.getTexture(unlit, null) == null) {
             textures.register(unlit, new UnlitTexture(texture, lampsLeft, glassLeft));
