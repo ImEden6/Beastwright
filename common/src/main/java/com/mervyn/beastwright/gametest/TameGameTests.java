@@ -100,7 +100,6 @@ public class TameGameTests {
 
     private static final BlockPos BOSS = new BlockPos(4, 2, 4);
     private static final String PLAYER = "tame-test-player";
-    private static final List<ChunkPos> FORCED = new ArrayList<>();
 
     private static final Map<String, Supplier<? extends EntityType<? extends LairKeeper>>> BOSSES = Map.of(
             "victorian_dragon", BWEntities.VICTORIAN_DRAGON,
@@ -188,13 +187,7 @@ public class TameGameTests {
                 helper.setBlock(pos, pos.getY() < 0 ? Blocks.GRASS_BLOCK : Blocks.AIR);
             }
         }
-        FORCED.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), false));
-        FORCED.clear();
-        ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(BOSS)), 3).forEach(chunk -> {
-            if (level.setChunkForced(chunk.x(), chunk.z(), true)) {
-                FORCED.add(chunk);
-            }
-        });
+        ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(BOSS)), 3).forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
     }
 
     private static AABB around(GameTestHelper helper) {
