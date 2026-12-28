@@ -1,18 +1,20 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.registry.BWSounds;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -118,7 +120,7 @@ public class PneumaticAirLance extends Entity implements GeoEntity {
                     && (!(owner instanceof LairKeeper keeper) || keeper.strikes(e)))) {
                 Vec3 center = target.getBoundingBox().getCenter();
                 if (distanceToSegment(center, start, tip) <= 1.0 + target.getBbWidth() * 0.4) {
-                    target.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 10.0f);
+                    target.hurtServer(server, owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 10.0f);
                     target.push(dir.x * 1.1, 0.25, dir.z * 1.1);
                     target.hurtMarked = true;
                 }
@@ -137,32 +139,34 @@ public class PneumaticAirLance extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Duration")) {
-            entityData.set(DATA_DURATION, Math.max(1, tag.getInt("Duration")));
-        }
-        entityData.set(DATA_YAW, tag.getFloat("Yaw"));
-        entityData.set(DATA_PITCH, tag.getFloat("Pitch"));
-        dealtDamage = tag.getBoolean("DealtDamage");
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Duration", entityData.get(DATA_DURATION));
-        tag.putFloat("Yaw", beamYaw());
-        tag.putFloat("Pitch", beamPitch());
-        tag.putBoolean("DealtDamage", dealtDamage);
+    protected void readAdditionalSaveData(ValueInput input) {
+        input.getInt("Duration").ifPresent(d -> entityData.set(DATA_DURATION, Math.max(1, d)));
+        entityData.set(DATA_YAW, input.getFloatOr("Yaw", 0.0f));
+        entityData.set(DATA_PITCH, input.getFloatOr("Pitch", 0.0f));
+        dealtDamage = input.getBooleanOr("DealtDamage", false);
     }
 
     @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Duration", entityData.get(DATA_DURATION));
+        output.putFloat("Yaw", beamYaw());
+        output.putFloat("Pitch", beamPitch());
+        output.putBoolean("DealtDamage", dealtDamage);
+    }
+
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(MAX_RANGE);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<PneumaticAirLance> lance = new AnimationController<>(this, "lance", 0, state -> state.setAndContinue(LANCE));
-        lance.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        AnimationController<PneumaticAirLance> lance = new AnimationController<>("lance", 0, state -> state.setAndContinue(LANCE));
+        lance.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.keyframeData().getEffect(), e.keyframeData().getLocatorName()));
         controllers.add(lance);
     }
 

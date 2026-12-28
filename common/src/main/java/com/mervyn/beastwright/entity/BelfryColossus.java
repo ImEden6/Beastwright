@@ -145,7 +145,7 @@ public class BelfryColossus extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -155,16 +155,16 @@ public class BelfryColossus extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
         if (activeAttack() == ATK_FORTRESS && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount *= 0.2f;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(server, source, amount);
     }
 
     @Override
@@ -178,8 +178,8 @@ public class BelfryColossus extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -219,11 +219,11 @@ public class BelfryColossus extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<BelfryColossus> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<BelfryColossus> move = new WalkController<>(List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
@@ -231,7 +231,7 @@ public class BelfryColossus extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<BelfryColossus> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<BelfryColossus> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -246,9 +246,9 @@ public class BelfryColossus extends LairBoss {
             };
         });
         action.setParticleKeyframeHandler(e -> {
-            String effect = e.getKeyframeData().getEffect();
+            String effect = e.keyframeData().getEffect();
             boolean beam = effect.startsWith("amber_beam_fire");
-            puffAttack(e, beam ? "window_beam_front" : e.getKeyframeData().getLocator(), beam ? this::barrageAim : () -> null);
+            puffAttack(e, beam ? "window_beam_front" : e.keyframeData().getLocatorName(), beam ? this::barrageAim : () -> null);
         });
         controllers.add(action);
     }
@@ -373,7 +373,7 @@ public class BelfryColossus extends LairBoss {
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, BelfryColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(BelfryColossus.this), 17.0f);
+                            e.hurtServer(server, damageSources().mobAttack(BelfryColossus.this), 17.0f);
                             Vec3 push = e.position().subtract(center);
                             Vec3 dir = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0.0, push.z).normalize() : new Vec3(look.x, 0.0, look.z).normalize();
                             e.push(dir.x * 1.4, 0.5, dir.z * 1.4);
@@ -394,7 +394,7 @@ public class BelfryColossus extends LairBoss {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 49.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {
-                                e.hurt(damageSources().mobAttack(BelfryColossus.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(BelfryColossus.this), 14.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.6, 0.4, push.z * 1.6);
                                 e.hurtMarked = true;
@@ -406,7 +406,7 @@ public class BelfryColossus extends LairBoss {
                     if (tick == 19 || tick == 35) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_BELL_TOLL.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), BelfryColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(BelfryColossus.this), 11.0f);
+                            e.hurtServer(server, damageSources().mobAttack(BelfryColossus.this), 11.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.3, 0.35, push.z * 1.3);
@@ -419,7 +419,7 @@ public class BelfryColossus extends LairBoss {
                     if (tick == 13) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_FORTRESS.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.0), BelfryColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(BelfryColossus.this), 10.0f);
+                            e.hurtServer(server, damageSources().mobAttack(BelfryColossus.this), 10.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.8, 0.5, push.z * 1.8);
@@ -431,7 +431,7 @@ public class BelfryColossus extends LairBoss {
                     if (tick == 23) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.BELFRY_COLOSSUS_QUAKE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), BelfryColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(BelfryColossus.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(BelfryColossus.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.75, push.z * 1.5);
@@ -457,7 +457,7 @@ public class BelfryColossus extends LairBoss {
                             if (proj >= 0.0 && proj <= range) {
                                 Vec3 closest = origin.add(dir.scale(proj));
                                 if (closest.distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
-                                    e.hurt(damageSources().indirectMagic(BelfryColossus.this, BelfryColossus.this), 5.0f);
+                                    e.hurtServer(server, damageSources().indirectMagic(BelfryColossus.this, BelfryColossus.this), 5.0f);
                                     e.push(dir.x * 0.35, 0.12, dir.z * 0.35);
                                     e.hurtMarked = true;
                                 }

@@ -24,22 +24,19 @@ import com.mervyn.beastwright.worldgen.LairCount;
 import com.mervyn.beastwright.worldgen.MothNightSpawner;
 import com.mervyn.beastwright.worldgen.PaletteFragments;
 import com.mervyn.beastwright.worldgen.VaelithLoot;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
 @Mod(Constants.MOD_ID)
 public class BeastwrightNeoForge {
@@ -65,7 +62,7 @@ public class BeastwrightNeoForge {
             e.put(BWEntities.ORRERY_LEVIATHAN.get(), OrreryLeviathan.createAttributes().build());
             e.put(BWEntities.VICTORIAN_DRAGON.get(), com.mervyn.beastwright.entity.VictorianDragon.createAttributes().build());
         });
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             BeastwrightNeoForgeClient.register(eventBus);
         }
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> ConfiguredLair.configure(e.getServer().registryAccess()));
@@ -74,20 +71,13 @@ public class BeastwrightNeoForge {
                 LairCount.open(server);
             }
         });
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(PaletteFragments.INSTANCE));
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent e) -> e.addListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "palette"), PaletteFragments.INSTANCE));
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> PaletteFragments.INSTANCE.tagsChanged());
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent e) -> {
             if (VaelithLoot.isVaelithVault(e.getName())) {
                 e.getTable().addPool(VaelithLoot.bindingLocketPool().build());
             }
-            LairMap.poolFor(ResourceKey.create(Registries.LOOT_TABLE, e.getName())).ifPresent(pool -> e.getTable().addPool(pool.build()));
-        });
-        NeoForge.EVENT_BUS.addListener((VillagerTradesEvent e) -> {
-            if (e.getType() == VillagerProfession.CARTOGRAPHER) {
-                for (LairMap map : LairMap.values()) {
-                    e.getTrades().get(map.tradeLevel()).add(map.trade());
-                }
-            }
+            LairMap.poolFor(e.getKey()).ifPresent(pool -> e.getTable().addPool(pool.build()));
         });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre e) -> {
             if (e.getLevel() instanceof ServerLevel server) {

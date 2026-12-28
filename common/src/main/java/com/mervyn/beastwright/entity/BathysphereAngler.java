@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -126,7 +127,6 @@ public class BathysphereAngler extends LairKeeper {
         FlyingPathNavigation nav = new FlyingPathNavigation(this, level);
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 
@@ -179,7 +179,7 @@ public class BathysphereAngler extends LairKeeper {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return false;
     }
 
@@ -235,7 +235,7 @@ public class BathysphereAngler extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -245,7 +245,7 @@ public class BathysphereAngler extends LairKeeper {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -264,8 +264,8 @@ public class BathysphereAngler extends LairKeeper {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         int atk = activeAttack();
         if (atk != ATK_NONE) {
             serverAttackTicks++;
@@ -308,11 +308,11 @@ public class BathysphereAngler extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<BathysphereAngler> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
+        AnimationController<BathysphereAngler> move = new AnimationController<>("move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
                 return state.setAndContinue(SWIM);
             }
             return state.setAndContinue(IDLE);
@@ -320,7 +320,7 @@ public class BathysphereAngler extends LairKeeper {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<BathysphereAngler> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<BathysphereAngler> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -469,7 +469,7 @@ public class BathysphereAngler extends LairKeeper {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), BathysphereAngler.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 72.25 && diff.normalize().dot(look) > 0.25) {
-                                e.hurt(damageSources().mobAttack(BathysphereAngler.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(BathysphereAngler.this), 14.0f);
                                 Vec3 push = diff.normalize();
                                 Shove.push(e, push.x * 1.1, 0.3, push.z * 1.1);
                             }
@@ -495,7 +495,7 @@ public class BathysphereAngler extends LairKeeper {
                     if (tick == 45) {
                         server.playSound(null, maw.x, maw.y, maw.z, BWSounds.BATHYSPHERE_ANGLER_MAUL.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(maw, maw).inflate(6.0), BathysphereAngler.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(BathysphereAngler.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(BathysphereAngler.this), 16.0f);
                             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
                         }
                     }
@@ -522,7 +522,7 @@ public class BathysphereAngler extends LairKeeper {
                             for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0), BathysphereAngler.this::strikes)) {
                                 if (ramHitIds.add(e.getId())) {
                                     server.playSound(null, e.getX(), e.getY(), e.getZ(), BWSounds.BATHYSPHERE_ANGLER_RAM.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
-                                    e.hurt(damageSources().mobAttack(BathysphereAngler.this), 13.0f);
+                                    e.hurtServer(server, damageSources().mobAttack(BathysphereAngler.this), 13.0f);
                                     Shove.push(e, chargeDir.x * 1.4, 0.45, chargeDir.z * 1.4);
                                 }
                             }

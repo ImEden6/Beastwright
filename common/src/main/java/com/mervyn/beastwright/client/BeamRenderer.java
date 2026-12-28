@@ -1,139 +1,181 @@
 package com.mervyn.beastwright.client;
 
-import com.mervyn.beastwright.Constants;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.cache.model.GeoQuad;
+import com.geckolib.cache.model.GeoVertex;
+import com.geckolib.cache.model.cuboid.CuboidGeoBone;
+import com.geckolib.cache.model.cuboid.GeoCube;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.util.RenderUtil;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
 import com.mervyn.beastwright.entity.Beam;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.cache.model.cuboid.GeoCube;
-import com.geckolib.cache.model.GeoQuad;
-import com.geckolib.cache.model.GeoVertex;
-import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
 
-public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntityRenderer<T> {
+public class BeamRenderer<T extends Entity & GeoEntity & Beam, R extends EntityRenderState & GeoRenderState> extends AimedRenderer<T, R> {
+
+    private static final DataTicket<Float> LENGTH = DataTicket.create("beastwright_length", Float.class);
+    private static final DataTicket<Owner> OWNER = DataTicket.create("beastwright_owner", Owner.class);
+    private static final int SHEATH_COLOUR = 0x66FFFFFF;
 
     private final float piece;
     private final String muzzle;
-    private float length;
-    private float left;
+
+    private enum Part {
+        LIGHT, SOLID, GLOW
+    }
+
+    private record Owner(int id, int tick, Vec3 toBeam) {
+    }
 
     public BeamRenderer(EntityRendererProvider.Context context, String id, float piece, String muzzle) {
-        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, id)));
+        super(context, id);
         this.piece = piece;
         this.muzzle = muzzle;
-        left = piece;
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + id + "_glowmask.png")));
-    }
-
-    @Override
-    public RenderType getRenderType(T animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucentEmissive(texture);
-    }
-
-    @Override
-    public void preRender(
-            PoseStack poseStack,
-            T animatable,
-            BakedGeoModel model,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            float yaw = animatable.beamYaw();
-            float pitch = animatable.beamPitch();
-            length = animatable.length();
-            Entity owner = animatable.level().getEntity(animatable.ownerId());
-            Vec3 mouth = BedrockParticleEngine.onScreen(owner, muzzle);
-            if (mouth != null) {
-                Vec3 out = mouth.subtract(owner.position()).add(owner.getPosition(partialTick)).subtract(animatable.getPosition(partialTick));
-                Vec3 line = Vec3.directionFromRotation(pitch, yaw).scale(length).subtract(out);
-                poseStack.translate(out.x, out.y, out.z);
-                yaw = (float) (Mth.atan2(-line.x, line.z) * Mth.RAD_TO_DEG);
-                pitch = (float) (Mth.atan2(-line.y, line.horizontalDistance()) * Mth.RAD_TO_DEG);
-                length = (float) line.length();
+        withRenderLayer(new GlowmaskLayer<T, R>(this, glowmask(id)) {
+            @Override
+            protected void submitGlow(RenderPassInfo<R> pass, OrderedSubmitNodeCollector tasks, RenderType glowType) {
+                submitPart(pass, tasks, glowType, Part.GLOW);
             }
-            poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
-            poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+        });
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(T animatable) {
+        return animatable.getBoundingBoxForCulling();
+    }
+
+    @Override
+    protected float yaw(T animatable) {
+        return animatable.beamYaw();
+    }
+
+    @Override
+    protected float pitch(T animatable) {
+        return animatable.beamPitch();
+    }
+
+    @Override
+    public RenderType getRenderType(R state, Identifier texture) {
+        return RenderTypes.entityTranslucentEmissive(texture);
+    }
+
+    @Override
+    public void addRenderData(T animatable, @Nullable Void relatedObject, R state, float partialTick) {
+        super.addRenderData(animatable, relatedObject, state, partialTick);
+        state.addGeckolibData(LENGTH, animatable.length());
+        Entity owner = animatable.level().getEntity(animatable.ownerId());
+        if (owner != null) {
+            Vec3 toBeam = owner.getPosition(partialTick).subtract(owner.position()).subtract(animatable.getPosition(partialTick));
+            state.addGeckolibData(OWNER, new Owner(owner.getId(), owner.tickCount, toBeam));
         }
     }
 
     @Override
-    public void renderRecursively(
-            PoseStack poseStack,
-            T animatable,
-            GeoBone bone,
-            RenderType renderType,
-            MultiBufferSource bufferSource,
-            VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        String name = bone.getName();
-        boolean sheath = name.equals("beam_sheath");
-        if (isReRender && sheath) {
+    public void preRenderPass(RenderPassInfo<R> pass, SubmitNodeCollector tasks) {
+        R state = pass.renderState();
+        Owner owner = state.getGeckolibData(OWNER);
+        Vec3 mouth = owner == null ? null : BedrockParticleEngine.onScreen(owner.id(), owner.tick(), muzzle);
+        if (mouth != null) {
+            Vec3 out = mouth.add(owner.toBeam());
+            Vec3 line = Vec3.directionFromRotation(state.getGeckolibData(PITCH), state.getGeckolibData(YAW)).scale(state.getGeckolibData(LENGTH)).subtract(out);
+            pass.poseStack().translate(out.x, out.y, out.z);
+            pass.poseStack().mulPose(Axis.YP.rotation((float) -Mth.atan2(-line.x, line.z)));
+            pass.poseStack().mulPose(Axis.XP.rotation((float) Mth.atan2(-line.y, line.horizontalDistance())));
+            state.addGeckolibData(LENGTH, (float) line.length());
+        } else {
+            super.preRenderPass(pass, tasks);
+        }
+    }
+
+    @Override
+    public void submitRenderTasks(RenderPassInfo<R> pass, OrderedSubmitNodeCollector tasks, @Nullable RenderType renderType) {
+        if (renderType == null) {
             return;
         }
-        if (!isReRender && (name.startsWith("ring_") || name.startsWith("planet_") || name.startsWith("chip_"))) {
-            renderType = RenderType.entityCutoutNoCull(getTextureLocation(animatable));
-            buffer = bufferSource.getBuffer(renderType);
-            packedLight = LightTexture.pack(15, 0);
+        if (pass.model().isMissingno()) {
+            super.submitRenderTasks(pass, tasks, renderType);
+            return;
         }
-        int renderColour = sheath ? 0x66FFFFFF : colour;
+        submitPart(pass, tasks, RenderTypes.entityCutout(getTextureLocation(pass.renderState())), Part.SOLID);
+        submitPart(pass, tasks, renderType, Part.LIGHT);
+    }
+
+    private void submitPart(RenderPassInfo<R> pass, OrderedSubmitNodeCollector tasks, RenderType renderType, Part part) {
+        float length = pass.getGeckolibData(LENGTH);
+        int colour = part == Part.GLOW ? 0xFFFFFFFF : pass.renderColor();
+        tasks.submitCustomGeometry(pass.poseStack(), renderType, (pose, buffer) -> {
+            PoseStack poses = new PoseStack();
+            poses.last().set(pose);
+            pass.renderPosed(() -> {
+                for (GeoBone bone : pass.model().topLevelBones()) {
+                    renderBone(poses, bone, buffer, part, false, length, piece, colour);
+                }
+            });
+        });
+    }
+
+    private void renderBone(PoseStack poses, GeoBone bone, VertexConsumer buffer, Part part, boolean inSolid, float length, float left, int colour) {
+        String name = bone.name();
+        boolean sheath = name.equals("beam_sheath");
+        if (part == Part.GLOW && sheath) {
+            return;
+        }
+        boolean solid = inSolid || name.startsWith("ring_") || name.startsWith("planet_") || name.startsWith("chip_");
+        int boneColour = sheath ? SHEATH_COLOUR : colour;
         boolean beam = name.equals("beam");
         int pieces = beam ? Math.max(1, Mth.ceil(length / piece)) : 1;
         for (int i = 0; i < pieces; i++) {
-            poseStack.pushPose();
+            float pieceLeft = beam ? length - piece * i : left;
+            poses.pushPose();
             if (beam) {
-                poseStack.translate(0.0f, 0.0f, -piece * i);
-                left = length - piece * i;
+                poses.translate(0.0f, 0.0f, -piece * i);
             }
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColour);
-            poseStack.popPose();
-        }
-        if (beam) {
-            left = piece;
+            RenderUtil.prepMatrixForBone(poses, bone);
+            if (part == Part.GLOW || solid == (part == Part.SOLID)) {
+                renderCubes(poses, bone, buffer, pieceLeft, solid && part == Part.SOLID ? LightCoordsUtil.pack(15, 0) : LightCoordsUtil.FULL_BRIGHT, boneColour);
+            }
+            if (bone.frameSnapshot == null || !bone.frameSnapshot.areChildrenHidden()) {
+                for (GeoBone child : bone.children()) {
+                    renderBone(poses, child, buffer, part, solid, length, pieceLeft, boneColour);
+                }
+            }
+            poses.popPose();
         }
     }
 
-    @Override
-    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
-        if (left >= piece || bone.isHidden()) {
-            super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+    private void renderCubes(PoseStack poses, GeoBone bone, VertexConsumer buffer, float left, int light, int colour) {
+        if (!(bone instanceof CuboidGeoBone cuboid) || bone.frameSnapshot != null && bone.frameSnapshot.isHidden()) {
             return;
         }
-        float end = -left - bone.getPosZ() / 16.0f;
-        for (GeoCube cube : bone.getCubes()) {
+        float moved = bone.frameSnapshot == null ? 0.0f : bone.frameSnapshot.getTranslateZ();
+        float end = left >= piece ? Float.NEGATIVE_INFINITY : -left - moved / 16.0f;
+        for (GeoCube cube : cuboid.cubes) {
             float near = Float.NEGATIVE_INFINITY;
             float far = Float.POSITIVE_INFINITY;
             for (GeoQuad quad : cube.quads()) {
                 if (quad != null) {
                     for (GeoVertex vertex : quad.vertices()) {
-                        near = Math.max(near, vertex.position().z);
-                        far = Math.min(far, vertex.position().z);
+                        near = Math.max(near, vertex.posZ());
+                        far = Math.min(far, vertex.posZ());
                     }
                 }
             }
@@ -141,9 +183,9 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
             if (!spansPiece && (near + far) / 2 < end) {
                 continue;
             }
-            poseStack.pushPose();
-            renderCube(poseStack, spansPiece ? shorten(cube, end) : cube, buffer, packedLight, packedOverlay, colour);
-            poseStack.popPose();
+            poses.pushPose();
+            (spansPiece && left < piece ? shorten(cube, end) : cube).render(poses, buffer, light, OverlayTexture.NO_OVERLAY, colour);
+            poses.popPose();
         }
     }
 
@@ -151,26 +193,25 @@ public class BeamRenderer<T extends Entity & GeoEntity & Beam> extends GeoEntity
         GeoQuad[] quads = new GeoQuad[cube.quads().length];
         for (int i = 0; i < quads.length; i++) {
             GeoQuad quad = cube.quads()[i];
-            quads[i] = quad == null ? null : new GeoQuad(shorten(quad.vertices(), end), quad.normal(), quad.direction());
+            quads[i] = quad == null ? null : new GeoQuad(shorten(quad.vertices(), end), quad.normalX(), quad.normalY(), quad.normalZ(), quad.direction());
         }
-        return new GeoCube(quads, cube.pivot(), cube.rotation(), cube.size(), cube.inflate(), cube.mirror());
+        return new GeoCube(quads, cube.pivot(), cube.rotation(), cube.size());
     }
 
     private static GeoVertex[] shorten(GeoVertex[] corners, float end) {
         GeoVertex[] cut = corners.clone();
         for (int i = 0; i < corners.length; i++) {
             GeoVertex corner = corners[i];
-            Vector3f at = corner.position();
-            if (at.z >= end) {
+            if (corner.posZ() >= end) {
                 continue;
             }
             GeoVertex near = corners[(i + 1) % corners.length];
-            if (near.position().z <= at.z) {
+            if (near.posZ() <= corner.posZ()) {
                 near = corners[(i + corners.length - 1) % corners.length];
             }
-            float rise = near.position().z - at.z;
-            float part = rise > 0.0f ? (end - at.z) / rise : 0.0f;
-            cut[i] = new GeoVertex(new Vector3f(at.x, at.y, end), Mth.lerp(part, corner.texU(), near.texU()), Mth.lerp(part, corner.texV(), near.texV()));
+            float rise = near.posZ() - corner.posZ();
+            float part = rise > 0.0f ? (end - corner.posZ()) / rise : 0.0f;
+            cut[i] = new GeoVertex(corner.posX(), corner.posY(), end, Mth.lerp(part, corner.texU(), near.texU()), Mth.lerp(part, corner.texV(), near.texV()));
         }
         return cut;
     }

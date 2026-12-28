@@ -2,24 +2,28 @@ package com.mervyn.beastwright.worldgen;
 
 import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class LairCount extends SavedData {
 
-    private static final Factory<LairCount> FACTORY = new Factory<>(LairCount::new, LairCount::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+    public static final Codec<LairCount> CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.LONG_STREAM.<LongSet>xmap(s -> new LongOpenHashSet(s.toArray()), LongSet::longStream))
+            .xmap(LairCount::new, LairCount::spots);
+    public static final SavedDataType<LairCount> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lairs"), LairCount::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     // chunks generate on other threads, and those can't ask the level for its saved data
     @Nullable
@@ -27,9 +31,16 @@ public class LairCount extends SavedData {
 
     private final Map<Identifier, LongSet> spots = new HashMap<>();
 
+    public LairCount() {
+    }
+
+    private LairCount(Map<Identifier, LongSet> spots) {
+        this.spots.putAll(spots);
+    }
+
     public static void open(ServerLevel level) {
         if (level.dimension() == Level.OVERWORLD) {
-            current = level.getDataStorage().computeIfAbsent(FACTORY, Constants.MOD_ID + "_lairs");
+            current = level.getDataStorage().computeIfAbsent(TYPE);
         }
     }
 
@@ -58,17 +69,7 @@ public class LairCount extends SavedData {
         return true;
     }
 
-    public static LairCount load(CompoundTag tag, HolderLookup.Provider registries) {
-        LairCount count = new LairCount();
-        for (String lair : tag.getAllKeys()) {
-            count.spots.put(Identifier.parse(lair), new LongOpenHashSet(tag.getLongArray(lair)));
-        }
-        return count;
-    }
-
-    @Override
-    public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        spots.forEach((lair, chunks) -> tag.putLongArray(lair.toString(), chunks.toLongArray()));
-        return tag;
+    private synchronized Map<Identifier, LongSet> spots() {
+        return spots.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> new LongOpenHashSet(e.getValue())));
     }
 }

@@ -1,16 +1,18 @@
 package com.mervyn.beastwright.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -109,7 +111,7 @@ public class MothTornado extends Entity implements GeoEntity {
                 entity.push(dx * pull, 0.12, dz * pull);
                 entity.hurtMarked = true;
                 if (tickCount % 10 == 0 && horizDist <= DAMAGE_RADIUS) {
-                    entity.hurt(damageSources().magic(), owner instanceof LairBoss boss ? boss.dealt(4.0f) : 4.0f);
+                    entity.hurtServer(server, damageSources().magic(), owner instanceof LairBoss boss ? boss.dealt(4.0f) : 4.0f);
                 }
             }
         }
@@ -154,29 +156,31 @@ public class MothTornado extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Duration")) {
-            entityData.set(DATA_DURATION, tag.getInt("Duration"));
-        }
-        driftVelocity = new Vec3(tag.getDouble("DriftX"), tag.getDouble("DriftY"), tag.getDouble("DriftZ"));
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Duration", entityData.get(DATA_DURATION));
-        tag.putDouble("DriftX", driftVelocity.x);
-        tag.putDouble("DriftY", driftVelocity.y);
-        tag.putDouble("DriftZ", driftVelocity.z);
+    protected void readAdditionalSaveData(ValueInput input) {
+        input.getInt("Duration").ifPresent(d -> entityData.set(DATA_DURATION, d));
+        driftVelocity = new Vec3(input.getDoubleOr("DriftX", 0.0), input.getDoubleOr("DriftY", 0.0), input.getDoubleOr("DriftZ", 0.0));
     }
 
     @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Duration", entityData.get(DATA_DURATION));
+        output.putDouble("DriftX", driftVelocity.x);
+        output.putDouble("DriftY", driftVelocity.y);
+        output.putDouble("DriftZ", driftVelocity.z);
+    }
+
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(1.5);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "tornado", 2, state -> {
+        controllers.add(new AnimationController<>("tornado", 2, state -> {
             int remaining = entityData.get(DATA_DURATION) - tickCount;
             if (remaining <= 10) {
                 return state.setAndContinue(DISSIPATE);

@@ -207,14 +207,14 @@ public class VictorianDragon extends LairMount {
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(BREATH_RANGE + from.distanceTo(getEyePosition())), this::strikes)) {
             Vec3 diff = e.getEyePosition().subtract(from);
             if (diff.lengthSqr() <= BREATH_RANGE * BREATH_RANGE && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.55) {
-                e.hurt(damageSources().mobAttack(this), 8.0f);
+                e.hurtServer(server, damageSources().mobAttack(this), 8.0f);
                 e.igniteForSeconds(4.0f);
             }
         }
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -224,7 +224,7 @@ public class VictorianDragon extends LairMount {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -243,8 +243,8 @@ public class VictorianDragon extends LairMount {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (activeAttack() != ATK_NONE) {
             int atkTick = entityData.get(DATA_ATTACK_TICK);
             if (atkTick >= MAX_ATTACK_TICKS) {
@@ -290,7 +290,7 @@ public class VictorianDragon extends LairMount {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<VictorianDragon> move = new WalkController<>(this, List.of(WALK, RIDE_WALK), state -> {
+        WalkController<VictorianDragon> move = new WalkController<>(List.of(WALK, RIDE_WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -310,7 +310,7 @@ public class VictorianDragon extends LairMount {
             if (ridden()) {
                 return state.setAndContinue(walkAnimation.speed() > 0.1f ? RIDE_WALK : RIDE_IDLE);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(GROUNDED_IDLE);
@@ -318,7 +318,7 @@ public class VictorianDragon extends LairMount {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<VictorianDragon> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<VictorianDragon> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -333,8 +333,8 @@ public class VictorianDragon extends LairMount {
             };
         });
         action.setParticleKeyframeHandler(e -> {
-            String effect = e.getKeyframeData().getEffect();
-            puffAttack(e, e.getKeyframeData().getLocator(), effect.startsWith("steam_breath") ? this::breathAim : () -> null);
+            String effect = e.keyframeData().getEffect();
+            puffAttack(e, e.keyframeData().getLocatorName(), effect.startsWith("steam_breath") ? this::breathAim : () -> null);
         });
         controllers.add(action);
     }
@@ -535,7 +535,7 @@ public class VictorianDragon extends LairMount {
                         Vec3 center = position().add(look.x * 5.5, 2.0, look.z * 5.5);
                         AABB box = new AABB(center, center).inflate(4.0, 3.5, 4.0);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, VictorianDragon.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 20.0f);
+                            e.hurtServer(server, damageSources().mobAttack(VictorianDragon.this), 20.0f);
                             e.push(look.x * 1.4, 0.4, look.z * 1.4);
                             e.hurtMarked = true;
                         }
@@ -550,7 +550,7 @@ public class VictorianDragon extends LairMount {
                             if (diff.lengthSqr() > 64.0 || diff.x * look.x + diff.z * look.z >= 0.0) {
                                 continue;
                             }
-                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 18.0f);
+                            e.hurtServer(server, damageSources().mobAttack(VictorianDragon.this), 18.0f);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.8, 0.7, push.z * 1.8);
                             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
@@ -565,7 +565,7 @@ public class VictorianDragon extends LairMount {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14.0), VictorianDragon.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 196.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.2) {
-                                e.hurt(damageSources().mobAttack(VictorianDragon.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(VictorianDragon.this), 14.0f);
                                 Vec3 push = diff.normalize();
                                 e.push(push.x * 2.2, 0.7, push.z * 2.2);
                                 e.hurtMarked = true;
@@ -584,7 +584,7 @@ public class VictorianDragon extends LairMount {
                             if (diff.lengthSqr() > 100.0) {
                                 continue;
                             }
-                            e.hurt(damageSources().mobAttack(VictorianDragon.this), 12.0f);
+                            e.hurtServer(server, damageSources().mobAttack(VictorianDragon.this), 12.0f);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.6, 0.45, push.z * 1.6);
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));

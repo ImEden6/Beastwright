@@ -179,7 +179,7 @@ public class PneumaticWyvern extends LairMount {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -189,7 +189,7 @@ public class PneumaticWyvern extends LairMount {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -208,8 +208,8 @@ public class PneumaticWyvern extends LairMount {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (activeAttack() != ATK_NONE) {
             int atkTick = entityData.get(DATA_ATTACK_TICK);
             if (atkTick >= MAX_ATTACK_TICKS) {
@@ -255,7 +255,7 @@ public class PneumaticWyvern extends LairMount {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<PneumaticWyvern> move = new WalkController<>(this, List.of(PROWL), state -> {
+        WalkController<PneumaticWyvern> move = new WalkController<>(List.of(PROWL), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
@@ -272,7 +272,7 @@ public class PneumaticWyvern extends LairMount {
                 }
                 return state.setAndContinue(ridden() ? RIDE_FLIGHT : SOARING_FLIGHT);
             }
-            if (ridden() ? walkAnimation.speed() > 0.1f : state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (ridden() ? walkAnimation.speed() > 0.1f : moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(PROWL);
             }
             return state.setAndContinue(GROUNDED_IDLE);
@@ -280,7 +280,7 @@ public class PneumaticWyvern extends LairMount {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<PneumaticWyvern> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<PneumaticWyvern> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -509,7 +509,7 @@ public class PneumaticWyvern extends LairMount {
                         Vec3 center = position().add(look.x * 4.5, 1.5, look.z * 4.5);
                         AABB box = new AABB(center, center).inflate(3.5, 3.0, 3.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, PneumaticWyvern.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(PneumaticWyvern.this), 16.0f);
                             e.push(look.x * 1.3, 0.35, look.z * 1.3);
                             e.hurtMarked = true;
                         }
@@ -519,7 +519,7 @@ public class PneumaticWyvern extends LairMount {
                     if (tick == 18) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_TAIL_PILEDRIVER.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), PneumaticWyvern.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 18.0f);
+                            e.hurtServer(server, damageSources().mobAttack(PneumaticWyvern.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.65, push.z * 1.5);
@@ -535,7 +535,7 @@ public class PneumaticWyvern extends LairMount {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12.0), PneumaticWyvern.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 144.0 && diff.lengthSqr() > 1e-4 && diff.normalize().dot(look) > 0.2) {
-                                e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 11.0f);
+                                e.hurtServer(server, damageSources().mobAttack(PneumaticWyvern.this), 11.0f);
                                 Vec3 push = diff.normalize();
                                 e.push(push.x * 2.0, 0.6, push.z * 2.0);
                                 e.hurtMarked = true;
@@ -551,7 +551,7 @@ public class PneumaticWyvern extends LairMount {
                         }
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.PNEUMATIC_WYVERN_ROAR_PULSE.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(11.0), PneumaticWyvern.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PneumaticWyvern.this), 9.0f);
+                            e.hurtServer(server, damageSources().mobAttack(PneumaticWyvern.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.4, 0.4, push.z * 1.4);

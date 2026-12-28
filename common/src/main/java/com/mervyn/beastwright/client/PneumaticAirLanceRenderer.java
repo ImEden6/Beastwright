@@ -1,55 +1,60 @@
 package com.mervyn.beastwright.client;
 
-import com.mervyn.beastwright.Constants;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mervyn.beastwright.entity.PneumaticAirLance;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
 
-public class PneumaticAirLanceRenderer extends GeoEntityRenderer<PneumaticAirLance> {
+public class PneumaticAirLanceRenderer<R extends EntityRenderState & GeoRenderState> extends AimedRenderer<PneumaticAirLance, R> {
+
+    private static final DataTicket<Float> STRETCH = DataTicket.create("beastwright_stretch", Float.class);
 
     private static final String[] LOCATORS = {
             "lance_core", "mach_ring_1", "mach_ring_2", "mach_ring_3"
     };
 
     public PneumaticAirLanceRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pneumatic_air_lance")));
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/pneumatic_air_lance_glowmask.png")));
+        super(context, "pneumatic_air_lance");
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, glowmask("pneumatic_air_lance")));
     }
 
     @Override
-    public RenderType getRenderType(PneumaticAirLance animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucentEmissive(texture);
+    protected AABB getBoundingBoxForCulling(PneumaticAirLance animatable) {
+        return animatable.getBoundingBoxForCulling();
     }
 
     @Override
-    public void preRender(
-            PoseStack poseStack,
-            PneumaticAirLance animatable,
-            BakedGeoModel model,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(-animatable.beamYaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(animatable.beamPitch()));
-            float zScale = Math.max(0.1f, animatable.length() / 14.0f);
-            model.getBone("root").ifPresent(b -> b.setScaleZ(zScale));
-        }
+    protected float yaw(PneumaticAirLance animatable) {
+        return animatable.beamYaw();
+    }
+
+    @Override
+    protected float pitch(PneumaticAirLance animatable) {
+        return animatable.beamPitch();
+    }
+
+    @Override
+    public RenderType getRenderType(R state, Identifier texture) {
+        return RenderTypes.entityTranslucentEmissive(texture);
+    }
+
+    @Override
+    public void addRenderData(PneumaticAirLance animatable, @Nullable Void relatedObject, R state, float partialTick) {
+        super.addRenderData(animatable, relatedObject, state, partialTick);
+        state.addGeckolibData(STRETCH, Math.max(0.1f, animatable.length() / 14.0f));
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots snapshots) {
+        snapshots.ifPresent("root", bone -> bone.setScaleZ(pass.getGeckolibData(STRETCH)));
     }
 }

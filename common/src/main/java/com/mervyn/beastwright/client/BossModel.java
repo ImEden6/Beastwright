@@ -1,11 +1,16 @@
 package com.mervyn.beastwright.client;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairBoss;
 import net.minecraft.resources.Identifier;
-import com.geckolib.model.DefaultedEntityGeoModel;
+import org.jetbrains.annotations.Nullable;
 
 public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
+
+    public static final DataTicket<Boolean> LIGHTS_OUT = DataTicket.create("beastwright_lights_out", Boolean.class);
 
     public static final float DEAD_LAMPS = 0.3f;
     public static final float DEAD_GLASS = 0.42f;
@@ -29,8 +34,13 @@ public class BossModel<T extends LairBoss> extends DefaultedEntityGeoModel<T> {
     }
 
     @Override
-    public Identifier getTextureResource(T boss) {
-        Identifier texture = super.getTextureResource(boss);
-        return boss.lightsOut() ? UnlitTexture.of(texture, lampsLeft, glassLeft) : texture;
+    public void addAdditionalStateData(T boss, @Nullable Object relatedObject, GeoRenderState state) {
+        state.addGeckolibData(LIGHTS_OUT, boss.lightsOut());
+    }
+
+    @Override
+    public Identifier getTextureResource(GeoRenderState state) {
+        Identifier texture = super.getTextureResource(state);
+        return state.getOrDefaultGeckolibData(LIGHTS_OUT, false) ? UnlitTexture.of(texture, lampsLeft, glassLeft) : texture;
     }
 }

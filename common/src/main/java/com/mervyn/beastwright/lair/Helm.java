@@ -1,13 +1,13 @@
 package com.mervyn.beastwright.lair;
 
 import com.mervyn.beastwright.BWConfig;
-import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.HouseWheelBlock;
 import com.mervyn.beastwright.entity.LairKeeper;
 import com.mervyn.beastwright.registry.BWBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction8;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -16,7 +16,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -26,7 +25,7 @@ import java.util.stream.Stream;
 public class Helm {
 
     public static final int REFRESH = 10;
-    private static final TicketType<UUID> CREW = TicketType.create(Constants.MOD_ID + ":crew", Comparator.<UUID>naturalOrder(), REFRESH * 4);
+    private static final TicketType CREW = new TicketType(REFRESH * 4, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
     // Four chunks each way, which is all the map on the table shows
     private static final int CREW_CHUNKS = 5;
 
@@ -49,7 +48,7 @@ public class Helm {
                 outside = (ServerLevel) keeper.level();
             }
             if (outside != null && !boss.stored()) {
-                keepAwake(outside, id, keeper == null ? BlockPos.containing(boss.pos()) : keeper.blockPosition(), refresh);
+                keepAwake(outside, keeper == null ? BlockPos.containing(boss.pos()) : keeper.blockPosition(), refresh);
             }
             if (refresh) {
                 showCourse(rooms, boss, keeper == null ? Course.STILL : keeper.course());
@@ -57,13 +56,13 @@ public class Helm {
         }
     }
 
-    public static void keepAwake(ServerLevel outside, UUID id, BlockPos at, boolean refresh) {
+    public static void keepAwake(ServerLevel outside, BlockPos at, boolean refresh) {
         if (!BWConfig.get().tamedBossesTravel()) {
             return;
         }
         outside.resetEmptyTime();
         if (refresh) {
-            outside.getChunkSource().addRegionTicket(CREW, ChunkPos.containing(at), CREW_CHUNKS, id);
+            outside.getChunkSource().addTicketWithRadius(CREW, ChunkPos.containing(at), CREW_CHUNKS);
         }
     }
 
@@ -126,8 +125,9 @@ public class Helm {
     }
 
     private static Stream<ServerPlayer> inside(LairKeeper keeper) {
-        ServerLevel rooms = keeper.getServer().getLevel(Interiors.LEVEL);
-        TamedBosses bosses = TamedBosses.get(keeper.getServer());
+        MinecraftServer server = keeper.level().getServer();
+        ServerLevel rooms = server.getLevel(Interiors.LEVEL);
+        TamedBosses bosses = TamedBosses.get(server);
         return rooms == null ? Stream.empty() : rooms.players().stream().filter(p -> keeper.getUUID().equals(bosses.tenant(Interiors.roomAt(p.blockPosition()))));
     }
 

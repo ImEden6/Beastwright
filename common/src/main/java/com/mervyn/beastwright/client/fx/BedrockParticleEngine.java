@@ -16,8 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -64,16 +62,12 @@ public final class BedrockParticleEngine {
     private BedrockParticleEngine() {
     }
 
-    public static void updateLocators(Entity entity, BakedGeoModel model, String... names) {
-        Map<String, Locator> map = LOCATORS.computeIfAbsent(entity.getId(), k -> new ConcurrentHashMap<>());
-        for (String name : names) {
-            model.getBone(name).ifPresent(bone -> {
-                Quaternionf rotation = bone.getWorldSpaceMatrix().getUnnormalizedRotation(new Quaternionf());
-                Vector3d pos = bone.getWorldPosition();
-                map.put(name, new Locator(new Vec3(pos.x, pos.y, pos.z), rotation, entity.tickCount));
-            });
-        }
-        BURSTS.removeIf(burst -> burst.entity() == entity && go(burst));
+    public static void updateLocator(int entityId, String name, Vec3 pos, Quaternionf rotation, int tick) {
+        LOCATORS.computeIfAbsent(entityId, k -> new ConcurrentHashMap<>()).put(name, new Locator(pos, rotation, tick));
+    }
+
+    public static void locatorsReady(int entityId) {
+        BURSTS.removeIf(burst -> burst.entity().getId() == entityId && go(burst));
     }
 
     private static boolean go(Burst burst) {
@@ -89,9 +83,9 @@ public final class BedrockParticleEngine {
     }
 
     @Nullable
-    public static Vec3 onScreen(@Nullable Entity entity, String name) {
-        Locator locator = entity == null ? null : tracked(entity, name);
-        return locator != null && entity.tickCount - locator.seen() <= 1 ? locator.pos() : null;
+    public static Vec3 onScreen(int entityId, int tick, String name) {
+        Locator locator = tracked(entityId, name);
+        return locator != null && tick - locator.seen() <= 1 ? locator.pos() : null;
     }
 
     public static void clearEntity(int entityId) {
@@ -145,8 +139,8 @@ public final class BedrockParticleEngine {
         }
     }
 
-    private static Locator tracked(Entity entity, String name) {
-        Map<String, Locator> map = LOCATORS.get(entity.getId());
+    private static Locator tracked(int entityId, String name) {
+        Map<String, Locator> map = LOCATORS.get(entityId);
         Locator locator = map == null ? null : map.get(name);
         return locator != null && locator.pos().lengthSqr() > 0.0001 ? locator : null;
     }
@@ -159,7 +153,7 @@ public final class BedrockParticleEngine {
         if (Math.abs(axis.x) < 0.0001f && Math.abs(axis.z) < 0.0001f) {
             return new Quaternionf();
         }
-        Locator locator = NOZZLES.contains(name) ? tracked(entity, name) : null;
+        Locator locator = NOZZLES.contains(name) ? tracked(entity.getId(), name) : null;
         if (locator != null) {
             return locator.rotation();
         }
@@ -174,7 +168,7 @@ public final class BedrockParticleEngine {
     }
 
     private static Vec3 resolvePos(Entity entity, String name) {
-        Locator locator = tracked(entity, name);
+        Locator locator = tracked(entity.getId(), name);
         if (locator != null) {
             return locator.pos();
         }

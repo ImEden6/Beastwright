@@ -6,9 +6,7 @@ import com.mervyn.beastwright.worldgen.SurfaceLairStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -52,8 +50,7 @@ public class GateGameTests {
     private static final int WALKWAY_HEIGHT = 3;
     private static final Identifier CONTRAPTION = Identifier.fromNamespaceAndPath("create", "stationary_contraption");
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         boolean create = Services.PLATFORM.isModLoaded("create");
         List<TestFunction> tests = new ArrayList<>();
         for (LairGate lair : GATES) {
@@ -140,8 +137,8 @@ public class GateGameTests {
         private List<PoolElementStructurePiece> pieces(BlockPos corner) {
             Identifier pool = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.template());
             Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair.structure());
-            StructurePoolElement element = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).get(pool).getRandomTemplate(level.getRandom());
-            SurfaceLairStructure structure = (SurfaceLairStructure) level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(id);
+            StructurePoolElement element = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(pool).getRandomTemplate(level.getRandom());
+            SurfaceLairStructure structure = (SurfaceLairStructure) level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(id);
             return structure.pieces(level.getStructureManager(), element, corner, rotation);
         }
 
@@ -165,7 +162,7 @@ public class GateGameTests {
 
         private float speed(BlockPos corner, BlockPos local) {
             BlockEntity part = level.getBlockEntity(at(corner, local));
-            return part == null ? 0 : part.saveWithoutMetadata(level.registryAccess()).getFloat("Speed");
+            return part == null ? 0 : part.saveWithoutMetadata(level.registryAccess()).getFloatOr("Speed", 0.0f);
         }
 
         private List<Entity> contraptions(BlockPos corner) {

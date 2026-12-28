@@ -31,6 +31,7 @@ import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.material.Fluid;
@@ -111,7 +112,7 @@ public class LairStructure extends ConfiguredLair {
                 : startHeight.orElseThrow().sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
         LiquidSettings liquid = fluid == Fluids.WATER ? LiquidSettings.APPLY_WATERLOGGING : LiquidSettings.IGNORE_WATERLOGGING;
         Optional<GenerationStub> jigsaw = JigsawPlacement.addPieces(context, startPool, Optional.empty(), size, new BlockPos(x, y, z),
-                false, Optional.empty(), 128, PoolAliasLookup.EMPTY, DimensionPadding.ZERO, liquid);
+                false, Optional.empty(), new JigsawStructure.MaxDistance(128), PoolAliasLookup.EMPTY, DimensionPadding.ZERO, liquid);
         if (jigsaw.isEmpty()) {
             return Optional.empty();
         }
@@ -169,7 +170,7 @@ public class LairStructure extends ConfiguredLair {
             if (piece instanceof PoolElementStructurePiece part) {
                 CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
                         .encodeStart(context.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
-                context.structureTemplateManager().getOrCreate(Identifier.parse(element.getString("location")))
+                context.structureTemplateManager().getOrCreate(Identifier.parse(element.getStringOr("location", "")))
                         .filterBlocks(part.getPosition(), new StructurePlaceSettings().setRotation(part.getRotation()), Blocks.LAVA)
                         .forEach(info -> lava.add(info.pos().asLong()));
             }

@@ -12,14 +12,13 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -56,8 +55,7 @@ public class TravelGameTests {
     );
     private static int spots;
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         List<TestFunction> tests = new ArrayList<>();
         HOMES.forEach((name, type) -> {
             tests.add(test("travel_" + name + "_walks_with_nobody_near", 4000, helper -> walks(helper, type.get())));
@@ -126,18 +124,17 @@ public class TravelGameTests {
                     use(helper, owner, BWBlocks.HOUSE_SPYGLASS.get(), 0.0);
                     helper.assertTrue(owner.getVehicle() == boss, "isn't on the lookout, in " + owner.level().dimension().identifier());
                     helper.assertFalse(boss.hasExactlyOnePlayerPassenger(), "logging off would take the boss along");
-                    owner.xxa = -1.0f;
+                    owner.setLastClientInput(new Input(false, false, false, true, false, false, false));
                     boss.setHeading(Direction8.NORTH);
                 })
                 .thenExecuteAfter(3, () -> {
                     helper.assertTrue(boss.heading() == Direction8.NORTH_EAST, "steered to " + boss.heading());
-                    owner.xxa = 0.0f;
-                    owner.zza = 1.0f;
+                    owner.setLastClientInput(new Input(true, false, false, false, false, false, false));
                 })
                 .thenExecuteAfter(40, () -> {
                     helper.assertTrue(boss.course() == Course.WALK, "didn't set off from the lookout");
                     helper.assertTrue(owner.getVehicle() == boss, "fell off");
-                    owner.zza = 0.0f;
+                    owner.setLastClientInput(Input.EMPTY);
                     owner.stopRiding();
                 })
                 .thenExecuteAfter(3, () -> {
@@ -201,7 +198,7 @@ public class TravelGameTests {
                     helper.assertTrue(boss.course() == Course.WANDER, "the middle went to " + boss.course());
                     BlockState state = owner.level().getBlockState(find(owner, wheel));
                     helper.assertTrue(state.getValue(HouseWheelBlock.MODE) == Course.WANDER, "the pointer shows " + state);
-                    friend.changeDimension(new TeleportTransition(owner.level(), owner.position(), Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.DO_NOTHING));
+                    friend.teleport(new TeleportTransition(owner.level(), owner.position(), Vec3.ZERO, 0.0f, 0.0f, TeleportTransition.DO_NOTHING));
                     use(helper, friend, wheel, 0.0);
                     helper.assertTrue(boss.course() == Course.WANDER, "somebody else steered it");
                     leave(helper, friend);

@@ -41,7 +41,7 @@ public class BindingItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof LairKeeper boss)
-                || !target.getType().is(BWEntities.TAMEABLE_BOSSES)
+                || !target.typeHolder().is(BWEntities.TAMEABLE_BOSSES)
                 || !target.isAlive()
                 || target.entityTags().contains(LairHeartBlockEntity.VAELITH_TAMED)) {
             return InteractionResult.PASS;
@@ -91,7 +91,7 @@ public class BindingItem extends Item {
     private static List<LairHeartBlockEntity> lairsAround(ServerLevel level, BlockPos vault) {
         List<LairHeartBlockEntity> lairs = new ArrayList<>();
         ChunkPos.rangeClosed(ChunkPos.containing(vault), HEART_CHUNKS).forEach(at -> {
-            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x, at.z);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(at.x(), at.z());
             if (chunk == null) {
                 return;
             }

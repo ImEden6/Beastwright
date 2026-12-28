@@ -7,7 +7,7 @@ import com.mervyn.beastwright.lair.Interiors;
 import com.mervyn.beastwright.lair.TamedBosses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction8;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +23,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -35,11 +36,15 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -53,7 +58,7 @@ import java.util.function.ToIntFunction;
 
 public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
-    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(LairKeeper.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER = SynchedEntityData.defineId(LairKeeper.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final EntityDataAccessor<Boolean> DATA_STAYING = SynchedEntityData.defineId(LairKeeper.class, EntityDataSerializers.BOOLEAN);
 
     private static final float INGOT_HEAL = 25.0f;
@@ -89,8 +94,21 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
 
     @Nullable
     @Override
-    public UUID getOwnerUUID() {
+    public EntityReference<LivingEntity> getOwnerReference() {
         return entityData.get(DATA_OWNER).orElse(null);
+    }
+
+    @Nullable
+    public UUID getOwnerUUID() {
+        return entityData.get(DATA_OWNER).map(EntityReference::getUUID).orElse(null);
+    }
+
+    // Vanilla finds the owner in any dimension, and the boss would walk to where they stand over there
+    @Nullable
+    @Override
+    public LivingEntity getOwner() {
+        UUID owner = getOwnerUUID();
+        return owner == null ? null : level().getPlayerByUUID(owner);
     }
 
     @Override
@@ -183,15 +201,18 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (this instanceof LairMount || !(getFirstPassenger() instanceof ServerPlayer lookout)) {
             return;
         }
-        Helm.keepAwake((ServerLevel) level(), getUUID(), blockPosition(), tickCount % Helm.REFRESH == 0);
+        Helm.keepAwake((ServerLevel) level(), blockPosition(), tickCount % Helm.REFRESH == 0);
         if (tickCount % 20 == 0) {
             lookout.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, LOOKOUT_EFFECTS, 0, false, false, false));
             lookout.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, LOOKOUT_EFFECTS, 0, false, false, false));
         }
-        if (steerCooldown == 0 && (lookout.xxa != 0.0f || lookout.zza != 0.0f)) {
+        Input input = lookout.getLastClientInput();
+        int turn = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
+        int ahead = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
+        if (steerCooldown == 0 && (turn != 0 || ahead != 0)) {
             steerCooldown = STEER_EVERY;
-            Course next = lookout.zza > 0.0f ? Course.WALK : lookout.zza < 0.0f ? Course.STILL : course;
-            Helm.steer(lookout, this, next, -(int) Math.signum(lookout.xxa));
+            Course next = ahead > 0 ? Course.WALK : ahead < 0 ? Course.STILL : course;
+            Helm.steer(lookout, this, next, turn);
         }
     }
 
@@ -204,7 +225,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!(this instanceof LairMount) && passenger instanceof ServerPlayer lookout) {
-            lookout.level().getServer().tell(new TickTask(lookout.level().getServer().getTickCount(), () -> Interiors.climbDown(lookout, this)));
+            lookout.level().getServer().schedule(new TickTask(lookout.level().getServer().getTickCount(), () -> Interiors.climbDown(lookout, this)));
         }
     }
 
@@ -239,7 +260,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return settled();
     }
 
@@ -286,14 +307,14 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
+    protected void tickHeadTurn(float yRot) {
         if (settled()) {
             // Clients get the yaw as a byte. A finer one here puts the solid legs somewhere else than the player sees them
             setYRot(Mth.floor(getYRot() * 256.0f / 360.0f) * 360.0f / 256.0f);
             yBodyRot = getYRot();
-            return animStep;
+        } else {
+            super.tickHeadTurn(yRot);
         }
-        return super.tickHeadTurn(yRot, animStep);
     }
 
     public int generation() {
@@ -305,10 +326,10 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     public void tame(Player player) {
-        entityData.set(DATA_OWNER, Optional.of(player.getUUID()));
+        entityData.set(DATA_OWNER, Optional.of(EntityReference.of(player.getUUID())));
         addTag(BindingItem.TAMED);
         setPersistenceRequired();
-        clearRestriction();
+        clearHome();
         calmDown();
     }
 
@@ -337,7 +358,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
         if (e instanceof LairKeeper keeper && keeper.tamed() && Objects.equals(owner, keeper.getOwnerUUID())) {
             return true;
         }
-        return owner != null && (owner.equals(e.getUUID()) || e instanceof OwnableEntity pet && owner.equals(pet.getOwnerUUID()));
+        return owner != null && (owner.equals(e.getUUID()) || e instanceof OwnableEntity pet && pet.getOwnerReference() != null && owner.equals(pet.getOwnerReference().getUUID()));
     }
 
     @Override
@@ -377,7 +398,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
             }
         });
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-                e -> e instanceof Enemy && distanceToSqr(e) <= GUARD_RANGE * GUARD_RANGE) {
+                (e, server) -> e instanceof Enemy && distanceToSqr(e) <= GUARD_RANGE * GUARD_RANGE) {
             @Override
             public boolean canUse() {
                 return tamed() && super.canUse();
@@ -478,41 +499,40 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    public CompoundTag saveWithoutId(CompoundTag tag) {
-        CompoundTag saved = super.saveWithoutId(tag);
-        if (getOwnerUUID() != null && level() instanceof ServerLevel server) {
-            TamedBosses.get(server.getServer()).snapshot(this, saved);
+    public void saveWithoutId(ValueOutput output) {
+        super.saveWithoutId(output);
+        if (getOwnerUUID() != null && level() instanceof ServerLevel server && output instanceof TagValueOutput saved) {
+            TamedBosses.get(server.getServer()).snapshot(this, saved.buildResult());
         }
-        return saved;
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (getOwnerUUID() != null) {
-            tag.putUUID("Owner", getOwnerUUID());
+            output.store("Owner", UUIDUtil.CODEC, getOwnerUUID());
         }
-        tag.putBoolean("Staying", staying());
-        tag.putInt("Generation", generation);
-        tag.putString("Course", course.getSerializedName());
+        output.putBoolean("Staying", staying());
+        output.putInt("Generation", generation);
+        output.putString("Course", course.getSerializedName());
         if (heading != null) {
-            tag.putInt("Heading", heading.ordinal());
+            output.putInt("Heading", heading.ordinal());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        entityData.set(DATA_OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : taggedOwner());
-        entityData.set(DATA_STAYING, tag.getBoolean("Staying"));
-        generation = tag.getInt("Generation");
-        course = Course.CODEC.byName(tag.getString("Course"), Course.STILL);
-        heading = tag.contains("Heading") ? Direction8.values()[tag.getInt("Heading")] : null;
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(DATA_OWNER, input.read("Owner", UUIDUtil.CODEC).or(this::taggedOwner).map(EntityReference::of));
+        entityData.set(DATA_STAYING, input.getBooleanOr("Staying", false));
+        generation = input.getIntOr("Generation", 0);
+        course = Course.CODEC.byName(input.getStringOr("Course", ""), Course.STILL);
+        heading = input.getInt("Heading").map(i -> Direction8.values()[i]).orElse(null);
         crewAt = tickCount;
     }
 
     private Optional<UUID> taggedOwner() {
-        return getTags().stream()
+        return entityTags().stream()
                 .filter(t -> t.startsWith(BindingItem.OWNER_PREFIX))
                 .map(t -> UUID.fromString(t.substring(BindingItem.OWNER_PREFIX.length())))
                 .findFirst();
@@ -524,7 +544,7 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    public boolean isPreventingPlayerRest(Player player) {
+    public boolean isPreventingPlayerRest(ServerLevel server, Player player) {
         return !tamed();
     }
 
@@ -534,8 +554,8 @@ public abstract class LairKeeper extends LairBoss implements OwnableEntity {
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return !tamed() && super.shouldDropLoot();
+    protected boolean shouldDropLoot(ServerLevel server) {
+        return !tamed() && super.shouldDropLoot(server);
     }
 
     @Override

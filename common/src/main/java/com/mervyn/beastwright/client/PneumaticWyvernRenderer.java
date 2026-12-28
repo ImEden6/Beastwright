@@ -1,9 +1,11 @@
 package com.mervyn.beastwright.client;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mervyn.beastwright.entity.PneumaticWyvern;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
-public class PneumaticWyvernRenderer extends LairMountRenderer<PneumaticWyvern> {
+public class PneumaticWyvernRenderer<R extends LivingEntityRenderState & GeoRenderState> extends LairMountRenderer<PneumaticWyvern, R> {
 
     private static final String[] LOCATORS = {
             "core_vent",

@@ -36,14 +36,14 @@ class LairTemplateFacingTest {
             try (InputStream in = Files.newInputStream(template)) {
                 root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
             }
-            for (Tag entry : root.getList("palette", Tag.TAG_COMPOUND)) {
+            for (Tag entry : root.getListOrEmpty("palette")) {
                 CompoundTag state = (CompoundTag) entry;
-                CompoundTag properties = state.getCompound("Properties");
+                CompoundTag properties = state.getCompoundOrEmpty("Properties");
                 if (!properties.contains("facing")) {
                     continue;
                 }
-                String facing = properties.getString("facing");
-                assertTrue(DIRECTIONS.contains(facing), template.getFileName() + " has " + state.getString("Name") + " with facing=" + facing);
+                String facing = properties.getStringOr("facing", "");
+                assertTrue(DIRECTIONS.contains(facing), template.getFileName() + " has " + state.getStringOr("Name", "") + " with facing=" + facing);
                 facings++;
             }
         }

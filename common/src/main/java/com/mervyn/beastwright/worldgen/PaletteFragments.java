@@ -1,7 +1,5 @@
 package com.mervyn.beastwright.worldgen;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mervyn.beastwright.Constants;
@@ -9,10 +7,12 @@ import com.mervyn.beastwright.platform.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.block.Block;
@@ -27,9 +27,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
-public class PaletteFragments extends SimpleJsonResourceReloadListener {
+public class PaletteFragments extends SimpleJsonResourceReloadListener<JsonElement> {
 
-    private static final Gson GSON = new GsonBuilder().create();
     public static final String FOLDER = "beastwright/palette";
     public static final PaletteFragments INSTANCE = new PaletteFragments();
 
@@ -69,7 +68,7 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
     private final Map<String, Map<Block, Pool>> resolved = new ConcurrentHashMap<>();
 
     public PaletteFragments() {
-        super(GSON, FOLDER);
+        super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
     }
 
     @Override
@@ -169,14 +168,14 @@ public class PaletteFragments extends SimpleJsonResourceReloadListener {
             for (int w : weights) {
                 total += w;
             }
-            pools.put(BuiltInRegistries.BLOCK.get(rule.getKey()), new Pool(targets, weights, total));
+            pools.put(BuiltInRegistries.BLOCK.getValue(rule.getKey()), new Pool(targets, weights, total));
         }
         return pools;
     }
 
     private static List<Block> blocks(Entry entry) {
         if (entry.tag()) {
-            return BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK, entry.id()))
+            return BuiltInRegistries.BLOCK.get(TagKey.create(Registries.BLOCK, entry.id()))
                     .map(tag -> tag.stream().map(Holder::value).toList()).orElse(List.of());
         }
         return BuiltInRegistries.BLOCK.getOptional(entry.id()).stream().toList();

@@ -1,7 +1,7 @@
 package com.mervyn.beastwright.worldgen;
 
 import com.mervyn.beastwright.BWConfig;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class LairCountTest {
         LairCount count = new LairCount();
         assertTrue(count.add(OPERA, 2, new ChunkPos(0, 0)));
         assertTrue(count.add(OPERA, 2, new ChunkPos(-50, 7)));
-        count = LairCount.load(count.save(new CompoundTag(), null), null);
+        count = LairCount.CODEC.parse(NbtOps.INSTANCE, LairCount.CODEC.encodeStart(NbtOps.INSTANCE, count).getOrThrow()).getOrThrow();
         assertFalse(count.add(OPERA, 2, new ChunkPos(90, 90)));
         assertTrue(count.add(OPERA, 2, new ChunkPos(-50, 7)));
         assertTrue(count.add(CHAPEL, 1, new ChunkPos(90, 90)));

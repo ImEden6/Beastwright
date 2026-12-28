@@ -19,6 +19,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -248,7 +250,7 @@ public class ConservatoryStag extends LairKeeper {
 
     // The core reaches the ground but the body starts 4 blocks up when it stands, so only the parts are solid
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return false;
     }
 
@@ -270,7 +272,7 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -280,7 +282,7 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -295,8 +297,8 @@ public class ConservatoryStag extends LairKeeper {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -341,7 +343,7 @@ public class ConservatoryStag extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<ConservatoryStag> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<ConservatoryStag> move = new WalkController<>(List.of(WALK), state -> {
             state.setControllerSpeed(1.0f);
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
@@ -352,7 +354,7 @@ public class ConservatoryStag extends LairKeeper {
             if (shifting()) {
                 return state.setAndContinue(GET_UP);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 state.setControllerSpeed(WALK_SPEED);
                 return state.setAndContinue(WALK);
             }
@@ -361,7 +363,7 @@ public class ConservatoryStag extends LairKeeper {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<ConservatoryStag> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<ConservatoryStag> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -376,7 +378,7 @@ public class ConservatoryStag extends LairKeeper {
         action.setParticleKeyframeHandler(this::puffAttack);
         controllers.add(action);
 
-        controllers.add(new AnimationController<>(this, "flanks", 0,
+        controllers.add(new AnimationController<>("flanks", 0,
                 state -> flanksOpen() && !isDeadOrDying() ? state.setAndContinue(FLANK_OPEN) : rest(state)));
     }
 
@@ -519,7 +521,7 @@ public class ConservatoryStag extends LairKeeper {
                         AABB trampleBox = getBoundingBox().inflate(2.6, 0.8, 2.6).move(chargeDir.x * 2.2, 0.0, chargeDir.z * 2.2);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, trampleBox, ConservatoryStag.this::strikes)) {
                             if (chargeHits.add(e.getId())) {
-                                e.hurt(damageSources().mobAttack(ConservatoryStag.this), 15.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ConservatoryStag.this), 15.0f);
                                 e.push(chargeDir.x * 1.6, 0.55, chargeDir.z * 1.6);
                                 e.hurtMarked = true;
                                 server.playSound(null, e.getX(), e.getY(), e.getZ(), BWSounds.CONSERVATORY_STAG_GORE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
@@ -535,7 +537,7 @@ public class ConservatoryStag extends LairKeeper {
                         Vec3 center = position().add(fwd.x * 3.6, 0.0, fwd.z * 3.6);
                         AABB box = new AABB(center, center).inflate(8.0, 3.5, 8.0);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, ConservatoryStag.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(ConservatoryStag.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(ConservatoryStag.this), 16.0f);
                             Vec3 diff = e.position().subtract(center);
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : fwd;
                             e.push(push.x * 1.45, 0.6, push.z * 1.45);
@@ -557,7 +559,7 @@ public class ConservatoryStag extends LairKeeper {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 100.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
-                                e.hurt(damageSources().mobAttack(ConservatoryStag.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ConservatoryStag.this), 14.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.4, 0.4, push.z * 1.4);
                                 e.hurtMarked = true;
@@ -583,7 +585,7 @@ public class ConservatoryStag extends LairKeeper {
                             double proj = Mth.clamp(toEntity.dot(dir), 0.0, range);
                             Vec3 closest = origin.add(dir.scale(proj));
                             if (closest.distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
-                                e.hurt(damageSources().mobAttack(ConservatoryStag.this), 5.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ConservatoryStag.this), 5.0f);
                                 e.igniteForSeconds(3.0f);
                                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             }

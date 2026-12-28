@@ -16,17 +16,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.MapItemColor;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -52,34 +46,27 @@ import java.util.function.ToIntFunction;
 
 public enum LairMap implements StringRepresentable {
 
-    SURFACE("surface", 0xB8863B, false, 3, 10, BWConfig::surfaceLairMapPrice,
+    SURFACE("surface", 0xB8863B, false, BWConfig::surfaceLairMapPrice,
             Set.of(BuiltInLootTables.VILLAGE_CARTOGRAPHER, BuiltInLootTables.SHIPWRECK_MAP, BuiltInLootTables.PILLAGER_OUTPOST)),
-    UNDERGROUND("underground", 0x4F7F78, true, 5, 30, BWConfig::undergroundLairMapPrice,
+    UNDERGROUND("underground", 0x4F7F78, true, BWConfig::undergroundLairMapPrice,
             Set.of(BuiltInLootTables.SIMPLE_DUNGEON, BuiltInLootTables.ABANDONED_MINESHAFT, BuiltInLootTables.STRONGHOLD_LIBRARY));
 
     public static final Codec<LairMap> CODEC = StringRepresentable.fromEnum(LairMap::values);
     private static final int SEARCH_CHUNKS = 150;
     private static final byte ZOOM = 2;
-    private static final int TRADES_BEFORE_RESTOCK = 12;
-    private static final float PRICE_MULTIPLIER = 0.2f;
 
     private final String name;
     private final int color;
     private final boolean showsDepth;
-    private final int tradeLevel;
-    private final int tradeXp;
     private final ToIntFunction<BWConfig> price;
     private final Set<ResourceKey<LootTable>> chests;
     private final TagKey<Structure> lairs;
     private final ResourceKey<LootTable> loot;
-    private final VillagerTrades.ItemListing trade = this::offer;
 
-    LairMap(String name, int color, boolean showsDepth, int tradeLevel, int tradeXp, ToIntFunction<BWConfig> price, Set<ResourceKey<LootTable>> chests) {
+    LairMap(String name, int color, boolean showsDepth, ToIntFunction<BWConfig> price, Set<ResourceKey<LootTable>> chests) {
         this.name = name;
         this.color = color;
         this.showsDepth = showsDepth;
-        this.tradeLevel = tradeLevel;
-        this.tradeXp = tradeXp;
         this.price = price;
         this.chests = chests;
         Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair_map/" + name);
@@ -92,10 +79,6 @@ public enum LairMap implements StringRepresentable {
         return name;
     }
 
-    public int tradeLevel() {
-        return tradeLevel;
-    }
-
     public static Optional<LootPool.Builder> poolFor(ResourceKey<LootTable> chest) {
         for (LairMap map : values()) {
             if (map.chests.contains(chest)) {
@@ -105,18 +88,8 @@ public enum LairMap implements StringRepresentable {
         return Optional.empty();
     }
 
-    public VillagerTrades.ItemListing trade() {
-        return trade;
-    }
-
-    private MerchantOffer offer(Entity trader, RandomSource random) {
-        int emeralds = price.applyAsInt(BWConfig.get());
-        if (emeralds == 0 || !(trader.level() instanceof ServerLevel level)) {
-            return null;
-        }
-        ItemStack map = draw(level, trader.blockPosition());
-        return map.isEmpty() ? null : new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.of(new ItemCost(Items.COMPASS)),
-                map, TRADES_BEFORE_RESTOCK, tradeXp, PRICE_MULTIPLIER);
+    public int price() {
+        return price.applyAsInt(BWConfig.get());
     }
 
     public ItemStack draw(ServerLevel level, BlockPos from) {
@@ -140,13 +113,12 @@ public enum LairMap implements StringRepresentable {
     }
 
     private Holder<MapDecorationType> mark(Identifier lair) {
-        MapDecorationType own = BuiltInRegistries.MAP_DECORATION_TYPE.get(lair);
-        return BuiltInRegistries.MAP_DECORATION_TYPE.wrapAsHolder(own != null ? own : BWMaps.PLAIN_MARKS.get(this).get());
+        return BuiltInRegistries.MAP_DECORATION_TYPE.wrapAsHolder(BuiltInRegistries.MAP_DECORATION_TYPE.getOptional(lair).orElseGet(BWMaps.PLAIN_MARKS.get(this)));
     }
 
     // vanilla's search marks one lair of every kind as mapped, not just the one it returns, so the rest would never get a map
     private StructureStart nearest(ServerLevel level, ChunkPos from) {
-        if (!level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+        if (!level.getServer().getWorldGenSettings().options().generateStructures()) {
             return null;
         }
         record Spot(ChunkPos chunk, Structure lair, StructurePlacement placement) {

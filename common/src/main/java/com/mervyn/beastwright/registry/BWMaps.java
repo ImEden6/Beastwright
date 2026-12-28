@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.registry;
 
+import com.mervyn.beastwright.lair.LairMapPrice;
 import com.mojang.serialization.MapCodec;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.lair.LairMap;
@@ -39,6 +40,9 @@ public class BWMaps {
 
     public static final Supplier<MapCodec<LairMapFunction>> LAIR_MAP =
             Services.REGISTRY.registerLootFunction("lair_map", () -> LairMapFunction.CODEC);
+
+    public static final Supplier<MapCodec<LairMapPrice>> LAIR_MAP_PRICE =
+            Services.REGISTRY.registerNumberProvider("lair_map_price", () -> LairMapPrice.CODEC);
 
     private static Supplier<MapDecorationType> mark(String name) {
         Identifier icon = Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);

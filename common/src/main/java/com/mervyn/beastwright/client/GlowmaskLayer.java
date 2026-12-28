@@ -1,54 +1,46 @@
 package com.mervyn.beastwright.client;
 
-import com.mervyn.beastwright.entity.LairBoss;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animatable.GeoAnimatable;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.base.GeoRenderer;
-import com.geckolib.renderer.layer.GeoRenderLayer;
+import net.minecraft.util.LightCoordsUtil;
 
-public class GlowmaskLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
+public class GlowmaskLayer<T extends GeoAnimatable, R extends GeoRenderState> extends GeoRenderLayer<T, Void, R> {
 
-    private final RenderType glowType;
+    private final Identifier glowTexture;
 
-    public GlowmaskLayer(GeoRenderer<T> renderer, Identifier glowTexture) {
+    public GlowmaskLayer(GeoRenderer<T, Void, R> renderer, Identifier glowTexture) {
         super(renderer);
-        this.glowType = RenderType.eyes(glowTexture);
+        this.glowTexture = glowTexture;
     }
 
     @Override
-    public void render(
-            PoseStack poseStack,
-            T animatable,
-            BakedGeoModel bakedModel,
-            RenderType renderType,
-            MultiBufferSource bufferSource,
-            VertexConsumer buffer,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        if (animatable instanceof LairBoss boss && boss.lightsOut()) {
-            return;
+    protected Identifier getTextureResource(R state) {
+        return glowTexture;
+    }
+
+    @Override
+    public void submitRenderTask(RenderPassInfo<R> pass, SubmitNodeCollector tasks) {
+        if (!pass.getOrDefaultGeckolibData(BossModel.LIGHTS_OUT, false)) {
+            submitGlow(pass, tasks.order(1), BWRenderTypes.glow(getTextureResource(pass.renderState())));
         }
-        VertexConsumer glowBuffer = bufferSource.getBuffer(glowType);
-        getRenderer().reRender(
-                bakedModel,
-                poseStack,
-                bufferSource,
-                animatable,
-                glowType,
-                glowBuffer,
-                partialTick,
-                LightTexture.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY,
-                0xFFFFFFFF
-        );
+    }
+
+    protected void submitGlow(RenderPassInfo<R> pass, OrderedSubmitNodeCollector tasks, RenderType glowType) {
+        tasks.submitCustomGeometry(pass.poseStack(), glowType, (pose, buffer) -> {
+            PoseStack poses = pass.poseStack();
+            poses.pushPose();
+            poses.last().set(pose);
+            pass.renderPosed(() -> pass.model().render(pass, buffer, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
+            poses.popPose();
+        });
     }
 }

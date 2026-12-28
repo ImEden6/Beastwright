@@ -1,7 +1,6 @@
 package com.mervyn.beastwright.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,11 +8,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.GeoEntity;
@@ -98,7 +100,7 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
             double dy = Math.abs((entity.getY() + entity.getBbHeight() * 0.5) - getY());
             if (dy <= VERTICAL_BAND && Math.abs(horizDist - radius) <= RING_THICKNESS) {
                 hitEntities.add(entity.getId());
-                entity.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 12.0f);
+                entity.hurtServer(server, owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 12.0f);
                 entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                 if (horizDist > 0.1) {
                     Shove.push(entity, (dx / horizDist) * 1.2, 0.35, (dz / horizDist) * 1.2);
@@ -132,26 +134,28 @@ public class MedusaNovaRing extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Duration")) {
-            entityData.set(DATA_DURATION, tag.getInt("Duration"));
-        }
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Duration", entityData.get(DATA_DURATION));
+    protected void readAdditionalSaveData(ValueInput input) {
+        input.getInt("Duration").ifPresent(d -> entityData.set(DATA_DURATION, d));
     }
 
     @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Duration", entityData.get(DATA_DURATION));
+    }
+
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(END_RADIUS);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<MedusaNovaRing> controller = new AnimationController<>(this, "nova", 0, state -> state.setAndContinue(NOVA));
-        controller.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.getKeyframeData().getEffect(), e.getKeyframeData().getLocator()));
+        AnimationController<MedusaNovaRing> controller = new AnimationController<>("nova", 0, state -> state.setAndContinue(NOVA));
+        controller.setParticleKeyframeHandler(e -> ClientFxBridge.onParticleKeyframe(this, e.keyframeData().getEffect(), e.keyframeData().getLocatorName()));
         controllers.add(controller);
     }
 

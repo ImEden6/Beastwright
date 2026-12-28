@@ -26,14 +26,12 @@ import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -52,8 +50,10 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -104,8 +104,7 @@ public class HitboxGameTests {
             new Parted("bathysphere_angler", BWEntities.BATHYSPHERE_ANGLER)
     );
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         List<TestFunction> tests = new ArrayList<>();
         for (Parted boss : PARTED) {
             tests.add(test("hitbox_" + boss.name() + "_parts", 140, helper -> partsFollow(helper, boss)));
@@ -233,12 +232,12 @@ public class HitboxGameTests {
 
     private static ServerBossEvent bar(LairBoss boss, int ticks) {
         try {
-            Method think = Mob.class.getDeclaredMethod("customServerAiStep");
+            Method think = Mob.class.getDeclaredMethod("customServerAiStep", ServerLevel.class);
             Field bar = LairBoss.class.getDeclaredField("bossBar");
             think.setAccessible(true);
             bar.setAccessible(true);
             for (int i = 0; i < ticks; i++) {
-                think.invoke(boss);
+                think.invoke(boss, boss.level());
             }
             return (ServerBossEvent) bar.get(boss);
         } catch (ReflectiveOperationException e) {
@@ -434,14 +433,14 @@ public class HitboxGameTests {
                 .thenExecuteAfter(3, () -> {
                     ServerLevel level = helper.getLevel();
                     Vec3 at = boss.position().add(offset);
-                    Explosion blast = new Explosion(level, null, at.x, at.y, at.z, 4.0f, false, Explosion.BlockInteraction.KEEP);
+                    Explosion blast = new ServerExplosion(level, null, null, null, at, 4.0f, false, Explosion.BlockInteraction.KEEP);
                     ExplosionDamageCalculator calculator = new ExplosionDamageCalculator();
-                    float most = calculator.getEntityDamageAmount(blast, boss);
+                    float most = calculator.getEntityDamageAmount(blast, boss, ServerExplosion.getSeenPercent(at, boss));
                     float sum = most;
                     int touched = 0;
                     for (BossPart part : parts(helper, boss)) {
                         if (part.position().distanceTo(at) < 8.0) {
-                            float amount = calculator.getEntityDamageAmount(blast, part);
+                            float amount = calculator.getEntityDamageAmount(blast, part, ServerExplosion.getSeenPercent(at, part));
                             most = Math.max(most, amount);
                             sum += amount;
                             touched++;
@@ -466,17 +465,17 @@ public class HitboxGameTests {
         LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
         helper.startSequence()
                 .thenExecuteAfter(3, () -> {
-                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith() || boss.isPushable(), "the entity box can be clicked, stood on or pushed");
+                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith(null) || boss.isPushable(), "the entity box can be clicked, stood on or pushed");
                     for (BossPart part : parts(helper, boss)) {
                         helper.assertTrue(part.isPickable(), part.shape().name() + " can't be clicked");
-                        helper.assertFalse(part.canBeCollidedWith(), part.shape().name() + " is solid on a wild boss");
+                        helper.assertFalse(part.canBeCollidedWith(null), part.shape().name() + " is solid on a wild boss");
                         helper.assertTrue(swing(helper, player, boss, part, false) > 0.0f, "hitting the " + part.shape().name() + " did nothing");
                     }
                     boss.tame(player);
                     boss.setStaying(true);
-                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith(), "the entity box is solid once settled");
+                    helper.assertFalse(boss.isPickable() || boss.canBeCollidedWith(null), "the entity box is solid once settled");
                     for (BossPart part : parts(helper, boss)) {
-                        helper.assertTrue(part.isPickable() && part.canBeCollidedWith(), part.shape().name() + " isn't solid once settled");
+                        helper.assertTrue(part.isPickable() && part.canBeCollidedWith(null), part.shape().name() + " isn't solid once settled");
                     }
                     boss.discard();
                     leave(helper, player);
@@ -647,7 +646,7 @@ public class HitboxGameTests {
         helper.startSequence()
                 .thenExecuteAfter(3, () -> {
                     BossPart head = part(helper, boss, "head");
-                    helper.assertFalse(head.hurt(boss.damageSources().mobAttack(boss), 10.0f), "boss hurt itself through a part");
+                    helper.assertFalse(head.hurtServer(helper.getLevel(), boss.damageSources().mobAttack(boss), 10.0f), "boss hurt itself through a part");
                     Vec3 at = head.getBoundingBox().getCenter();
                     helper.getLevel().explode(boss, at.x, at.y, at.z, 3.0f, Level.ExplosionInteraction.NONE);
                     shard[0] = BWEntities.KINTSUGI_KILN_SHARD.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
@@ -673,7 +672,7 @@ public class HitboxGameTests {
                     List<BossPart> parts = parts(helper, bosses.getFirst());
                     helper.assertTrue(complete(helper, bosses.getFirst()), "parts missing, got " + parts.size());
                     for (BossPart part : parts) {
-                        helper.assertFalse(part.saveAsPassenger(new CompoundTag()), "part would be saved");
+                        helper.assertFalse(part.saveAsPassenger(TagValueOutput.createWithContext(ProblemReporter.DISCARDING, part.registryAccess())), "part would be saved");
                     }
                     bosses.getFirst().discard();
                     leave(helper, player);

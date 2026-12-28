@@ -10,7 +10,6 @@ import com.mervyn.beastwright.registry.BWBlocks;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -30,6 +29,8 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -311,15 +312,15 @@ public class LairHeartBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        state = HeartState.load(tag.getCompound("lair"));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        state = HeartState.load(input.read("lair", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         tracked.clear();
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("lair", state.save());
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("lair", CompoundTag.CODEC, state.save());
     }
 }

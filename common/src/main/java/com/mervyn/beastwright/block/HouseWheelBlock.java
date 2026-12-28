@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -54,7 +53,7 @@ public class HouseWheelBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer server) {
             Direction right = state.getValue(FACING).getCounterClockWise();
-            double across = Vec3.atLowerCornerOf(right.getNormal()).dot(hit.getLocation().subtract(pos.getCenter()));
+            double across = right.getUnitVec3().dot(hit.getLocation().subtract(pos.getCenter()));
             double middle = hit.getLocation().y - pos.getY() > DIAL_FROM ? DIAL : HUB;
             Helm.use(server, pos, Math.abs(across) < middle ? 0 : (int) Math.signum(across));
         }

@@ -4,7 +4,6 @@ import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -201,7 +202,7 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
         int atk = activeAttack();
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             if (atk == ATK_PHASE_TRANSITION) {
@@ -210,7 +211,7 @@ public class KintsugiSerpent extends LairBoss {
                 amount *= 0.25f;
             }
         }
-        boolean hurt = super.hurt(source, amount);
+        boolean hurt = super.hurtServer(server, source, amount);
         if (hurt && !level().isClientSide() && isAlive() && !phaseTransitionTriggered && stage() == STAGE_1 && getHealth() <= getMaxHealth() * 0.5f) {
             beginPhaseTransition();
         }
@@ -235,7 +236,7 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -245,7 +246,7 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -260,8 +261,8 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (!phaseTransitionTriggered && stage() == STAGE_1 && isAlive() && getHealth() <= getMaxHealth() * 0.5f) {
             beginPhaseTransition();
         }
@@ -296,7 +297,7 @@ public class KintsugiSerpent extends LairBoss {
                 setStage(STAGE_2);
                 server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_MOLT.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                 for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(9.0), this::strikes)) {
-                    e.hurt(damageSources().mobAttack(this), 14.0f);
+                    e.hurtServer(server, damageSources().mobAttack(this), 14.0f);
                     e.igniteForTicks(80);
                     Vec3 diff = e.position().subtract(position());
                     Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -332,19 +333,17 @@ public class KintsugiSerpent extends LairBoss {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("Stage", stage());
-        tag.putBoolean("PhaseTransitionTriggered", phaseTransitionTriggered);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Stage", stage());
+        output.putBoolean("PhaseTransitionTriggered", phaseTransitionTriggered);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("Stage")) {
-            setStage(tag.getInt("Stage"));
-        }
-        phaseTransitionTriggered = tag.getBoolean("PhaseTransitionTriggered") || isStage2();
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getInt("Stage").ifPresent(this::setStage);
+        phaseTransitionTriggered = input.getBooleanOr("PhaseTransitionTriggered", false) || isStage2();
     }
 
     @Override
@@ -369,11 +368,11 @@ public class KintsugiSerpent extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<KintsugiSerpent> move = new WalkController<>(this, List.of(SLITHER), state -> {
+        WalkController<KintsugiSerpent> move = new WalkController<>(List.of(SLITHER), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(SHATTER_DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(SLITHER);
             }
             return state.setAndContinue(COILED_IDLE);
@@ -381,7 +380,7 @@ public class KintsugiSerpent extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<KintsugiSerpent> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<KintsugiSerpent> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -643,7 +642,7 @@ public class KintsugiSerpent extends LairBoss {
                         Vec3 center = position().add(look.x * 3.5, 0.0, look.z * 3.5);
                         AABB box = new AABB(center, center).inflate(3.8, 3.0, 3.8);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, KintsugiSerpent.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 15.0f);
+                            e.hurtServer(server, damageSources().mobAttack(KintsugiSerpent.this), 15.0f);
                             e.igniteForTicks(60);
                             e.push(look.x * 1.1, 0.3, look.z * 1.1);
                             e.hurtMarked = true;
@@ -654,7 +653,7 @@ public class KintsugiSerpent extends LairBoss {
                     if (tick == 13) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_HOOD_FLARE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), KintsugiSerpent.this::strikes)) {
-                            e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 9.0f);
+                            e.hurtServer(server, damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 9.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.3, 0.35, push.z * 1.3);
@@ -682,7 +681,7 @@ public class KintsugiSerpent extends LairBoss {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = toEntity.dot(dir);
                             if (proj > 0.0 && proj <= range && origin.add(dir.scale(proj)).distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
-                                e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 6.0f);
+                                e.hurtServer(server, damageSources().mobAttack(KintsugiSerpent.this), 6.0f);
                                 e.igniteForTicks(60);
                             }
                         }
@@ -695,7 +694,7 @@ public class KintsugiSerpent extends LairBoss {
                     if (tick == 15) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_COIL_CRUSH.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), KintsugiSerpent.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(KintsugiSerpent.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.4, 0.6, push.z * 1.4);
@@ -739,7 +738,7 @@ public class KintsugiSerpent extends LairBoss {
                     if (tick == 5) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_EMERGE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), KintsugiSerpent.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(KintsugiSerpent.this), 14.0f);
+                            e.hurtServer(server, damageSources().mobAttack(KintsugiSerpent.this), 14.0f);
                             e.igniteForTicks(60);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -758,7 +757,7 @@ public class KintsugiSerpent extends LairBoss {
                     if (tick == 19) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.KINTSUGI_SERPENT_NOVA.get(), SoundSource.HOSTILE, 2.0f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.5), KintsugiSerpent.this::strikes)) {
-                            e.hurt(damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 18.0f);
+                            e.hurtServer(server, damageSources().indirectMagic(KintsugiSerpent.this, KintsugiSerpent.this), 18.0f);
                             e.igniteForTicks(100);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
@@ -778,7 +777,7 @@ public class KintsugiSerpent extends LairBoss {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= radius * radius && (finisher || distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {
-                                e.hurt(damageSources().mobAttack(KintsugiSerpent.this), finisher ? 14.0f : 10.0f);
+                                e.hurtServer(server, damageSources().mobAttack(KintsugiSerpent.this), finisher ? 14.0f : 10.0f);
                                 e.igniteForTicks(60);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * (finisher ? 1.5 : 0.8), finisher ? 0.5 : 0.25, push.z * (finisher ? 1.5 : 0.8));

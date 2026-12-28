@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -146,7 +147,7 @@ public class CupolaOrbweaver extends LairKeeper {
 
     // The core reaches the ground but the body starts 3.5 blocks up, so only the parts are solid
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return false;
     }
 
@@ -184,7 +185,7 @@ public class CupolaOrbweaver extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -194,7 +195,7 @@ public class CupolaOrbweaver extends LairKeeper {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -209,8 +210,8 @@ public class CupolaOrbweaver extends LairKeeper {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (activeAttack() == ATK_REFRACTED_MOONBEAM && attackTick() >= MOONBEAM_MAX_TICKS) {
             endActiveBeam();
             triggerAttack(ATK_NONE);
@@ -262,11 +263,11 @@ public class CupolaOrbweaver extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<CupolaOrbweaver> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<CupolaOrbweaver> move = new WalkController<>(List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
@@ -274,7 +275,7 @@ public class CupolaOrbweaver extends LairKeeper {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<CupolaOrbweaver> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<CupolaOrbweaver> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -444,7 +445,7 @@ public class CupolaOrbweaver extends LairKeeper {
                         Vec3 center = position().add(look.x * 4.2, 0.0, look.z * 4.2);
                         AABB box = new AABB(center, center).inflate(finisher ? 4.5 : 3.5, 3.0, finisher ? 4.5 : 3.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, CupolaOrbweaver.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), finisher ? 16.0f : 10.0f);
+                            e.hurtServer(server, damageSources().mobAttack(CupolaOrbweaver.this), finisher ? 16.0f : 10.0f);
                             e.push(look.x * (finisher ? 1.4 : 0.7), finisher ? 0.45 : 0.2, look.z * (finisher ? 1.4 : 0.7));
                             e.hurtMarked = true;
                         }
@@ -458,7 +459,7 @@ public class CupolaOrbweaver extends LairKeeper {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 64.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.25)) {
-                                e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), 9.0f);
+                                e.hurtServer(server, damageSources().mobAttack(CupolaOrbweaver.this), 9.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.15, 0.3, push.z * 1.15);
                                 e.hurtMarked = true;
@@ -488,7 +489,7 @@ public class CupolaOrbweaver extends LairKeeper {
                             Vec3 toEntity = e.getBoundingBox().getCenter().subtract(origin);
                             double proj = toEntity.dot(dir);
                             if (proj > 0.0 && proj <= range && origin.add(dir.scale(proj)).distanceToSqr(e.getBoundingBox().getCenter()) <= 3.24) {
-                                e.hurt(damageSources().indirectMagic(CupolaOrbweaver.this, CupolaOrbweaver.this), 6.0f);
+                                e.hurtServer(server, damageSources().indirectMagic(CupolaOrbweaver.this, CupolaOrbweaver.this), 6.0f);
                                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
                             }
                         }
@@ -513,7 +514,7 @@ public class CupolaOrbweaver extends LairKeeper {
                     if (tick == 33) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CUPOLA_ORBWEAVER_CAGE_DROP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.5), CupolaOrbweaver.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(CupolaOrbweaver.this), 17.0f);
+                            e.hurtServer(server, damageSources().mobAttack(CupolaOrbweaver.this), 17.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.6, push.z * 1.5);

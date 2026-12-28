@@ -1,12 +1,12 @@
 package com.mervyn.beastwright;
 
 import com.mervyn.beastwright.client.AnglerHypnoRingRenderer;
+import com.mervyn.beastwright.client.BWRenderTypes;
 import com.mervyn.beastwright.client.BastionTremor;
 import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BeamRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.BossBars;
-import com.mervyn.beastwright.client.BossMusic;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
@@ -27,17 +27,22 @@ import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.VictorianDragonRenderer;
+import com.mervyn.beastwright.client.fx.BedrockParticle;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
+import com.mervyn.beastwright.client.fx.BedrockParticleGroup;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
 import com.mervyn.beastwright.entity.ClientFxBridge;
 import com.mervyn.beastwright.registry.BWBlockEntities;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class BeastwrightNeoForgeClient {
@@ -74,9 +79,13 @@ public class BeastwrightNeoForgeClient {
             e.registerEntityRenderer(BWEntities.BOSS_PART.get(), NoopRenderer::new);
             e.registerBlockEntityRenderer(BWBlockEntities.HOUSE_MAP_TABLE.get(), HouseMapTableRenderer::new);
         });
-        eventBus.addListener((RegisterClientReloadListenersEvent e) -> {
-            e.registerReloadListener(BedrockParticleLoader.INSTANCE);
-            e.registerReloadListener(BossMusic.INSTANCE);
+        eventBus.addListener((AddClientReloadListenersEvent e) -> {
+            e.addListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "bedrock_particles"), BedrockParticleLoader.INSTANCE);
+        });
+        eventBus.addListener((RegisterParticleGroupsEvent e) -> e.register(BedrockParticle.GROUP, BedrockParticleGroup::new));
+        eventBus.addListener((RegisterRenderPipelinesEvent e) -> {
+            e.registerPipeline(BWRenderTypes.GLOW);
+            e.registerPipeline(BWRenderTypes.PARTICLE);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();

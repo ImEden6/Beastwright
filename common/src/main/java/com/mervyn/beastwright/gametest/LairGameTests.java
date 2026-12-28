@@ -1,5 +1,6 @@
 package com.mervyn.beastwright.gametest;
 
+import com.google.gson.JsonObject;
 import com.mervyn.beastwright.BWConfig;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.block.LairHeartBlockEntity;
@@ -50,9 +51,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.CaveFeatures;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -81,8 +80,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.item.trading.VillagerTrades;
+import net.minecraft.world.item.trading.TradeSet;
+import net.minecraft.world.item.trading.TradeSets;
+import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -146,6 +146,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntBinaryOperator;
+import java.util.function.ToIntFunction;
 
 public class LairGameTests {
 
@@ -177,11 +178,18 @@ public class LairGameTests {
             new LairCase("victorian_dragon", "forge_cavern", 5, false, Biomes.PLAINS)
     );
 
+    private record MapTrade(ResourceKey<TradeSet> level, int xp, ToIntFunction<BWConfig> price) {
+    }
+
+    private static final Map<LairMap, MapTrade> TRADES = Map.of(
+            LairMap.SURFACE, new MapTrade(TradeSets.CARTOGRAPHER_LEVEL_3, 10, BWConfig::surfaceLairMapPrice),
+            LairMap.UNDERGROUND, new MapTrade(TradeSets.CARTOGRAPHER_LEVEL_5, 30, BWConfig::undergroundLairMapPrice)
+    );
+
     private static final List<String> TAMEABLE = List.of("bathysphere_angler", "chandelier_medusa", "conservatory_stag", "cupola_orbweaver", "lighthouse_bastion", "pneumatic_wyvern", "victorian_dragon");
     private static final List<String> UNTAMEABLE = List.of("belfry_colossus", "cathedral_colossus", "colossus_marionette", "kintsugi_serpent", "orrery_leviathan", "stained_glass_moth");
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         List<TestFunction> tests = new ArrayList<>();
         tests.add(test("heart_spawns_boss_once", 100, LairGameTests::heartSpawnsBossOnce));
         tests.add(test("fight_resets_after_60s", 1400, LairGameTests::fightResetsAfter60s));
@@ -258,7 +266,7 @@ public class LairGameTests {
     }
 
     private static List<LairBoss> alive(GameTestHelper helper, String boss) {
-        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.get(Identifier.fromNamespaceAndPath(Constants.MOD_ID, boss))).stream()
+        return helper.getEntities(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(Constants.MOD_ID, boss))).stream()
                 .map(LairBoss.class::cast).filter(LivingEntity::isAlive).toList();
     }
 
@@ -385,9 +393,9 @@ public class LairGameTests {
         Identifier chapel = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/stained_glass_moth");
         Identifier opera = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/opera_house");
         Registry<StructureSet> sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-        SpreadPlacement chapels = (SpreadPlacement) sets.get(chapel).placement();
-        SpreadPlacement operas = (SpreadPlacement) sets.get(opera).placement();
-        Structure lair = lairStructure(level, "stained_glass_moth");
+        SpreadPlacement chapels = (SpreadPlacement) sets.getValue(chapel).placement();
+        SpreadPlacement operas = (SpreadPlacement) sets.getValue(opera).placement();
+        Structure lair = lairStructure(level, "stained_glass_moth").value();
         HolderSet<Biome> usual = lair.biomes();
         int chapelSpacing = chapels.spacing();
         int operaSpacing = operas.spacing();
@@ -396,7 +404,7 @@ public class LairGameTests {
         helper.assertTrue(generateLair(helper, "stained_glass_moth", land, spot).isValid(), "the chapel should generate with no limit");
         try {
             BWConfig.Lair own = new BWConfig.Lair(1.5f, Optional.of(0), Optional.of(List.of(
-                    new ExtraCodecs.TagOrElementLocation(Biomes.DESERT.identifier(), false), new ExtraCodecs.TagOrElementLocation(BiomeTags.IS_NETHER.identifier(), true))));
+                    new ExtraCodecs.TagOrElementLocation(Biomes.DESERT.identifier(), false), new ExtraCodecs.TagOrElementLocation(BiomeTags.IS_NETHER.location(), true))));
             BWConfig.use(new BWConfig(was.bossStrength(), was.healthPerExtraPlayer(), was.bosses(), was.tameAtHealth(), was.repairMinutes(), was.lairResetSeconds(), 2.0f, was.maxOfEachLair(), Map.of(chapel, own),
                     was.wildMothDimensions(), was.wildMothNights(), was.surfaceLairMapPrice(), was.undergroundLairMapPrice(), was.tamedBossesTravel(), was.wanderDistance()));
             ConfiguredLair.configure(level.registryAccess());
@@ -417,7 +425,7 @@ public class LairGameTests {
     private static void otherModsLeaveBossesAndLairsAlone(GameTestHelper helper) {
         for (LairBoss boss : everyBoss(helper)) {
             for (String tag : List.of("bosses", "capturing_not_supported", "teleporting_not_supported")) {
-                helper.assertTrue(boss.getType().is(TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", tag))), boss.getType() + " isn't in #c:" + tag);
+                helper.assertTrue(boss.getType().builtInRegistryHolder().is(TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", tag))), boss.getType() + " isn't in #c:" + tag);
             }
         }
         TagKey<Block> stays = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "relocation_not_supported"));
@@ -436,8 +444,8 @@ public class LairGameTests {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), id + " is missing");
             String art = "/assets/" + id.getNamespace() + "/textures/item/" + id.getPath() + ".png";
             helper.assertTrue(LairGameTests.class.getResource(art) != null, art + " is missing");
-            ItemStack egg = new ItemStack(BuiltInRegistries.ITEM.get(id));
-            helper.assertTrue(Language.getInstance().has(egg.getDescriptionId()), id + " has no name");
+            ItemStack egg = new ItemStack(BuiltInRegistries.ITEM.getValue(id));
+            helper.assertTrue(Language.getInstance().has(egg.getItem().getDescriptionId()), id + " has no name");
             player.setItemInHand(InteractionHand.MAIN_HAND, egg);
             egg.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
             List<? extends Entity> hatched = helper.getEntities(boss.getType());
@@ -449,7 +457,7 @@ public class LairGameTests {
 
     static LairHeartBlockEntity heart(GameTestHelper helper, String... bosses) {
         helper.setBlock(HEART, BWBlocks.LAIR_HEART.get());
-        LairHeartBlockEntity heart = helper.getBlockEntity(HEART);
+        LairHeartBlockEntity heart = helper.getBlockEntity(HEART, LairHeartBlockEntity.class);
         heart.configure(Arrays.stream(bosses).map(b -> Identifier.fromNamespaceAndPath(Constants.MOD_ID, b)).toList(), ARENA, SPAWN);
         return heart;
     }
@@ -616,7 +624,7 @@ public class LairGameTests {
         for (LairBoss boss : everyBoss(helper)) {
             String name = EntityType.getKey(boss.getType()).getPath();
             boolean tameable = TAMEABLE.contains(name);
-            helper.assertTrue(boss.getType().is(BWEntities.TAMEABLE_BOSSES) == tameable, name + (tameable ? " can't be tamed any more" : " can be tamed now"));
+            helper.assertTrue(boss.getType().builtInRegistryHolder().is(BWEntities.TAMEABLE_BOSSES) == tameable, name + (tameable ? " can't be tamed any more" : " can be tamed now"));
             if (!tameable) {
                 boss.setHealth(boss.getMaxHealth() * 0.2f);
                 helper.assertFalse(locket.interactLivingEntity(tamer, boss, InteractionHand.MAIN_HAND).consumesAction(), name + " took the locket");
@@ -640,7 +648,8 @@ public class LairGameTests {
             }
         }
         for (LairBoss boss : everyBoss(helper)) {
-            helper.assertTrue(tables.contains(boss.getLootTable().identifier()), "no loot table for " + boss.getLootTable().identifier());
+            Identifier loot = boss.getDefaultLootTable().identifier();
+            helper.assertTrue(tables.contains(loot), "no loot table for " + loot);
         }
         for (Identifier id : tables) {
             LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
@@ -664,8 +673,21 @@ public class LairGameTests {
             helper.assertTrue(BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(id), id + " has no mark for its map");
         }
         for (LairMap map : LairMap.values()) {
-            List<VillagerTrades.ItemListing> trades = List.of(VillagerTrades.TRADES.get(VillagerProfession.CARTOGRAPHER).get(map.tradeLevel()));
-            helper.assertTrue(trades.contains(map.trade()), "cartographers don't sell " + map + " maps");
+            MapTrade expected = TRADES.get(map);
+            List<JsonObject> trades = level.registryAccess().lookupOrThrow(Registries.TRADE_SET).getValueOrThrow(expected.level()).getTrades().stream()
+                    .filter(trade -> trade.unwrapKey().orElseThrow().identifier().getNamespace().equals(Constants.MOD_ID))
+                    .map(trade -> VillagerTrade.CODEC.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), trade.value()).getOrThrow().getAsJsonObject())
+                    .toList();
+            helper.assertTrue(trades.size() == 1, "cartographers don't sell " + map + " maps, found " + trades);
+            JsonObject trade = trades.getFirst();
+            JsonObject wants = trade.getAsJsonObject("wants");
+            helper.assertTrue(wants.get("id").getAsString().equals("minecraft:emerald") && wants.getAsJsonObject("count").get("type").getAsString().equals("beastwright:lair_map_price")
+                    && wants.getAsJsonObject("count").get("lairs").getAsString().equals(map.getSerializedName()), map + " maps cost " + wants);
+            helper.assertTrue(map.price() == expected.price().applyAsInt(BWConfig.get()), map + " maps cost " + map.price());
+            helper.assertTrue(trade.getAsJsonObject("additional_wants").get("id").getAsString().equals("minecraft:compass"), map + " maps don't take a compass: " + trade);
+            helper.assertTrue(trade.getAsJsonArray("given_item_modifiers").toString().contains("beastwright:lair_map\""), map + " trade gives a blank map: " + trade);
+            helper.assertTrue(trade.get("max_uses").getAsInt() == 12 && trade.get("xp").getAsInt() == expected.xp() && trade.get("reputation_discount").getAsFloat() == 0.2f,
+                    map + " trade changed: " + trade);
             helper.assertTrue(map.draw(level, helper.absolutePos(BlockPos.ZERO)).isEmpty(), "drew a map in a world with no lairs");
         }
         helper.succeed();
@@ -675,8 +697,8 @@ public class LairGameTests {
         placeVault(helper);
         helper.setBlock(VAULT.below(), Blocks.HOPPER);
         BlockPos pos = helper.absolutePos(VAULT);
-        RewardVaultBlockEntity vault = helper.getBlockEntity(VAULT);
-        HopperBlockEntity hopper = helper.getBlockEntity(VAULT.below());
+        RewardVaultBlockEntity vault = helper.getBlockEntity(VAULT, RewardVaultBlockEntity.class);
+        HopperBlockEntity hopper = helper.getBlockEntity(VAULT.below(), HopperBlockEntity.class);
         vault.setItem(0, new ItemStack(Items.DIAMOND));
         Player miner = helper.makeMockPlayer(GameType.SURVIVAL);
         miner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
@@ -704,16 +726,16 @@ public class LairGameTests {
 
     private static void wildMothComesToLightsAtNight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        long time = level.getDayTime();
+        long time = level.getOverworldClockTime();
         BlockPos spot = helper.absolutePos(HEART).above(40);
         BlockPos lamp = spot.below(3);
-        level.setDayTime(6000);
+        helper.setTime(6000);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> level.setBlockAndUpdate(lamp, Blocks.GLOWSTONE.defaultBlockState()))
                 .thenWaitUntil(() -> assertLight(helper, spot, 12))
                 .thenExecute(() -> {
                     helper.assertTrue(MothNightSpawner.spawnAt(level, spot) == null, "a wild moth spawned at noon");
-                    level.setDayTime(18000);
+                    helper.setTime(18000);
                     level.removeBlock(lamp, false);
                 })
                 .thenWaitUntil(() -> assertLight(helper, spot, 0))
@@ -725,11 +747,11 @@ public class LairGameTests {
                 .thenExecute(() -> {
                     StainedGlassMoth moth = MothNightSpawner.spawnAt(level, spot);
                     level.removeBlock(lamp, false);
-                    level.setDayTime(time);
+                    helper.setTime(time);
                     helper.assertTrue(moth != null, "no wild moth next to a light at midnight, sky " + level.getBrightness(LightLayer.SKY, spot) + " minus " + level.getSkyDarken());
                     moth.discard();
                     helper.assertTrue(moth.isNightSpawn(), "a wild moth thinks it's the chapel's boss");
-                    helper.assertTrue(!moth.getLootTable().equals(BWEntities.STAINED_GLASS_MOTH.get().create(level, EntitySpawnReason.TRIGGERED).getLootTable()), "a wild moth drops the boss's loot");
+                    helper.assertTrue(!moth.getDefaultLootTable().equals(BWEntities.STAINED_GLASS_MOTH.get().create(level, EntitySpawnReason.TRIGGERED).getDefaultLootTable()), "a wild moth drops the boss's loot");
                 })
                 .thenSucceed();
     }
@@ -742,7 +764,7 @@ public class LairGameTests {
     private static void everyLairIsRegistered(GameTestHelper helper) {
         Registry<Biome> biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (LairCase lair : LAIRS) {
-            Structure structure = lairStructure(helper.getLevel(), lair.structure());
+            Structure structure = lairStructure(helper.getLevel(), lair.structure()).value();
             helper.assertTrue(structure instanceof LairStructure || structure instanceof SurfaceLairStructure, lair.structure() + " isn't registered as a lair");
             helper.assertTrue(structure.biomes().contains(biomes.getOrThrow(lair.biome())), lair.structure() + " should allow " + lair.biome().identifier());
             ResourceKey<Biome> wrong = lair.seabed() ? Biomes.PLAINS : Biomes.DEEP_DARK;
@@ -805,7 +827,7 @@ public class LairGameTests {
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertBlockPresent(BWBlocks.LAIR_HEART.get(), heartPos);
-                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos, LairHeartBlockEntity.class);
                     helper.assertTrue(heart.state().spawned(), "heart didn't see a player in the turned arena");
                     VictorianDragon boss = aliveVictorianDragons(helper).getFirst();
                     Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 3)));
@@ -815,7 +837,7 @@ public class LairGameTests {
                 })
                 .thenExecuteAfter(5, () -> {
                     leave(helper, player);
-                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos);
+                    LairHeartBlockEntity heart = helper.getBlockEntity(heartPos, LairHeartBlockEntity.class);
                     helper.assertTrue(heart.state().defeated(), "kill should defeat the heart");
                     helper.assertBlockProperty(vault, RewardVaultBlock.SEALED, false);
                 })
@@ -938,9 +960,9 @@ public class LairGameTests {
         return ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(1600, 0, 1600));
     }
 
-    private static Structure lairStructure(ServerLevel level, String lair) {
+    private static Holder<Structure> lairStructure(ServerLevel level, String lair) {
         return level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
-                .get(ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)));
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)));
     }
 
     private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator) {
@@ -949,7 +971,8 @@ public class LairGameTests {
 
     private static StructureStart generateLair(GameTestHelper helper, String lair, ChunkGenerator generator, ChunkPos origin) {
         ServerLevel level = helper.getLevel();
-        return lairStructure(level, lair).generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
+        Holder<Structure> structure = lairStructure(level, lair);
+        return structure.value().generate(structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
                 level.getServer().getStructureManager(), level.getSeed(), origin, 0, level, b -> true);
     }
 
@@ -1028,7 +1051,7 @@ public class LairGameTests {
         for (Block block : List.of(Blocks.COBBLESTONE, Blocks.POLISHED_GRANITE, Blocks.GLOWSTONE)) {
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(piece.getPosition(), settings, block)) {
                 for (BlockPos pos = info.pos().below(); info.pos().getY() == floor && pos.getY() > ground.applyAsInt(pos.getX(), pos.getZ()); pos = pos.below()) {
-                    helper.assertTrue(level.getBlockState(pos).isSolidRender(level, pos), "gap under the chapel at " + pos + ": " + level.getBlockState(pos));
+                    helper.assertTrue(level.getBlockState(pos).isSolidRender(), "gap under the chapel at " + pos + ": " + level.getBlockState(pos));
                     deepest = Math.max(deepest, floor - pos.getY());
                 }
             }
@@ -1215,7 +1238,7 @@ public class LairGameTests {
     private static Identifier templateOf(ServerLevel level, PoolElementStructurePiece part) {
         CompoundTag element = (CompoundTag) StructurePoolElement.CODEC
                 .encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), part.getElement()).getOrThrow();
-        return Identifier.parse(element.getString("location"));
+        return Identifier.parse(element.getString("location").orElseThrow());
     }
 
     private static void surfaceLairsKeepClearOfVillages(GameTestHelper helper) {
@@ -1229,7 +1252,7 @@ public class LairGameTests {
                         .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
                 registries.lookupOrThrow(Registries.STRUCTURE_SET));
         for (String lair : List.of("stained_glass_moth", "conservatory_stag", "opera_house")) {
-            SpreadPlacement placement = (SpreadPlacement) sets.get(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)).placement();
+            SpreadPlacement placement = (SpreadPlacement) sets.getValue(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "lair/" + lair)).placement();
             int near = 0;
             int kept = 0;
             for (int x = -10; x < 10; x++) {
@@ -1301,7 +1324,7 @@ public class LairGameTests {
     }
 
     private static boolean placeGeode(WorldGenLevel level, BlockPos origin) {
-        return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(CaveFeatures.AMETHYST_GEODE)
+        return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(CaveFeatures.AMETHYST_GEODE).value()
                 .place(level, level.getLevel().getChunkSource().getGenerator(), RandomSource.create(7), origin);
     }
 

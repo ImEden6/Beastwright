@@ -18,6 +18,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -33,12 +34,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.object.PlayState;
-import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.state.KeyFrameEvent;
+import com.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
+import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
@@ -112,7 +115,9 @@ public class LighthouseBastion extends LairKeeper {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    private record Effect(String name, String locator, Supplier<Vec3> aim, int due) {
+    private static final double STALE_AFTER = 0.2;
+
+    private record Effect(String name, String locator, Supplier<Vec3> aim) {
     }
 
     private final List<Effect> effects = new ArrayList<>();
@@ -198,7 +203,7 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return false;
     }
 
@@ -227,14 +232,13 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
-        float step = super.tickHeadTurn(yRot, animStep);
+    protected void tickHeadTurn(float yRot) {
+        super.tickHeadTurn(yRot);
         if (!settled()) {
             setYRot(Mth.approachDegrees(yRotO, getYRot(), TURN));
             yBodyRot = Mth.approachDegrees(yBodyRotO, yBodyRot, TURN);
             yHeadRot = Mth.approachDegrees(yHeadRotO, yHeadRot, TURN);
         }
-        return step;
     }
 
     public void triggerAttack(int attack) {
@@ -243,15 +247,15 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
         if (activeAttack() == ATK_FORTIFY && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             amount *= 0.35f;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(server, source, amount);
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -261,7 +265,7 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -276,8 +280,8 @@ public class LighthouseBastion extends LairKeeper {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -288,13 +292,8 @@ public class LighthouseBastion extends LairKeeper {
         super.tick();
         blocksBuilding = !settled();
         if (level().isClientSide()) {
-            effects.removeIf(effect -> {
-                if (effect.due() >= tickCount) {
-                    return false;
-                }
-                play(effect.name(), effect.locator(), effect.aim());
-                return true;
-            });
+            effects.forEach(effect -> play(effect.name(), effect.locator(), effect.aim()));
+            effects.clear();
             if (unrendered()) {
                 playUnrendered();
             }
@@ -331,12 +330,14 @@ public class LighthouseBastion extends LairKeeper {
         }
     }
 
-    private void queue(ParticleKeyframeEvent<LighthouseBastion> event, int blend, Supplier<Vec3> aim) {
-        String effect = event.getKeyframeData().getEffect();
-        // GeckoLib fires keyframes early by the controller's blend time
-        int wait = (int) Math.round(event.getKeyframeData().getStartTick() + blend - event.getAnimationTick());
-        if (wait >= -4 || !effect.equals("bastion_footfall") && !BLOWS.contains(effect)) {
-            effects.add(new Effect(effect, event.getKeyframeData().getLocator(), aim, tickCount + Math.max(0, wait)));
+    private void queue(KeyFrameEvent<LighthouseBastion, ParticleKeyframeData> event, Supplier<Vec3> aim) {
+        String effect = event.keyframeData().getEffect();
+        AnimationController<LighthouseBastion> controller = event.controller();
+        // A looped animation has already wrapped round when its last keyframes fire
+        double late = Mth.positiveModulo(controller.getCurrentTimelineTime() - controller.getTransitionTicks() / 20f - event.keyframeData().getTime(),
+                controller.getCurrentAnimationPoint().animation().length());
+        if (late <= STALE_AFTER || !effect.equals("bastion_footfall") && !BLOWS.contains(effect)) {
+            effects.add(new Effect(effect, event.keyframeData().getLocatorName(), aim));
         }
     }
 
@@ -389,20 +390,20 @@ public class LighthouseBastion extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<LighthouseBastion> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
+        AnimationController<LighthouseBastion> move = new AnimationController<>("move", MOVE_BLEND, state -> {
             renderedAt = tickCount;
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
         });
-        move.setParticleKeyframeHandler(e -> queue(e, MOVE_BLEND, () -> null));
+        move.setParticleKeyframeHandler(e -> queue(e, () -> null));
         controllers.add(move);
 
-        AnimationController<LighthouseBastion> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<LighthouseBastion> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -416,7 +417,7 @@ public class LighthouseBastion extends LairKeeper {
         });
         action.setParticleKeyframeHandler(e -> {
             float baseYaw = getYRot();
-            queue(e, ACTION_BLEND, e.getKeyframeData().getEffect().equals("solar_beam_burst") ? () -> {
+            queue(e, e.keyframeData().getEffect().equals("solar_beam_burst") ? () -> {
                 Vec3 dir = sweepDirection(baseYaw, Mth.clamp(entityData.get(DATA_ATTACK_TICK), 28, 60));
                 return new Vec3(dir.x, -0.72, dir.z).normalize();
             } : () -> null);
@@ -547,7 +548,7 @@ public class LighthouseBastion extends LairKeeper {
                     if (tick == 36) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_QUAKE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : within(server, 13.0, 4.0)) {
-                            e.hurt(damageSources().mobAttack(LighthouseBastion.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(LighthouseBastion.this), 16.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.4, 0.55, push.z * 1.4);
@@ -579,7 +580,7 @@ public class LighthouseBastion extends LairKeeper {
                         Vec3 center = position().add(look.x * 6.5, 0.0, look.z * 6.5);
                         AABB box = new AABB(center.x - 3.5, getY(), center.z - 3.5, center.x + 3.5, getY() + 5.0, center.z + 3.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, LighthouseBastion.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(LighthouseBastion.this), 15.0f);
+                            e.hurtServer(server, damageSources().mobAttack(LighthouseBastion.this), 15.0f);
                             e.push(look.x * 1.2, 0.4, look.z * 1.2);
                             e.hurtMarked = true;
                         }
@@ -598,7 +599,7 @@ public class LighthouseBastion extends LairKeeper {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr < 1e-4 || diff.normalize().dot(beamDir) > 0.92) {
-                                e.hurt(damageSources().mobAttack(LighthouseBastion.this), 8.0f);
+                                e.hurtServer(server, damageSources().mobAttack(LighthouseBastion.this), 8.0f);
                                 e.igniteForSeconds(3.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : beamDir;
                                 e.push(push.x * 0.6, 0.2, push.z * 0.6);
@@ -614,7 +615,7 @@ public class LighthouseBastion extends LairKeeper {
                     if (tick == 26) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.LIGHTHOUSE_BASTION_FORTIFY_BURST.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : within(server, 12.0, 12.0)) {
-                            e.hurt(damageSources().mobAttack(LighthouseBastion.this), 12.0f);
+                            e.hurtServer(server, damageSources().mobAttack(LighthouseBastion.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.7, 0.5, push.z * 1.7);

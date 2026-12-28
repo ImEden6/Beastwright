@@ -2,16 +2,18 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.ChandelierMedusa;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 
-public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa> {
+public class ChandelierMedusaRenderer<R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<ChandelierMedusa, R> {
+
+    private static final DataTicket<Boolean> TAMED = DataTicket.create("beastwright_tamed", Boolean.class);
 
     private static final String[] LOCATORS = {
             "crown_tip", "core_center", "finial_core",
@@ -21,24 +23,19 @@ public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa
     public ChandelierMedusaRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("chandelier_medusa"));
         this.shadowRadius = 1.6f;
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/chandelier_medusa_glowmask.png")));
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/chandelier_medusa_glowmask.png")));
     }
 
     @Override
-    public void preRender(
-            PoseStack poseStack,
-            ChandelierMedusa animatable,
-            BakedGeoModel model,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        model.getBone("ladder").ifPresent(b -> b.setHidden(!animatable.tamed()));
+    public void addRenderData(ChandelierMedusa medusa, @Nullable Void relatedObject, R state, float partialTick) {
+        state.addGeckolibData(TAMED, medusa.tamed());
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots snapshots) {
+        if (!pass.getGeckolibData(TAMED)) {
+            snapshots.ifPresent("ladder", bone -> bone.skipRender(true).skipChildrenRender(true));
+        }
     }
 }

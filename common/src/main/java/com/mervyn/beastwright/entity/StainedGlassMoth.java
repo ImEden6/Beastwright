@@ -5,7 +5,6 @@ import com.mervyn.beastwright.registry.BWEntities;
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -102,7 +103,6 @@ public class StainedGlassMoth extends LairBoss {
         FlyingPathNavigation nav = new FlyingPathNavigation(this, level);
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 
@@ -142,7 +142,7 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return nightSpawn ? NIGHT_LOOT : BOSS_LOOT;
     }
 
@@ -152,7 +152,7 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -176,8 +176,8 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -197,15 +197,15 @@ public class StainedGlassMoth extends LairBoss {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("NightSpawn", nightSpawn);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("NightSpawn", nightSpawn);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        nightSpawn = tag.getBoolean("NightSpawn");
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        nightSpawn = input.getBooleanOr("NightSpawn", false);
     }
 
     @Override
@@ -225,11 +225,11 @@ public class StainedGlassMoth extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<StainedGlassMoth> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
+        AnimationController<StainedGlassMoth> move = new AnimationController<>("move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
                 return state.setAndContinue(GLIDE);
             }
             return state.setAndContinue(IDLE);
@@ -237,7 +237,7 @@ public class StainedGlassMoth extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<StainedGlassMoth> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<StainedGlassMoth> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 state.setControllerSpeed(1.0f);
                 return PlayState.STOP;
@@ -363,7 +363,7 @@ public class StainedGlassMoth extends LairBoss {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), StainedGlassMoth.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 64.0 && diff.normalize().dot(look) > 0.25) {
-                                e.hurt(damageSources().mobAttack(StainedGlassMoth.this), 10.0f);
+                                e.hurtServer(server, damageSources().mobAttack(StainedGlassMoth.this), 10.0f);
                                 Vec3 push = diff.normalize();
                                 e.push(push.x * 1.4, 0.5, push.z * 1.4);
                                 e.hurtMarked = true;
@@ -402,7 +402,7 @@ public class StainedGlassMoth extends LairBoss {
                         hurtMarked = true;
                         if (tick % 4 == 0) {
                             for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.5), StainedGlassMoth.this::strikes)) {
-                                e.hurt(damageSources().mobAttack(StainedGlassMoth.this), 12.0f);
+                                e.hurtServer(server, damageSources().mobAttack(StainedGlassMoth.this), 12.0f);
                                 e.igniteForTicks(60);
                             }
                         }
@@ -414,7 +414,7 @@ public class StainedGlassMoth extends LairBoss {
                     if (tick == 13 || tick == 21 || tick == 29 || tick == 39) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.STAINED_GLASS_MOTH_DUST.get(), SoundSource.HOSTILE, 1.2f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.0), StainedGlassMoth.this::strikes)) {
-                            e.hurt(damageSources().magic(), dealt(5.0f));
+                            e.hurtServer(server, damageSources().magic(), dealt(5.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
                         }

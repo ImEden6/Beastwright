@@ -90,12 +90,12 @@ public class SurfaceLairStructure extends ConfiguredLair {
         ChunkPos chunk = context.chunkPos();
         BlockPos middle = new BlockPos(chunk.getMiddleBlockX(), 0, chunk.getMiddleBlockZ());
         if (!context.validBiome().test(context.biomeSource().getNoiseBiome(
-                QuartPos.fromBlock(middle.getX()), QuartPos.fromBlock(context.heightAccessor().getMaxBuildHeight()), QuartPos.fromBlock(middle.getZ()), context.randomState().sampler()))) {
+                QuartPos.fromBlock(middle.getX()), QuartPos.fromBlock(context.heightAccessor().getMaxY() + 1), QuartPos.fromBlock(middle.getZ()), context.randomState().sampler()))) {
             return Optional.empty();
         }
         Long2IntMap heights = new Long2IntOpenHashMap();
         int sea = context.chunkGenerator().getSeaLevel() - 1;
-        int highest = shore ? sea + MAX_STEP : context.heightAccessor().getMaxBuildHeight();
+        int highest = shore ? sea + MAX_STEP : context.heightAccessor().getMaxY() + 1;
         StructurePoolElement element = startPool.value().getRandomTemplate(context.random());
         List<Rotation> rotations = Rotation.getShuffled(context.random());
         for (BlockPos shift : SHIFTS) {
@@ -112,7 +112,7 @@ public class SurfaceLairStructure extends ConfiguredLair {
                 if (floor < sea || floor > highest || !canFit(heights, samples, sea, floor, floor)) {
                     continue;
                 }
-                BlockPos approach = step.relative(Direction.getNearest(step.getX() - site.getX(), 0, step.getZ() - site.getZ()), GRID);
+                BlockPos approach = step.relative(Direction.getApproximateNearest(step.getX() - site.getX(), 0, step.getZ() - site.getZ()), GRID);
                 if (Math.abs(ground(context, heights, approach) - floor) <= MAX_STEP && fits(context, heights, samples, sea, floor)) {
                     BlockPos pos = corner.atY(floor);
                     List<PoolElementStructurePiece> pieces = pieces(context.structureTemplateManager(), element, pos, rotation);

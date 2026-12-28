@@ -30,9 +30,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -52,6 +54,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Constants.MOD_ID);
     private static final DeferredRegister<MapDecorationType> MAP_DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, Constants.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends LootItemFunction>> LOOT_FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, Constants.MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends NumberProvider>> NUMBER_PROVIDERS = DeferredRegister.create(Registries.LOOT_NUMBER_PROVIDER_TYPE, Constants.MOD_ID);
 
     @Override
     public <T extends Block> Supplier<T> registerBlock(String name, Function<BlockBehaviour.Properties, T> block) {
@@ -83,12 +86,12 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
             String name,
             Component title,
             Supplier<ItemStack> icon,
-            CreativeModeTab.DisplayItemsGenerator items
+            Supplier<List<ItemStack>> items
     ) {
         return CREATIVE_TABS.register(name, () -> CreativeModeTab.builder()
                 .title(title)
                 .icon(icon)
-                .displayItems(items)
+                .displayItems((params, output) -> items.get().forEach(output::accept))
                 .build());
     }
 
@@ -135,6 +138,11 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         return LOOT_FUNCTIONS.register(name, type);
     }
 
+    @Override
+    public <N extends NumberProvider> Supplier<MapCodec<N>> registerNumberProvider(String name, Supplier<MapCodec<N>> type) {
+        return NUMBER_PROVIDERS.register(name, type);
+    }
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
         BLOCK_ENTITIES.register(eventBus);
@@ -149,5 +157,6 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
         SOUNDS.register(eventBus);
         MAP_DECORATIONS.register(eventBus);
         LOOT_FUNCTIONS.register(eventBus);
+        NUMBER_PROVIDERS.register(eventBus);
     }
 }

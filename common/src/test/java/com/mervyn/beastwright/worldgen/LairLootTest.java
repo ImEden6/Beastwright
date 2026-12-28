@@ -45,13 +45,13 @@ class LairLootTest {
             try (InputStream in = Files.newInputStream(template)) {
                 root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
             }
-            for (Tag block : root.getList("blocks", Tag.TAG_COMPOUND)) {
-                CompoundTag nbt = ((CompoundTag) block).getCompound("nbt");
-                String id = nbt.getString("id");
+            for (Tag block : root.getListOrEmpty("blocks")) {
+                CompoundTag nbt = ((CompoundTag) block).getCompoundOrEmpty("nbt");
+                String id = nbt.getStringOr("id", "");
                 if (!id.equals(PREFIX + "reward_vault") && !id.equals("minecraft:chest") && !id.equals("minecraft:barrel")) {
                     continue;
                 }
-                String table = nbt.getString("LootTable");
+                String table = nbt.getStringOr("LootTable", "");
                 assertTrue(table.startsWith(PREFIX), template.getFileName() + " " + id + " has no loot table, got '" + table + "'");
                 String path = "data/beastwright/loot_table/" + table.substring(PREFIX.length()) + ".json";
                 assertNotNull(getClass().getClassLoader().getResource(path), template.getFileName() + " " + id + " loot table has no file: " + path);
@@ -93,8 +93,8 @@ class LairLootTest {
             Set<String> rules = new HashSet<>();
             json(data.resolve("beastwright/palette/" + template.getValue() + "/default.json")).getAsJsonArray("rules")
                     .forEach(rule -> rules.add(rule.getAsJsonObject().get("from").getAsString()));
-            for (Tag block : root.getList("palette", Tag.TAG_COMPOUND)) {
-                String name = ((CompoundTag) block).getString("Name");
+            for (Tag block : root.getListOrEmpty("palette")) {
+                String name = ((CompoundTag) block).getStringOr("Name", "");
                 if (name.equals("minecraft:observer") || name.equals("minecraft:target")) {
                     assertTrue(rules.contains(name), template.getKey() + " would keep its " + name + ", " + template.getValue() + " has no rule for it");
                     stocked++;

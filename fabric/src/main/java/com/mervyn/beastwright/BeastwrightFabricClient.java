@@ -6,7 +6,6 @@ import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BeamRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.BossBars;
-import com.mervyn.beastwright.client.BossMusic;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
@@ -27,30 +26,24 @@ import com.mervyn.beastwright.client.PneumaticWyvernRenderer;
 import com.mervyn.beastwright.client.PrimaMarionetteRenderer;
 import com.mervyn.beastwright.client.StainedGlassMothRenderer;
 import com.mervyn.beastwright.client.VictorianDragonRenderer;
+import com.mervyn.beastwright.client.fx.BedrockParticle;
 import com.mervyn.beastwright.client.fx.BedrockParticleEngine;
+import com.mervyn.beastwright.client.fx.BedrockParticleGroup;
 import com.mervyn.beastwright.client.fx.BedrockParticleLoader;
 import com.mervyn.beastwright.entity.ClientFxBridge;
 import com.mervyn.beastwright.registry.BWBlockEntities;
-import com.mervyn.beastwright.registry.BWBlocks;
 import com.mervyn.beastwright.registry.BWEntities;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
-
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 public class BeastwrightFabricClient implements ClientModInitializer {
 
@@ -85,8 +78,9 @@ public class BeastwrightFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(BWEntities.VICTORIAN_DRAGON.get(), VictorianDragonRenderer::new);
         EntityRendererRegistry.register(BWEntities.BOSS_PART.get(), NoopRenderer::new);
         BlockEntityRenderers.register(BWBlockEntities.HOUSE_MAP_TABLE.get(), HouseMapTableRenderer::new);
+        ParticleGroupRegistry.register(BedrockParticle.GROUP, BedrockParticleGroup::new);
+        ParticleGroupRegistry.registerOrdering(ParticleRenderType.ELDER_GUARDIANS, BedrockParticle.GROUP);
         reload("bedrock_particles", BedrockParticleLoader.INSTANCE);
-        reload("boss_music", BossMusic.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
@@ -95,22 +89,9 @@ public class BeastwrightFabricClient implements ClientModInitializer {
                 LairMarks.tick(mc);
             }
         });
-        for (var block : List.of(BWBlocks.REWARD_VAULT, BWBlocks.HOUSE_GLASS)) {
-            BlockRenderLayerMap.INSTANCE.putBlock(block.get(), RenderType.cutout());
-        }
     }
 
     private static void reload(String name, PreparableReloadListener listener) {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
-            @Override
-            public Identifier getFabricId() {
-                return Identifier.fromNamespaceAndPath(Constants.MOD_ID, name);
-            }
-
-            @Override
-            public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller applyProfiler, Executor bgExecutor, Executor gameExecutor) {
-                return listener.reload(barrier, manager, prepProfiler, applyProfiler, bgExecutor, gameExecutor);
-            }
-        });
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, name), listener);
     }
 }

@@ -3,7 +3,7 @@ package com.mervyn.beastwright.platform;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.platform.services.IRegistryHelper;
 import com.mojang.serialization.MapCodec;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -35,7 +35,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -86,12 +88,12 @@ public class FabricRegistryHelper implements IRegistryHelper {
             String name,
             Component title,
             Supplier<ItemStack> icon,
-            CreativeModeTab.DisplayItemsGenerator items
+            Supplier<List<ItemStack>> items
     ) {
-        CreativeModeTab tab = FabricItemGroup.builder()
+        CreativeModeTab tab = FabricCreativeModeTab.builder()
                 .title(title)
                 .icon(icon)
-                .displayItems(items)
+                .displayItems((params, output) -> items.get().forEach(output::accept))
                 .build();
         CreativeModeTab registered = Registry.register(
                 BuiltInRegistries.CREATIVE_MODE_TAB,
@@ -172,6 +174,16 @@ public class FabricRegistryHelper implements IRegistryHelper {
     public <F extends LootItemFunction> Supplier<MapCodec<F>> registerLootFunction(String name, Supplier<MapCodec<F>> type) {
         MapCodec<F> registered = Registry.register(
                 BuiltInRegistries.LOOT_FUNCTION_TYPE,
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
+                type.get()
+        );
+        return () -> registered;
+    }
+
+    @Override
+    public <N extends NumberProvider> Supplier<MapCodec<N>> registerNumberProvider(String name, Supplier<MapCodec<N>> type) {
+        MapCodec<N> registered = Registry.register(
+                BuiltInRegistries.LOOT_NUMBER_PROVIDER_TYPE,
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()
         );
