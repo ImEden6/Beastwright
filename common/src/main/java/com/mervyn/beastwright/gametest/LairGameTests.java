@@ -999,7 +999,7 @@ public class LairGameTests {
                         && Math.max(template.getXSpan(), template.getZSpan()) == Math.max(size.getX(), size.getZ()),
                 lair.structure() + " pieces span " + template.getXSpan() + "x" + template.getYSpan() + "x" + template.getZSpan() + ", template is " + size.toShortString());
         List<StructurePiece> caverns = start.getPieces().stream().filter(p -> p instanceof LairCavernPiece).toList();
-        if (lairStructure(level, lair.structure()) instanceof LairStructure) {
+        if (lairStructure(level, lair.structure()).value() instanceof LairStructure) {
             helper.assertTrue(caverns.size() == 1, lair.structure() + " should have one cavern piece, got " + caverns.size());
             int floor = ((LairCavernPiece) caverns.getFirst()).floorY();
             helper.assertTrue(floor == template.minY() + 1, lair.structure() + " cavern floor " + floor + " should be one above template base " + template.minY());
