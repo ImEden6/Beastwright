@@ -675,8 +675,9 @@ public class TameGameTests {
         ServerPlayer owner = survivor(helper, 1.5, 2.0, 1.5);
         ServerPlayer stranger = survivor(helper, 0.5, 2.0, 0.5);
         EntityType<? extends LairKeeper> type = BWEntities.LIGHTHOUSE_BASTION.get();
-        CompoundTag old = save(helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS));
-        out(helper, type).getFirst().discard();
+        LairKeeper first = helper.spawnWithNoFreeWill(type, BOSS);
+        CompoundTag old = save(first);
+        first.discard();
         ListTag tags = new ListTag();
         tags.add(StringTag.valueOf(BindingItem.TAMED));
         tags.add(StringTag.valueOf(BindingItem.OWNER_PREFIX + owner.getUUID()));
