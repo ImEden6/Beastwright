@@ -1,28 +1,19 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
 }
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
-    // the fabric jar needs a newer loom to remap, the classes the mixins touch are the same in this one
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "com.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
     compileOnly "info.journeymap:journeymap-api-common:${journeymap_api_version}@jar"
-    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-neoforge"
 }
 
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
-    }
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {
@@ -37,24 +28,11 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/server')
         }
-        gametest {
-            server()
-            name('Fabric Game Test')
-            vmArg('-Dfabric-api.gametest')
-            vmArg("-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/junit.xml")
-            runDir('runs/gametest')
-        }
-    }
-}
-
-jar {
-    filesMatching('fabric.mod.json') {
-        filter { it.contains('fabric-gametest') ? null : it }
     }
 }
 
 publishMods {
-    file = remapJar.archiveFile
+    file = jar.archiveFile
     modrinth {
         requires 'fabric-api'
     }

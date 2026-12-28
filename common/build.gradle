@@ -10,22 +10,17 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
-    }
     addModdingDependenciesTo(sourceSets.test)
 }
 
 dependencies {
-    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly 'net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7'
     // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
-    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
-    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
-    compileOnly "software.bernie.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.5.3'
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.3'
+    compileOnly "com.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
     compileOnly "info.journeymap:journeymap-api-common:${journeymap_api_version}@jar"
-    compileOnly "maven.modrinth:reactive-music:${reactive_music_version}-neoforge"
-    testImplementation "software.bernie.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
+    testImplementation "com.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
