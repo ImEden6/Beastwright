@@ -32,7 +32,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
@@ -104,11 +103,8 @@ public class FabricRegistryHelper implements IRegistryHelper {
     }
 
     @Override
-    public <P extends StructureProcessor> Supplier<StructureProcessorType<P>> registerStructureProcessor(
-            String name,
-            Supplier<StructureProcessorType<P>> type
-    ) {
-        StructureProcessorType<P> registered = Registry.register(
+    public <P extends StructureProcessor> Supplier<MapCodec<P>> registerStructureProcessor(String name, Supplier<MapCodec<P>> type) {
+        MapCodec<P> registered = Registry.register(
                 BuiltInRegistries.STRUCTURE_PROCESSOR,
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, name),
                 type.get()

@@ -77,6 +77,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -306,7 +307,7 @@ public class LairGameTests {
 
     private static void configSetsBossStrength(GameTestHelper helper) {
         BWConfig was = BWConfig.get();
-        IronGolem golem = EntityType.IRON_GOLEM.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+        IronGolem golem = EntityTypes.IRON_GOLEM.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         DamageSource plain = helper.getLevel().damageSources().magic();
         Identifier dragon = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "victorian_dragon");
         try {
@@ -846,7 +847,7 @@ public class LairGameTests {
 
     private static void mothPrismBeamDamagesTarget(GameTestHelper helper) {
         StainedGlassMoth moth = helper.spawnWithNoFreeWill(BWEntities.STAINED_GLASS_MOTH.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 4, 6));
         target.setNoGravity(true);
         MothPrismBeam beam = BWEntities.MOTH_PRISM_BEAM.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(beam != null, "failed to create prism beam");
@@ -868,7 +869,7 @@ public class LairGameTests {
 
     private static void mothTornadoLiftsAndDamagesTarget(GameTestHelper helper) {
         StainedGlassMoth moth = helper.spawnWithNoFreeWill(BWEntities.STAINED_GLASS_MOTH.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 4));
         MothTornado tornado = BWEntities.MOTH_TORNADO.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(tornado != null, "failed to create moth tornado");
         Vec3 at = helper.absoluteVec(new Vec3(4.5, 2.0, 5.5));
@@ -1357,7 +1358,7 @@ public class LairGameTests {
 
     private static void pneumaticAirLanceDamagesTarget(GameTestHelper helper) {
         PneumaticWyvern wyvern = helper.spawnWithNoFreeWill(BWEntities.PNEUMATIC_WYVERN.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 4, 6));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 4, 6));
         target.setNoGravity(true);
         PneumaticAirLance lance = BWEntities.PNEUMATIC_AIR_LANCE.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(lance != null, "failed to create pneumatic air lance");
@@ -1378,7 +1379,7 @@ public class LairGameTests {
 
     private static void kintsugiKilnShardDamagesTarget(GameTestHelper helper) {
         KintsugiSerpent serpent = helper.spawnWithNoFreeWill(BWEntities.KINTSUGI_SERPENT.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 3, 5));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 3, 5));
         target.setNoGravity(true);
         KintsugiKilnShard shard = BWEntities.KINTSUGI_KILN_SHARD.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(shard != null, "failed to create kintsugi kiln shard");
@@ -1397,7 +1398,7 @@ public class LairGameTests {
 
     private static void kintsugiMoltenBeamDamagesTarget(GameTestHelper helper) {
         KintsugiSerpent serpent = helper.spawnWithNoFreeWill(BWEntities.KINTSUGI_SERPENT.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 7, 6));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 7, 6));
         target.setNoGravity(true);
         KintsugiMoltenBeam beam = BWEntities.KINTSUGI_MOLTEN_BEAM.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(beam != null, "failed to create kintsugi molten beam");
@@ -1418,7 +1419,7 @@ public class LairGameTests {
 
     private static void medusaNovaRingDamagesTarget(GameTestHelper helper) {
         ChandelierMedusa medusa = helper.spawnWithNoFreeWill(BWEntities.CHANDELIER_MEDUSA.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 4));
         MedusaNovaRing ring = BWEntities.MEDUSA_NOVA_RING.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(ring != null, "failed to create medusa nova ring");
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
@@ -1471,7 +1472,7 @@ public class LairGameTests {
 
     private static void novaRingBarelyShovesGracedSwimmer(GameTestHelper helper) {
         pool(helper, 4);
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 4));
         target.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 200));
         MedusaNovaRing ring = BWEntities.MEDUSA_NOVA_RING.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(ring != null, "failed to create medusa nova ring");
@@ -1551,7 +1552,7 @@ public class LairGameTests {
 
     private static void cupolaMoonbeamDamagesTarget(GameTestHelper helper) {
         CupolaOrbweaver orbweaver = helper.spawnWithNoFreeWill(BWEntities.CUPOLA_ORBWEAVER.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 7, 6));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 7, 6));
         target.setNoGravity(true);
         CupolaMoonbeam beam = BWEntities.CUPOLA_MOONBEAM.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(beam != null, "failed to create cupola moonbeam");
@@ -1573,7 +1574,7 @@ public class LairGameTests {
 
     private static void anglerHypnoRingDamagesTarget(GameTestHelper helper) {
         BathysphereAngler angler = helper.spawnWithNoFreeWill(BWEntities.BATHYSPHERE_ANGLER.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 4));
         AnglerHypnoRing ring = BWEntities.ANGLER_HYPNO_RING.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(ring != null, "failed to create angler hypno ring");
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));
@@ -1592,7 +1593,7 @@ public class LairGameTests {
     private static void orreryMawBeamDamagesTarget(GameTestHelper helper) {
         OrreryLeviathan leviathan = helper.spawnWithNoFreeWill(BWEntities.ORRERY_LEVIATHAN.get(), new BlockPos(1, 2, 1));
         leviathan.setYRot(0.0f);
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 7, 6));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 7, 6));
         target.setNoGravity(true);
         OrreryMawBeam beam = BWEntities.ORRERY_MAW_BEAM.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(beam != null, "failed to create orrery maw beam");
@@ -1614,7 +1615,7 @@ public class LairGameTests {
 
     private static void orreryNovaRingDamagesTarget(GameTestHelper helper) {
         OrreryLeviathan leviathan = helper.spawnWithNoFreeWill(BWEntities.ORRERY_LEVIATHAN.get(), new BlockPos(1, 2, 1));
-        Pig target = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
+        Pig target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 4));
         OrreryNovaRing ring = BWEntities.ORRERY_NOVA_RING.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(ring != null, "failed to create orrery nova ring");
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.5, 4.5));

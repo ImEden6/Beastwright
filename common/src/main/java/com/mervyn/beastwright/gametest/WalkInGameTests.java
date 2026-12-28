@@ -20,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
@@ -233,7 +234,7 @@ public class WalkInGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = helper.spawn(BWEntities.CUPOLA_ORBWEAVER.get(), BOSS);
         bind(helper, boss, owner);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 0));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 0));
         Vec3[] at = new Vec3[1];
         float[] yaw = new float[1];
         helper.startSequence()
@@ -378,7 +379,7 @@ public class WalkInGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = helper.spawn(type, BOSS);
         bind(helper, boss, owner);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(0, 2, 7));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 2, 7));
         BlockPos perch = new BlockPos(4, 3, 4);
         helper.setBlock(perch, Blocks.STONE);
         Vec3[] at = new Vec3[1];

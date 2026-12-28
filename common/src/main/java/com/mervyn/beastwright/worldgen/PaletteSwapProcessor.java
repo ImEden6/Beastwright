@@ -1,6 +1,5 @@
 package com.mervyn.beastwright.worldgen;
 
-import com.mervyn.beastwright.registry.BWProcessors;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.ArrayList;
@@ -24,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class PaletteSwapProcessor extends StructureProcessor {
+public class PaletteSwapProcessor implements StructureProcessor {
 
     private static final int FOOTING_DEPTH = 40;
     private static final int LANDING = 4;
@@ -52,7 +50,7 @@ public class PaletteSwapProcessor extends StructureProcessor {
             LevelReader level,
             BlockPos offset,
             BlockPos pos,
-            StructureTemplate.StructureBlockInfo original,
+            BlockPos inTemplate,
             StructureTemplate.StructureBlockInfo current,
             StructurePlaceSettings settings
     ) {
@@ -130,7 +128,7 @@ public class PaletteSwapProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return BWProcessors.PALETTE_SWAP.get();
+    public MapCodec<PaletteSwapProcessor> codec() {
+        return CODEC;
     }
 }

@@ -36,6 +36,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -487,7 +488,7 @@ public class HitboxGameTests {
         platform(helper, 2, 7, 1, -4, 16, Blocks.STONE);
         ServerPlayer player = survivor(helper, 4.5, 2.0, -3.5);
         LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BOSS);
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BOSS);
         move(helper, pig, 5.0, 2.0, 5.0);
         face(boss, 0.0f);
         Vec3 start = pig.position();
@@ -522,7 +523,7 @@ public class HitboxGameTests {
     private static void onTop(GameTestHelper helper) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BOSS);
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BOSS);
         pig.setNoGravity(true);
         face(boss, 0.0f);
         boss.tame(owner);
@@ -544,7 +545,7 @@ public class HitboxGameTests {
 
     private static void sealedAbove(GameTestHelper helper) {
         LairKeeper boss = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
-        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, BOSS);
+        Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, BOSS);
         husk.setNoGravity(true);
         room(helper, Blocks.STONE);
         helper.startSequence()
@@ -1218,7 +1219,7 @@ public class HitboxGameTests {
         platform(helper, -2, 10, 1, -2, 48, Blocks.STONE);
         LighthouseBastion bastion = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
         face(bastion, 0.0f);
-        Husk husk = EntityType.HUSK.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+        Husk husk = EntityTypes.HUSK.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         move(helper, husk, 4.5, 2.0, 46.5);
         helper.onEachTick(() -> bastion.setTarget(husk));
         double[] from = new double[1];

@@ -25,8 +25,8 @@ public class GeodeFeatureMixin {
     private void beastwright$keepOutOfLairs(FeaturePlaceContext<GeodeConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
         WorldGenLevel level = context.level();
         BlockPos origin = context.origin();
-        int min = context.config().minGenOffset;
-        int max = context.config().maxGenOffset;
+        int min = context.config().minGenOffset();
+        int max = context.config().maxGenOffset();
         BoundingBox reach = BoundingBox.fromCorners(origin.offset(min, min, min), origin.offset(max, max, max));
         StructureManager structures = level.getLevel().structureManager();
         int x0 = SectionPos.blockToSectionCoord(reach.minX());

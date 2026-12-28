@@ -22,7 +22,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
@@ -51,10 +50,7 @@ public interface IRegistryHelper {
             Supplier<List<ItemStack>> items
     );
 
-    <P extends StructureProcessor> Supplier<StructureProcessorType<P>> registerStructureProcessor(
-            String name,
-            Supplier<StructureProcessorType<P>> type
-    );
+    <P extends StructureProcessor> Supplier<MapCodec<P>> registerStructureProcessor(String name, Supplier<MapCodec<P>> type);
 
     <S extends Structure> Supplier<StructureType<S>> registerStructureType(String name, Supplier<StructureType<S>> type);
 

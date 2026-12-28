@@ -238,8 +238,8 @@ public class TravelGameTests {
         BlockPos pos = find(player, block);
         BlockState state = player.level().getBlockState(pos);
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, pos.getCenter());
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(pos));
         Vec3 side = Vec3.directionFromRotation(0.0f, facing.getOpposite().toYRot() + 90.0f);
-        state.useWithoutItem(player.level(), player, new BlockHitResult(pos.getCenter().add(side.scale(right)), facing, pos, false));
+        state.useWithoutItem(player.level(), player, new BlockHitResult(Vec3.atCenterOf(pos).add(side.scale(right)), facing, pos, false));
     }
 }

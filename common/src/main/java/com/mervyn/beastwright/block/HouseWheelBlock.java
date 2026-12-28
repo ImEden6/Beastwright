@@ -53,7 +53,7 @@ public class HouseWheelBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer server) {
             Direction right = state.getValue(FACING).getCounterClockWise();
-            double across = right.getUnitVec3().dot(hit.getLocation().subtract(pos.getCenter()));
+            double across = right.getUnitVec3().dot(hit.getLocation().subtract(Vec3.atCenterOf(pos)));
             double middle = hit.getLocation().y - pos.getY() > DIAL_FROM ? DIAL : HUB;
             Helm.use(server, pos, Math.abs(across) < middle ? 0 : (int) Math.signum(across));
         }

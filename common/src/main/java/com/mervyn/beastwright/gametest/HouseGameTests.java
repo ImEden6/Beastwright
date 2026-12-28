@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -382,7 +383,7 @@ public class HouseGameTests {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LighthouseBastion boss = helper.spawn(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS);
         bind(helper, boss, owner);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 0));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 0));
         Vec3[] at = new Vec3[1];
         float[] yaw = new float[1];
         helper.startSequence()
@@ -530,7 +531,7 @@ public class HouseGameTests {
         LairKeeper boss = lighthouse(helper, owner);
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(7, 2, 7));
+                    Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(7, 2, 7));
                     owner.startRiding(pig, true, true);
                     enter(helper, owner, boss);
                     helper.assertFalse(owner.isPassenger() || pig.isVehicle(), "still riding after going in");

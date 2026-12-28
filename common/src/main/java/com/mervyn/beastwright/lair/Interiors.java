@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.clock.ClockTimeMarkers;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -217,12 +217,12 @@ public class Interiors {
     private static Vec3 below(ServerLevel level, BlockPos from) {
         for (int dy = 0; dy <= DROP; dy++) {
             BlockPos pos = from.below(dy);
-            Vec3 floor = DismountHelper.findSafeDismountLocation(EntityType.PLAYER, level, pos, true);
+            Vec3 floor = DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, pos, true);
             if (floor != null) {
                 return floor;
             }
             Vec3 at = Vec3.atBottomCenterOf(pos);
-            AABB body = EntityType.PLAYER.getDimensions().makeBoundingBox(at);
+            AABB body = EntityTypes.PLAYER.getDimensions().makeBoundingBox(at);
             if (level.getFluidState(pos).is(FluidTags.WATER) && level.noBlockCollision(null, body) && level.getWorldBorder().isWithinBounds(body)) {
                 return at;
             }
@@ -234,7 +234,7 @@ public class Interiors {
     }
 
     private static boolean stand(ServerPlayer player, ServerLevel level, BlockPos pos, float yRot) {
-        Vec3 at = DismountHelper.findSafeDismountLocation(EntityType.PLAYER, level, pos, true);
+        Vec3 at = DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, pos, true);
         if (at == null) {
             return false;
         }

@@ -53,6 +53,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -260,7 +261,7 @@ public class TameGameTests {
     }
 
     static Husk husk(GameTestHelper helper, BlockPos pos) {
-        return helper.spawnWithNoFreeWill(EntityType.HUSK, pos);
+        return helper.spawnWithNoFreeWill(EntityTypes.HUSK, pos);
     }
 
     private static boolean hurt(LivingEntity entity) {
@@ -296,7 +297,7 @@ public class TameGameTests {
     private static void attacksOwnersTarget(GameTestHelper helper, EntityType<? extends LairKeeper> type) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = tamed(helper, type, owner);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 2, 7));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 7));
         helper.startSequence()
                 .thenExecuteAfter(20, () -> {
                     helper.assertTrue(boss.getTarget() == null, "boss picked a fight with " + boss.getTarget());
@@ -416,7 +417,7 @@ public class TameGameTests {
         helper.startSequence()
                 .thenExecuteAfter(70, () -> {
                     husk[0] = husk(helper, new BlockPos(7, 2, 4));
-                    villager[0] = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 5));
+                    villager[0] = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(7, 2, 5));
                     boss.setTarget(husk[0]);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(husk[0] != null && hurt(husk[0]), "area attack never hit the husk"))
@@ -439,7 +440,7 @@ public class TameGameTests {
             boss.tame(owner);
         }
         Husk husk = husk(helper, new BlockPos(4, 2, 7));
-        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 4));
+        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(7, 2, 4));
         helper.startSequence()
                 .thenExecuteAfter(70, () -> {
                     Entity ring = ringType.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
@@ -536,7 +537,7 @@ public class TameGameTests {
         LairKeeper boss = helper.spawnWithNoFreeWill(type, new BlockPos(1, 2, 1));
         boss.tame(owner);
         Husk husk = husk(helper, new BlockPos(1, 7, 7));
-        Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(1, 7, 7));
+        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(1, 7, 7));
         husk.setNoGravity(true);
         villager.setNoGravity(true);
         helper.startSequence()
@@ -570,7 +571,7 @@ public class TameGameTests {
     private static void defendsOwner(GameTestHelper helper, EntityType<? extends LairKeeper> type) {
         ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
         LairKeeper boss = tamed(helper, type, owner);
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 2, 7));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 7));
         helper.startSequence()
                 .thenExecuteAfter(70, () -> {
                     helper.assertTrue(boss.getTarget() == null, "boss picked a fight with " + boss.getTarget());
@@ -1092,7 +1093,7 @@ public class TameGameTests {
                     helper.assertTrue(save(boss).getBooleanOr("Flying", false), "it would forget it's flying after a reload");
                     helper.assertTrue(boss.getY() - floor > 8.5, "it only got up to " + (boss.getY() - floor));
                     husk[0] = husk(helper, new BlockPos(4, 2, 14));
-                    villager[0] = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(5, 2, 14));
+                    villager[0] = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(5, 2, 14));
                     husk[0].setNoGravity(true);
                     villager[0].setNoGravity(true);
                     helper.assertTrue(shots[0] == 0, "it attacked before the rider clicked");
