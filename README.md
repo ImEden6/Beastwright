@@ -101,8 +101,6 @@ If you have Farmer's Delight, Crate Delight or Quark, food stores in the lairs a
 
 `./gradlew build` puts the jars in `neoforge/build/libs` and `fabric/build/libs`.
 
-## Credits
-
 ## License
 
 Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved. See `LICENSE`.
