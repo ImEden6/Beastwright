@@ -8,12 +8,15 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -23,12 +26,15 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.state.KeyFrameEvent;
+import com.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +45,7 @@ import java.util.function.Supplier;
 public abstract class LairBoss extends Monster implements GeoEntity {
 
     private static final EntityDataAccessor<Long> DATA_FIGHT_ENDS = SynchedEntityData.defineId(LairBoss.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Optional<UUID>> DATA_BAR = SynchedEntityData.defineId(LairBoss.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_BAR = SynchedEntityData.defineId(LairBoss.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     protected static final int MOVE_BLEND = 4;
     protected static final int ACTION_BLEND = 2;
     private static final double FLOOR_DROP = 3.0;
@@ -49,20 +55,21 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     private static final double DEAD_FALL = 0.04;
     private static final int CALM_DOWN = 100;
     private static final int RESYNC = 10;
+    private static final double WALKING_FROM = 0.03;
 
-    private record Puff(String effect, String locator, Supplier<Vec3> aim, boolean attack, int due) {
+    private record Puff(String effect, String locator, Supplier<Vec3> aim, boolean attack) {
     }
 
     private final List<BossPart> spawnedParts = new ArrayList<>();
     private final List<Puff> puffs = new ArrayList<>();
     protected int renderedAt;
     private int dyingTicks;
-    private final ServerBossEvent bossBar = new ServerBossEvent(getDisplayName(), barColor(), BossEvent.BossBarOverlay.PROGRESS);
+    private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(), barColor(), BossEvent.BossBarOverlay.PROGRESS);
 
     protected LairBoss(EntityType<? extends LairBoss> type, Level level) {
         super(type, level);
         bossBar.setVisible(false);
-        entityData.set(DATA_BAR, Optional.of(bossBar.getId()));
+        entityData.set(DATA_BAR, Optional.of(EntityReference.of(bossBar.getId())));
         this.lookControl = new LookControl(this) {
             @Override
             public void tick() {
@@ -90,11 +97,11 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     public Optional<UUID> barId() {
-        return entityData.get(DATA_BAR);
+        return entityData.get(DATA_BAR).map(EntityReference::getUUID);
     }
 
     public boolean tamed() {
-        return getTags().contains(BindingItem.TAMED) || getTags().contains(LairHeartBlockEntity.VAELITH_TAMED);
+        return entityTags().contains(BindingItem.TAMED) || entityTags().contains(LairHeartBlockEntity.VAELITH_TAMED);
     }
 
     public float dealt(float damage) {
@@ -143,9 +150,9 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        // the bar's packet goes out now, DATA_FIGHT_ENDS next tick. Reactive Music starts its own boss track if the bar gets there first
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
+        // the bar's packet goes out now, DATA_FIGHT_ENDS next tick.
         boolean known = fighting();
         long ends = level().getGameTime() + CALM_DOWN;
         if (!showsBar()) {
@@ -167,34 +174,26 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         }
     }
 
-    // GeckoLib fires keyframes early by the controller's blend time
-    protected void puff(ParticleKeyframeEvent<?> event) {
-        puff(event, MOVE_BLEND, event.getKeyframeData().getLocator(), () -> null, false);
+    protected void puff(KeyFrameEvent<?, ParticleKeyframeData> event) {
+        puff(event, event.keyframeData().getLocatorName(), () -> null, false);
     }
 
-    protected void puffAttack(ParticleKeyframeEvent<?> event) {
-        puffAttack(event, event.getKeyframeData().getLocator(), () -> null);
+    protected void puffAttack(KeyFrameEvent<?, ParticleKeyframeData> event) {
+        puffAttack(event, event.keyframeData().getLocatorName(), () -> null);
     }
 
-    protected void puffAttack(ParticleKeyframeEvent<?> event, String locator, Supplier<Vec3> aim) {
-        puff(event, ACTION_BLEND, locator, aim, true);
+    protected void puffAttack(KeyFrameEvent<?, ParticleKeyframeData> event, String locator, Supplier<Vec3> aim) {
+        puff(event, locator, aim, true);
     }
 
-    private void puff(ParticleKeyframeEvent<?> event, int blend, String locator, Supplier<Vec3> aim, boolean attack) {
-        double early = event.getKeyframeData().getStartTick() + blend - event.getAnimationTick();
-        double now = getAnimatableInstanceCache().getManagerForId(getId()).getLastUpdateTime();
-        int due = Mth.ceil(now + early / event.getController().getAnimationSpeed());
-        puffs.add(new Puff(event.getKeyframeData().getEffect(), locator, aim, attack, due));
+    private void puff(KeyFrameEvent<?, ParticleKeyframeData> event, String locator, Supplier<Vec3> aim, boolean attack) {
+        puffs.add(new Puff(event.keyframeData().getEffect(), locator, aim, attack));
     }
 
-    private boolean puffed(Puff puff) {
-        if (tickCount < puff.due()) {
-            return false;
-        }
+    private void puffed(Puff puff) {
         if (!puff.attack() || !isDeadOrDying()) {
             ClientFxBridge.onParticleKeyframe(this, puff.effect(), puff.locator(), puff.aim());
         }
-        return true;
     }
 
     public boolean partsPickable() {
@@ -202,12 +201,22 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     public boolean partsSolid() {
-        return canBeCollidedWith();
+        return canBeCollidedWith(null);
     }
 
     @Nullable
     protected Gait gait() {
         return null;
+    }
+
+    public abstract ResourceKey<LootTable> getDefaultLootTable();
+
+    public abstract AABB getBoundingBoxForCulling();
+
+    @Override
+    protected void dropFromLootTable(ServerLevel server, DamageSource source, boolean playerKilled) {
+        Optional<ResourceKey<LootTable>> own = getLootTable();
+        dropFromLootTable(server, source, playerKilled, own.equals(getType().getDefaultLootTable()) ? getDefaultLootTable() : own.orElseThrow());
     }
 
     protected float walkSpeed() {
@@ -250,9 +259,28 @@ public abstract class LairBoss extends Monster implements GeoEntity {
         return 200;
     }
 
+    // Without the reset GeckoLib won't replay the same attack until the last one has blended out
     public static PlayState rest(AnimationTest<?> state) {
-        state.resetCurrentAnimation();
+        state.controller().reset();
         return PlayState.STOP;
+    }
+
+    protected boolean moving() {
+        Vec3 speed = getDeltaMovement();
+        return Math.abs(speed.x) + Math.abs(speed.z) >= WALKING_FROM && walkAnimation.speed() != 0.0f;
+    }
+
+    protected boolean shouldDespawnInPeaceful() {
+        return true;
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (level().getDifficulty() == Difficulty.PEACEFUL && shouldDespawnInPeaceful()) {
+            discard();
+        } else {
+            super.checkDespawn();
+        }
     }
 
     protected List<BossPart.Shape> parts() {
@@ -280,12 +308,12 @@ public abstract class LairBoss extends Monster implements GeoEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
+    protected void tickHeadTurn(float yRot) {
         if (activeAttack() == 0) {
-            return super.tickHeadTurn(yRot, animStep);
+            super.tickHeadTurn(yRot);
+        } else {
+            yBodyRot = Mth.approachDegrees(yBodyRot, getYRot(), BODY_TURN);
         }
-        yBodyRot = Mth.approachDegrees(yBodyRot, getYRot(), BODY_TURN);
-        return animStep;
     }
 
     @Override
@@ -295,7 +323,8 @@ public abstract class LairBoss extends Monster implements GeoEntity {
             dyingTicks++;
             bossBar.setProgress(0.0f);
         }
-        puffs.removeIf(this::puffed);
+        puffs.forEach(this::puffed);
+        puffs.clear();
         if (level() instanceof ServerLevel server) {
             tickParts(server);
         } else if (gait() != null && unrendered()) {

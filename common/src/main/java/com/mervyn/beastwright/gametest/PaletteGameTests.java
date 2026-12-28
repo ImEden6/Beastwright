@@ -8,9 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
@@ -47,8 +45,7 @@ public class PaletteGameTests {
             Blocks.IRON_BLOCK, Blocks.GOLD_BLOCK, Blocks.GLASS_PANE
     );
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         return PickedTests.of(List.of(
                 new TestFunction(Constants.MOD_ID, Constants.MOD_ID + ".default_palettes_cover_every_role", "beastwright:gametest/floor",
                         20, 0, true, PaletteGameTests::defaultPalettesCoverEveryRole),
@@ -81,7 +78,7 @@ public class PaletteGameTests {
         ServerLevel level = helper.getLevel();
         CompoundTag tag = new CompoundTag();
         try {
-            tag = TagParser.parseTag("""
+            tag = TagParser.parseCompoundFully("""
                     {size:[2,1,1],entities:[],palette:[{Name:"minecraft:observer",Properties:{facing:"east",powered:"false"}},{Name:"minecraft:target"}],
                     blocks:[{pos:[0,0,0],state:0,nbt:{id:"minecraft:barrel",LootTable:"beastwright:lair/pantry"}},{pos:[1,0,0],state:1}]}""");
         } catch (CommandSyntaxException e) {
@@ -95,7 +92,7 @@ public class PaletteGameTests {
             template.placeInWorld(level, helper.absolutePos(at), helper.absolutePos(at), settings, level.getRandom(), Block.UPDATE_CLIENTS);
             helper.assertBlockPresent(Blocks.HAY_BLOCK, at.east());
             helper.assertBlockProperty(at, BarrelBlock.FACING, Direction.EAST);
-            RandomizableContainerBlockEntity barrel = helper.getBlockEntity(at);
+            RandomizableContainerBlockEntity barrel = helper.getBlockEntity(at, RandomizableContainerBlockEntity.class);
             barrel.unpackLootTable(null);
             helper.assertFalse(barrel.isEmpty(), theme + " has an empty food barrel");
             helper.setBlock(at, Blocks.AIR);

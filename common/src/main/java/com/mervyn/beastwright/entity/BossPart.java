@@ -1,11 +1,11 @@
 package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.registry.BWEntities;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -13,11 +13,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -30,6 +34,11 @@ public class BossPart extends Entity {
     private static final EntityDataAccessor<Integer> DATA_BOSS = SynchedEntityData.defineId(BossPart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_INDEX = SynchedEntityData.defineId(BossPart.class, EntityDataSerializers.INT);
 
+    private final InterpolationHandler followsBoss = new InterpolationHandler(this) {
+        @Override
+        public void interpolateTo(Vec3 position, float yRot, float xRot) {
+        }
+    };
     @Nullable
     private LairBoss boss;
     @Nullable
@@ -102,7 +111,8 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    public InterpolationHandler getInterpolation() {
+        return followsBoss;
     }
 
     @Override
@@ -116,7 +126,7 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return shape != null && boss != null && boss.partsSolid();
     }
 
@@ -142,8 +152,8 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return boss != null && source.getEntity() != boss && boss.hurt(source, amount);
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return boss != null && source.getEntity() != boss && boss.hurtServer(server, source, amount);
     }
 
     @Override
@@ -156,7 +166,7 @@ public class BossPart extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         return boss == null ? InteractionResult.PASS : player.interactOn(boss, hand, boss.position());
     }
 
@@ -190,10 +200,10 @@ public class BossPart extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

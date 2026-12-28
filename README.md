@@ -1,6 +1,6 @@
 # Beastwright
 
-Clockwork and glass bosses for Minecraft 1.21.1, on NeoForge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
+Clockwork and glass bosses for Minecraft 26.1.2, on NeoForge and Fabric. Each one waits in its own lair somewhere in the Overworld, except for two marionettes who share an opera house. Some of them can be tamed. You can ride the dragon and the wyvern, and a few others have rooms inside that you can live in.
 
 ![The Victorian Dragon roaring in the forge cavern](.github/images/dragon.jpg)
 
@@ -89,15 +89,13 @@ Each room has a wheel that moves the boss while you're inside. Use the middle to
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.150 or newer, or Fabric Loader 0.18.4 or newer with Fabric API
-- [GeckoLib](https://modrinth.com/mod/geckolib) 4.8.4 or newer
+- Minecraft 26.1.2
+- NeoForge 26.1.2.130 or newer, or Fabric Loader 0.18.4 or newer with Fabric API
+- [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.3 or newer
 
 If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights, new lairs use some of their blocks. With Create, the mooring, chapel, conservatory and opera house also get a gate that goes up and down. Pull the lever next to it.
 
 If you have Farmer's Delight, Crate Delight or Quark, food stores in the lairs and walk-in bosses are stacked with their crates and sacks instead of barrels and hay bales. None of them are required.
-
-If you have [Reactive Music](https://modrinth.com/mod/reactive-music), the fights get their own tracks. It only has to be on your side, not the server's.
 
 ## Building
 
@@ -105,8 +103,6 @@ If you have [Reactive Music](https://modrinth.com/mod/reactive-music), the fight
 
 ## Credits
 
-The fight music is by Scott Buckley and Kevin MacLeod, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tracks are listed in [`credits.txt`](common/src/main/resources/assets/beastwright/music/credits.txt).
-
 ## License
 
-Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved, except the music. See `LICENSE`.
+Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved. See `LICENSE`.

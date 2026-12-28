@@ -121,7 +121,7 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -131,7 +131,7 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -146,15 +146,15 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
         if (activeAttack() == ATK_LACE_PARRY) {
             int atkTick = entityData.get(DATA_ATTACK_TICK);
             if (atkTick >= 6 && atkTick <= 36) {
                 playSound(BWSounds.PRIMA_MARIONETTE_PARRY.get(), 1.2f, 1.0f);
-                return super.hurt(source, amount * 0.4f);
+                return super.hurtServer(server, source, amount * 0.4f);
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(server, source, amount);
     }
 
     @Override
@@ -163,8 +163,8 @@ public class PrimaMarionette extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -204,11 +204,11 @@ public class PrimaMarionette extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<PrimaMarionette> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<PrimaMarionette> move = new WalkController<>(List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
@@ -216,7 +216,7 @@ public class PrimaMarionette extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<PrimaMarionette> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<PrimaMarionette> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -349,7 +349,7 @@ public class PrimaMarionette extends LairBoss {
                         Vec3 center = position().add(look.x * 2.2, 0.0, look.z * 2.2);
                         AABB box = new AABB(center, center).inflate(2.8, 2.2, 2.8);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, PrimaMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PrimaMarionette.this), 12.0f);
+                            e.hurtServer(server, damageSources().mobAttack(PrimaMarionette.this), 12.0f);
                             e.push(look.x * 1.1, 0.25, look.z * 1.1);
                             e.hurtMarked = true;
                         }
@@ -362,7 +362,7 @@ public class PrimaMarionette extends LairBoss {
                     if (tick == 40) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.PRIMA_MARIONETTE_RIPOSTE.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), PrimaMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PrimaMarionette.this), 13.0f);
+                            e.hurtServer(server, damageSources().mobAttack(PrimaMarionette.this), 13.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.35, 0.4, push.z * 1.35);
@@ -377,7 +377,7 @@ public class PrimaMarionette extends LairBoss {
                         float dmg = finalHit ? 9.0f : 6.0f;
                         double knockback = finalHit ? 1.1 : 0.4;
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5), PrimaMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(PrimaMarionette.this), dmg);
+                            e.hurtServer(server, damageSources().mobAttack(PrimaMarionette.this), dmg);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * knockback, finalHit ? 0.3 : 0.12, push.z * knockback);

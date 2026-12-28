@@ -51,13 +51,13 @@ public class LairCavernPiece extends StructurePiece {
 
     public LairCavernPiece(CompoundTag tag) {
         super(BWStructures.LAIR_CAVERN.get(), tag);
-        this.centerX = tag.getInt("CX");
-        this.centerZ = tag.getInt("CZ");
-        this.floorY = tag.getInt("FY");
-        this.cavern = new LairCavern(tag.getInt("RX"), tag.getInt("RZ"), tag.getInt("H"), tag.getLong("Seed"));
-        this.fluid = BuiltInRegistries.FLUID.get(Identifier.parse(tag.getString("Fluid")));
-        this.seabed = tag.getBoolean("Seabed");
-        this.lava = new LongOpenHashSet(tag.getLongArray("Lava"));
+        this.centerX = tag.getIntOr("CX", 0);
+        this.centerZ = tag.getIntOr("CZ", 0);
+        this.floorY = tag.getIntOr("FY", 0);
+        this.cavern = new LairCavern(tag.getIntOr("RX", 0), tag.getIntOr("RZ", 0), tag.getIntOr("H", 0), tag.getLongOr("Seed", 0));
+        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(tag.getStringOr("Fluid", "")));
+        this.seabed = tag.getBooleanOr("Seabed", false);
+        this.lava = new LongOpenHashSet(tag.getLongArray("Lava").orElse(new long[0]));
     }
 
     private static BoundingBox box(int cx, int fy, int cz, LairCavern cavern) {
@@ -114,7 +114,7 @@ public class LairCavernPiece extends StructurePiece {
                     int top = floorY + cavern.ceiling(dx, dz);
                     for (int y = bottom; y < ground; y++) {
                         BlockState state = level.getBlockState(pos.set(x, y, z));
-                        if (y == ground - 1 || !state.isSolidRender(level, pos) || state.getBlock() instanceof FallingBlock) {
+                        if (y == ground - 1 || !state.isSolidRender() || state.getBlock() instanceof FallingBlock) {
                             level.setBlock(pos, rock(y), 2);
                         }
                     }
@@ -190,7 +190,7 @@ public class LairCavernPiece extends StructurePiece {
 
     private void plug(WorldGenLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.isSolidRender(level, pos) || state.getBlock() instanceof FallingBlock) {
+        if (!state.isSolidRender() || state.getBlock() instanceof FallingBlock) {
             level.setBlock(pos, rock(pos.getY()), 2);
         }
     }

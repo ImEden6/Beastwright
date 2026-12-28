@@ -15,15 +15,12 @@ import net.minecraft.util.Util;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -31,13 +28,13 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
@@ -72,8 +69,7 @@ public class HouseGameTests {
 
     private static final BlockPos BOSS = new BlockPos(4, 2, 4);
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         return PickedTests.of(List.of(
                 test("house_in_and_out", 100, HouseGameTests::inAndOut),
                 test("house_leaves_where_the_boss_has_got_to", 600, HouseGameTests::bossMoved),
@@ -87,6 +83,8 @@ public class HouseGameTests {
                 test("house_kitchen_has_food_in_it", 100, HouseGameTests::kitchen),
                 test("house_settles_solid", 200, HouseGameTests::settles),
                 test("house_bed_skips_the_night", 300, HouseGameTests::bed),
+                test("house_bed_waits_for_everyone_outside", 300, HouseGameTests::bedWaits),
+                test("house_leaves_the_weather_alone", 100, HouseGameTests::weather),
                 test("house_ignores_a_small_world_border", 100, HouseGameTests::border),
                 test("house_gets_you_off_your_horse", 100, HouseGameTests::riding),
                 test("house_never_drops_you_from_the_sky", 200, HouseGameTests::nowhereToStand),
@@ -118,8 +116,9 @@ public class HouseGameTests {
             levels.setAccessible(true);
             ServerLevel rooms = new ServerLevel(server, Util.backgroundExecutor(), (LevelStorageSource.LevelStorageAccess) storage.get(server),
                     new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), Interiors.LEVEL, stem,
-                    LoggerChunkProgressListener.create(0), false, 0L, List.of(), false, null);
-            server.overworld().getWorldBorder().addListener(new BorderChangeListener.DelegateBorderChangeListener(rooms.getWorldBorder()));
+                    false, 0L, List.of(), false);
+            rooms.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());
+            server.getPlayerList().addWorldborderListener(rooms);
             ((Map<Object, Object>) levels.get(server)).put(Interiors.LEVEL, rooms);
             for (Method method : MinecraftServer.class.getMethods()) {
                 if (method.getName().equals("markWorldsDirty")) {
@@ -311,7 +310,7 @@ public class HouseGameTests {
                     leave(helper, owner);
                 })
                 .thenExecuteAfter(20, () -> {
-                    TamedBosses.Boss saved = TamedBosses.get(new SavedDataStorage(server.getWorldPath(LevelResource.ROOT).resolve("data").toFile(),
+                    TamedBosses.Boss saved = TamedBosses.get(new SavedDataStorage(DimensionType.getStorageFolder(Level.OVERWORLD, server.getWorldPath(LevelResource.ROOT)).resolve("data"),
                             server.getFixerUpper(), server.registryAccess())).boss(boss.getUUID());
                     helper.assertTrue(saved != null && saved.room() == TamedBosses.get(server).boss(boss.getUUID()).room(), "room was never written to disk");
                 })
@@ -388,7 +387,7 @@ public class HouseGameTests {
         float[] yaw = new float[1];
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
-                    helper.assertFalse(boss.canBeCollidedWith(), "solid while it follows");
+                    helper.assertFalse(boss.canBeCollidedWith(null), "solid while it follows");
                     boss.setStaying(true);
                     move(helper, boss, 4.5, 4.0, 4.5);
                 })
@@ -408,10 +407,19 @@ public class HouseGameTests {
                     helper.assertTrue(moved < 0.01, "settled boss moved " + moved);
                     helper.assertTrue(boss.yBodyRot == yaw[0], "settled boss turned from " + yaw[0] + " to " + boss.yBodyRot);
                     boss.setStaying(false);
-                    helper.assertFalse(boss.canBeCollidedWith(), "still solid after it was told to follow");
+                    helper.assertFalse(boss.canBeCollidedWith(null), "still solid after it was told to follow");
                     leave(helper, owner);
                 })
                 .thenSucceed();
+    }
+
+    private static void sleep(GameTestHelper helper, ServerPlayer player) {
+        BlockPos head = BlockPos.betweenClosedStream(new AABB(player.blockPosition()).inflate(16.0, 32.0, 16.0))
+                .filter(p -> player.level().getBlockState(p).getBlock() instanceof BedBlock && player.level().getBlockState(p).getValue(BedBlock.PART) == BedPart.HEAD)
+                .map(BlockPos::immutable).findFirst().orElse(null);
+        helper.assertTrue(head != null, "no bed in the house");
+        player.snapTo(head.getX() + 0.5, head.getY() + 0.6, head.getZ() + 0.5);
+        player.startSleepInBed(head).ifLeft(problem -> helper.fail("couldn't sleep: " + problem));
     }
 
     private static void bed(GameTestHelper helper) {
@@ -419,33 +427,80 @@ public class HouseGameTests {
         LairKeeper boss = lighthouse(helper, owner);
         MinecraftServer server = owner.level().getServer();
         ServerLevel overworld = server.overworld();
-        GameRules.BooleanValue daylight = server.getGameRules().getRule(GameRules.RULE_DAYLIGHT);
-        boolean cycle = daylight.get();
-        long time = overworld.getDayTime();
+        GameRules rules = server.getGameRules();
+        boolean cycle = rules.get(GameRules.ADVANCE_TIME);
+        long time = overworld.getOverworldClockTime();
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     enter(helper, owner, boss);
-                    daylight.set(true, server);
-                    overworld.setDayTime(18000L);
+                    rules.set(GameRules.ADVANCE_TIME, true, server);
+                    helper.setTime(18000L);
                 })
-                .thenExecuteAfter(5, () -> {
-                    BlockPos head = BlockPos.betweenClosedStream(new AABB(owner.blockPosition()).inflate(16.0, 32.0, 16.0))
-                            .filter(p -> owner.level().getBlockState(p).getBlock() instanceof BedBlock && owner.level().getBlockState(p).getValue(BedBlock.PART) == BedPart.HEAD)
-                            .map(BlockPos::immutable).findFirst().orElse(null);
-                    helper.assertTrue(head != null, "no bed in the house");
-                    owner.snapTo(head.getX() + 0.5, head.getY() + 0.6, head.getZ() + 0.5);
-                    owner.startSleepInBed(head).ifLeft(problem -> helper.fail("couldn't sleep: " + problem));
-                })
+                .thenExecuteAfter(5, () -> sleep(helper, owner))
                 .thenExecuteFor(130, () -> {
                     if (owner.isSleeping()) {
                         owner.doTick();
                     }
                 })
                 .thenExecute(() -> {
-                    long now = overworld.getDayTime();
-                    daylight.set(cycle, server);
-                    overworld.setDayTime(time);
+                    long now = overworld.getOverworldClockTime();
+                    rules.set(GameRules.ADVANCE_TIME, cycle, server);
+                    helper.setTime(time);
                     helper.assertTrue(now >= 24000L && now < 25000L, "still night, time is " + now);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void bedWaits(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        ServerPlayer friend = survivor(helper, 0.5, 2.0, 2.5);
+        LairKeeper boss = lighthouse(helper, owner);
+        ServerLevel overworld = helper.getLevel();
+        long time = overworld.getOverworldClockTime();
+        boolean[] slept = new boolean[1];
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    enter(helper, owner, boss);
+                    helper.setTime(18000L);
+                })
+                .thenExecuteAfter(5, () -> sleep(helper, owner))
+                .thenExecuteFor(130, () -> {
+                    if (owner.isSleeping()) {
+                        owner.doTick();
+                        slept[0] |= owner.isSleepingLongEnough();
+                    }
+                })
+                .thenExecute(() -> {
+                    long now = overworld.getOverworldClockTime();
+                    helper.setTime(time);
+                    helper.assertTrue(slept[0], "never slept long enough to skip the night");
+                    helper.assertTrue(now >= 18000L && now < 19000L, "skipped the night with somebody awake outside, time is " + now);
+                    leave(helper, friend);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static void weather(GameTestHelper helper) {
+        ServerPlayer owner = survivor(helper, 0.5, 2.0, 0.5);
+        LairKeeper boss = lighthouse(helper, owner);
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        long[] start = new long[1];
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    enter(helper, owner, boss);
+                    server.setWeatherParameters(1000, 0, false, false);
+                    server.getGameRules().set(GameRules.ADVANCE_WEATHER, true, server);
+                    start[0] = level.getGameTime();
+                })
+                .thenExecuteAfter(20, () -> {
+                    long ticks = level.getGameTime() - start[0];
+                    int counted = 1000 - server.getWeatherData().getClearWeatherTime();
+                    server.getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
+                    server.setWeatherParameters(0, 0, false, false);
+                    helper.assertTrue(counted == ticks, "weather timer went down " + counted + " in " + ticks + " ticks");
                     leave(helper, owner);
                 })
                 .thenSucceed();
@@ -476,7 +531,7 @@ public class HouseGameTests {
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(7, 2, 7));
-                    owner.startRiding(pig, true);
+                    owner.startRiding(pig, true, true);
                     enter(helper, owner, boss);
                     helper.assertFalse(owner.isPassenger() || pig.isVehicle(), "still riding after going in");
                     leave(helper, owner);

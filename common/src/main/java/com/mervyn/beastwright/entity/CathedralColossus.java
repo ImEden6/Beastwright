@@ -131,15 +131,15 @@ public class CathedralColossus extends LairBoss {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
         if (activeAttack() == ATK_SANCTUARY) {
             amount *= 0.35f;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(server, source, amount);
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -149,7 +149,7 @@ public class CathedralColossus extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -164,8 +164,8 @@ public class CathedralColossus extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -205,11 +205,11 @@ public class CathedralColossus extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<CathedralColossus> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<CathedralColossus> move = new WalkController<>(List.of(WALK), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(WALK);
             }
             return state.setAndContinue(IDLE);
@@ -217,7 +217,7 @@ public class CathedralColossus extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<CathedralColossus> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<CathedralColossus> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -361,7 +361,7 @@ public class CathedralColossus extends LairBoss {
                         Vec3 center = position().add(look.x * 3.0, 0.0, look.z * 3.0);
                         AABB box = new AABB(center, center).inflate(5.5, 3.5, 5.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, CathedralColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(CathedralColossus.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(CathedralColossus.this), 16.0f);
                             Vec3 push = e.position().subtract(center);
                             Vec3 dir = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0.0, push.z).normalize() : look;
                             e.push(dir.x * 1.4, 0.5, dir.z * 1.4);
@@ -377,7 +377,7 @@ public class CathedralColossus extends LairBoss {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 49.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.2)) {
-                                e.hurt(damageSources().mobAttack(CathedralColossus.this), 9.0f);
+                                e.hurtServer(server, damageSources().mobAttack(CathedralColossus.this), 9.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.1, 0.3, push.z * 1.1);
                                 e.hurtMarked = true;
@@ -392,7 +392,7 @@ public class CathedralColossus extends LairBoss {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), CathedralColossus.this::strikes)) {
                             double dist = e.distanceTo(CathedralColossus.this);
                             if (dist <= radius + 2.0) {
-                                e.hurt(damageSources().sonicBoom(CathedralColossus.this), 10.0f);
+                                e.hurtServer(server, damageSources().sonicBoom(CathedralColossus.this), 10.0f);
                                 Vec3 diff = e.position().subtract(position());
                                 Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                                 e.push(push.x * 1.2, 0.35, push.z * 1.2);
@@ -419,7 +419,7 @@ public class CathedralColossus extends LairBoss {
                                 if (proj > 0.0 && proj <= range) {
                                     Vec3 closest = origin.add(dir.scale(proj));
                                     if (closest.distanceToSqr(e.getBoundingBox().getCenter()) <= 4.0) {
-                                        e.hurt(damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 5.0f);
+                                        e.hurtServer(server, damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 5.0f);
                                     }
                                 }
                             }
@@ -433,7 +433,7 @@ public class CathedralColossus extends LairBoss {
                     if (tick == 30) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_SANCTUARY_BURST.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8.0), CathedralColossus.this::strikes)) {
-                            e.hurt(damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 12.0f);
+                            e.hurtServer(server, damageSources().indirectMagic(CathedralColossus.this, CathedralColossus.this), 12.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.5, 0.45, push.z * 1.5);
@@ -446,7 +446,7 @@ public class CathedralColossus extends LairBoss {
                     if (tick == 25) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CATHEDRAL_COLOSSUS_NAVE_STOMP.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), CathedralColossus.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(CathedralColossus.this), 18.0f);
+                            e.hurtServer(server, damageSources().mobAttack(CathedralColossus.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.6, 0.7, push.z * 1.6);

@@ -2,19 +2,21 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -118,7 +120,7 @@ public class KintsugiKilnShard extends Entity implements GeoEntity {
         Entity owner = level().getEntity(entityData.get(DATA_OWNER));
         AABB sweep = new AABB(start, next).inflate(0.65);
         for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, sweep, e -> isValidTarget(e, owner))) {
-            target.hurt(owner instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().magic(), 8.0f);
+            target.hurtServer(server, owner instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().magic(), 8.0f);
             target.igniteForTicks(60);
             server.playSound(null, target.getX(), target.getY(), target.getZ(), BWSounds.KINTSUGI_SERPENT_SHARD_BREAK.get(), SoundSource.HOSTILE, 1.0f, 1.0f);
             discard();
@@ -140,33 +142,35 @@ public class KintsugiKilnShard extends Entity implements GeoEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Duration")) {
-            entityData.set(DATA_DURATION, tag.getInt("Duration"));
-        }
-        entityData.set(DATA_YAW, tag.getFloat("Yaw"));
-        entityData.set(DATA_PITCH, tag.getFloat("Pitch"));
-        velocity = new Vec3(tag.getDouble("VelX"), tag.getDouble("VelY"), tag.getDouble("VelZ"));
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Duration", entityData.get(DATA_DURATION));
-        tag.putFloat("Yaw", shardYaw());
-        tag.putFloat("Pitch", shardPitch());
-        tag.putDouble("VelX", velocity.x);
-        tag.putDouble("VelY", velocity.y);
-        tag.putDouble("VelZ", velocity.z);
+    protected void readAdditionalSaveData(ValueInput input) {
+        input.getInt("Duration").ifPresent(d -> entityData.set(DATA_DURATION, d));
+        entityData.set(DATA_YAW, input.getFloatOr("Yaw", 0.0f));
+        entityData.set(DATA_PITCH, input.getFloatOr("Pitch", 0.0f));
+        velocity = new Vec3(input.getDoubleOr("VelX", 0.0), input.getDoubleOr("VelY", 0.0), input.getDoubleOr("VelZ", 0.0));
     }
 
     @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Duration", entityData.get(DATA_DURATION));
+        output.putFloat("Yaw", shardYaw());
+        output.putFloat("Pitch", shardPitch());
+        output.putDouble("VelX", velocity.x);
+        output.putDouble("VelY", velocity.y);
+        output.putDouble("VelZ", velocity.z);
+    }
+
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(1.0);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "shard", 0, state -> state.setAndContinue(SPIN)));
+        controllers.add(new AnimationController<>("shard", 0, state -> state.setAndContinue(SPIN)));
     }
 
     @Override

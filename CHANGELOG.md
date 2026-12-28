@@ -1,8 +1,7 @@
 # Changelog
 
-## 1.0.1 (2026-12-27)
+## 1.0.1 (2026-12-29)
 
-- The NeoForge version only loads on Minecraft 1.21.1 now, same as the Fabric one. It used to accept anything below 1.22.
-- Fixed bosses stopping by themselves while you steer them from inside. They could walk onto land that hadn't loaded yet and vanish for a moment, mostly on slow servers. Now they wait for it to load.
-- Fixed the server freezing for a moment when you leave a boss's room. It was loading land far away that nobody had asked for.
-- Fixed the bosses' particles never showing on Fabric.
+- First version for Minecraft 26.1.2, on NeoForge and Fabric. It has the same bosses, lairs and drops as 1.0.1 for Minecraft 1.21.1, with the changes below.
+- The fights don't have their own music, because Reactive Music isn't out for 26.1.2.
+- Dispensers can't put a saddle on the Dragon or the Wyvern any more.

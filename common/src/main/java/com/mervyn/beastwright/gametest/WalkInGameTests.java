@@ -9,12 +9,9 @@ import com.mervyn.beastwright.registry.BWEntities;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,6 +51,7 @@ import static com.mervyn.beastwright.gametest.TameGameTests.loaded;
 import static com.mervyn.beastwright.gametest.TameGameTests.move;
 import static com.mervyn.beastwright.gametest.TameGameTests.platform;
 import static com.mervyn.beastwright.gametest.TameGameTests.reread;
+import static com.mervyn.beastwright.gametest.TameGameTests.saved;
 import static com.mervyn.beastwright.gametest.TameGameTests.survivor;
 
 public class WalkInGameTests {
@@ -89,8 +87,7 @@ public class WalkInGameTests {
     private static final Aim ANGLER_ABOVE_HATCH = new Aim(4.69, 7.8, 6.9, 4.8);
     private static final Aim ANGLER_ON_TAIL = new Aim(4.41, 8.6, 6.9, 4.6, -3.49);
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         return PickedTests.of(List.of(
                 test("walk_in_orbweaver_in_and_out", 100, helper -> inAndOut(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
                 test("walk_in_orbweaver_leaves_where_the_boss_has_got_to", 600, helper -> bossMoved(helper, BWEntities.CUPOLA_ORBWEAVER.get(), ORBWEAVER_LADDER)),
@@ -241,7 +238,7 @@ public class WalkInGameTests {
         float[] yaw = new float[1];
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(parts(helper, boss).stream().noneMatch(BossPart::canBeCollidedWith), "solid while it follows");
+                    helper.assertTrue(parts(helper, boss).stream().noneMatch(p -> p.canBeCollidedWith(null)), "solid while it follows");
                     boss.setStaying(true);
                     move(helper, boss, 4.5, 4.0, 4.5);
                 })
@@ -274,7 +271,7 @@ public class WalkInGameTests {
                     double shoved = shoved(pig);
                     helper.assertTrue(shoved < 0.001, "shoves what's under the belly at " + shoved);
                     boss.setStaying(false);
-                    helper.assertTrue(parts(helper, boss).stream().noneMatch(BossPart::canBeCollidedWith), "still solid after it was told to follow");
+                    helper.assertTrue(parts(helper, boss).stream().noneMatch(p -> p.canBeCollidedWith(null)), "still solid after it was told to follow");
                     leave(helper, owner);
                     boss.discard();
                 })
@@ -329,14 +326,14 @@ public class WalkInGameTests {
         Vec3[] at = new Vec3[1];
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(parts(helper, stag).stream().noneMatch(BossPart::canBeCollidedWith), "solid while it follows");
+                    helper.assertTrue(parts(helper, stag).stream().noneMatch(p -> p.canBeCollidedWith(null)), "solid while it follows");
                     stag.setStaying(true);
                     at[0] = stag.position();
                 })
                 .thenExecuteAfter(45, () -> {
                     helper.assertTrue(stag.getBbHeight() < 4.0f, "still stands " + stag.getBbHeight() + " tall");
                     List<BossPart> parts = parts(helper, stag);
-                    helper.assertTrue(parts.stream().allMatch(BossPart::canBeCollidedWith), "not solid lying down");
+                    helper.assertTrue(parts.stream().allMatch(p -> p.canBeCollidedWith(null)), "not solid lying down");
                     helper.assertTrue(parts.stream().anyMatch(p -> p.shape().name().equals("haunch_left")), "still has its standing parts");
                     move(helper, owner, 4.5, 2.0, 24.5);
                     stag.setStaying(false);
@@ -388,7 +385,7 @@ public class WalkInGameTests {
         float[] yaw = new float[1];
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
-                    helper.assertTrue(parts(helper, boss).stream().noneMatch(BossPart::canBeCollidedWith), "solid while it follows");
+                    helper.assertTrue(parts(helper, boss).stream().noneMatch(p -> p.canBeCollidedWith(null)), "solid while it follows");
                     boss.setStaying(true);
                     move(helper, boss, 4.5, 7.0, 4.5);
                 })
@@ -401,7 +398,7 @@ public class WalkInGameTests {
                     at[0] = boss.position();
                     yaw[0] = boss.yBodyRot;
 
-                    helper.assertTrue(parts(helper, boss).stream().allMatch(BossPart::canBeCollidedWith), "not solid once settled");
+                    helper.assertTrue(parts(helper, boss).stream().allMatch(p -> p.canBeCollidedWith(null)), "not solid once settled");
                     BossPart body = part(helper, boss, side);
                     double front = body.getBoundingBox().maxZ;
                     pig.snapTo(body.getX(), body.getY() + 1.0, front + 2.0);
@@ -419,7 +416,7 @@ public class WalkInGameTests {
                     double shoved = shoved(pig);
                     helper.assertTrue(shoved < 0.001, "shoves what's under it at " + shoved);
                     boss.setStaying(false);
-                    helper.assertTrue(parts(helper, boss).stream().noneMatch(BossPart::canBeCollidedWith), "still solid after it was told to follow");
+                    helper.assertTrue(parts(helper, boss).stream().noneMatch(p -> p.canBeCollidedWith(null)), "still solid after it was told to follow");
                     pig.discard();
                 })
                 .thenExecuteFor(20, () -> boss.getMoveControl().setWantedPosition(at[0].x, at[0].y + 6.0, at[0].z, 1.0))
@@ -661,7 +658,7 @@ public class WalkInGameTests {
                     BlockPos door = door(helper, owner);
                     owner.setOnGround(true);
                     helper.assertTrue(owner.mainSupportingBlockPos.isPresent(), "nothing under the player inside");
-                    owner.level().getServer().tell(new TickTask(owner.level().getServer().getTickCount(), () -> {
+                    owner.level().getServer().schedule(new TickTask(owner.level().getServer().getTickCount(), () -> {
                         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(door), Direction.UP, door, false);
                         owner.gameMode.useItemOn(owner, owner.level(), owner.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
                         stillInside[0] = inside(owner);
@@ -682,8 +679,8 @@ public class WalkInGameTests {
         TamedBosses bosses = TamedBosses.get(owner.level().getServer());
         double exit = reread(owner.level().getServer(), bosses).boss(boss.getUUID()).exit();
         helper.assertTrue(exit == boss.exitDistance(), "exit distance loaded as " + exit);
-        CompoundTag old = bosses.save(new CompoundTag(), owner.level().getServer().registryAccess());
-        old.getList("bosses", Tag.TAG_COMPOUND).forEach(b -> ((CompoundTag) b).getCompound("at").remove("exit"));
+        CompoundTag old = saved(owner.level().getServer(), bosses);
+        old.getListOrEmpty("bosses").forEach(b -> ((CompoundTag) b).getCompoundOrEmpty("at").remove("exit"));
         double before = reread(owner.level().getServer(), old).boss(boss.getUUID()).exit();
         helper.assertTrue(before == 5.0, "a record from before the exit distance loaded as " + before);
         leave(helper, owner);

@@ -2,13 +2,12 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.CathedralColossus;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 
-public class CathedralColossusRenderer extends GeoEntityRenderer<CathedralColossus> {
+public class CathedralColossusRenderer<R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<CathedralColossus, R> {
 
     private static final String[] LOCATORS = {
             "claw_organ_blast",
@@ -23,22 +22,7 @@ public class CathedralColossusRenderer extends GeoEntityRenderer<CathedralColoss
     public CathedralColossusRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("cathedral_colossus", BossModel.DEAD_GLASS));
         this.shadowRadius = 2.2f;
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));
-    }
-
-    @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            CathedralColossus animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * 1.0f, heightScale * 1.0f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));
     }
 }

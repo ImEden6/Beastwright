@@ -79,7 +79,7 @@ class SpreadPlacementTest {
             structures.bindTags(Map.of(LAIRS, List.copyOf(lairs)));
             structures.freeze();
             sets.freeze();
-            return sets.holders().map(h -> (Holder<StructureSet>) h).toList();
+            return sets.listElements().map(h -> (Holder<StructureSet>) h).toList();
         }
     }
 
@@ -92,7 +92,7 @@ class SpreadPlacementTest {
     }
 
     private static List<String> ids(List<Exclusion> exclusions) {
-        return exclusions.stream().map(e -> e.set().unwrapKey().orElseThrow().location() + "@" + e.chunks()).toList();
+        return exclusions.stream().map(e -> e.set().unwrapKey().orElseThrow().identifier() + "@" + e.chunks()).toList();
     }
 
     @Test

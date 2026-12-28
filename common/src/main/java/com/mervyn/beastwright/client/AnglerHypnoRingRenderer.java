@@ -1,48 +1,38 @@
 package com.mervyn.beastwright.client;
 
-import com.mervyn.beastwright.Constants;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mervyn.beastwright.entity.AnglerHypnoRing;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.world.phys.AABB;
 
-public class AnglerHypnoRingRenderer extends GeoEntityRenderer<AnglerHypnoRing> {
+public class AnglerHypnoRingRenderer<R extends EntityRenderState & GeoRenderState> extends AimedRenderer<AnglerHypnoRing, R> {
 
     public AnglerHypnoRingRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "angler_hypno_ring")));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/angler_hypno_ring_glowmask.png")));
+        super(context, "angler_hypno_ring");
+        withRenderLayer(new GlowmaskLayer<>(this, glowmask("angler_hypno_ring")));
     }
 
     @Override
-    public RenderType getRenderType(AnglerHypnoRing animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+    protected AABB getBoundingBoxForCulling(AnglerHypnoRing animatable) {
+        return animatable.getBoundingBoxForCulling();
     }
 
     @Override
-    public void preRender(
-            PoseStack poseStack,
-            AnglerHypnoRing animatable,
-            BakedGeoModel model,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(-animatable.ringYaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(animatable.ringPitch()));
-        }
+    protected float yaw(AnglerHypnoRing animatable) {
+        return animatable.ringYaw();
+    }
+
+    @Override
+    protected float pitch(AnglerHypnoRing animatable) {
+        return animatable.ringPitch();
+    }
+
+    @Override
+    public RenderType getRenderType(R state, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
 }

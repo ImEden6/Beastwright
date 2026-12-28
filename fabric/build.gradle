@@ -38,6 +38,12 @@ loom {
     }
 }
 
+jar {
+    filesMatching('fabric.mod.json') {
+        filter { it.contains('fabric-gametest') ? null : it }
+    }
+}
+
 publishMods {
     file = jar.archiveFile
     modrinth {

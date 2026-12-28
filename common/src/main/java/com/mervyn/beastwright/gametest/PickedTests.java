@@ -1,6 +1,5 @@
 package com.mervyn.beastwright.gametest;
 
-import net.minecraft.gametest.framework.TestFunction;
 
 import java.util.Collection;
 import java.util.regex.Pattern;

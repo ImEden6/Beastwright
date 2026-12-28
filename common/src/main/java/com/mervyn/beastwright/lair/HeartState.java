@@ -1,6 +1,7 @@
 package com.mervyn.beastwright.lair;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -136,7 +137,7 @@ public class HeartState {
             CompoundTag b = new CompoundTag();
             b.putString("type", boss.type.toString());
             if (boss.uuid != null) {
-                b.putUUID("uuid", boss.uuid);
+                b.store("uuid", UUIDUtil.CODEC, boss.uuid);
             }
             b.putBoolean("resolved", boss.resolved);
             list.add(b);
@@ -153,26 +154,26 @@ public class HeartState {
 
     public static HeartState load(CompoundTag tag) {
         HeartState state = new HeartState();
-        for (Tag t : tag.getList("bosses", Tag.TAG_COMPOUND)) {
+        for (Tag t : tag.getListOrEmpty("bosses")) {
             CompoundTag b = (CompoundTag) t;
             state.bosses.add(new Boss(
-                    Identifier.parse(b.getString("type")),
-                    b.hasUUID("uuid") ? b.getUUID("uuid") : null,
-                    b.getBoolean("resolved")
+                    Identifier.parse(b.getStringOr("type", "")),
+                    b.read("uuid", UUIDUtil.CODEC).orElse(null),
+                    b.getBooleanOr("resolved", false)
             ));
         }
-        int[] a = tag.getIntArray("arena");
+        int[] a = tag.getIntArray("arena").orElse(new int[0]);
         if (a.length == 6) {
             state.arena = new BoundingBox(a[0], a[1], a[2], a[3], a[4], a[5]);
         }
-        int[] s = tag.getIntArray("spawn");
+        int[] s = tag.getIntArray("spawn").orElse(new int[0]);
         if (s.length == 3) {
             state.spawn = new BlockPos(s[0], s[1], s[2]);
         }
-        state.spawned = tag.getBoolean("spawned");
-        state.defeated = tag.getBoolean("defeated");
-        state.absent = tag.getInt("absent");
-        state.returning = tag.contains("returning") ? tag.getInt("returning") : -1;
+        state.spawned = tag.getBooleanOr("spawned", false);
+        state.defeated = tag.getBooleanOr("defeated", false);
+        state.absent = tag.getIntOr("absent", 0);
+        state.returning = tag.getIntOr("returning", -1);
         return state;
     }
 }

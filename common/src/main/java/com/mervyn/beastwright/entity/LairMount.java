@@ -2,7 +2,6 @@ package com.mervyn.beastwright.entity;
 
 import com.mervyn.beastwright.registry.BWSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -32,12 +30,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class LairMount extends LairKeeper implements PlayerRideableJumping, Saddleable {
+public abstract class LairMount extends LairKeeper implements PlayerRideableJumping {
 
     public static final int STATE_GROUNDED = 0;
     public static final int STATE_TAKING_OFF = 1;
@@ -119,16 +120,14 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
         return entityData.get(DATA_SADDLED);
     }
 
-    @Override
     public boolean isSaddleable() {
         return isAlive() && getOwnerUUID() != null;
     }
 
-    @Override
     public void equipSaddle(ItemStack stack, @Nullable SoundSource source) {
         entityData.set(DATA_SADDLED, true);
         if (source != null) {
-            level().playSound(null, this, getSaddleSoundEvent(), source, 0.8f, 0.8f);
+            level().playSound(null, this, SoundEvents.HORSE_SADDLE.value(), source, 0.8f, 0.8f);
         }
     }
 
@@ -149,7 +148,16 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!isSaddled() || !player.getUUID().equals(getOwnerUUID())) {
-            return super.mobInteract(player, hand);
+            InteractionResult used = super.mobInteract(player, hand);
+            if (used.consumesAction() || isSaddled() || !isSaddleable() || !stack.is(Items.SADDLE)) {
+                return used;
+            }
+            if (!level().isClientSide()) {
+                equipSaddle(stack, SoundSource.NEUTRAL);
+                stack.consume(1, player);
+                gameEvent(GameEvent.EQUIP);
+            }
+            return InteractionResult.SUCCESS;
         }
         if (player.isSecondaryUseActive()) {
             if (!stack.is(Items.SHEARS)) {
@@ -158,7 +166,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             if (!level().isClientSide()) {
                 entityData.set(DATA_SADDLED, false);
                 player.getInventory().placeItemBackInInventory(new ItemStack(Items.SADDLE));
-                stack.hurtAndBreak(1, player, getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 level().playSound(null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
             return InteractionResult.SUCCESS;
@@ -234,6 +242,12 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
         return super.getDismountLocationForPassenger(passenger);
     }
 
+    // Vanilla turns the AI off while a player steers, and flight and rider attacks run in it
+    @Override
+    public boolean isEffectiveAi() {
+        return !level().isClientSide() && !isNoAi();
+    }
+
     @Override
     protected void updateControlFlags() {
         super.updateControlFlags();
@@ -255,7 +269,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
 
     @Override
     public boolean isPickable() {
-        return super.isPickable() && !(level().isClientSide() && isControlledByLocalInstance());
+        return super.isPickable() && !(level().isClientSide() && isLocalInstanceAuthoritative());
     }
 
     public void setRenderedSeat(Vec3 seat) {
@@ -296,7 +310,7 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     @Override
     protected void tickRidden(Player player, Vec3 input) {
         super.tickRidden(player, input);
-        if (isControlledByLocalInstance()) {
+        if (isLocalInstanceAuthoritative()) {
             aimTicks = player.swinging ? AIM_TICKS : Math.max(0, aimTicks - 1);
             if (!freeLook || aimTicks > 0 || player.xxa != 0.0f || player.zza != 0.0f || activeAttack() != 0) {
                 setYRot(Mth.approachDegrees(getYRot(), player.getYRot(), TURN));
@@ -325,13 +339,12 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
             return;
         }
         move(MoverType.SELF, getDeltaMovement());
-        calculateEntityAnimation(false);
     }
 
     @Override
-    public void lerpMotion(double x, double y, double z) {
-        if (!ridden() || !isControlledByLocalInstance()) {
-            super.lerpMotion(x, y, z);
+    public void lerpMotion(Vec3 movement) {
+        if (!ridden() || !isLocalInstanceAuthoritative()) {
+            super.lerpMotion(movement);
         }
     }
 
@@ -345,11 +358,8 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (!(level() instanceof ServerLevel server)) {
-            return;
-        }
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         tickFlight(server);
         if (riderCooldown > 0) {
             riderCooldown--;
@@ -437,17 +447,17 @@ public abstract class LairMount extends LairKeeper implements PlayerRideableJump
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("Saddled", isSaddled());
-        tag.putBoolean("Flying", lifted());
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Saddled", isSaddled());
+        output.putBoolean("Flying", lifted());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        entityData.set(DATA_SADDLED, tag.getBoolean("Saddled"));
-        if (tag.getBoolean("Flying")) {
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(DATA_SADDLED, input.getBooleanOr("Saddled", false));
+        if (input.getBooleanOr("Flying", false)) {
             setFlightState(STATE_AIRBORNE);
         }
     }

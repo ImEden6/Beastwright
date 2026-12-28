@@ -1,17 +1,19 @@
 package com.mervyn.beastwright.entity;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -135,7 +137,7 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity, Beam {
             for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, box, e -> isValidTarget(e, owner))) {
                 Vec3 center = target.getBoundingBox().getCenter();
                 if (distanceToSegment(center, start, tip) <= 0.95 + target.getBbWidth() * 0.4) {
-                    target.hurt(owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 7.0f);
+                    target.hurtServer(server, owner instanceof LivingEntity l ? damageSources().mobAttack(l) : damageSources().magic(), 7.0f);
                     target.igniteForTicks(80);
                 }
             }
@@ -163,17 +165,22 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity, Beam {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        entityData.set(DATA_DURATION, tag.getInt("Duration"));
-        entityData.set(DATA_YAW, tag.getFloat("Yaw"));
-        entityData.set(DATA_PITCH, tag.getFloat("Pitch"));
+    public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+        return false;
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Duration", entityData.get(DATA_DURATION));
-        tag.putFloat("Yaw", beamYaw());
-        tag.putFloat("Pitch", beamPitch());
+    protected void readAdditionalSaveData(ValueInput input) {
+        entityData.set(DATA_DURATION, input.getIntOr("Duration", 0));
+        entityData.set(DATA_YAW, input.getFloatOr("Yaw", 0.0f));
+        entityData.set(DATA_PITCH, input.getFloatOr("Pitch", 0.0f));
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Duration", entityData.get(DATA_DURATION));
+        output.putFloat("Yaw", beamYaw());
+        output.putFloat("Pitch", beamPitch());
     }
 
     @Override
@@ -183,7 +190,7 @@ public class KintsugiMoltenBeam extends Entity implements GeoEntity, Beam {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "beam", 0, state -> state.setAndContinue(CHARGE)));
+        controllers.add(new AnimationController<>("beam", 0, state -> state.setAndContinue(CHARGE)));
     }
 
     @Override

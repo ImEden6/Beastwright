@@ -2,13 +2,12 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.ConservatoryStag;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 
-public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag> {
+public class ConservatoryStagRenderer<R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<ConservatoryStag, R> {
 
     private static final String[] LOCATORS = {
             "fetlock_fl", "fetlock_fr", "fetlock_rl", "fetlock_rr",
@@ -20,22 +19,8 @@ public class ConservatoryStagRenderer extends GeoEntityRenderer<ConservatoryStag
     public ConservatoryStagRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("conservatory_stag"));
         this.shadowRadius = 2.7f;
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/conservatory_stag_glowmask.png")));
-    }
-
-    @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            ConservatoryStag animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * 1.8f, heightScale * 1.8f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+        withScale(1.8f);
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/conservatory_stag_glowmask.png")));
     }
 }

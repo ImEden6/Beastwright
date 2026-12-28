@@ -2,13 +2,12 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.OrreryLeviathan;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 
-public class OrreryLeviathanRenderer extends GeoEntityRenderer<OrreryLeviathan> {
+public class OrreryLeviathanRenderer<R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<OrreryLeviathan, R> {
 
     private static final float MODEL_SCALE = 1.3f;
 
@@ -19,22 +18,8 @@ public class OrreryLeviathanRenderer extends GeoEntityRenderer<OrreryLeviathan> 
     public OrreryLeviathanRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("orrery_leviathan"));
         this.shadowRadius = 2.6f;
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/orrery_leviathan_glowmask.png")));
-    }
-
-    @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            OrreryLeviathan animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * MODEL_SCALE, heightScale * MODEL_SCALE, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+        withScale(MODEL_SCALE);
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/orrery_leviathan_glowmask.png")));
     }
 }

@@ -125,7 +125,7 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -135,7 +135,7 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -155,8 +155,8 @@ public class HarlequinMarionette extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -201,12 +201,12 @@ public class HarlequinMarionette extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<HarlequinMarionette> move = new WalkController<>(this, List.of(WALK), state -> {
+        WalkController<HarlequinMarionette> move = new WalkController<>(List.of(WALK), state -> {
             state.setControllerSpeed(1.0f);
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 state.setControllerSpeed(WALK_SPEED);
                 return state.setAndContinue(WALK);
             }
@@ -215,7 +215,7 @@ public class HarlequinMarionette extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<HarlequinMarionette> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<HarlequinMarionette> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -371,7 +371,7 @@ public class HarlequinMarionette extends LairBoss {
                         Vec3 center = position().add(look.x * 1.8, 0.0, look.z * 1.8);
                         AABB box = new AABB(center, center).inflate(3.5, 2.5, 3.5);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, HarlequinMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 13.0f);
+                            e.hurtServer(server, damageSources().mobAttack(HarlequinMarionette.this), 13.0f);
                             e.push(look.x * 0.9, 0.3, look.z * 0.9);
                             e.hurtMarked = true;
                         }
@@ -391,7 +391,7 @@ public class HarlequinMarionette extends LairBoss {
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 20.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > 0.0)) {
                                 e.invulnerableTime = 0;
-                                e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 6.0f);
+                                e.hurtServer(server, damageSources().mobAttack(HarlequinMarionette.this), 6.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 0.45, 0.15, push.z * 0.45);
                                 e.hurtMarked = true;
@@ -414,7 +414,7 @@ public class HarlequinMarionette extends LairBoss {
                     if (tick == 34) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.HARLEQUIN_MARIONETTE_POUNCE.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), HarlequinMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 14.0f);
+                            e.hurtServer(server, damageSources().mobAttack(HarlequinMarionette.this), 14.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.25, 0.5, push.z * 1.25);
@@ -432,7 +432,7 @@ public class HarlequinMarionette extends LairBoss {
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 25.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.1)) {
                                 e.invulnerableTime = 0;
-                                e.hurt(damageSources().mobAttack(HarlequinMarionette.this), 7.0f);
+                                e.hurtServer(server, damageSources().mobAttack(HarlequinMarionette.this), 7.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 0.65, 0.2, push.z * 0.65);
                                 e.hurtMarked = true;

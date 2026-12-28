@@ -9,9 +9,11 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -41,13 +43,13 @@ public abstract class ConfiguredLair extends Structure {
     public static void configure(RegistryAccess registries) {
         BWConfig config = BWConfig.get();
         Registry<Structure> structures = registries.lookupOrThrow(Registries.STRUCTURE);
-        config.lairs().keySet().stream().filter(id -> !(structures.get(id) instanceof ConfiguredLair))
+        config.lairs().keySet().stream().filter(id -> !(structures.getValue(id) instanceof ConfiguredLair))
                 .forEach(id -> Constants.LOG.warn("The config names a lair that doesn't exist: {}", id));
         config.bosses().keySet().stream().filter(id -> !BuiltInRegistries.ENTITY_TYPE.containsKey(id))
                 .forEach(id -> Constants.LOG.warn("The config names a boss that doesn't exist: {}", id));
-        structures.holders().forEach(holder -> {
+        structures.listElements().forEach(holder -> {
             if (holder.value() instanceof ConfiguredLair lair) {
-                lair.id = holder.key().location();
+                lair.id = holder.key().identifier();
                 lair.most = config.most(lair.id);
                 BWConfig.Lair own = config.lairs().get(lair.id);
                 lair.biomes = own == null ? null : own.biomes().map(names -> find(registries.lookupOrThrow(Registries.BIOME), names)).orElse(null);
@@ -67,7 +69,7 @@ public abstract class ConfiguredLair extends Structure {
             if (name.tag()) {
                 registry.getTagOrEmpty(TagKey.create(Registries.BIOME, name.id())).forEach(found::add);
             } else {
-                registry.getHolder(name.id()).ifPresent(found::add);
+                registry.get(name.id()).ifPresent(found::add);
             }
             if (found.size() == before) {
                 Constants.LOG.warn("The config names a biome that adds nothing: {}", name);
@@ -89,9 +91,9 @@ public abstract class ConfiguredLair extends Structure {
     protected abstract Optional<GenerationStub> findSpot(GenerationContext context);
 
     @Override
-    public StructureStart generate(RegistryAccess registries, ChunkGenerator generator, BiomeSource biomeSource, RandomState random, StructureTemplateManager templates,
+    public StructureStart generate(Holder<Structure> selected, ResourceKey<Level> dimension, RegistryAccess registries, ChunkGenerator generator, BiomeSource biomeSource, RandomState random, StructureTemplateManager templates,
                                    long seed, ChunkPos chunk, int references, LevelHeightAccessor heights, Predicate<Holder<Biome>> validBiome) {
-        StructureStart start = super.generate(registries, generator, biomeSource, random, templates, seed, chunk, references, heights, validBiome);
+        StructureStart start = super.generate(selected, dimension, registries, generator, biomeSource, random, templates, seed, chunk, references, heights, validBiome);
         return !start.isValid() || LairCount.take(id, most, chunk) ? start : StructureStart.INVALID_START;
     }
 }

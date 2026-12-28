@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -24,7 +25,7 @@ public final class MothNightSpawner {
     }
 
     public static void tick(ServerLevel level) {
-        if (!BWConfig.get().wildMothDimensions().contains(level.dimension()) || level.isDay() || level.players().isEmpty()) {
+        if (!BWConfig.get().wildMothDimensions().contains(level.dimension()) || level.isBrightOutside() || level.players().isEmpty()) {
             return;
         }
         if (level.getRandom().nextInt(BWConfig.get().wildMothNights() * DARK_TICKS) != 0) {

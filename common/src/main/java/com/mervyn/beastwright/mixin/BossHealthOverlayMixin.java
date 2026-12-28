@@ -22,12 +22,12 @@ import java.util.Collection;
 @Mixin(BossHealthOverlay.class)
 public class BossHealthOverlayMixin {
 
-    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"))
+    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"))
     private Collection<LerpingBossEvent> beastwright$onlyFights(Collection<LerpingBossEvent> bars) {
         return bars.stream().filter(BossBars::shows).toList();
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/BossHealthOverlay;drawBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;)V"))
+    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/BossHealthOverlay;extractBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;)V"))
     private void beastwright$drawBar(BossHealthOverlay overlay, GuiGraphicsExtractor graphics, int x, int y, BossEvent bar, Operation<Void> vanilla, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
         ours.set(BossBars.draw(graphics, bar, x, y));
         if (ours.get()) {
@@ -37,7 +37,7 @@ public class BossHealthOverlayMixin {
         }
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I", shift = At.Shift.AFTER))
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", shift = At.Shift.AFTER))
     private void beastwright$makeRoom(GuiGraphicsExtractor graphics, CallbackInfo ci, @Share("ours") LocalBooleanRef ours, @Local(ordinal = 1) LocalIntRef next) {
         if (ours.get()) {
             next.set(next.get() + BossBars.EXTRA_STEP);

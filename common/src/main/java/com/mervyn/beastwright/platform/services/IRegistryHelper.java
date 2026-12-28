@@ -25,7 +25,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -46,7 +48,7 @@ public interface IRegistryHelper {
             String name,
             Component title,
             Supplier<ItemStack> icon,
-            CreativeModeTab.DisplayItemsGenerator items
+            Supplier<List<ItemStack>> items
     );
 
     <P extends StructureProcessor> Supplier<StructureProcessorType<P>> registerStructureProcessor(
@@ -67,4 +69,6 @@ public interface IRegistryHelper {
     Supplier<MapDecorationType> registerMapDecoration(String name, Supplier<MapDecorationType> type);
 
     <F extends LootItemFunction> Supplier<MapCodec<F>> registerLootFunction(String name, Supplier<MapCodec<F>> type);
+
+    <N extends NumberProvider> Supplier<MapCodec<N>> registerNumberProvider(String name, Supplier<MapCodec<N>> type);
 }

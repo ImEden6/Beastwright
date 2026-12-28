@@ -121,7 +121,6 @@ public class OrreryLeviathan extends LairBoss {
         FlyingPathNavigation nav = new FlyingPathNavigation(this, level);
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 
@@ -185,7 +184,7 @@ public class OrreryLeviathan extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -195,7 +194,7 @@ public class OrreryLeviathan extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -214,8 +213,8 @@ public class OrreryLeviathan extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         int atk = activeAttack();
         if (atk != ATK_NONE) {
             serverAttackTicks++;
@@ -265,11 +264,11 @@ public class OrreryLeviathan extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<OrreryLeviathan> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
+        AnimationController<OrreryLeviathan> move = new AnimationController<>("move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
                 return state.setAndContinue(GLIDE_SWIM);
             }
             return state.setAndContinue(IDLE_HOVER);
@@ -277,7 +276,7 @@ public class OrreryLeviathan extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<OrreryLeviathan> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<OrreryLeviathan> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -450,7 +449,7 @@ public class OrreryLeviathan extends LairBoss {
                         hurtMarked = true;
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.5), OrreryLeviathan.this::strikes)) {
                             if (diveHits.add(e.getId())) {
-                                e.hurt(damageSources().mobAttack(OrreryLeviathan.this), 16.0f);
+                                e.hurtServer(server, damageSources().mobAttack(OrreryLeviathan.this), 16.0f);
                                 e.push(diveDir.x * 1.4, 0.45, diveDir.z * 1.4);
                                 e.hurtMarked = true;
                             }
@@ -493,7 +492,7 @@ public class OrreryLeviathan extends LairBoss {
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10.0), OrreryLeviathan.this::strikes)) {
                             Vec3 diff = e.position().subtract(position());
                             if (diff.lengthSqr() <= 100.0) {
-                                e.hurt(damageSources().mobAttack(OrreryLeviathan.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(OrreryLeviathan.this), 14.0f);
                                 e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
                                 Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                                 e.push(push.x * 1.5, 0.45, push.z * 1.5);

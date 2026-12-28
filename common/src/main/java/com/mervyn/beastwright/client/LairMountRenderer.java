@@ -1,69 +1,57 @@
 package com.mervyn.beastwright.client;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.google.common.reflect.TypeToken;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.LairMount;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3d;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import org.joml.Vector3f;
 
-public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRenderer<T> {
+import java.util.function.Consumer;
+
+public abstract class LairMountRenderer<T extends LairMount, R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<T, R> {
+
+    private static final DataTicket<Boolean> SADDLED = DataTicket.create("beastwright_saddled", Boolean.class);
+    private static final DataTicket<Consumer<Vec3>> SEAT = DataTicket.create("beastwright_seat", new TypeToken<Consumer<Vec3>>() {});
 
     protected LairMountRenderer(EntityRendererProvider.Context context, String name, float lampsLeft, float shadow, String... locators) {
         super(context, new BossModel<>(name, lampsLeft));
         this.shadowRadius = shadow;
-        addRenderLayer(new LocatorLayer<>(this, locators));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));
+        withRenderLayer(new LocatorLayer<>(this, locators));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));
     }
 
     @Override
-    public void preRender(
-            PoseStack poseStack,
-            T animatable,
-            BakedGeoModel model,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        model.getBone("saddle").ifPresent(b -> b.setHidden(!animatable.isSaddled()));
+    public void addRenderData(T animatable, @Nullable Void relatedObject, R state, float partialTick) {
+        animatable.setFreeLook(!Minecraft.getInstance().options.getCameraType().isFirstPerson());
+        state.addGeckolibData(SADDLED, animatable.isSaddled());
+        state.addGeckolibData(SEAT, animatable::setRenderedSeat);
     }
 
     @Override
-    public void postRender(
-            PoseStack poseStack,
-            T animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            @Nullable VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour
-    ) {
-        super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (!isReRender) {
-            animatable.setFreeLook(!Minecraft.getInstance().options.getCameraType().isFirstPerson());
-            model.getBone("rider_seat").ifPresent(bone -> {
-                Vector3d at = bone.getLocalPosition();
-                if (at.y > 1.0) {
-                    float yaw = Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot);
-                    animatable.setRenderedSeat(new Vec3(at.x, at.y, at.z).yRot(yaw * Mth.DEG_TO_RAD));
-                }
-            });
+    public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots snapshots) {
+        if (!pass.getGeckolibData(SADDLED)) {
+            snapshots.ifPresent("saddle", bone -> bone.skipRender(true).skipChildrenRender(true));
         }
+    }
+
+    @Override
+    public void preRenderPass(RenderPassInfo<R> pass, SubmitNodeCollector renderTasks) {
+        pass.model().getBone("rider_seat").ifPresent(seat -> pass.addPerBoneRender(seat, (info, bone, tasks) -> {
+            Vector3f at = LocatorLayer.localMatrix(info).getTranslation(new Vector3f());
+            if (at.y > 1.0f) {
+                info.getGeckolibData(SEAT).accept(new Vec3(at).yRot(info.renderState().bodyRot * Mth.DEG_TO_RAD));
+            }
+        }));
     }
 }

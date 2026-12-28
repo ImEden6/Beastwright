@@ -10,16 +10,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.SleepStatus;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.clock.ClockTimeMarkers;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -76,7 +77,7 @@ public class Interiors {
         BlockPos at = origin(bosses.moveIn(boss));
         if (first) {
             // The house can reach the disk minutes before this does, and a crash in between gives its room to another boss
-            player.level().getServer().overworld().getDataStorage().save();
+            player.level().getServer().overworld().getDataStorage().saveAndJoin();
         }
         StructureTemplate house = house(level, boss);
         if (level.getBlockState(at.offset(house.getSize().getX() / 2, 0, house.getSize().getZ() / 2)).isAir()) {
@@ -84,7 +85,7 @@ public class Interiors {
             house.placeInWorld(level, at, at, settings, level.getRandom(), Block.UPDATE_CLIENTS);
         }
         creak(player);
-        Helm.keepAwake((ServerLevel) keeper.level(), keeper.getUUID(), keeper.blockPosition(), true);
+        Helm.keepAwake((ServerLevel) keeper.level(), keeper.blockPosition(), true);
         sendInside(player, level, boss);
         if (first && owner) {
             say(player, "hint");
@@ -121,7 +122,7 @@ public class Interiors {
 
     static void climb(ServerPlayer player, LairKeeper keeper) {
         send(player, new TeleportTransition((ServerLevel) keeper.level(), keeper.position().add(keeper.lookout()), Vec3.ZERO, keeper.yBodyRot, 0.0f, TeleportTransition.DO_NOTHING));
-        player.startRiding(keeper, true);
+        player.startRiding(keeper, true, true);
     }
 
     public static void climbDown(ServerPlayer player, LairKeeper keeper) {
@@ -249,14 +250,14 @@ public class Interiors {
     }
 
     private static void sendToSpawn(ServerPlayer player) {
-        send(player, new TeleportTransition(player.level().getServer().overworld(), player, TeleportTransition.DO_NOTHING));
+        send(player, TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING));
     }
 
     private static void send(ServerPlayer player, TeleportTransition to) {
         player.stopRiding();
-        player.changeDimension(to);
-        // The player still remembers the block they stood on in the other world, and would load it in this one
+        // The player still remembers the block they stood on in this world, and would load it in the other one
         player.setOnGround(false);
+        player.teleport(to);
         player.resetFallDistance();
         player.setAirSupply(player.getMaxAirSupply());
         creak(player);
@@ -276,7 +277,7 @@ public class Interiors {
         }
         Helm.tick(level);
         ServerLevel outside = level.getServer().overworld();
-        openBorder(level, outside);
+        openBorder(level);
         sleep(level, outside);
         for (ServerPlayer player : List.copyOf(level.players())) {
             if (player.tickCount % 20 == 0) {
@@ -300,22 +301,16 @@ public class Interiors {
         }
     }
 
-    // The overworld's border is copied onto every dimension, which would put most plots outside a small one
-    private static void openBorder(ServerLevel level, ServerLevel outside) {
-        double full = WorldBorder.DEFAULT_SETTINGS.getSize();
-        if (level.getWorldBorder().getSize() < full) {
-            level.getWorldBorder().applySettings(WorldBorder.DEFAULT_SETTINGS);
-        }
-        if (outside.getWorldBorder().getSize() < full) {
-            for (ServerPlayer player : level.players()) {
-                if (player.tickCount % 20 == 1) {
-                    player.connection.send(new ClientboundInitializeBorderPacket(level.getWorldBorder()));
-                }
-            }
+    // A border set by someone standing in here would cut off most plots
+    private static void openBorder(ServerLevel level) {
+        WorldBorder border = level.getWorldBorder();
+        if (border.getSize() < WorldBorder.MAX_SIZE) {
+            border.setCenter(0.0, 0.0);
+            border.setSize(WorldBorder.MAX_SIZE);
         }
     }
 
-    // Vanilla lets a sleeping dimension skip the night only for itself, and time belongs to the overworld
+    // Vanilla lets a sleeping dimension skip the night without asking the overworld, so the sleepers here are woken before it looks
     private static void sleep(ServerLevel level, ServerLevel outside) {
         if (level.players().stream().noneMatch(Player::isSleepingLongEnough)) {
             return;
@@ -324,17 +319,26 @@ public class Interiors {
                 + outside.players().stream().filter(Player::isSleeping).count();
         long awake = level.players().stream().filter(p -> !p.isSpectator() && !p.isSleepingLongEnough()).count()
                 + outside.players().stream().filter(p -> !p.isSpectator() && !p.isSleeping()).count();
-        int percentage = level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+        int percentage = level.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (asleep < Math.max(1, Mth.ceil((asleep + awake) * percentage / 100.0f))) {
             level.players().stream().filter(Player::isSleepingLongEnough).forEach(p -> say(p, "others_awake"));
+            SleepStatus here = new SleepStatus();
+            here.update(level.players());
+            if (here.areEnoughDeepSleeping(percentage, level.players())) {
+                wake(level);
+            }
             return;
         }
-        if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-            long next = outside.getDayTime() + 24000L;
-            outside.setDayTime(next - next % 24000L);
+        if (level.getGameRules().get(GameRules.ADVANCE_TIME)) {
+            outside.dimensionType().defaultClock().ifPresent(clock -> outside.clockManager().moveToTimeMarker(clock, ClockTimeMarkers.WAKE_UP_FROM_SLEEP));
         }
-        if (level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE) && outside.isRaining()) {
-            outside.setWeatherParameters(0, 0, false, false);
+        wake(level);
+        if (level.getGameRules().get(GameRules.ADVANCE_WEATHER) && outside.isRaining()) {
+            outside.resetWeatherCycle();
         }
+    }
+
+    private static void wake(ServerLevel level) {
+        List.copyOf(level.players()).stream().filter(Player::isSleeping).forEach(p -> p.stopSleepInBed(false, false));
     }
 }

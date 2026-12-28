@@ -3,10 +3,11 @@ package com.mervyn.beastwright.client;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.StainedGlassMoth;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 
-public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth> {
+public class StainedGlassMothRenderer<R extends LivingEntityRenderState & GeoRenderState> extends BossRenderer<StainedGlassMoth, R> {
 
     private static final String[] LOCATORS = {
             "halo_focus", "head_focus", "lantern_core",
@@ -16,7 +17,7 @@ public class StainedGlassMothRenderer extends GeoEntityRenderer<StainedGlassMoth
     public StainedGlassMothRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("stained_glass_moth", BossModel.DEAD_GLASS));
         this.shadowRadius = 1.1f;
-        addRenderLayer(new LocatorLayer<>(this, LOCATORS));
-        addRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));
+        withRenderLayer(new LocatorLayer<>(this, LOCATORS));
+        withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));
     }
 }

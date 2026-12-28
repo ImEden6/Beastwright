@@ -3,17 +3,20 @@ package com.mervyn.beastwright.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 // Iris only loads the glowing _s map for textures that are exactly SimpleTexture, so this same picture stays dark under shaders
 public class UnlitTexture extends SimpleTexture {
 
     private static final int OPAQUE = 255;
+    private static final Set<Identifier> LOADED = new HashSet<>();
     private final float lampsLeft;
     private final float glassLeft;
 
@@ -25,31 +28,30 @@ public class UnlitTexture extends SimpleTexture {
 
     public static Identifier of(Identifier texture, float lampsLeft, float glassLeft) {
         Identifier unlit = texture.withPrefix("unlit/");
-        TextureManager textures = Minecraft.getInstance().getTextureManager();
-        if (textures.getTexture(unlit, null) == null) {
-            textures.register(unlit, new UnlitTexture(texture, lampsLeft, glassLeft));
+        if (LOADED.add(unlit)) {
+            Minecraft.getInstance().getTextureManager().registerAndLoad(unlit, new UnlitTexture(texture, lampsLeft, glassLeft));
         }
         return unlit;
     }
 
     @Override
-    protected TextureImage getTextureImage(ResourceManager resources) {
-        TextureImage image = super.getTextureImage(resources);
-        try (TextureImage glow = TextureImage.load(resources, location.withPath(path -> path.replace(".png", "_glowmask.png")))) {
-            NativeImage skin = image.getImage();
-            NativeImage lamps = glow.getImage();
+    public TextureContents loadContents(ResourceManager resources) throws IOException {
+        TextureContents contents = super.loadContents(resources);
+        try (TextureContents glow = TextureContents.load(resources, resourceId().withPath(path -> path.replace(".png", "_glowmask.png")))) {
+            NativeImage skin = contents.image();
+            NativeImage lamps = glow.image();
             for (int x = 0; x < skin.getWidth(); x++) {
                 for (int y = 0; y < skin.getHeight(); y++) {
-                    int lamp = lamps.getPixelRGBA(x * lamps.getWidth() / skin.getWidth(), y * lamps.getHeight() / skin.getHeight());
-                    int old = skin.getPixelRGBA(x, y);
-                    float left = FastColor.ABGR32.alpha(lamp) > 0 ? lampsLeft : FastColor.ABGR32.alpha(old) < OPAQUE ? glassLeft : 1.0f;
-                    skin.setPixelRGBA(x, y, FastColor.ABGR32.color(FastColor.ABGR32.alpha(old), (int) (FastColor.ABGR32.blue(old) * left), (int) (FastColor.ABGR32.green(old) * left), (int) (FastColor.ABGR32.red(old) * left)));
+                    int lamp = lamps.getPixel(x * lamps.getWidth() / skin.getWidth(), y * lamps.getHeight() / skin.getHeight());
+                    int old = skin.getPixel(x, y);
+                    float left = ARGB.alpha(lamp) > 0 ? lampsLeft : ARGB.alpha(old) < OPAQUE ? glassLeft : 1.0f;
+                    skin.setPixel(x, y, ARGB.color(ARGB.alpha(old), (int) (ARGB.red(old) * left), (int) (ARGB.green(old) * left), (int) (ARGB.blue(old) * left)));
                 }
             }
-            return image;
+            return contents;
         } catch (IOException e) {
-            image.close();
-            return new TextureImage(e);
+            contents.close();
+            throw e;
         }
     }
 }

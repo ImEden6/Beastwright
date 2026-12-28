@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -120,7 +121,6 @@ public class ChandelierMedusa extends LairKeeper {
         FlyingPathNavigation nav = new FlyingPathNavigation(this, level);
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 
@@ -162,7 +162,7 @@ public class ChandelierMedusa extends LairKeeper {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return false;
     }
 
@@ -218,7 +218,7 @@ public class ChandelierMedusa extends LairKeeper {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -228,7 +228,7 @@ public class ChandelierMedusa extends LairKeeper {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -247,8 +247,8 @@ public class ChandelierMedusa extends LairKeeper {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         int atk = activeAttack();
         if (atk != ATK_NONE) {
             serverAttackTicks++;
@@ -308,11 +308,11 @@ public class ChandelierMedusa extends LairKeeper {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<ChandelierMedusa> move = new AnimationController<>(this, "move", MOVE_BLEND, state -> {
+        AnimationController<ChandelierMedusa> move = new AnimationController<>("move", MOVE_BLEND, state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.004) {
                 return state.setAndContinue(SWIM);
             }
             return state.setAndContinue(IDLE);
@@ -320,7 +320,7 @@ public class ChandelierMedusa extends LairKeeper {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<ChandelierMedusa> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<ChandelierMedusa> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -460,7 +460,7 @@ public class ChandelierMedusa extends LairKeeper {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double dy = e.getY() - getY();
                             if (diff.lengthSqr() <= 49.0 && dy >= -6.0 && dy <= 7.0 && (diff.lengthSqr() < 1e-4 || diff.normalize().dot(look) > 0.2)) {
-                                e.hurt(damageSources().mobAttack(ChandelierMedusa.this), 11.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ChandelierMedusa.this), 11.0f);
                                 Vec3 push = diff.normalize();
                                 Shove.push(e, push.x * 1.1, 0.35, push.z * 1.1);
                             }
@@ -478,7 +478,7 @@ public class ChandelierMedusa extends LairKeeper {
                     if (tick == 29) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_PRISM_CAGE.get(), SoundSource.HOSTILE, 1.4f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(7.5), ChandelierMedusa.this::strikes)) {
-                            e.hurt(damageSources().magic(), dealt(13.0f));
+                            e.hurtServer(server, damageSources().magic(), dealt(13.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
                             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                         }
@@ -513,7 +513,7 @@ public class ChandelierMedusa extends LairKeeper {
                     if (tick == 36) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.CHANDELIER_MEDUSA_VORTEX_BURST.get(), SoundSource.HOSTILE, 1.3f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.5), ChandelierMedusa.this::strikes)) {
-                            e.hurt(damageSources().magic(), dealt(10.0f));
+                            e.hurtServer(server, damageSources().magic(), dealt(10.0f));
                             e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0));
                         }
                     }

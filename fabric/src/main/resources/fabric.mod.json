@@ -17,8 +17,7 @@
     "environment": "*",
     "mixins": [
         "${mod_id}.mixins.json",
-        "${mod_id}.bossbar.mixins.json",
-        "${mod_id}.particles.mixins.json"
+        "${mod_id}.bossbar.mixins.json"
     ],
     "entrypoints": {
         "main": [
@@ -27,6 +26,7 @@
         "client": [
             "com.mervyn.beastwright.BeastwrightFabricClient"
         ],
+        "fabric-gametest": ["com.mervyn.beastwright.gametest.FabricGameTests"],
         "journeymap": [
             "com.mervyn.beastwright.client.JourneyMapMarks"
         ]

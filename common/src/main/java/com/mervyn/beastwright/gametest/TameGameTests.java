@@ -26,12 +26,11 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
@@ -40,12 +39,14 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -54,7 +55,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -70,6 +70,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -109,8 +111,7 @@ public class TameGameTests {
             "conservatory_stag", BWEntities.CONSERVATORY_STAG
     );
 
-    @GameTestGenerator
-    public static Collection<TestFunction> tests() {
+    static Collection<TestFunction> tests() {
         List<TestFunction> tests = new ArrayList<>();
         BOSSES.forEach((name, type) -> {
             tests.add(each("tame_" + name + "_never_targets_owner", 140, type, TameGameTests::neverTargetsOwner));
@@ -181,15 +182,15 @@ public class TameGameTests {
             leave(helper, player);
         }
         level.getEntitiesOfClass(Entity.class, around(helper)).forEach(Entity::discard);
-        for (BlockPos pos : BlockPos.betweenClosed(-1, 1, -1, 8, 6, 8)) {
+        for (BlockPos pos : BlockPos.betweenClosed(-1, -1, -1, 8, 6, 8)) {
             if (helper.getBlockState(pos).is(Blocks.BARRIER)) {
-                helper.setBlock(pos, Blocks.AIR);
+                helper.setBlock(pos, pos.getY() < 0 ? Blocks.GRASS_BLOCK : Blocks.AIR);
             }
         }
         FORCED.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), false));
         FORCED.clear();
         ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(BOSS)), 3).forEach(chunk -> {
-            if (level.setChunkForced(chunk.x, chunk.z, true)) {
+            if (level.setChunkForced(chunk.x(), chunk.z(), true)) {
                 FORCED.add(chunk);
             }
         });
@@ -573,7 +574,7 @@ public class TameGameTests {
         helper.startSequence()
                 .thenExecuteAfter(70, () -> {
                     helper.assertTrue(boss.getTarget() == null, "boss picked a fight with " + boss.getTarget());
-                    helper.assertTrue(owner.hurt(owner.damageSources().mobAttack(pig), 1.0f), "owner didn't get hurt");
+                    helper.assertTrue(owner.hurtServer(helper.getLevel(), owner.damageSources().mobAttack(pig), 1.0f), "owner didn't get hurt");
                 })
                 .thenExecuteAfter(5, () -> {
                     helper.assertTrue(boss.getTarget() == pig, "boss ignored what hurt its owner, target " + boss.getTarget());
@@ -582,8 +583,22 @@ public class TameGameTests {
                 .thenSucceed();
     }
 
+    static CompoundTag save(Entity entity) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
+        entity.saveWithoutId(output);
+        return output.buildResult();
+    }
+
+    private static void load(Entity entity, CompoundTag tag) {
+        entity.load(TagValueInput.create(ProblemReporter.DISCARDING, entity.registryAccess(), tag));
+    }
+
     static TamedBosses reread(MinecraftServer server, TamedBosses bosses) {
-        return reread(server, bosses.save(new CompoundTag(), server.registryAccess()));
+        return reread(server, saved(server, bosses));
+    }
+
+    static CompoundTag saved(MinecraftServer server, TamedBosses bosses) {
+        return (CompoundTag) TamedBosses.CODEC.encodeStart(server.registryAccess().createSerializationContext(NbtOps.INSTANCE), bosses).getOrThrow();
     }
 
     static TamedBosses reread(MinecraftServer server, CompoundTag data) {
@@ -592,10 +607,12 @@ public class TameGameTests {
         NbtUtils.addCurrentDataVersion(file);
         try {
             Path folder = Files.createTempDirectory("tamed_bosses");
-            Path saved = folder.resolve(Constants.MOD_ID + "_tamed_bosses.dat");
+            Path saved = TamedBosses.TYPE.id().withSuffix(".dat").resolveAgainst(folder);
+            Files.createDirectories(saved.getParent());
             NbtIo.writeCompressed(file, saved);
-            TamedBosses loaded = TamedBosses.get(new SavedDataStorage(folder.toFile(), server.getFixerUpper(), server.registryAccess()));
+            TamedBosses loaded = TamedBosses.get(new SavedDataStorage(folder, server.getFixerUpper(), server.registryAccess()));
             Files.delete(saved);
+            Files.delete(saved.getParent());
             Files.delete(folder);
             return loaded;
         } catch (IOException e) {
@@ -657,14 +674,14 @@ public class TameGameTests {
         ServerPlayer owner = survivor(helper, 1.5, 2.0, 1.5);
         ServerPlayer stranger = survivor(helper, 0.5, 2.0, 0.5);
         EntityType<? extends LairKeeper> type = BWEntities.LIGHTHOUSE_BASTION.get();
-        CompoundTag old = helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS).saveWithoutId(new CompoundTag());
+        CompoundTag old = save(helper.spawnWithNoFreeWill(BWEntities.LIGHTHOUSE_BASTION.get(), BOSS));
         out(helper, type).getFirst().discard();
         ListTag tags = new ListTag();
         tags.add(StringTag.valueOf(BindingItem.TAMED));
         tags.add(StringTag.valueOf(BindingItem.OWNER_PREFIX + owner.getUUID()));
         old.put("Tags", tags);
         LairKeeper boss = type.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
-        boss.load(old);
+        load(boss, old);
         helper.getLevel().addFreshEntity(boss);
         TamedBosses bosses = TamedBosses.get(helper.getLevel().getServer());
 
@@ -746,20 +763,20 @@ public class TameGameTests {
         LairKeeper boss = tamed(helper, BWEntities.CUPOLA_ORBWEAVER.get(), owner);
         boss.setStaying(true);
         boss.setGeneration(3);
-        CompoundTag saved = boss.saveWithoutId(new CompoundTag());
+        CompoundTag saved = save(boss);
         LairKeeper loaded = BWEntities.CUPOLA_ORBWEAVER.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
-        loaded.load(saved);
+        load(loaded, saved);
         helper.assertTrue(owner.getUUID().equals(loaded.getOwnerUUID()), "owner lost on reload");
         helper.assertTrue(loaded.staying(), "stay mode lost on reload");
         helper.assertTrue(loaded.generation() == 3, "generation lost on reload");
 
-        CompoundTag old = BWEntities.CUPOLA_ORBWEAVER.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED).saveWithoutId(new CompoundTag());
+        CompoundTag old = save(BWEntities.CUPOLA_ORBWEAVER.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED));
         ListTag tags = new ListTag();
         tags.add(StringTag.valueOf(BindingItem.TAMED));
         tags.add(StringTag.valueOf(BindingItem.OWNER_PREFIX + owner.getUUID()));
         old.put("Tags", tags);
         LairKeeper legacy = BWEntities.CUPOLA_ORBWEAVER.get().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
-        legacy.load(old);
+        load(legacy, old);
         helper.assertTrue(owner.getUUID().equals(legacy.getOwnerUUID()), "old save lost its owner");
         helper.assertTrue(legacy.tamed() && !legacy.staying(), "old save should load tamed and following");
         leave(helper, owner);
@@ -924,7 +941,7 @@ public class TameGameTests {
                 .thenExecuteAfter(5, () -> {
                     VictorianDragon boss = out(helper, type).getFirst();
                     locket[0] = bind(helper, boss, owner).copy();
-                    stale[0] = boss.saveWithoutId(new CompoundTag());
+                    stale[0] = save(boss);
 
                     useOnVault(helper, stranger);
                     helper.assertTrue(stranger.getMainHandItem().is(BWItems.BINDING_LOCKET.get()), "stranger got " + stranger.getMainHandItem());
@@ -940,7 +957,7 @@ public class TameGameTests {
                     helper.assertTrue(out(helper, type).isEmpty(), "old locket released the boss");
 
                     copy[0] = type.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
-                    copy[0].load(stale[0].copy());
+                    load(copy[0], stale[0].copy());
                     helper.getLevel().addFreshEntity(copy[0]);
                 })
                 .thenExecuteAfter(5, () -> {
@@ -949,7 +966,7 @@ public class TameGameTests {
                     helper.assertTrue(out(helper, type).size() == 1, "new locket didn't release the boss");
                     out(helper, type).getFirst().discard();
                     copy[1] = type.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
-                    copy[1].load(stale[0].copy());
+                    load(copy[1], stale[0].copy());
                     helper.getLevel().addFreshEntity(copy[1]);
                 })
                 .thenExecuteAfter(5, () -> {
@@ -1002,6 +1019,7 @@ public class TameGameTests {
         boss.equipSaddle(new ItemStack(Items.SADDLE), null);
         owner.interactOn(boss, InteractionHand.MAIN_HAND, boss.position());
         helper.assertTrue(owner.getVehicle() == boss && boss.ridden(), "owner couldn't mount");
+        owner.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         for (int id = 1; id <= 20; id++) {
             owner.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(id));
         }
@@ -1010,9 +1028,8 @@ public class TameGameTests {
 
     private static void steer(LairMount boss, ServerPlayer rider, double dy) {
         rider.connection.tick();
-        Entity at = EntityType.MARKER.create(boss.level(), EntitySpawnReason.TRIGGERED);
-        at.snapTo(boss.getX(), boss.getY() + dy, boss.getZ(), boss.getYRot(), boss.getXRot());
-        rider.connection.handleMoveVehicle(new ServerboundMoveVehiclePacket(at));
+        boolean onGround = !boss.level().noBlockCollision(boss, boss.getBoundingBox().move(0.0, dy - 0.01, 0.0));
+        rider.connection.handleMoveVehicle(new ServerboundMoveVehiclePacket(boss.position().add(0.0, dy, 0.0), boss.getYRot(), boss.getXRot(), onGround));
     }
 
     private static void saddle(GameTestHelper helper, EntityType<? extends LairMount> type) {
@@ -1025,7 +1042,7 @@ public class TameGameTests {
         boss.tame(owner);
         owner.interactOn(boss, InteractionHand.MAIN_HAND, boss.position());
         helper.assertTrue(boss.isSaddled() && owner.getMainHandItem().isEmpty(), "the saddle didn't go on");
-        helper.assertTrue(boss.saveWithoutId(new CompoundTag()).getBoolean("Saddled"), "the saddle isn't saved");
+        helper.assertTrue(save(boss).getBooleanOr("Saddled", false), "the saddle isn't saved");
 
         stranger.interactOn(boss, InteractionHand.MAIN_HAND, boss.position());
         helper.assertFalse(stranger.isPassenger(), "a stranger got on");
@@ -1072,7 +1089,7 @@ public class TameGameTests {
                 })
                 .thenExecuteAfter(280, () -> {
                     helper.assertTrue(boss.flightState() == LairMount.STATE_AIRBORNE, "it came down on its own, state " + boss.flightState());
-                    helper.assertTrue(boss.saveWithoutId(new CompoundTag()).getBoolean("Flying"), "it would forget it's flying after a reload");
+                    helper.assertTrue(save(boss).getBooleanOr("Flying", false), "it would forget it's flying after a reload");
                     helper.assertTrue(boss.getY() - floor > 8.5, "it only got up to " + (boss.getY() - floor));
                     husk[0] = husk(helper, new BlockPos(4, 2, 14));
                     villager[0] = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(5, 2, 14));

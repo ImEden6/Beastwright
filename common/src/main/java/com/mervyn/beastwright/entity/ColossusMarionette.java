@@ -124,7 +124,7 @@ public class ColossusMarionette extends LairBoss {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
+    public ResourceKey<LootTable> getDefaultLootTable() {
         return BOSS_LOOT;
     }
 
@@ -134,7 +134,7 @@ public class ColossusMarionette extends LairBoss {
     }
 
     @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -149,8 +149,8 @@ public class ColossusMarionette extends LairBoss {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (attackCooldown > 0 && activeAttack() == ATK_NONE) {
             attackCooldown--;
         }
@@ -190,11 +190,11 @@ public class ColossusMarionette extends LairBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        WalkController<ColossusMarionette> move = new WalkController<>(this, List.of(MARCH), state -> {
+        WalkController<ColossusMarionette> move = new WalkController<>(List.of(MARCH), state -> {
             if (isDeadOrDying()) {
                 return state.setAndContinue(DEATH);
             }
-            if (state.isMoving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (moving() || getDeltaMovement().horizontalDistanceSqr() > 0.002) {
                 return state.setAndContinue(MARCH);
             }
             return state.setAndContinue(IDLE);
@@ -202,7 +202,7 @@ public class ColossusMarionette extends LairBoss {
         move.setParticleKeyframeHandler(this::puff);
         controllers.add(move);
 
-        AnimationController<ColossusMarionette> action = new AnimationController<>(this, "action", ACTION_BLEND, state -> {
+        AnimationController<ColossusMarionette> action = new AnimationController<>("action", ACTION_BLEND, state -> {
             if (isDeadOrDying()) {
                 return PlayState.STOP;
             }
@@ -332,7 +332,7 @@ public class ColossusMarionette extends LairBoss {
                         Vec3 center = position().add(look.x * 2.5, 0.0, look.z * 2.5);
                         AABB box = new AABB(center, center).inflate(5.0, 3.5, 5.0);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, box, ColossusMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(ColossusMarionette.this), 16.0f);
+                            e.hurtServer(server, damageSources().mobAttack(ColossusMarionette.this), 16.0f);
                             Vec3 push = e.position().subtract(center);
                             Vec3 dir = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0.0, push.z).normalize() : new Vec3(look.x, 0.0, look.z).normalize();
                             e.push(dir.x * 1.3, 0.45, dir.z * 1.3);
@@ -353,7 +353,7 @@ public class ColossusMarionette extends LairBoss {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 20.25 && (distSqr < 1e-4 || diff.normalize().dot(look) > -0.15)) {
-                                e.hurt(damageSources().mobAttack(ColossusMarionette.this), 14.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ColossusMarionette.this), 14.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 1.5, 0.35, push.z * 1.5);
                                 e.hurtMarked = true;
@@ -365,7 +365,7 @@ public class ColossusMarionette extends LairBoss {
                     if (tick == 14) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_DRIVE_IN.get(), SoundSource.HOSTILE, 1.5f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.0), ColossusMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(ColossusMarionette.this), 10.0f);
+                            e.hurtServer(server, damageSources().mobAttack(ColossusMarionette.this), 10.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 0.9, 0.3, push.z * 0.9);
@@ -396,7 +396,7 @@ public class ColossusMarionette extends LairBoss {
                             Vec3 diff = new Vec3(e.getX() - getX(), 0.0, e.getZ() - getZ());
                             double distSqr = diff.lengthSqr();
                             if (distSqr <= 16.0 && (distSqr < 1e-4 || diff.normalize().dot(look) > 0.1)) {
-                                e.hurt(damageSources().mobAttack(ColossusMarionette.this), 13.0f);
+                                e.hurtServer(server, damageSources().mobAttack(ColossusMarionette.this), 13.0f);
                                 Vec3 push = distSqr > 1e-4 ? diff.normalize() : look;
                                 e.push(push.x * 0.7, 0.95, push.z * 0.7);
                                 e.hurtMarked = true;
@@ -423,7 +423,7 @@ public class ColossusMarionette extends LairBoss {
                     if (tick == 30) {
                         server.playSound(null, getX(), getY(), getZ(), BWSounds.COLOSSUS_MARIONETTE_LEAP_SLAM.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
                         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6.5), ColossusMarionette.this::strikes)) {
-                            e.hurt(damageSources().mobAttack(ColossusMarionette.this), 18.0f);
+                            e.hurtServer(server, damageSources().mobAttack(ColossusMarionette.this), 18.0f);
                             Vec3 diff = e.position().subtract(position());
                             Vec3 push = diff.horizontalDistanceSqr() > 1e-4 ? new Vec3(diff.x, 0.0, diff.z).normalize() : Vec3.ZERO;
                             e.push(push.x * 1.6, 0.65, push.z * 1.6);

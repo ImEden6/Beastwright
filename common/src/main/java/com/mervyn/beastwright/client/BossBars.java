@@ -3,6 +3,7 @@ package com.mervyn.beastwright.client;
 import com.mervyn.beastwright.entity.LairBoss;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -32,10 +33,10 @@ public class BossBars {
         }
         int y = top + GAP;
         Identifier art = boss.barArt().withPrefix("boss_bar/");
-        graphics.blitSprite(art, x - FILL_X, y - FILL_Y, WIDTH, HEIGHT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, art, x - FILL_X, y - FILL_Y, WIDTH, HEIGHT);
         int health = Mth.lerpDiscrete(bar.getProgress(), 0, FILL_WIDTH);
         if (health > 0) {
-            graphics.blitSprite(art.withSuffix("_fill"), FILL_WIDTH, FILL_HEIGHT, 0, 0, x, y, health, FILL_HEIGHT);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, art.withSuffix("_fill"), FILL_WIDTH, FILL_HEIGHT, 0, 0, x, y, health, FILL_HEIGHT);
         }
         return true;
     }

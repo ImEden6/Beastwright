@@ -1,5 +1,7 @@
 package com.mervyn.beastwright.entity;
 
+import net.minecraft.world.phys.AABB;
+
 public interface Beam {
 
     int ownerId();
@@ -9,4 +11,6 @@ public interface Beam {
     float beamPitch();
 
     float length();
+
+    AABB getBoundingBoxForCulling();
 }
