@@ -19,7 +19,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -41,9 +40,6 @@ class PixelSizeTest {
     private static final float GAP = 0.06f;
     private static final float EDGE = 0.02f;
     private static final float ROUNDING = 0.001f;
-    private static final Set<String> MIXED_BLOCKS = Set.of(
-            "house_map_table", "house_spyglass", "reward_vault", "reward_vault_open"
-    );
 
     private record Face(String name, double[] size, double[] pixels, double[] shown, boolean buried) {
 
@@ -82,7 +78,7 @@ class PixelSizeTest {
         for (Path path : jsons(BLOCKS.resolve("models/block"))) {
             String id = path.getFileName().toString().replace(".json", "");
             JsonObject model = read(path);
-            if (!model.has("elements") || MIXED_BLOCKS.contains(id)) {
+            if (!model.has("elements")) {
                 continue;
             }
             List<Face> faces = blockFaces(model);
