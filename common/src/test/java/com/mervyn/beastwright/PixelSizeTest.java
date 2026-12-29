@@ -42,7 +42,7 @@ class PixelSizeTest {
     private static final float EDGE = 0.02f;
     private static final float ROUNDING = 0.001f;
     private static final Set<String> MIXED_BLOCKS = Set.of(
-            "house_map_table", "house_spyglass", "house_wheel_still", "house_wheel_walk", "house_wheel_wander", "reward_vault", "reward_vault_open"
+            "house_map_table", "house_spyglass", "reward_vault", "reward_vault_open"
     );
 
     private record Face(String name, double[] size, double[] pixels, double[] shown, boolean buried) {
