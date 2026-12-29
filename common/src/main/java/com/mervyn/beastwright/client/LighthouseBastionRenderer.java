@@ -17,6 +17,7 @@ public class LighthouseBastionRenderer<R extends LivingEntityRenderState & GeoRe
 
     public LighthouseBastionRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("lighthouse_bastion", BossModel.DEAD_LAMPS, BossModel.DEAD_GLASS));
+        withScale(BossScale.of("lighthouse_bastion"));
         this.shadowRadius = 4.2f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/lighthouse_bastion_glowmask.png")));

@@ -26,6 +26,7 @@ public abstract class LairMountRenderer<T extends LairMount, R extends LivingEnt
 
     protected LairMountRenderer(EntityRendererProvider.Context context, String name, float lampsLeft, float shadow, String... locators) {
         super(context, new BossModel<>(name, lampsLeft));
+        withScale(BossScale.of(name));
         this.shadowRadius = shadow;
         withRenderLayer(new LocatorLayer<>(this, locators));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));

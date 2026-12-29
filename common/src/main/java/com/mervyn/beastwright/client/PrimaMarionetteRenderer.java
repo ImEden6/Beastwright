@@ -16,8 +16,8 @@ public class PrimaMarionetteRenderer<R extends LivingEntityRenderState & GeoRend
 
     public PrimaMarionetteRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("prima_marionette", BossModel.DEAD_TRIM));
+        withScale(BossScale.of("prima_marionette"));
         this.shadowRadius = 1.1f;
-        withScale(1.8f);
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
     }

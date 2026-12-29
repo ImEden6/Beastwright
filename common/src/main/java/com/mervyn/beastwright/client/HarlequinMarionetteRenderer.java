@@ -16,8 +16,8 @@ public class HarlequinMarionetteRenderer<R extends LivingEntityRenderState & Geo
 
     public HarlequinMarionetteRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("harlequin_marionette", BossModel.DEAD_TRIM));
+        withScale(BossScale.of("harlequin_marionette"));
         this.shadowRadius = 1.0f;
-        withScale(1.8f);
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/harlequin_marionette_glowmask.png")));
     }

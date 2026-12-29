@@ -16,6 +16,7 @@ public class StainedGlassMothRenderer<R extends LivingEntityRenderState & GeoRen
 
     public StainedGlassMothRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("stained_glass_moth", BossModel.DEAD_GLASS));
+        withScale(BossScale.of("stained_glass_moth"));
         this.shadowRadius = 1.1f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/stained_glass_moth_glowmask.png")));

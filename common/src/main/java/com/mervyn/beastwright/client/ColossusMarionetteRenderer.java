@@ -15,8 +15,8 @@ public class ColossusMarionetteRenderer<R extends LivingEntityRenderState & GeoR
 
     public ColossusMarionetteRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("colossus_marionette"));
+        withScale(BossScale.of("colossus_marionette"));
         this.shadowRadius = 1.6f;
-        withScale(2.0f);
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/colossus_marionette_glowmask.png")));
     }

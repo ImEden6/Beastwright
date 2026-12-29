@@ -26,8 +26,8 @@ public class CupolaOrbweaverRenderer<R extends LivingEntityRenderState & GeoRend
 
     public CupolaOrbweaverRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("cupola_orbweaver"));
+        withScale(BossScale.of("cupola_orbweaver"));
         this.shadowRadius = 2.6f;
-        withScale(1.8f);
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cupola_orbweaver_glowmask.png")));
     }

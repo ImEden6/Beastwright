@@ -33,6 +33,7 @@ public class KintsugiSerpentRenderer<R extends LivingEntityRenderState & GeoRend
 
     public KintsugiSerpentRenderer(EntityRendererProvider.Context context) {
         super(context, new KintsugiSerpentModel());
+        withScale(BossScale.of("kintsugi_serpent"));
         this.shadowRadius = 2.0f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new StageGlowmaskLayer<>(this));
