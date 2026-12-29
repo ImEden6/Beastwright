@@ -1902,5 +1902,125 @@
         "name": "beastwright:mount/land"
       }
     ]
+  },
+  "music.victorian_dragon": {
+    "sounds": [
+      {
+        "name": "beastwright:music/brass_beasts",
+        "stream": true
+      }
+    ]
+  },
+  "music.pneumatic_wyvern": {
+    "sounds": [
+      {
+        "name": "beastwright:music/brass_beasts",
+        "stream": true
+      }
+    ]
+  },
+  "music.conservatory_stag": {
+    "sounds": [
+      {
+        "name": "beastwright:music/brass_beasts",
+        "stream": true
+      }
+    ]
+  },
+  "music.lighthouse_bastion": {
+    "sounds": [
+      {
+        "name": "beastwright:music/walking_buildings",
+        "stream": true
+      }
+    ]
+  },
+  "music.belfry_colossus": {
+    "sounds": [
+      {
+        "name": "beastwright:music/walking_buildings",
+        "stream": true
+      }
+    ]
+  },
+  "music.cathedral_colossus": {
+    "sounds": [
+      {
+        "name": "beastwright:music/walking_buildings",
+        "stream": true
+      }
+    ]
+  },
+  "music.colossus_marionette": {
+    "sounds": [
+      {
+        "name": "beastwright:music/marionettes",
+        "stream": true
+      }
+    ]
+  },
+  "music.prima_marionette": {
+    "sounds": [
+      {
+        "name": "beastwright:music/marionettes",
+        "stream": true
+      }
+    ]
+  },
+  "music.harlequin_marionette": {
+    "sounds": [
+      {
+        "name": "beastwright:music/marionettes",
+        "stream": true
+      }
+    ]
+  },
+  "music.stained_glass_moth": {
+    "sounds": [
+      {
+        "name": "beastwright:music/glass_and_silk",
+        "stream": true
+      }
+    ]
+  },
+  "music.cupola_orbweaver": {
+    "sounds": [
+      {
+        "name": "beastwright:music/glass_and_silk",
+        "stream": true
+      }
+    ]
+  },
+  "music.kintsugi_serpent": {
+    "sounds": [
+      {
+        "name": "beastwright:music/glass_and_silk",
+        "stream": true
+      }
+    ]
+  },
+  "music.chandelier_medusa": {
+    "sounds": [
+      {
+        "name": "beastwright:music/deep_and_stars",
+        "stream": true
+      }
+    ]
+  },
+  "music.bathysphere_angler": {
+    "sounds": [
+      {
+        "name": "beastwright:music/deep_and_stars",
+        "stream": true
+      }
+    ]
+  },
+  "music.orrery_leviathan": {
+    "sounds": [
+      {
+        "name": "beastwright:music/deep_and_stars",
+        "stream": true
+      }
+    ]
   }
 }

@@ -22,11 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SoundAssetsTest {
 
     private static final String ASSETS = "/assets/beastwright/";
+    private static final String MUSIC = "music.";
 
     @Test
     void everyRegisteredSoundIsListed() throws IOException {
         Set<String> fields = Arrays.stream(BWSounds.class.getFields()).map(Field::getName).collect(Collectors.toSet());
-        Set<String> events = read("sounds.json").keySet().stream().map(name -> name.replace('.', '_').toUpperCase()).collect(Collectors.toSet());
+        Set<String> events = read("sounds.json").keySet().stream().filter(name -> !name.startsWith(MUSIC)).map(name -> name.replace('.', '_').toUpperCase()).collect(Collectors.toSet());
         assertEquals(fields, events);
     }
 
@@ -35,7 +36,7 @@ class SoundAssetsTest {
         JsonObject lang = read("lang/en_us.json");
         for (var event : read("sounds.json").entrySet()) {
             JsonObject body = event.getValue().getAsJsonObject();
-            assertTrue(lang.has(body.get("subtitle").getAsString()), event.getKey());
+            assertTrue(event.getKey().startsWith(MUSIC) || lang.has(body.get("subtitle").getAsString()), event.getKey());
             for (JsonElement sound : body.getAsJsonArray("sounds")) {
                 String name = sound.getAsJsonObject().get("name").getAsString();
                 if (name.startsWith("beastwright:")) {

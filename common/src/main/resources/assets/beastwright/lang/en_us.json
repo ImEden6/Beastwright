@@ -286,5 +286,7 @@
   "structure.beastwright.lair.colossus_marionette": "Drill Hall",
   "structure.beastwright.lair.opera_house": "Opera House",
   "structure.beastwright.lair.conservatory_stag": "Conservatory Ruin",
-  "structure.beastwright.lair.stained_glass_moth": "Glass Chapel"
+  "structure.beastwright.lair.stained_glass_moth": "Glass Chapel",
+  "options.beastwright.boss_music": "Boss Music",
+  "options.beastwright.boss_music.tooltip": "Music in Beastwright boss fights. The Music slider doesn't change it. Turn it off to keep the normal music."
 }
