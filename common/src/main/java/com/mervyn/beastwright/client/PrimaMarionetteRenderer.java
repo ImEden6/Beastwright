@@ -2,10 +2,8 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.PrimaMarionette;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> {
@@ -17,23 +15,9 @@ public class PrimaMarionetteRenderer extends GeoEntityRenderer<PrimaMarionette> 
 
     public PrimaMarionetteRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("prima_marionette", BossModel.DEAD_TRIM));
+        withScale(BossScale.of("prima_marionette"));
         this.shadowRadius = 1.1f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/prima_marionette_glowmask.png")));
-    }
-
-    @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            PrimaMarionette animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * 1.8f, heightScale * 1.8f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 }

@@ -19,6 +19,7 @@ public abstract class LairMountRenderer<T extends LairMount> extends GeoEntityRe
 
     protected LairMountRenderer(EntityRendererProvider.Context context, String name, float lampsLeft, float shadow, String... locators) {
         super(context, new BossModel<>(name, lampsLeft));
+        withScale(BossScale.of(name));
         this.shadowRadius = shadow;
         addRenderLayer(new LocatorLayer<>(this, locators));
         addRenderLayer(new GlowmaskLayer<>(this, new ResourceLocation(Constants.MOD_ID, "textures/entity/" + name + "_glowmask.png")));
