@@ -20,6 +20,7 @@ public class ChandelierMedusaRenderer extends GeoEntityRenderer<ChandelierMedusa
 
     public ChandelierMedusaRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("chandelier_medusa"));
+        withScale(BossScale.of("chandelier_medusa"));
         this.shadowRadius = 1.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/chandelier_medusa_glowmask.png")));

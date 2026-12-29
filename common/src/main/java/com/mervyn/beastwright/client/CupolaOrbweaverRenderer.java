@@ -2,10 +2,8 @@ package com.mervyn.beastwright.client;
 
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.entity.CupolaOrbweaver;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class CupolaOrbweaverRenderer extends GeoEntityRenderer<CupolaOrbweaver> {
@@ -27,23 +25,9 @@ public class CupolaOrbweaverRenderer extends GeoEntityRenderer<CupolaOrbweaver> 
 
     public CupolaOrbweaverRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("cupola_orbweaver"));
+        withScale(BossScale.of("cupola_orbweaver"));
         this.shadowRadius = 2.6f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new GlowmaskLayer<>(this, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cupola_orbweaver_glowmask.png")));
-    }
-
-    @Override
-    public void scaleModelForRender(
-            float widthScale,
-            float heightScale,
-            PoseStack poseStack,
-            CupolaOrbweaver animatable,
-            BakedGeoModel model,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay
-    ) {
-        super.scaleModelForRender(widthScale * 1.8f, heightScale * 1.8f, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 }

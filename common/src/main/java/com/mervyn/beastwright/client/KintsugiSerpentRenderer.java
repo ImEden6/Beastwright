@@ -38,6 +38,7 @@ public class KintsugiSerpentRenderer extends GeoEntityRenderer<KintsugiSerpent> 
 
     public KintsugiSerpentRenderer(EntityRendererProvider.Context context) {
         super(context, new KintsugiSerpentModel());
+        withScale(BossScale.of("kintsugi_serpent"));
         this.shadowRadius = 2.0f;
         addRenderLayer(new LocatorLayer<>(this, LOCATORS));
         addRenderLayer(new StageGlowmaskLayer(this));

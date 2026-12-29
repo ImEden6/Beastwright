@@ -15,10 +15,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,6 +31,9 @@ class PixelSizeTest {
 
     private static final Path ENTITIES = Path.of("../assets/beastwright");
     private static final Path BLOCKS = Path.of("src/main/resources/assets/beastwright");
+    private static final Path SCALES = Path.of("src/main/resources/beastwright.boss_scales.json");
+    private static final int PIXELS_PER_BLOCK = 16;
+    private static final int UNITS_PER_BLOCK = 16;
     private static final double SLOP = 0.02;
     private static final int MOST_PER_UNIT = 4;
     private static final int UV_SPAN = 16;
@@ -60,11 +65,12 @@ class PixelSizeTest {
     @Test
     void everyEntityModelHasOnePixelSize() throws IOException {
         List<String> wrong = new ArrayList<>();
+        JsonObject scales = read(SCALES);
         List<Path> models = jsons(ENTITIES.resolve("geo/entity"));
         assertTrue(models.size() > 1, "no entity models found");
         for (Path path : models) {
             String id = path.getFileName().toString().replace(".geo.json", "");
-            check(id, entityFaces(id, read(path)), wrong);
+            check(id, entityFaces(id, read(path)), perUnit(id, scales), wrong);
         }
         assertEquals(List.of(), wrong);
     }
@@ -79,24 +85,36 @@ class PixelSizeTest {
             if (!model.has("elements") || MIXED_BLOCKS.contains(id)) {
                 continue;
             }
-            check(id, blockFaces(model), wrong);
+            List<Face> faces = blockFaces(model);
+            check(id, faces, bestFit(faces), wrong);
             checked++;
         }
         assertTrue(checked > 0, "no block models found");
         assertEquals(List.of(), wrong);
     }
 
-    private static void check(String id, List<Face> faces, List<String> wrong) {
-        assertTrue(!faces.isEmpty(), id + " has no faces");
-        List<Face> fewest = null;
-        for (int perUnit = 1; perUnit <= MOST_PER_UNIT; perUnit++) {
-            int size = perUnit;
-            List<Face> off = faces.stream().filter(face -> !face.fits(size)).toList();
-            if (fewest == null || off.size() < fewest.size()) {
-                fewest = off;
-            }
+    private static int perUnit(String id, JsonObject scales) {
+        String boss = id.replaceFirst("_stage\\d$", "");
+        if (!scales.has(boss)) {
+            return PIXELS_PER_BLOCK / UNITS_PER_BLOCK;
         }
-        for (Face face : fewest) {
+        JsonObject entry = scales.getAsJsonObject(boss);
+        int pixels = entry.has("pixels_per_block") ? entry.get("pixels_per_block").getAsInt() : PIXELS_PER_BLOCK;
+        return Math.max(1, (int) Math.round(pixels * entry.get("scale").getAsDouble() / UNITS_PER_BLOCK));
+    }
+
+    private static int bestFit(List<Face> faces) {
+        return IntStream.rangeClosed(1, MOST_PER_UNIT).boxed()
+                .min(Comparator.comparingLong(size -> faces.stream().filter(face -> !face.fits(size)).count()))
+                .orElseThrow();
+    }
+
+    private static void check(String id, List<Face> faces, int perUnit, List<String> wrong) {
+        assertTrue(!faces.isEmpty(), id + " has no faces");
+        for (Face face : faces) {
+            if (face.fits(perUnit)) {
+                continue;
+            }
             wrong.add("%s: %s is %sx%s pixels on %sx%s".formatted(id, face.name, face.pixels[0], face.pixels[1], face.size[0], face.size[1]));
         }
     }
