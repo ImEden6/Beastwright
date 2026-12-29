@@ -97,10 +97,16 @@ If you have Create, Quark, Supplementaries, or Macaw's Roofs, Windows or Lights,
 
 If you have Farmer's Delight, Crate Delight or Quark, food stores in the lairs and walk-in bosses are stacked with their crates and sacks instead of barrels and hay bales. None of them are required.
 
+The fights have their own music. The Boss Music slider in Music & Sounds turns it down or off.
+
 ## Building
 
 `./gradlew build` puts the jars in `neoforge/build/libs` and `fabric/build/libs`.
 
+## Credits
+
+The fight music is by Scott Buckley and Kevin MacLeod, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tracks are listed in [`credits.txt`](common/src/main/resources/assets/beastwright/sounds/music/credits.txt).
+
 ## License
 
-Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved. See `LICENSE`.
+Code is MIT. Models, animations, textures, structures and the rest of the art are All Rights Reserved, except the music. See `LICENSE`.

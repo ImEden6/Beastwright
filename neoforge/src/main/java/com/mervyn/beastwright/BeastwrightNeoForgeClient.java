@@ -7,6 +7,7 @@ import com.mervyn.beastwright.client.BathysphereAnglerRenderer;
 import com.mervyn.beastwright.client.BeamRenderer;
 import com.mervyn.beastwright.client.BelfryColossusRenderer;
 import com.mervyn.beastwright.client.BossBars;
+import com.mervyn.beastwright.client.BossMusic;
 import com.mervyn.beastwright.client.CathedralColossusRenderer;
 import com.mervyn.beastwright.client.ChandelierMedusaRenderer;
 import com.mervyn.beastwright.client.ColossusMarionetteRenderer;
@@ -92,6 +93,7 @@ public class BeastwrightNeoForgeClient {
             if (mc.level != null && !mc.isPaused()) {
                 BedrockParticleEngine.tick(mc.level);
                 BossBars.tick(mc.level);
+                BossMusic.tick(mc);
                 BastionTremor.tick(mc);
                 LairMarks.tick(mc);
             }
