@@ -56,8 +56,8 @@ public class BWRenderTypes {
             RenderTypeInvoker.beastwright$create("beastwright_glow", RenderSetup.builder(GLOW).withTexture("Sampler0", texture).createRenderSetup()));
 
     static {
-        assignIris(GLOW, "EMISSIVE_ENTITIES");
-        assignIris(PARTICLE, "PARTICLES_TRANSLUCENT");
+        assignIris(GLOW, "EMISSIVE_ENTITIES", "SHADOW_ENTITIES");
+        assignIris(PARTICLE, "PARTICLES_TRANSLUCENT", "SHADOW");
     }
 
     public static RenderType glow(Identifier texture) {
@@ -66,11 +66,14 @@ public class BWRenderTypes {
 
     // Iris draws nothing sensible for a pipeline it doesn't know once a shader pack is on
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void assignIris(RenderPipeline pipeline, String program) {
+    private static void assignIris(RenderPipeline pipeline, String program, String shadowProgram) {
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             Class programs = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
-            api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(api.getMethod("getInstance").invoke(null), pipeline, Enum.valueOf(programs, program));
+            Class shadowPrograms = Class.forName("net.irisshaders.iris.api.v0.IrisShadowProgram");
+            Object iris = api.getMethod("getInstance").invoke(null);
+            api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(iris, pipeline, Enum.valueOf(programs, program));
+            api.getMethod("assignPipelineShadow", RenderPipeline.class, shadowPrograms).invoke(iris, pipeline, Enum.valueOf(shadowPrograms, shadowProgram));
         } catch (ClassNotFoundException e) {
             Constants.LOG.debug("No Iris, {} stays with its own shader", pipeline.getLocation());
         } catch (ReflectiveOperationException e) {
