@@ -28,6 +28,7 @@ dependencies {
 test {
     useJUnitPlatform()
     systemProperty 'java.awt.headless', 'true'
+    inputs.dir(rootProject.file('assets'))
 }
 
 configurations {

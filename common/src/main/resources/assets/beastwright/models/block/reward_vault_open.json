@@ -8,6 +8,7 @@
     "particle": "beastwright:block/reward_vault_side",
     "bottom": "beastwright:block/lair_heart_bottom",
     "inside": "beastwright:block/reward_vault_inside",
+    "inside_back": "beastwright:block/reward_vault_inside_back",
     "door": "beastwright:block/reward_vault_door",
     "loot": "beastwright:block/reward_vault_loot"
   },
@@ -228,12 +229,12 @@
       "faces": {
         "north": {
           "uv": [
-            14,
             2,
-            16,
+            2,
+            14,
             14
           ],
-          "texture": "#inside"
+          "texture": "#inside_back"
         }
       }
     },
@@ -328,18 +329,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             2,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             2,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -378,18 +379,18 @@
         },
         "west": {
           "uv": [
-            8,
             4,
-            11,
+            4,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
             4,
-            11,
+            4,
+            7,
             8
           ],
           "texture": "#loot"
@@ -428,18 +429,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             1,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             1,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -478,18 +479,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             5,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             5,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -528,18 +529,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -578,18 +579,18 @@
         },
         "west": {
           "uv": [
-            8,
             4,
-            11,
+            4,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
             4,
-            11,
+            4,
+            7,
             8
           ],
           "texture": "#loot"
@@ -628,18 +629,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -678,18 +679,18 @@
         },
         "west": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            8,
+            4,
             6,
-            11,
+            7,
             8
           ],
           "texture": "#loot"
@@ -711,36 +712,36 @@
         "up": {
           "uv": [
             0,
-            8,
-            4,
-            9
+            12,
+            3,
+            15
           ],
           "texture": "#loot"
         },
         "north": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            11,
+            7,
+            12
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            11,
+            7,
+            12
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            11,
+            7,
+            12
           ],
           "texture": "#loot"
         }
@@ -761,36 +762,36 @@
         "up": {
           "uv": [
             0,
-            8,
-            4,
-            9
+            12,
+            1,
+            13
           ],
           "texture": "#loot"
         },
         "north": {
           "uv": [
-            1,
+            7,
+            10,
             8,
-            2,
-            10
+            12
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
-            1,
+            7,
+            10,
             8,
-            2,
-            10
+            12
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            1,
+            7,
+            10,
             8,
-            2,
-            10
+            12
           ],
           "texture": "#loot"
         }
@@ -812,44 +813,44 @@
           "uv": [
             0,
             8,
-            4,
-            9
+            3,
+            11
           ],
           "texture": "#loot"
         },
         "north": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            10,
+            7,
+            11
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            10,
+            7,
+            11
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            0,
-            8,
             4,
-            9
+            10,
+            7,
+            11
           ],
           "texture": "#loot"
         },
         "down": {
           "uv": [
-            2,
             8,
-            4,
-            10
+            8,
+            11,
+            11
           ],
           "texture": "#loot"
         }
@@ -869,46 +870,46 @@
       "faces": {
         "up": {
           "uv": [
+            0,
+            8,
             4,
-            8,
-            8,
             12
           ],
           "texture": "#loot"
         },
         "north": {
           "uv": [
-            0,
-            8,
             4,
+            8,
+            8,
             10
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
-            0,
-            8,
             4,
+            8,
+            8,
             10
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
-            0,
-            8,
             4,
+            8,
+            8,
             10
           ],
           "texture": "#loot"
         },
         "down": {
           "uv": [
-            2,
             8,
-            4,
-            10
+            8,
+            12,
+            12
           ],
           "texture": "#loot"
         }
@@ -938,27 +939,27 @@
         "north": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         }
@@ -988,27 +989,27 @@
         "north": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         },
         "west": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         },
         "east": {
           "uv": [
             12,
-            12,
             14,
-            13
+            14,
+            15
           ],
           "texture": "#loot"
         }

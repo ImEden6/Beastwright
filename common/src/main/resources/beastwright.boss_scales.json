@@ -9,7 +9,7 @@
   "harlequin_marionette": { "scale": 1.8 },
   "kintsugi_serpent": { "scale": 1.0 },
   "lighthouse_bastion": { "scale": 1.0 },
-  "orrery_leviathan": { "scale": 1.3 },
+  "orrery_leviathan": { "scale": 1.3, "pixels_per_block": 24 },
   "pneumatic_wyvern": { "scale": 1.0 },
   "prima_marionette": { "scale": 1.8 },
   "stained_glass_moth": { "scale": 1.0, "pixels_per_block": 32 },
