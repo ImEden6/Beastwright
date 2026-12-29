@@ -9,6 +9,8 @@ import org.joml.Matrix3f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +22,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PixelSizeTest {
@@ -28,6 +31,8 @@ class PixelSizeTest {
     private static final Path BLOCKS = Path.of("src/main/resources/assets/beastwright");
     private static final double SLOP = 0.02;
     private static final int MOST_PER_UNIT = 4;
+    private static final int UV_SPAN = 16;
+    private static final String OURS = "beastwright:";
     private static final float GAP = 0.06f;
     private static final float EDGE = 0.02f;
     private static final float ROUNDING = 0.001f;
@@ -120,8 +125,9 @@ class PixelSizeTest {
         return faces;
     }
 
-    private static List<Face> blockFaces(JsonObject model) {
+    private static List<Face> blockFaces(JsonObject model) throws IOException {
         List<Face> faces = new ArrayList<>();
+        Map<String, String> textures = textures(model);
         int index = 0;
         for (JsonElement entry : model.getAsJsonArray("elements")) {
             JsonObject element = entry.getAsJsonObject();
@@ -134,7 +140,8 @@ class PixelSizeTest {
                     continue;
                 }
                 double[] uv = numbers(face.getAsJsonArray("uv"));
-                double[] pixels = {uv[2] - uv[0], uv[3] - uv[1]};
+                double[] sheet = sheetSize(textures, face.get("texture").getAsString());
+                double[] pixels = {(uv[2] - uv[0]) * sheet[0] / UV_SPAN, (uv[3] - uv[1]) * sheet[1] / UV_SPAN};
                 if (face.has("rotation") && face.get("rotation").getAsInt() % 180 != 0) {
                     pixels = new double[]{pixels[1], pixels[0]};
                 }
@@ -143,6 +150,30 @@ class PixelSizeTest {
             index++;
         }
         return faces;
+    }
+
+    private static Map<String, String> textures(JsonObject model) throws IOException {
+        Map<String, String> textures = new HashMap<>();
+        if (model.has("parent") && model.get("parent").getAsString().startsWith(OURS)) {
+            textures.putAll(textures(read(BLOCKS.resolve("models/" + model.get("parent").getAsString().substring(OURS.length()) + ".json"))));
+        }
+        if (model.has("textures")) {
+            model.getAsJsonObject("textures").asMap().forEach((key, value) -> textures.put(key, value.getAsString()));
+        }
+        return textures;
+    }
+
+    private static double[] sheetSize(Map<String, String> textures, String texture) throws IOException {
+        while (texture.startsWith("#")) {
+            String key = texture;
+            texture = textures.get(key.substring(1));
+            assertNotNull(texture, "no texture for " + key);
+        }
+        if (!texture.startsWith(OURS)) {
+            return new double[]{UV_SPAN, UV_SPAN};
+        }
+        BufferedImage image = ImageIO.read(BLOCKS.resolve("textures/" + texture.substring(OURS.length()) + ".png").toFile());
+        return new double[]{image.getWidth(), image.getHeight()};
     }
 
     private static void add(List<Face> faces, String name, String side, double[] size, double[] pixels, double[] scale, boolean buried) {
