@@ -70,7 +70,7 @@ public class BWRenderTypes {
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             Class programs = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
-            api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(api.getMethod("getInstance").invoke(null), Enum.valueOf(programs, program));
+            api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(api.getMethod("getInstance").invoke(null), pipeline, Enum.valueOf(programs, program));
         } catch (ClassNotFoundException e) {
             Constants.LOG.debug("No Iris, {} stays with its own shader", pipeline.getLocation());
         } catch (ReflectiveOperationException e) {
