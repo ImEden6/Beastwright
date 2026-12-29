@@ -3,6 +3,7 @@ package com.mervyn.beastwright.client.fx;
 import com.mervyn.beastwright.Constants;
 import com.mervyn.beastwright.client.BWRenderTypes;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -41,6 +42,8 @@ public class BedrockParticle extends Particle implements MolangExpr.Context {
     public BedrockParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, BedrockParticleDef def) {
         super(level, x, y, z, vx, vy, vz);
         this.def = def;
+        // Loads the texture now. The renderer would do it in the middle of a render pass, and that crashes
+        Minecraft.getInstance().getTextureManager().getTexture(def.texture());
         this.random3 = level.getRandom().nextFloat();
         this.xd = vx;
         this.yd = vy;
