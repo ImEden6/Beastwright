@@ -17,6 +17,7 @@ public class BathysphereAnglerRenderer<R extends LivingEntityRenderState & GeoRe
 
     public BathysphereAnglerRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("bathysphere_angler", DEAD_EYES));
+        withScale(BossScale.of("bathysphere_angler"));
         this.shadowRadius = 2.4f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/bathysphere_angler_glowmask.png")));

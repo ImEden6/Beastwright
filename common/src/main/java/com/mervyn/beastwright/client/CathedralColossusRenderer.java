@@ -21,6 +21,7 @@ public class CathedralColossusRenderer<R extends LivingEntityRenderState & GeoRe
 
     public CathedralColossusRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("cathedral_colossus", BossModel.DEAD_GLASS));
+        withScale(BossScale.of("cathedral_colossus"));
         this.shadowRadius = 2.2f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/cathedral_colossus_glowmask.png")));

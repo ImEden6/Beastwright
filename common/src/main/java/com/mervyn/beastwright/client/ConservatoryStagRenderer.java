@@ -18,8 +18,8 @@ public class ConservatoryStagRenderer<R extends LivingEntityRenderState & GeoRen
 
     public ConservatoryStagRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("conservatory_stag"));
+        withScale(BossScale.of("conservatory_stag"));
         this.shadowRadius = 2.7f;
-        withScale(1.8f);
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/conservatory_stag_glowmask.png")));
     }

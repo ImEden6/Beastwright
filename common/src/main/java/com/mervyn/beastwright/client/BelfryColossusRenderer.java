@@ -16,6 +16,7 @@ public class BelfryColossusRenderer<R extends LivingEntityRenderState & GeoRende
 
     public BelfryColossusRenderer(EntityRendererProvider.Context context) {
         super(context, new BossModel<>("belfry_colossus"));
+        withScale(BossScale.of("belfry_colossus"));
         this.shadowRadius = 2.2f;
         withRenderLayer(new LocatorLayer<>(this, LOCATORS));
         withRenderLayer(new GlowmaskLayer<>(this, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/belfry_colossus_glowmask.png")));
