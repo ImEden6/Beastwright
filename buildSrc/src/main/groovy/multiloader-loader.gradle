@@ -1,3 +1,5 @@
+import me.modmuss50.mpp.PublishModTask
+
 plugins {
     id 'multiloader-common'
     id 'me.modmuss50.mod-publish-plugin'
@@ -78,4 +80,8 @@ publishMods {
         serverRequired = true
         requires 'geckolib'
     }
+}
+
+tasks.withType(PublishModTask).configureEach {
+    dependsOn(rootProject.subprojects.collect { "${it.path}:build" })
 }
